@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Spare Parts Vendor Dashboard | E-VAHAN</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+:root{
+  --primary:#14532D;--primary-mid:#16A34A;--accent:#B7F34A;--accent-dark:#84cc16;
+  --bg:#F8FAF8;--white:#fff;--text:#17211B;--text-mid:#647067;--border:#E3E9E4;
+  --danger:#dc2626;--warning:#d97706;--info:#0ea5e9;--purple:#7c3aed;
+  --shadow:0 2px 12px rgba(20,83,45,0.07);--shadow-lg:0 8px 32px rgba(20,83,45,0.12);
+  --sidebar-w:260px;--sidebar-collapsed:68px;--topbar:64px;--radius:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+
+/* ══ SIDEBAR ══ */
+.sidebar{
+  width:var(--sidebar-w);min-height:100vh;background:var(--primary);
+  display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;
+  z-index:200;transition:width .3s;overflow:hidden;
+}
+.sidebar.collapsed{width:var(--sidebar-collapsed);}
+.sidebar-brand{
+  display:flex;align-items:center;gap:10px;padding:18px 16px;
+  border-bottom:1px solid rgba(255,255,255,0.1);flex-shrink:0;
+}
+.sidebar-brand img{width:36px;height:36px;border-radius:8px;background:white;padding:2px;flex-shrink:0;object-fit:contain;}
+.sidebar-brand-text{font-family:'Manrope',sans-serif;font-size:1rem;font-weight:800;color:white;white-space:nowrap;}
+.sidebar-brand-text span{color:var(--accent);}
+.sidebar-brand-sub{font-size:.65rem;color:rgba(255,255,255,0.6);font-weight:500;margin-top:1px;}
+.sidebar-toggle{
+  margin-left:auto;width:28px;height:28px;border-radius:6px;
+  background:rgba(255,255,255,0.1);border:none;color:white;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0;
+}
+.sidebar-toggle:hover{background:rgba(255,255,255,0.2);}
+.sidebar-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 0;}
+.sidebar-nav::-webkit-scrollbar{width:4px;}
+.sidebar-nav::-webkit-scrollbar-track{background:transparent;}
+.sidebar-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.2);border-radius:4px;}
+.nav-section-label{
+  font-size:.62rem;font-weight:700;color:rgba(255,255,255,0.4);text-transform:uppercase;
+  letter-spacing:.8px;padding:14px 18px 6px;white-space:nowrap;
+}
+.sidebar.collapsed .nav-section-label{opacity:0;}
+.nav-item{position:relative;}
+.nav-link{
+  display:flex;align-items:center;gap:12px;padding:10px 18px;
+  color:rgba(255,255,255,0.75);text-decoration:none;font-size:.85rem;font-weight:500;
+  border-radius:0;transition:all .2s;cursor:pointer;white-space:nowrap;
+  border:none;background:none;width:100%;text-align:left;
+}
+.nav-link:hover{color:white;background:rgba(255,255,255,0.08);}
+.nav-link.active{color:white;background:rgba(183,243,74,0.15);border-right:3px solid var(--accent);}
+.nav-link i{width:20px;text-align:center;font-size:.9rem;flex-shrink:0;}
+.nav-link-text{flex:1;}
+.nav-badge{
+  background:var(--danger);color:white;font-size:.62rem;font-weight:700;
+  padding:2px 6px;border-radius:50px;min-width:18px;text-align:center;
+}
+.nav-link .caret{margin-left:auto;font-size:.65rem;transition:transform .2s;}
+.nav-link.open .caret{transform:rotate(180deg);}
+/* Sub-menu */
+.nav-sub{max-height:0;overflow:hidden;transition:max-height .3s ease;}
+.nav-sub.open{max-height:300px;}
+.nav-sub-link{
+  display:flex;align-items:center;gap:10px;padding:8px 18px 8px 50px;
+  color:rgba(255,255,255,0.6);text-decoration:none;font-size:.82rem;font-weight:500;
+  transition:all .2s;cursor:pointer;white-space:nowrap;border:none;background:none;width:100%;text-align:left;
+}
+.nav-sub-link:hover,.nav-sub-link.active{color:white;background:rgba(255,255,255,0.06);}
+.nav-sub-link::before{content:'';width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,0.3);flex-shrink:0;}
+.nav-sub-link.active::before{background:var(--accent);}
+.sidebar.collapsed .nav-link-text,.sidebar.collapsed .nav-badge,.sidebar.collapsed .caret,
+.sidebar.collapsed .nav-sub,.sidebar.collapsed .nav-section-label{display:none;}
+.sidebar-footer{padding:12px;border-top:1px solid rgba(255,255,255,0.1);}
+.vendor-mini-profile{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:rgba(255,255,255,0.08);}
+.vmp-avatar{width:36px;height:36px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:800;color:var(--primary);flex-shrink:0;}
+.vmp-name{font-size:.82rem;font-weight:700;color:white;}
+.vmp-role{font-size:.7rem;color:rgba(255,255,255,0.5);}
+.sidebar.collapsed .vmp-name,.sidebar.collapsed .vmp-role{display:none;}
+
+/* ══ MAIN AREA ══ */
+.main-area{
+  margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;
+  transition:margin-left .3s;min-width:0;
+}
+.main-area.sidebar-collapsed-main{margin-left:var(--sidebar-collapsed);}
+
+/* ══ TOPBAR ══ */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;gap:14px;
+  padding:0 24px;height:var(--topbar);
+  background:white;border-bottom:1px solid var(--border);
+  box-shadow:var(--shadow);
+}
+.topbar-title{font-family:'Manrope',sans-serif;font-size:1.05rem;font-weight:800;color:var(--text);flex:1;}
+.search-bar{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg);border:1.5px solid var(--border);border-radius:9px;
+  padding:7px 14px;width:280px;
+}
+.search-bar input{border:none;background:none;outline:none;font-size:.85rem;color:var(--text);width:100%;}
+.search-bar i{color:var(--text-mid);font-size:.85rem;}
+.topbar-actions{display:flex;align-items:center;gap:10px;}
+.topbar-icon-btn{
+  width:38px;height:38px;border-radius:9px;border:1.5px solid var(--border);
+  background:white;display:flex;align-items:center;justify-content:center;
+  font-size:.88rem;color:var(--text-mid);cursor:pointer;transition:all .2s;position:relative;
+}
+.topbar-icon-btn:hover{border-color:var(--primary-mid);color:var(--primary);}
+.notif-dot{
+  position:absolute;top:5px;right:5px;width:8px;height:8px;
+  border-radius:50%;background:var(--danger);border:2px solid white;
+}
+.topbar-profile{display:flex;align-items:center;gap:8px;cursor:pointer;padding:6px 10px;border-radius:9px;border:1.5px solid var(--border);background:white;transition:all .2s;}
+.topbar-profile:hover{border-color:var(--primary-mid);}
+.tp-avatar{width:30px;height:30px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;color:white;}
+.tp-name{font-size:.82rem;font-weight:600;}
+
+/* ══ CONTENT ══ */
+.content{padding:24px;flex:1;}
+.page{display:none;}
+.page.active{display:block;}
+
+/* ══ STAT CARDS ══ */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:24px;}
+.stat-card{
+  background:white;border-radius:var(--radius);padding:20px;
+  border:1px solid var(--border);transition:all .25s;
+}
+.stat-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px);}
+.stat-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;}
+.stat-icon{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+.stat-trend{display:flex;align-items:center;gap:4px;font-size:.72rem;font-weight:600;padding:3px 8px;border-radius:50px;}
+.trend-up{background:#f0fdf4;color:var(--primary-mid);}
+.trend-dn{background:#fef2f2;color:var(--danger);}
+.stat-value{font-size:1.6rem;font-weight:800;color:var(--text);margin-bottom:4px;}
+.stat-label{font-size:.78rem;color:var(--text-mid);font-weight:500;}
+
+/* ══ DATE FILTER ══ */
+.date-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;}
+.df-btn{padding:6px 14px;border-radius:50px;border:1.5px solid var(--border);background:white;font-size:.78rem;font-weight:600;color:var(--text-mid);cursor:pointer;transition:all .2s;}
+.df-btn.active,.df-btn:hover{border-color:var(--primary-mid);color:var(--primary);background:#f0fdf4;}
+
+/* ══ CHARTS ══ */
+.charts-row{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:24px;}
+.chart-card{background:white;border-radius:var(--radius);border:1px solid var(--border);padding:20px;}
+.chart-title{font-size:.9rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;}
+.chart-select{padding:5px 10px;border-radius:7px;border:1px solid var(--border);font-size:.78rem;background:white;color:var(--text);cursor:pointer;}
+.chart-bars{display:flex;align-items:flex-end;gap:8px;height:140px;}
+.chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.chart-bar{width:100%;border-radius:5px 5px 0 0;background:var(--primary-mid);min-height:4px;transition:height .5s;}
+.chart-bar-label{font-size:.65rem;color:var(--text-mid);}
+.donut-wrap{display:flex;flex-direction:column;gap:10px;}
+.donut-svg{width:120px;height:120px;margin:0 auto;}
+.donut-legend{display:flex;flex-direction:column;gap:8px;}
+.donut-leg-item{display:flex;align-items:center;gap:8px;font-size:.78rem;}
+.donut-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+
+/* ══ SECTION CARDS ══ */
+.section-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+.section-card{background:white;border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;}
+.section-card-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);}
+.section-card-title{font-size:.9rem;font-weight:700;color:var(--text);}
+.link-btn{font-size:.78rem;color:var(--primary-mid);font-weight:600;cursor:pointer;text-decoration:none;}
+
+/* ══ TABLE ══ */
+.table-wrap{background:white;border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;margin-bottom:24px;}
+.table-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:12px;}
+.table-title{font-size:.95rem;font-weight:700;}
+.table-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.table-search{display:flex;align-items:center;gap:7px;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;padding:7px 12px;}
+.table-search input{border:none;background:none;outline:none;font-size:.82rem;width:160px;}
+.btn-sm{padding:7px 14px;border-radius:8px;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .2s;border:none;display:flex;align-items:center;gap:6px;}
+.btn-primary-sm{background:var(--primary);color:white;}
+.btn-primary-sm:hover{background:var(--primary-mid);}
+.btn-outline-sm{background:white;color:var(--text);border:1.5px solid var(--border);}
+.btn-outline-sm:hover{border-color:var(--primary-mid);color:var(--primary);}
+.btn-green-sm{background:#f0fdf4;color:var(--primary-mid);border:1.5px solid rgba(22,163,74,0.2);}
+.btn-green-sm:hover{background:var(--primary-mid);color:white;}
+.filter-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);}
+.ftab{padding:10px 20px;font-size:.82rem;font-weight:600;color:var(--text-mid);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;}
+.ftab.active,.ftab:hover{color:var(--primary);border-bottom-color:var(--primary);}
+table{width:100%;border-collapse:collapse;}
+thead th{padding:11px 16px;text-align:left;font-size:.75rem;font-weight:700;color:var(--text-mid);text-transform:uppercase;letter-spacing:.4px;background:var(--bg);border-bottom:1px solid var(--border);}
+tbody tr{border-bottom:1px solid var(--border);transition:background .15s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:#fafcfa;}
+tbody td{padding:12px 16px;font-size:.84rem;color:var(--text);vertical-align:middle;}
+.product-cell{display:flex;align-items:center;gap:10px;}
+.product-thumb{width:40px;height:40px;border-radius:8px;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.product-name{font-weight:600;font-size:.85rem;}
+.product-sku{font-size:.72rem;color:var(--text-mid);}
+.td-actions{display:flex;gap:6px;}
+.action-btn{padding:5px 10px;border-radius:7px;font-size:.75rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:white;color:var(--text-mid);transition:all .2s;}
+.action-btn:hover{background:var(--bg);}
+.action-btn.view{color:var(--info);}
+.action-btn.edit{color:var(--primary-mid);}
+.action-btn.danger{color:var(--danger);}
+.table-footer{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);font-size:.8rem;color:var(--text-mid);}
+.pagination{display:flex;gap:4px;}
+.page-btn{width:30px;height:30px;border-radius:7px;border:1.5px solid var(--border);background:white;font-size:.8rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.page-btn.active,.page-btn:hover{background:var(--primary);color:white;border-color:var(--primary);}
+
+/* ══ BADGES ══ */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:50px;font-size:.72rem;font-weight:700;}
+.badge-green{background:#dcfce7;color:#15803d;}
+.badge-blue{background:#dbeafe;color:#1d4ed8;}
+.badge-yellow{background:#fef9c3;color:#a16207;}
+.badge-red{background:#fee2e2;color:#b91c1c;}
+.badge-gray{background:#f3f4f6;color:#6b7280;}
+.badge-purple{background:#ede9fe;color:#6d28d9;}
+.badge-orange{background:#fff7ed;color:#c2410c;}
+
+/* ══ FORM STYLES ══ */
+.form-wrap{background:white;border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;margin-bottom:24px;}
+.form-section-header{padding:16px 24px;background:var(--bg);border-bottom:1px solid var(--border);font-size:.88rem;font-weight:700;color:var(--primary);display:flex;align-items:center;gap:8px;}
+.form-body{padding:24px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.form-row.cols-3{grid-template-columns:1fr 1fr 1fr;}
+.form-row.full{grid-template-columns:1fr;}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+.form-label{font-size:.8rem;font-weight:600;color:var(--text);}
+.form-label span.req{color:var(--danger);}
+.form-input,.form-select,.form-textarea{
+  padding:10px 13px;border-radius:8px;border:1.5px solid var(--border);
+  font-size:.85rem;color:var(--text);font-family:'Inter',sans-serif;
+  background:white;transition:border .2s;outline:none;
+}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--primary-mid);}
+.form-textarea{resize:vertical;min-height:88px;}
+.form-hint{font-size:.71rem;color:var(--text-mid);}
+.upload-zone{
+  border:2px dashed var(--border);border-radius:10px;padding:24px;text-align:center;
+  cursor:pointer;transition:all .2s;
+}
+.upload-zone:hover{border-color:var(--primary-mid);background:#f0fdf4;}
+.upload-zone i{font-size:1.6rem;color:var(--primary-mid);margin-bottom:8px;display:block;}
+.upload-zone-title{font-size:.85rem;font-weight:600;margin-bottom:4px;}
+.upload-zone-hint{font-size:.74rem;color:var(--text-mid);}
+.img-preview-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+.img-preview{
+  width:70px;height:70px;border-radius:9px;border:1.5px solid var(--border);
+  background:var(--bg);display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;position:relative;overflow:hidden;cursor:pointer;
+}
+.img-remove{position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:var(--danger);color:white;font-size:.55rem;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.form-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:flex-end;gap:10px;background:var(--bg);}
+.btn-draft{padding:10px 22px;border-radius:9px;border:1.5px solid var(--border);background:white;font-size:.85rem;font-weight:600;cursor:pointer;color:var(--text-mid);}
+.btn-submit{padding:10px 24px;border-radius:9px;background:var(--primary);color:white;font-size:.85rem;font-weight:700;border:none;cursor:pointer;box-shadow:0 4px 12px rgba(20,83,45,0.2);}
+.btn-submit:hover{background:var(--primary-mid);}
+.compatibility-row{display:flex;gap:10px;align-items:flex-end;margin-bottom:10px;}
+.compat-add-btn{padding:10px 14px;border-radius:8px;background:var(--primary-mid);color:white;border:none;font-size:.8rem;font-weight:600;cursor:pointer;white-space:nowrap;}
+.compat-remove-btn{padding:10px;border-radius:8px;border:1.5px solid var(--border);background:white;color:var(--danger);cursor:pointer;}
+
+/* ══ PRICING SUMMARY ══ */
+.price-summary{background:#f0fdf4;border-radius:10px;border:1px solid rgba(22,163,74,0.2);padding:16px;margin-top:16px;}
+.price-row{display:flex;justify-content:space-between;font-size:.82rem;padding:5px 0;border-bottom:1px solid rgba(22,163,74,0.1);}
+.price-row:last-child{border-bottom:none;font-weight:700;font-size:.88rem;color:var(--primary);}
+
+/* ══ ORDER DETAIL ══ */
+.order-timeline{display:flex;flex-direction:column;gap:0;}
+.timeline-step{display:flex;gap:16px;padding-bottom:20px;position:relative;}
+.timeline-step::after{content:'';position:absolute;left:17px;top:34px;bottom:0;width:2px;background:var(--border);}
+.timeline-step:last-child::after{display:none;}
+.ts-dot{width:34px;height:34px;border-radius:50%;border:2px solid var(--border);background:white;display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0;z-index:1;}
+.ts-dot.done{background:var(--primary-mid);border-color:var(--primary-mid);color:white;}
+.ts-dot.current{background:var(--accent);border-color:var(--accent-dark);color:var(--primary);}
+.ts-label{font-size:.85rem;font-weight:600;color:var(--text);margin-bottom:2px;}
+.ts-time{font-size:.73rem;color:var(--text-mid);}
+
+/* ══ INVENTORY ══ */
+.inv-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.inv-card{background:white;border-radius:10px;padding:16px;border:1px solid var(--border);text-align:center;}
+.inv-num{font-size:1.5rem;font-weight:800;margin-bottom:4px;}
+.inv-label{font-size:.74rem;color:var(--text-mid);font-weight:500;}
+.stock-bar-wrap{margin-bottom:14px;}
+.stock-bar-label{display:flex;justify-content:space-between;font-size:.74rem;margin-bottom:4px;}
+.stock-bar{height:8px;border-radius:4px;background:var(--border);overflow:hidden;}
+.stock-bar-fill{height:100%;border-radius:4px;}
+
+/* ══ PAYMENTS ══ */
+.payment-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+.pay-card{background:white;border-radius:var(--radius);border:1px solid var(--border);padding:20px;}
+.pay-card-title{font-size:.78rem;color:var(--text-mid);font-weight:600;margin-bottom:8px;text-transform:uppercase;letter-spacing:.4px;}
+.pay-card-value{font-size:1.5rem;font-weight:800;color:var(--text);}
+.pay-card-value.green{color:var(--primary-mid);}
+.pay-card-value.red{color:var(--danger);}
+.pay-card-sub{font-size:.72rem;color:var(--text-mid);margin-top:4px;}
+
+/* ══ ANALYTICS ══ */
+.analytics-kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:20px;}
+.kpi-card{background:white;border-radius:10px;border:1px solid var(--border);padding:16px;}
+.kpi-label{font-size:.72rem;color:var(--text-mid);font-weight:600;text-transform:uppercase;margin-bottom:6px;}
+.kpi-value{font-size:1.3rem;font-weight:800;color:var(--text);}
+.kpi-change{font-size:.72rem;margin-top:4px;}
+.kpi-change.up{color:var(--primary-mid);}
+.kpi-change.dn{color:var(--danger);}
+
+/* ══ NOTIFICATIONS ══ */
+.notif-list{display:flex;flex-direction:column;gap:0;}
+.notif-item{display:flex;gap:14px;padding:16px 20px;border-bottom:1px solid var(--border);transition:background .15s;}
+.notif-item:hover{background:var(--bg);}
+.notif-item.unread{background:#f0fdf4;}
+.notif-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.notif-title{font-size:.85rem;font-weight:600;margin-bottom:3px;}
+.notif-desc{font-size:.78rem;color:var(--text-mid);line-height:1.5;}
+.notif-time{font-size:.7rem;color:var(--text-mid);margin-top:4px;}
+
+/* ══ TICKETS ══ */
+.ticket-card{background:white;border-radius:10px;border:1px solid var(--border);padding:16px;margin-bottom:12px;cursor:pointer;transition:all .2s;}
+.ticket-card:hover{box-shadow:var(--shadow-lg);border-color:var(--primary-mid);}
+.ticket-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.ticket-id{font-size:.72rem;color:var(--text-mid);font-weight:600;}
+.ticket-title{font-size:.9rem;font-weight:700;margin-bottom:4px;}
+.ticket-desc{font-size:.8rem;color:var(--text-mid);}
+.ticket-footer{display:flex;align-items:center;justify-content:space-between;margin-top:12px;}
+.ticket-meta{font-size:.72rem;color:var(--text-mid);}
+
+/* ══ MODAL ══ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:500;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:white;border-radius:16px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.2);}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--border);}
+.modal-title{font-size:1rem;font-weight:800;color:var(--text);}
+.modal-close{width:32px;height:32px;border-radius:8px;border:1.5px solid var(--border);background:white;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.85rem;}
+.modal-body{padding:24px;}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;}
+
+/* ══ TOAST ══ */
+.toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:10px;}
+.toast{
+  display:flex;align-items:center;gap:12px;padding:14px 18px;
+  background:white;border-radius:12px;border-left:4px solid var(--primary-mid);
+  box-shadow:0 8px 24px rgba(0,0,0,0.12);min-width:280px;
+  animation:slideIn .3s ease;
+}
+.toast.error{border-left-color:var(--danger);}
+.toast.warning{border-left-color:var(--warning);}
+.toast i{font-size:1rem;}
+.toast-text{flex:1;}
+.toast-title{font-size:.85rem;font-weight:700;}
+.toast-msg{font-size:.78rem;color:var(--text-mid);}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ══ PROFILE ══ */
+.profile-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:0;overflow-x:auto;}
+.ptab{padding:12px 20px;font-size:.85rem;font-weight:600;color:var(--text-mid);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;}
+.ptab.active,.ptab:hover{color:var(--primary);border-bottom-color:var(--primary);}
+.profile-tab-content{display:none;padding:24px;}
+.profile-tab-content.active{display:block;}
+
+/* ══ SETTINGS ══ */
+.settings-section{background:white;border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;margin-bottom:16px;}
+.settings-section-title{padding:14px 20px;border-bottom:1px solid var(--border);font-size:.88rem;font-weight:700;color:var(--primary);}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);}
+.settings-row:last-child{border-bottom:none;}
+.settings-label{font-size:.85rem;font-weight:600;}
+.settings-desc{font-size:.75rem;color:var(--text-mid);margin-top:2px;}
+.toggle-switch{position:relative;width:44px;height:24px;}
+.toggle-switch input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;inset:0;background:var(--border);border-radius:50px;cursor:pointer;transition:.3s;}
+.toggle-slider::before{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:white;left:3px;top:3px;transition:.3s;box-shadow:0 1px 4px rgba(0,0,0,0.2);}
+.toggle-switch input:checked + .toggle-slider{background:var(--primary-mid);}
+.toggle-switch input:checked + .toggle-slider::before{transform:translateX(20px);}
+
+/* ══ EMPTY STATE ══ */
+.empty-state{text-align:center;padding:60px 20px;}
+.empty-icon{font-size:3rem;margin-bottom:16px;opacity:.4;}
+.empty-title{font-size:1rem;font-weight:700;margin-bottom:8px;color:var(--text);}
+.empty-desc{font-size:.85rem;color:var(--text-mid);}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);width:var(--sidebar-w)!important;}
+  .sidebar.mobile-open{transform:translateX(0);}
+  .main-area{margin-left:0!important;}
+  .charts-row,.section-row{grid-template-columns:1fr;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .form-row{grid-template-columns:1fr!important;}
+  .inv-summary,.payment-summary{grid-template-columns:1fr 1fr;}
+  .search-bar{width:160px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <img src="logo.jpg" alt="E-VAHAN"/>
+    <div>
+      <div class="sidebar-brand-text">E-<span>VAHAN</span></div>
+      <div class="sidebar-brand-sub">Spare Parts Vendor</div>
+    </div>
+    <button class="sidebar-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <button class="nav-link active" onclick="showPage('dashboard',this)"><i class="fas fa-th-large"></i><span class="nav-link-text">Dashboard</span></button>
+
+    <div class="nav-section-label">Products</div>
+    <div class="nav-item">
+      <button class="nav-link" onclick="toggleSub(this)"><i class="fas fa-box"></i><span class="nav-link-text">Product Management</span><i class="fas fa-chevron-down caret"></i></button>
+      <div class="nav-sub">
+        <button class="nav-sub-link" onclick="showPage('add-product',this)">Add New Product</button>
+        <button class="nav-sub-link" onclick="showPage('all-products',this)">All Products</button>
+        <button class="nav-sub-link" onclick="showPage('product-categories',this)">Product Categories</button>
+      </div>
+    </div>
+    <button class="nav-link" onclick="showPage('inventory',this)"><i class="fas fa-warehouse"></i><span class="nav-link-text">Inventory Management</span></button>
+
+    <div class="nav-section-label">Orders</div>
+    <button class="nav-link" onclick="showPage('orders',this)"><i class="fas fa-shopping-bag"></i><span class="nav-link-text">Customer Orders</span><span class="nav-badge">5</span></button>
+    <button class="nav-link" onclick="showPage('returns',this)"><i class="fas fa-undo"></i><span class="nav-link-text">Order Returns</span></button>
+    <button class="nav-link" onclick="showPage('shipping',this)"><i class="fas fa-truck"></i><span class="nav-link-text">Shipping Management</span></button>
+
+    <div class="nav-section-label">Customers</div>
+    <button class="nav-link" onclick="showPage('enquiries',this)"><i class="fas fa-comments"></i><span class="nav-link-text">Customer Enquiries</span><span class="nav-badge">3</span></button>
+    <button class="nav-link" onclick="showPage('reviews',this)"><i class="fas fa-star"></i><span class="nav-link-text">Customer Reviews</span></button>
+    <button class="nav-link" onclick="showPage('coupons',this)"><i class="fas fa-tags"></i><span class="nav-link-text">Coupons & Discounts</span></button>
+
+    <div class="nav-section-label">Finance</div>
+    <button class="nav-link" onclick="showPage('payments',this)"><i class="fas fa-credit-card"></i><span class="nav-link-text">Payments</span></button>
+    <button class="nav-link" onclick="showPage('earnings',this)"><i class="fas fa-coins"></i><span class="nav-link-text">Earnings</span></button>
+    <button class="nav-link" onclick="showPage('analytics',this)"><i class="fas fa-chart-line"></i><span class="nav-link-text">Reports & Analytics</span></button>
+
+    <div class="nav-section-label">Account</div>
+    <button class="nav-link" onclick="showPage('profile',this)"><i class="fas fa-building"></i><span class="nav-link-text">Business Profile</span></button>
+    <button class="nav-link" onclick="showPage('documents',this)"><i class="fas fa-file-alt"></i><span class="nav-link-text">Documents</span></button>
+    <button class="nav-link" onclick="showPage('team',this)"><i class="fas fa-users"></i><span class="nav-link-text">Team Members</span></button>
+    <button class="nav-link" onclick="showPage('notifications',this)"><i class="fas fa-bell"></i><span class="nav-link-text">Notifications</span><span class="nav-badge">8</span></button>
+    <button class="nav-link" onclick="showPage('support',this)"><i class="fas fa-headset"></i><span class="nav-link-text">Support Tickets</span></button>
+    <button class="nav-link" onclick="showPage('settings',this)"><i class="fas fa-cog"></i><span class="nav-link-text">Settings</span></button>
+    <button class="nav-link" onclick="confirmLogout()" style="color:rgba(255,100,100,0.85)"><i class="fas fa-sign-out-alt"></i><span class="nav-link-text">Logout</span></button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="vendor-mini-profile">
+      <div class="vmp-avatar">S</div>
+      <div>
+        <div class="vmp-name">SpeedParts Pvt. Ltd.</div>
+        <div class="vmp-role">Spare Parts Vendor</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ══════════════ MAIN AREA ══════════════ -->
+<div class="main-area" id="mainArea">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <button onclick="toggleMobileSidebar()" style="display:none;background:none;border:none;font-size:1.1rem;color:var(--text);cursor:pointer;" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+    <span class="topbar-title" id="topbarTitle">Dashboard</span>
+    <div class="search-bar">
+      <i class="fas fa-search"></i>
+      <input type="text" placeholder="Search products, orders..."/>
+    </div>
+    <div class="topbar-actions">
+      <div class="topbar-icon-btn" title="Help"><i class="fas fa-question-circle"></i></div>
+      <div class="topbar-icon-btn" onclick="showPage('notifications',null)" title="Notifications">
+        <i class="fas fa-bell"></i>
+        <span class="notif-dot"></span>
+      </div>
+      <div class="topbar-profile" onclick="showPage('profile',null)">
+        <div class="tp-avatar">S</div>
+        <span class="tp-name">SpeedParts</span>
+        <i class="fas fa-chevron-down" style="font-size:.65rem;color:var(--text-mid);"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ════ DASHBOARD ════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="date-filter">
+        <button class="df-btn active">Today</button>
+        <button class="df-btn">Yesterday</button>
+        <button class="df-btn">Last 7 Days</button>
+        <button class="df-btn">Last 30 Days</button>
+        <button class="df-btn">This Month</button>
+        <button class="df-btn">Custom Range</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card-top"><div class="stat-icon" style="background:#f0fdf4">📦</div><div class="stat-trend trend-up">↑ 12%</div></div>
+          <div class="stat-value">248</div><div class="stat-label">Total Products</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top"><div class="stat-icon" style="background:#dcfce7">✅</div><div class="stat-trend trend-up">↑ 5%</div></div>
+          <div class="stat-value">201</div><div class="stat-label">Active Products</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top"><div class="stat-icon" style="background:#fef9c3">⏳</div><div class="stat-trend trend-dn">↓ 2</div></div>
+          <div class="stat-value">12</div><div class="stat-label">Pending Approval</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top"><div class="stat-icon" style="background:#fee2e2">⚠️</div><div class="stat-trend trend-dn">↓ 3</div></div>
+          <div class="stat-value">7</div><div class="stat-label">Out of Stock</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top"><div class="stat-icon" style="background:#eff6ff">🛍️</div><div class="stat-trend trend-up">↑ 18%</div></div>
+          <div class="stat-value">1,420</div><div class="stat-label">Total Orders</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top"><div class="stat-icon" style="background:#fef3c7">🔄</div><div class="stat-trend trend-up">5 new</div></div>
+          <div class="stat-value">24</div><div class="stat-label">Pending Orders</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top"><div class="stat-icon" style="background:#ecfdf5">🏆</div><div class="stat-trend trend-up">↑ 22%</div></div>
+          <div class="stat-value">1,318</div><div class="stat-label">Completed Orders</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top"><div class="stat-icon" style="background:#f0fdf4">💰</div><div class="stat-trend trend-up">↑ 31%</div></div>
+          <div class="stat-value">₹18.4L</div><div class="stat-label">Total Sales</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top"><div class="stat-icon" style="background:#fef9c3">⏱️</div><div class="stat-trend trend-dn">↓ 5%</div></div>
+          <div class="stat-value">₹2.1L</div><div class="stat-label">Pending Payments</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top"><div class="stat-icon" style="background:#ecfdf5">💵</div><div class="stat-trend trend-up">↑ 28%</div></div>
+          <div class="stat-value">₹15.8L</div><div class="stat-label">Net Earnings</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-title">
+            Revenue Overview
+            <select class="chart-select"><option>Monthly</option><option>Weekly</option><option>Daily</option></select>
+          </div>
+          <div class="chart-bars" id="revenueChart"></div>
+          <div style="display:flex;justify-content:space-around;margin-top:8px;" id="revenueLabels"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Category-wise Sales</div>
+          <div class="donut-wrap">
+            <svg class="donut-svg" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#E3E9E4" stroke-width="3.8"/>
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#16A34A" stroke-width="3.8" stroke-dasharray="35 65" stroke-dashoffset="25"/>
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#B7F34A" stroke-width="3.8" stroke-dasharray="25 75" stroke-dashoffset="-10"/>
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#0ea5e9" stroke-width="3.8" stroke-dasharray="20 80" stroke-dashoffset="-35"/>
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#f59e0b" stroke-width="3.8" stroke-dasharray="20 80" stroke-dashoffset="-55"/>
+            </svg>
+            <div class="donut-legend">
+              <div class="donut-leg-item"><div class="donut-dot" style="background:#16A34A"></div><span>Batteries (35%)</span></div>
+              <div class="donut-leg-item"><div class="donut-dot" style="background:#B7F34A"></div><span>Chargers (25%)</span></div>
+              <div class="donut-leg-item"><div class="donut-dot" style="background:#0ea5e9"></div><span>Motors (20%)</span></div>
+              <div class="donut-leg-item"><div class="donut-dot" style="background:#f59e0b"></div><span>Others (20%)</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom sections -->
+      <div class="section-row">
+        <div class="section-card">
+          <div class="section-card-header"><span class="section-card-title">Recent Orders</span><a class="link-btn" onclick="showPage('orders',null)">View All →</a></div>
+          <table><thead><tr><th>Order ID</th><th>Product</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>#ORD-5821</td><td>EV Battery 60V</td><td>₹8,500</td><td><span class="badge badge-yellow">Pending</span></td></tr>
+            <tr><td>#ORD-5820</td><td>Motor Controller</td><td>₹3,200</td><td><span class="badge badge-blue">Processing</span></td></tr>
+            <tr><td>#ORD-5819</td><td>Charger 72V</td><td>₹1,800</td><td><span class="badge badge-green">Delivered</span></td></tr>
+            <tr><td>#ORD-5818</td><td>Tyre Set 10"</td><td>₹2,400</td><td><span class="badge badge-green">Delivered</span></td></tr>
+          </tbody></table>
+        </div>
+        <div class="section-card">
+          <div class="section-card-header"><span class="section-card-title">Low Stock Alerts</span><a class="link-btn" onclick="showPage('inventory',null)">Manage →</a></div>
+          <table><thead><tr><th>Product</th><th>SKU</th><th>Stock</th></tr></thead>
+          <tbody>
+            <tr><td>EV Battery 48V 20Ah</td><td>BAT-4820</td><td><span class="badge badge-red">3 left</span></td></tr>
+            <tr><td>Hub Motor 250W</td><td>MOT-250</td><td><span class="badge badge-orange">5 left</span></td></tr>
+            <tr><td>LED Headlight Kit</td><td>LGT-HD1</td><td><span class="badge badge-yellow">8 left</span></td></tr>
+            <tr><td>Brake Caliper Set</td><td>BRK-C01</td><td><span class="badge badge-orange">6 left</span></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <div class="section-row">
+        <div class="section-card">
+          <div class="section-card-header"><span class="section-card-title">Top Selling Products</span></div>
+          <table><thead><tr><th>Product</th><th>Sold</th><th>Revenue</th></tr></thead>
+          <tbody>
+            <tr><td><div class="product-cell"><div class="product-thumb">🔋</div><div><div class="product-name">EV Battery 60V 30Ah</div></div></div></td><td>142</td><td>₹5.68L</td></tr>
+            <tr><td><div class="product-cell"><div class="product-thumb">⚡</div><div><div class="product-name">Fast Charger 72V</div></div></div></td><td>98</td><td>₹1.76L</td></tr>
+            <tr><td><div class="product-cell"><div class="product-thumb">⚙️</div><div><div class="product-name">BLDC Motor 350W</div></div></div></td><td>76</td><td>₹2.28L</td></tr>
+          </tbody></table>
+        </div>
+        <div class="section-card">
+          <div class="section-card-header"><span class="section-card-title">Recent Enquiries</span><a class="link-btn" onclick="showPage('enquiries',null)">View All →</a></div>
+          <table><thead><tr><th>Customer</th><th>Product</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Ramesh K.</td><td>Battery 60V</td><td><span class="badge badge-yellow">New</span></td></tr>
+            <tr><td>Sunita P.</td><td>Charger 48V</td><td><span class="badge badge-blue">In Progress</span></td></tr>
+            <tr><td>Arun M.</td><td>Motor 250W</td><td><span class="badge badge-green">Resolved</span></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ ADD NEW PRODUCT ════ -->
+    <div class="page" id="page-add-product">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <div>
+          <h2 style="font-size:1.1rem;font-weight:800;color:var(--text)">Add New Product</h2>
+          <p style="font-size:.82rem;color:var(--text-mid)">Fill in all details to list your spare part for sale.</p>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn-sm btn-outline-sm"><i class="fas fa-eye"></i> Preview</button>
+          <button class="btn-sm btn-primary-sm" onclick="showToast('Product saved as draft!','Draft Saved','success')"><i class="fas fa-save"></i> Save Draft</button>
+        </div>
+      </div>
+
+      <!-- Section A: Basic Info -->
+      <div class="form-wrap">
+        <div class="form-section-header"><i class="fas fa-info-circle"></i> A. Basic Product Information</div>
+        <div class="form-body">
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Product Name <span class="req">*</span></label><input type="text" class="form-input" placeholder="e.g. EV Battery 60V 30Ah"/></div>
+            <div class="form-group"><label class="form-label">Brand <span class="req">*</span></label><input type="text" class="form-input" placeholder="e.g. Loom Solar, Exide"/></div>
+          </div>
+          <div class="form-row cols-3">
+            <div class="form-group"><label class="form-label">Product SKU <span class="req">*</span></label><input type="text" class="form-input" placeholder="BAT-6030-01"/></div>
+            <div class="form-group"><label class="form-label">Product Code</label><input type="text" class="form-input" placeholder="Internal code"/></div>
+            <div class="form-group"><label class="form-label">Manufacturer</label><input type="text" class="form-input" placeholder="Manufacturer name"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Product Category <span class="req">*</span></label>
+              <select class="form-select" onchange="updateSpecFields(this.value)">
+                <option value="">Select category</option>
+                <option value="battery">EV Batteries</option>
+                <option value="charger">Battery Chargers</option>
+                <option value="motor">Electric Motors</option>
+                <option value="controller">Motor Controllers</option>
+                <option value="brakes">Brake Systems</option>
+                <option value="tyres">Tyres and Tubes</option>
+                <option value="suspension">Suspension Parts</option>
+                <option value="electrical">Electrical Components</option>
+                <option value="lights">Lights and Indicators</option>
+                <option value="wiring">Wiring and Connectors</option>
+                <option value="body">Body Parts</option>
+                <option value="mirrors">Mirrors and Accessories</option>
+                <option value="display">Display and Instrument Cluster</option>
+                <option value="dc-dc">DC-DC Converters</option>
+                <option value="switches">Switches</option>
+                <option value="seats">Seats and Upholstery</option>
+                <option value="other">Other EV Spare Parts</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Subcategory</label><input type="text" class="form-input" placeholder="e.g. Lithium Battery"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Product Condition <span class="req">*</span></label>
+              <select class="form-select"><option>New</option><option>Refurbished</option></select>
+            </div>
+            <div class="form-group"><label class="form-label">Country of Origin</label><input type="text" class="form-input" placeholder="e.g. India, China"/></div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group"><label class="form-label">Product Description <span class="req">*</span></label><textarea class="form-textarea" placeholder="Detailed product description..."></textarea></div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group"><label class="form-label">Key Features</label><textarea class="form-textarea" placeholder="• Feature 1&#10;• Feature 2&#10;• Feature 3" style="min-height:70px;"></textarea></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section B: Images -->
+      <div class="form-wrap">
+        <div class="form-section-header"><i class="fas fa-images"></i> B. Product Images & Media</div>
+        <div class="form-body">
+          <div class="upload-zone" onclick="triggerUpload()">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <div class="upload-zone-title">Drag & Drop images or click to upload</div>
+            <div class="upload-zone-hint">Main image + gallery images. JPEG, JPG, PNG, WEBP. Max 5MB each.</div>
+          </div>
+          <div class="img-preview-row">
+            <div class="img-preview" style="border:2px solid var(--primary-mid);position:relative;">🔋<span class="img-remove"><i class="fas fa-times"></i></span><span style="position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:.5rem;background:var(--primary-mid);color:white;font-weight:700;">MAIN</span></div>
+            <div class="img-preview">📷<span class="img-remove"><i class="fas fa-times"></i></span></div>
+            <div class="img-preview">📷<span class="img-remove"><i class="fas fa-times"></i></span></div>
+            <div class="img-preview" style="border-style:dashed;cursor:pointer;color:var(--text-mid)"><i class="fas fa-plus"></i></div>
+          </div>
+          <div class="form-row full" style="margin-top:16px;">
+            <div class="form-group"><label class="form-label">Product Video URL (optional)</label><input type="url" class="form-input" placeholder="YouTube or video URL"/></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section C: Pricing -->
+      <div class="form-wrap">
+        <div class="form-section-header"><i class="fas fa-rupee-sign"></i> C. Product Pricing (INR)</div>
+        <div class="form-body">
+          <div class="form-row cols-3">
+            <div class="form-group"><label class="form-label">MRP <span class="req">*</span></label><input type="number" class="form-input" id="mrp" placeholder="₹0.00" oninput="calcPrice()"/></div>
+            <div class="form-group"><label class="form-label">Selling Price <span class="req">*</span></label><input type="number" class="form-input" id="sellPrice" placeholder="₹0.00" oninput="calcPrice()"/></div>
+            <div class="form-group"><label class="form-label">Purchase Price</label><input type="number" class="form-input" placeholder="₹0.00"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Discount Type</label>
+              <select class="form-select"><option>No Discount</option><option>Flat Amount</option><option>Percentage</option></select>
+            </div>
+            <div class="form-group"><label class="form-label">Discount Value</label><input type="number" class="form-input" id="discount" placeholder="0" oninput="calcPrice()"/></div>
+          </div>
+          <div class="form-row cols-3">
+            <div class="form-group">
+              <label class="form-label">GST Category <span class="req">*</span></label>
+              <select class="form-select"><option>5%</option><option>12%</option><option>18%</option><option>28%</option><option>Exempt</option></select>
+            </div>
+            <div class="form-group"><label class="form-label">Shipping Charges</label><input type="number" class="form-input" id="shipping" placeholder="₹0.00" oninput="calcPrice()"/></div>
+            <div class="form-group"><label class="form-label">Min. Order Qty</label><input type="number" class="form-input" placeholder="1"/></div>
+          </div>
+          <div class="price-summary" id="priceSummary">
+            <div class="price-row"><span>MRP</span><span id="ps-mrp">₹0.00</span></div>
+            <div class="price-row"><span>Discount</span><span id="ps-disc" style="color:var(--danger)">-₹0.00</span></div>
+            <div class="price-row"><span>Selling Price</span><span id="ps-sell">₹0.00</span></div>
+            <div class="price-row"><span>Shipping</span><span id="ps-ship">₹0.00</span></div>
+            <div class="price-row"><span>Total Customer Pays</span><span id="ps-total">₹0.00</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section D: Specifications -->
+      <div class="form-wrap">
+        <div class="form-section-header"><i class="fas fa-list-alt"></i> D. Product Specifications</div>
+        <div class="form-body" id="specFields">
+          <p style="color:var(--text-mid);font-size:.85rem;text-align:center;padding:16px;">← Select a Product Category above to see relevant specification fields.</p>
+        </div>
+      </div>
+
+      <!-- Section E: Vehicle Compatibility -->
+      <div class="form-wrap">
+        <div class="form-section-header"><i class="fas fa-motorcycle"></i> E. Vehicle Compatibility</div>
+        <div class="form-body">
+          <p style="font-size:.82rem;color:var(--text-mid);margin-bottom:16px;">Define which electric vehicles are compatible with this product. This helps customers find the right parts for their vehicle.</p>
+          <div id="compatRows">
+            <div class="compatibility-row">
+              <div class="form-group" style="flex:1"><label class="form-label">Brand</label><select class="form-select"><option>Ola Electric</option><option>Ather Energy</option><option>Tata Motors</option><option>Ampere</option><option>Hero Electric</option><option>TVS</option><option>Bajaj</option><option>All Brands</option></select></div>
+              <div class="form-group" style="flex:1"><label class="form-label">Category</label><select class="form-select"><option>Electric Scooter</option><option>Electric Auto</option><option>Electric Cycle</option></select></div>
+              <div class="form-group" style="flex:1"><label class="form-label">Model</label><input type="text" class="form-input" placeholder="e.g. S1 Pro, 450X"/></div>
+              <div class="form-group" style="flex:1"><label class="form-label">Year</label><input type="text" class="form-input" placeholder="2022-2024"/></div>
+              <button class="compat-remove-btn" onclick="removeCompatRow(this)"><i class="fas fa-trash"></i></button>
+            </div>
+          </div>
+          <button class="compat-add-btn" onclick="addCompatRow()"><i class="fas fa-plus"></i> Add Compatible Vehicle</button>
+        </div>
+      </div>
+
+      <!-- Section F: Inventory -->
+      <div class="form-wrap">
+        <div class="form-section-header"><i class="fas fa-warehouse"></i> F. Inventory</div>
+        <div class="form-body">
+          <div class="form-row cols-3">
+            <div class="form-group"><label class="form-label">Available Quantity <span class="req">*</span></label><input type="number" class="form-input" placeholder="0"/></div>
+            <div class="form-group"><label class="form-label">Min. Stock Level</label><input type="number" class="form-input" placeholder="5"/></div>
+            <div class="form-group"><label class="form-label">Low Stock Alert At</label><input type="number" class="form-input" placeholder="10"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Stock Status</label>
+              <select class="form-select"><option>In Stock</option><option>Out of Stock</option><option>Pre-Order</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Stock Tracking</label>
+              <select class="form-select"><option>Enabled</option><option>Disabled</option></select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section G: Shipping -->
+      <div class="form-wrap">
+        <div class="form-section-header"><i class="fas fa-truck"></i> G. Shipping Information</div>
+        <div class="form-body">
+          <div class="form-row cols-3">
+            <div class="form-group"><label class="form-label">Weight (kg) <span class="req">*</span></label><input type="number" class="form-input" placeholder="0.00"/></div>
+            <div class="form-group"><label class="form-label">Length (cm)</label><input type="number" class="form-input" placeholder="0"/></div>
+            <div class="form-group"><label class="form-label">Width (cm)</label><input type="number" class="form-input" placeholder="0"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Height (cm)</label><input type="number" class="form-input" placeholder="0"/></div>
+            <div class="form-group"><label class="form-label">Dispatch Time</label><select class="form-select"><option>Same Day</option><option>1-2 Days</option><option>2-3 Days</option><option>3-5 Days</option><option>5-7 Days</option></select></div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group"><label class="form-label">Delivery Coverage</label><input type="text" class="form-input" placeholder="Pan India / Specific states"/></div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group"><label class="form-label">Handling Instructions</label><input type="text" class="form-input" placeholder="e.g. Fragile, Keep Dry, This Side Up"/></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section H: Warranty & Returns -->
+      <div class="form-wrap">
+        <div class="form-section-header"><i class="fas fa-shield-alt"></i> H. Warranty & Returns</div>
+        <div class="form-body">
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Warranty Available</label><select class="form-select"><option>Yes</option><option>No</option></select></div>
+            <div class="form-group"><label class="form-label">Warranty Duration</label><input type="text" class="form-input" placeholder="e.g. 12 Months"/></div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group"><label class="form-label">Warranty Terms</label><textarea class="form-textarea" placeholder="Warranty coverage details..." style="min-height:60px;"></textarea></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Return Eligible</label><select class="form-select"><option>Yes</option><option>No</option></select></div>
+            <div class="form-group"><label class="form-label">Return Window</label><select class="form-select"><option>7 Days</option><option>10 Days</option><option>15 Days</option><option>30 Days</option><option>No Return</option></select></div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group"><label class="form-label">Replacement Policy</label><input type="text" class="form-input" placeholder="e.g. Replacement within 7 days for defective items"/></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-footer" style="border-radius:var(--radius);border:1px solid var(--border);background:white;">
+        <button class="btn-draft" onclick="showToast('Product saved!','Draft Saved','success')">Save as Draft</button>
+        <button class="btn-sm btn-outline-sm"><i class="fas fa-eye"></i> Preview Product</button>
+        <button class="btn-submit" onclick="showToast('Product submitted for Admin approval!','Submitted','success');showPage('all-products',null)">Submit for Approval <i class="fas fa-paper-plane"></i></button>
+      </div>
+    </div>
+
+    <!-- ════ ALL PRODUCTS ════ -->
+    <div class="page" id="page-all-products">
+      <div class="table-wrap">
+        <div class="table-header">
+          <span class="table-title">All Products (248)</span>
+          <div class="table-actions">
+            <div class="table-search"><i class="fas fa-search" style="color:var(--text-mid);font-size:.82rem;"></i><input type="text" placeholder="Search by name, SKU, brand..."/></div>
+            <button class="btn-sm btn-outline-sm"><i class="fas fa-filter"></i> Filter</button>
+            <button class="btn-sm btn-outline-sm"><i class="fas fa-download"></i> Export</button>
+            <button class="btn-sm btn-primary-sm" onclick="showPage('add-product',null)"><i class="fas fa-plus"></i> Add Product</button>
+          </div>
+        </div>
+        <div class="filter-tabs">
+          <span class="ftab active" onclick="setTab(this)">All (248)</span>
+          <span class="ftab" onclick="setTab(this)">Active (201)</span>
+          <span class="ftab" onclick="setTab(this)">Pending (12)</span>
+          <span class="ftab" onclick="setTab(this)">Rejected (4)</span>
+          <span class="ftab" onclick="setTab(this)">Out of Stock (7)</span>
+          <span class="ftab" onclick="setTab(this)">Low Stock (14)</span>
+          <span class="ftab" onclick="setTab(this)">Inactive (10)</span>
+        </div>
+        <table>
+          <thead><tr><th><input type="checkbox"/></th><th>Product</th><th>SKU</th><th>Category</th><th>Selling Price</th><th>MRP</th><th>Stock</th><th>Approval</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td><input type="checkbox"/></td><td><div class="product-cell"><div class="product-thumb">🔋</div><div><div class="product-name">EV Battery 60V 30Ah Lithium</div><div class="product-sku">BAT-6030-01</div></div></div></td><td>BAT-6030-01</td><td>EV Batteries</td><td>₹7,999</td><td>₹9,500</td><td><span class="badge badge-green">142</span></td><td><span class="badge badge-green">Approved</span></td><td><span class="badge badge-green">Active</span></td><td class="td-actions"><button class="action-btn view" onclick="openModal('orderDetailModal')"><i class="fas fa-eye"></i></button><button class="action-btn edit" onclick="showPage('add-product',null)"><i class="fas fa-edit"></i></button><button class="action-btn"><i class="fas fa-copy"></i></button><button class="action-btn danger"><i class="fas fa-trash"></i></button></td></tr>
+            <tr><td><input type="checkbox"/></td><td><div class="product-cell"><div class="product-thumb">⚡</div><div><div class="product-name">Fast Charger 72V 15A</div><div class="product-sku">CHR-7215</div></div></div></td><td>CHR-7215</td><td>Battery Chargers</td><td>₹1,799</td><td>₹2,200</td><td><span class="badge badge-green">98</span></td><td><span class="badge badge-green">Approved</span></td><td><span class="badge badge-green">Active</span></td><td class="td-actions"><button class="action-btn view"><i class="fas fa-eye"></i></button><button class="action-btn edit"><i class="fas fa-edit"></i></button><button class="action-btn"><i class="fas fa-copy"></i></button></td></tr>
+            <tr><td><input type="checkbox"/></td><td><div class="product-cell"><div class="product-thumb">⚙️</div><div><div class="product-name">BLDC Hub Motor 350W</div><div class="product-sku">MOT-350</div></div></div></td><td>MOT-350</td><td>Electric Motors</td><td>₹2,999</td><td>₹3,500</td><td><span class="badge badge-orange">5</span></td><td><span class="badge badge-green">Approved</span></td><td><span class="badge badge-green">Active</span></td><td class="td-actions"><button class="action-btn view"><i class="fas fa-eye"></i></button><button class="action-btn edit"><i class="fas fa-edit"></i></button><button class="action-btn"><i class="fas fa-copy"></i></button></td></tr>
+            <tr><td><input type="checkbox"/></td><td><div class="product-cell"><div class="product-thumb">🎮</div><div><div class="product-name">48V Controller 60A</div><div class="product-sku">CTR-4860</div></div></div></td><td>CTR-4860</td><td>Motor Controllers</td><td>₹1,499</td><td>₹1,800</td><td><span class="badge badge-yellow">⏳ Pending</span></td><td><span class="badge badge-yellow">Pending</span></td><td><span class="badge badge-gray">Inactive</span></td><td class="td-actions"><button class="action-btn view"><i class="fas fa-eye"></i></button><button class="action-btn edit"><i class="fas fa-edit"></i></button></td></tr>
+            <tr><td><input type="checkbox"/></td><td><div class="product-cell"><div class="product-thumb">🔵</div><div><div class="product-name">Tubeless Tyre 90/90-10</div><div class="product-sku">TYR-9010</div></div></div></td><td>TYR-9010</td><td>Tyres and Tubes</td><td>₹899</td><td>₹1,100</td><td><span class="badge badge-red">0</span></td><td><span class="badge badge-green">Approved</span></td><td><span class="badge badge-red">Out of Stock</span></td><td class="td-actions"><button class="action-btn view"><i class="fas fa-eye"></i></button><button class="action-btn edit"><i class="fas fa-edit"></i></button></td></tr>
+          </tbody>
+        </table>
+        <div class="table-footer">
+          <span>Showing 1–20 of 248 products</span>
+          <div class="pagination">
+            <button class="page-btn">‹</button>
+            <button class="page-btn active">1</button>
+            <button class="page-btn">2</button>
+            <button class="page-btn">3</button>
+            <button class="page-btn">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ INVENTORY ════ -->
+    <div class="page" id="page-inventory">
+      <div class="inv-summary">
+        <div class="inv-card"><div class="inv-num" style="color:var(--primary)">12,480</div><div class="inv-label">Total Stock Units</div></div>
+        <div class="inv-card"><div class="inv-num" style="color:var(--primary-mid)">11,920</div><div class="inv-label">Available Stock</div></div>
+        <div class="inv-card"><div class="inv-num" style="color:var(--warning)">340</div><div class="inv-label">Reserved (Orders)</div></div>
+        <div class="inv-card"><div class="inv-num" style="color:var(--danger)">220</div><div class="inv-label">Low Stock Items</div></div>
+        <div class="inv-card"><div class="inv-num" style="color:var(--danger)">7</div><div class="inv-label">Out of Stock</div></div>
+        <div class="inv-card"><div class="inv-num" style="color:var(--text-mid)">42</div><div class="inv-label">Returned Units</div></div>
+        <div class="inv-card"><div class="inv-num" style="color:var(--purple)">8,920</div><div class="inv-label">Total Units Sold</div></div>
+        <div class="inv-card"><div class="inv-num" style="color:var(--info)">18</div><div class="inv-label">Damaged Units</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+        <div class="chart-card">
+          <div class="chart-title">Stock Level by Category</div>
+          <div>
+            <div class="stock-bar-wrap"><div class="stock-bar-label"><span>Batteries</span><span>142 units</span></div><div class="stock-bar"><div class="stock-bar-fill" style="width:85%;background:var(--primary-mid)"></div></div></div>
+            <div class="stock-bar-wrap"><div class="stock-bar-label"><span>Chargers</span><span>98 units</span></div><div class="stock-bar"><div class="stock-bar-fill" style="width:65%;background:var(--accent-dark)"></div></div></div>
+            <div class="stock-bar-wrap"><div class="stock-bar-label"><span>Motors</span><span>5 units</span></div><div class="stock-bar"><div class="stock-bar-fill" style="width:8%;background:var(--danger)"></div></div></div>
+            <div class="stock-bar-wrap"><div class="stock-bar-label"><span>Tyres</span><span>0 units</span></div><div class="stock-bar"><div class="stock-bar-fill" style="width:0%;background:var(--danger)"></div></div></div>
+            <div class="stock-bar-wrap"><div class="stock-bar-label"><span>Controllers</span><span>74 units</span></div><div class="stock-bar"><div class="stock-bar-fill" style="width:50%;background:var(--info)"></div></div></div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Quick Actions</div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button class="btn-sm btn-primary-sm" onclick="openModal('stockModal')"><i class="fas fa-plus-circle"></i> Add Stock</button>
+            <button class="btn-sm btn-outline-sm"><i class="fas fa-minus-circle"></i> Remove Stock</button>
+            <button class="btn-sm btn-outline-sm"><i class="fas fa-edit"></i> Adjust Stock</button>
+            <button class="btn-sm btn-outline-sm"><i class="fas fa-history"></i> View Stock History</button>
+            <button class="btn-sm btn-green-sm"><i class="fas fa-download"></i> Export Inventory</button>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><span class="table-title">Inventory Ledger</span><div class="table-actions"><div class="table-search"><i class="fas fa-search" style="color:var(--text-mid);font-size:.82rem;"></i><input type="text" placeholder="Search..."/></div><button class="btn-sm btn-outline-sm"><i class="fas fa-filter"></i> Filter</button></div></div>
+        <table>
+          <thead><tr><th>Product</th><th>SKU</th><th>Total</th><th>Available</th><th>Reserved</th><th>Sold</th><th>Returned</th><th>Last Updated</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td><div class="product-cell"><div class="product-thumb">🔋</div><div class="product-name">EV Battery 60V 30Ah</div></div></td><td>BAT-6030-01</td><td>200</td><td>142</td><td>16</td><td>40</td><td>2</td><td>Today</td><td class="td-actions"><button class="action-btn view" onclick="openModal('stockModal')">Update</button></td></tr>
+            <tr><td><div class="product-cell"><div class="product-thumb">⚡</div><div class="product-name">Fast Charger 72V</div></div></td><td>CHR-7215</td><td>150</td><td>98</td><td>8</td><td>44</td><td>0</td><td>Yesterday</td><td class="td-actions"><button class="action-btn view" onclick="openModal('stockModal')">Update</button></td></tr>
+            <tr><td><div class="product-cell"><div class="product-thumb">⚙️</div><div class="product-name">BLDC Motor 350W</div></div></td><td>MOT-350</td><td>80</td><td>5</td><td>0</td><td>75</td><td>0</td><td>2 days ago</td><td class="td-actions"><button class="action-btn view" onclick="openModal('stockModal')" style="color:var(--danger);">Restock</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ════ ORDERS ════ -->
+    <div class="page" id="page-orders">
+      <div class="table-wrap">
+        <div class="table-header">
+          <span class="table-title">Customer Orders</span>
+          <div class="table-actions">
+            <div class="table-search"><i class="fas fa-search" style="color:var(--text-mid);font-size:.82rem;"></i><input type="text" placeholder="Order ID, customer..."/></div>
+            <button class="btn-sm btn-outline-sm"><i class="fas fa-filter"></i> Filter</button>
+            <button class="btn-sm btn-outline-sm"><i class="fas fa-download"></i> Export</button>
+          </div>
+        </div>
+        <div class="filter-tabs">
+          <span class="ftab active" onclick="setTab(this)">All Orders</span>
+          <span class="ftab" onclick="setTab(this)">New (5)</span>
+          <span class="ftab" onclick="setTab(this)">Processing (8)</span>
+          <span class="ftab" onclick="setTab(this)">Shipped (11)</span>
+          <span class="ftab" onclick="setTab(this)">Delivered (1,318)</span>
+          <span class="ftab" onclick="setTab(this)">Cancelled (42)</span>
+          <span class="ftab" onclick="setTab(this)">Returns (18)</span>
+        </div>
+        <table>
+          <thead><tr><th>Order ID</th><th>Customer</th><th>Product</th><th>Qty</th><th>Amount</th><th>Payment</th><th>Shipping</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td>#ORD-5821</td><td>Ramesh Kumar</td><td><div class="product-cell"><div class="product-thumb">🔋</div><div class="product-name">EV Battery 60V</div></div></td><td>1</td><td>₹8,500</td><td><span class="badge badge-green">Paid</span></td><td><span class="badge badge-yellow">Pending</span></td><td>Today 10:22</td><td><span class="badge badge-yellow">New Order</span></td><td class="td-actions"><button class="action-btn view" onclick="openModal('orderDetailModal')"><i class="fas fa-eye"></i></button><button class="action-btn edit">Accept</button></td></tr>
+            <tr><td>#ORD-5820</td><td>Sunita Patel</td><td><div class="product-cell"><div class="product-thumb">🎮</div><div class="product-name">Motor Controller</div></div></td><td>2</td><td>₹3,200</td><td><span class="badge badge-green">Paid</span></td><td><span class="badge badge-blue">Processing</span></td><td>Today 09:15</td><td><span class="badge badge-blue">Processing</span></td><td class="td-actions"><button class="action-btn view" onclick="openModal('orderDetailModal')"><i class="fas fa-eye"></i></button><button class="action-btn edit">Dispatch</button></td></tr>
+            <tr><td>#ORD-5819</td><td>Arun Mehta</td><td><div class="product-cell"><div class="product-thumb">⚡</div><div class="product-name">Charger 72V</div></div></td><td>1</td><td>₹1,800</td><td><span class="badge badge-green">Paid</span></td><td><span class="badge badge-green">Delivered</span></td><td>Nov 29</td><td><span class="badge badge-green">Delivered</span></td><td class="td-actions"><button class="action-btn view" onclick="openModal('orderDetailModal')"><i class="fas fa-eye"></i></button><button class="action-btn">Invoice</button></td></tr>
+            <tr><td>#ORD-5818</td><td>Priya S.</td><td><div class="product-cell"><div class="product-thumb">🔵</div><div class="product-name">Tyre Set 90/90</div></div></td><td>2</td><td>₹2,400</td><td><span class="badge badge-green">Paid</span></td><td><span class="badge badge-purple">In Transit</span></td><td>Nov 28</td><td><span class="badge badge-purple">In Transit</span></td><td class="td-actions"><button class="action-btn view" onclick="openModal('orderDetailModal')"><i class="fas fa-eye"></i></button></td></tr>
+          </tbody>
+        </table>
+        <div class="table-footer"><span>Showing 1–20 of 1,420 orders</span><div class="pagination"><button class="page-btn">‹</button><button class="page-btn active">1</button><button class="page-btn">2</button><button class="page-btn">›</button></div></div>
+      </div>
+    </div>
+
+    <!-- ════ RETURNS ════ -->
+    <div class="page" id="page-returns">
+      <div class="stats-grid" style="grid-template-columns:repeat(5,1fr);">
+        <div class="stat-card"><div class="stat-icon" style="background:#fef9c3;margin-bottom:10px;">📦</div><div class="stat-value">18</div><div class="stat-label">Total Returns</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:#fee2e2;margin-bottom:10px;">🔄</div><div class="stat-value">5</div><div class="stat-label">Under Review</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:#f0fdf4;margin-bottom:10px;">✅</div><div class="stat-value">9</div><div class="stat-label">Approved</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:#fef2f2;margin-bottom:10px;">❌</div><div class="stat-value">4</div><div class="stat-label">Rejected</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:#ecfdf5;margin-bottom:10px;">💵</div><div class="stat-value">₹24,500</div><div class="stat-label">Refund Amount</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><span class="table-title">Return Requests</span><div class="table-actions"><div class="table-search"><i class="fas fa-search" style="color:var(--text-mid);font-size:.82rem;"></i><input type="text" placeholder="Return ID..."/></div></div></div>
+        <table>
+          <thead><tr><th>Return ID</th><th>Order ID</th><th>Product</th><th>Customer</th><th>Reason</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td>#RET-101</td><td>#ORD-5810</td><td>EV Battery 60V</td><td>Rahul V.</td><td>Defective product</td><td>Nov 28</td><td><span class="badge badge-yellow">Under Review</span></td><td class="td-actions"><button class="action-btn view" onclick="openModal('returnModal')">Review</button></td></tr>
+            <tr><td>#RET-100</td><td>#ORD-5805</td><td>Hub Motor 250W</td><td>Meena K.</td><td>Wrong item received</td><td>Nov 27</td><td><span class="badge badge-green">Approved</span></td><td class="td-actions"><button class="action-btn view">View</button></td></tr>
+            <tr><td>#RET-099</td><td>#ORD-5800</td><td>Charger 48V</td><td>Suresh P.</td><td>Not compatible</td><td>Nov 26</td><td><span class="badge badge-red">Rejected</span></td><td class="td-actions"><button class="action-btn view">View</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ════ SHIPPING ════ -->
+    <div class="page" id="page-shipping">
+      <div class="stats-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:20px;">
+        <div class="stat-card"><div class="stat-value" style="color:var(--warning)">24</div><div class="stat-label">Ready to Dispatch</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--info)">48</div><div class="stat-label">Shipped</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--purple)">18</div><div class="stat-label">In Transit</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--primary-mid)">1,318</div><div class="stat-label">Delivered</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--danger)">3</div><div class="stat-label">Failed Delivery</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><span class="table-title">Shipment Management</span><div class="table-actions"><button class="btn-sm btn-primary-sm" onclick="openModal('shipModal')"><i class="fas fa-plus"></i> Add Courier Info</button></div></div>
+        <table>
+          <thead><tr><th>Order ID</th><th>Customer</th><th>Product</th><th>Courier</th><th>Tracking ID</th><th>Ship Date</th><th>Exp. Delivery</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td>#ORD-5820</td><td>Sunita P.</td><td>Motor Controller</td><td>Delhivery</td><td>DEL1234567890</td><td>Today</td><td>Dec 2</td><td><span class="badge badge-blue">In Transit</span></td><td class="td-actions"><button class="action-btn view">Track</button><button class="action-btn edit">Update</button></td></tr>
+            <tr><td>#ORD-5818</td><td>Priya S.</td><td>Tyre Set</td><td>Shiprocket</td><td>SHP9876543</td><td>Nov 28</td><td>Dec 1</td><td><span class="badge badge-purple">In Transit</span></td><td class="td-actions"><button class="action-btn view">Track</button></td></tr>
+            <tr><td>#ORD-5821</td><td>Ramesh K.</td><td>EV Battery</td><td>—</td><td>—</td><td>—</td><td>—</td><td><span class="badge badge-yellow">Pending Dispatch</span></td><td class="td-actions"><button class="action-btn edit" onclick="openModal('shipModal')">Add Info</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ════ ENQUIRIES ════ -->
+    <div class="page" id="page-enquiries">
+      <div class="table-wrap">
+        <div class="table-header"><span class="table-title">Customer Enquiries</span><div class="table-actions"><div class="table-search"><i class="fas fa-search" style="color:var(--text-mid);font-size:.82rem;"></i><input type="text" placeholder="Search enquiries..."/></div></div></div>
+        <div class="filter-tabs"><span class="ftab active" onclick="setTab(this)">All</span><span class="ftab" onclick="setTab(this)">New (3)</span><span class="ftab" onclick="setTab(this)">In Progress</span><span class="ftab" onclick="setTab(this)">Resolved</span><span class="ftab" onclick="setTab(this)">Closed</span></div>
+        <table>
+          <thead><tr><th>Enquiry ID</th><th>Customer</th><th>Product</th><th>Message</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td>#ENQ-301</td><td>Ramesh K.</td><td>EV Battery 60V</td><td>Is this compatible with Ola S1 Pro?</td><td>Today</td><td><span class="badge badge-yellow">New</span></td><td class="td-actions"><button class="action-btn edit" onclick="openModal('replyModal')">Reply</button><button class="action-btn">Close</button></td></tr>
+            <tr><td>#ENQ-300</td><td>Priya S.</td><td>Charger 48V</td><td>What is the warranty period?</td><td>Yesterday</td><td><span class="badge badge-blue">In Progress</span></td><td class="td-actions"><button class="action-btn edit" onclick="openModal('replyModal')">Reply</button></td></tr>
+            <tr><td>#ENQ-299</td><td>Arun M.</td><td>Motor 250W</td><td>Can I get bulk pricing for 10 units?</td><td>Nov 28</td><td><span class="badge badge-green">Resolved</span></td><td class="td-actions"><button class="action-btn view">View</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ════ REVIEWS ════ -->
+    <div class="page" id="page-reviews">
+      <div class="stats-grid" style="grid-template-columns:repeat(5,1fr);">
+        <div class="stat-card"><div class="stat-value" style="color:#f59e0b">4.6 ★</div><div class="stat-label">Average Rating</div></div>
+        <div class="stat-card"><div class="stat-value">842</div><div class="stat-label">Total Reviews</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--primary-mid)">624</div><div class="stat-label">5-Star Reviews</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--warning)">164</div><div class="stat-label">3-4 Star Reviews</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--danger)">54</div><div class="stat-label">1-2 Star Reviews</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><span class="table-title">Customer Reviews</span></div>
+        <table>
+          <thead><tr><th>Customer</th><th>Product</th><th>Rating</th><th>Review</th><th>Date</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td>Ramesh K.</td><td>EV Battery 60V</td><td><span style="color:#f59e0b;font-weight:700;">★★★★★ 5.0</span></td><td>Excellent battery, works perfectly with Ola S1 Pro.</td><td>Nov 28</td><td class="td-actions"><button class="action-btn edit" onclick="openModal('replyModal')">Reply</button><button class="action-btn danger">Report</button></td></tr>
+            <tr><td>Priya S.</td><td>Charger 72V</td><td><span style="color:#f59e0b;font-weight:700;">★★★★☆ 4.0</span></td><td>Good product, packaging could be better.</td><td>Nov 27</td><td class="td-actions"><button class="action-btn edit" onclick="openModal('replyModal')">Reply</button></td></tr>
+            <tr><td>Suresh P.</td><td>Hub Motor 350W</td><td><span style="color:#f59e0b;font-weight:700;">★★★☆☆ 3.0</span></td><td>Motor works but delivery was delayed.</td><td>Nov 26</td><td class="td-actions"><button class="action-btn edit" onclick="openModal('replyModal')">Reply</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ════ COUPONS ════ -->
+    <div class="page" id="page-coupons">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:16px;"><button class="btn-sm btn-primary-sm" onclick="openModal('couponModal')"><i class="fas fa-plus"></i> Create Coupon</button></div>
+      <div class="table-wrap">
+        <div class="table-header"><span class="table-title">Coupons & Discounts</span></div>
+        <table>
+          <thead><tr><th>Coupon</th><th>Code</th><th>Discount</th><th>Min. Order</th><th>Usage</th><th>Validity</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td>Diwali Special</td><td><b>DIWALI20</b></td><td>20% off</td><td>₹1,000</td><td>45/100</td><td>Dec 31</td><td><span class="badge badge-green">Active</span></td><td class="td-actions"><button class="action-btn edit">Edit</button><button class="action-btn danger">Delete</button></td></tr>
+            <tr><td>Battery Offer</td><td><b>BAT500</b></td><td>₹500 flat</td><td>₹5,000</td><td>12/50</td><td>Dec 15</td><td><span class="badge badge-green">Active</span></td><td class="td-actions"><button class="action-btn edit">Edit</button><button class="action-btn danger">Delete</button></td></tr>
+            <tr><td>Winter Sale</td><td><b>WINTER10</b></td><td>10% off</td><td>₹500</td><td>80/80</td><td>Nov 30</td><td><span class="badge badge-gray">Expired</span></td><td class="td-actions"><button class="action-btn view">View</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ════ PAYMENTS ════ -->
+    <div class="page" id="page-payments">
+      <div class="payment-summary">
+        <div class="pay-card"><div class="pay-card-title">Total Sales</div><div class="pay-card-value">₹18,42,000</div><div class="pay-card-sub">All time gross revenue</div></div>
+        <div class="pay-card"><div class="pay-card-title">Platform Commission</div><div class="pay-card-value red">₹1,84,200</div><div class="pay-card-sub">10% commission deducted</div></div>
+        <div class="pay-card"><div class="pay-card-title">Net Earnings</div><div class="pay-card-value green">₹15,82,800</div><div class="pay-card-sub">After commission & taxes</div></div>
+        <div class="pay-card"><div class="pay-card-title">Refund Amount</div><div class="pay-card-value red">₹24,500</div><div class="pay-card-sub">Total refunds processed</div></div>
+        <div class="pay-card"><div class="pay-card-title">Pending Settlement</div><div class="pay-card-value" style="color:var(--warning)">₹2,12,000</div><div class="pay-card-sub">Awaiting payout</div></div>
+        <div class="pay-card"><div class="pay-card-title">Completed Settlement</div><div class="pay-card-value green">₹13,70,800</div><div class="pay-card-sub">Transferred to bank</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><span class="table-title">Transaction History</span><div class="table-actions"><button class="btn-sm btn-outline-sm"><i class="fas fa-download"></i> Download Statement</button></div></div>
+        <table>
+          <thead><tr><th>Transaction ID</th><th>Order ID</th><th>Customer Amount</th><th>Commission</th><th>Tax</th><th>Refund Adj.</th><th>Net Amount</th><th>Status</th><th>Settlement Date</th></tr></thead>
+          <tbody>
+            <tr><td>TXN-8821</td><td>#ORD-5821</td><td>₹8,500</td><td>₹850</td><td>₹153</td><td>—</td><td>₹7,497</td><td><span class="badge badge-yellow">Pending</span></td><td>—</td></tr>
+            <tr><td>TXN-8820</td><td>#ORD-5820</td><td>₹3,200</td><td>₹320</td><td>₹57.6</td><td>—</td><td>₹2,822</td><td><span class="badge badge-green">Settled</span></td><td>Nov 30</td></tr>
+            <tr><td>TXN-8819</td><td>#ORD-5819</td><td>₹1,800</td><td>₹180</td><td>₹32.4</td><td>—</td><td>₹1,587</td><td><span class="badge badge-green">Settled</span></td><td>Nov 29</td></tr>
+            <tr><td>TXN-REF-101</td><td>#ORD-5810</td><td>-₹8,500</td><td>—</td><td>—</td><td>₹8,500</td><td>-₹8,500</td><td><span class="badge badge-red">Refunded</span></td><td>Nov 28</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ════ EARNINGS ════ -->
+    <div class="page" id="page-earnings">
+      <div class="analytics-kpi">
+        <div class="kpi-card"><div class="kpi-label">Today's Earnings</div><div class="kpi-value">₹18,420</div><div class="kpi-change up">↑ 12% vs yesterday</div></div>
+        <div class="kpi-card"><div class="kpi-label">This Week</div><div class="kpi-value">₹92,400</div><div class="kpi-change up">↑ 8%</div></div>
+        <div class="kpi-card"><div class="kpi-label">This Month</div><div class="kpi-value">₹3,84,000</div><div class="kpi-change up">↑ 22%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Yearly Total</div><div class="kpi-value">₹15.8L</div><div class="kpi-change up">↑ 31%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Avg. Order Value</div><div class="kpi-value">₹2,840</div><div class="kpi-change up">↑ 5%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Return Rate</div><div class="kpi-value">1.3%</div><div class="kpi-change dn">↓ 0.2%</div></div>
+      </div>
+      <div class="chart-card" style="margin-bottom:20px;">
+        <div class="chart-title">Monthly Earnings Overview<select class="chart-select"><option>2025</option><option>2024</option></select></div>
+        <div class="chart-bars" id="earningsChart"></div>
+        <div style="display:flex;justify-content:space-around;margin-top:8px;" id="earningsLabels"></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><span class="table-title">Settlement History</span><div class="table-actions"><button class="btn-sm btn-outline-sm"><i class="fas fa-download"></i> Download</button></div></div>
+        <table>
+          <thead><tr><th>Settlement ID</th><th>Period</th><th>Orders</th><th>Gross</th><th>Commission</th><th>Net</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>
+            <tr><td>SET-220</td><td>Nov 1-15</td><td>142</td><td>₹4,02,000</td><td>₹40,200</td><td>₹3,45,600</td><td><span class="badge badge-green">Transferred</span></td><td>Nov 20</td></tr>
+            <tr><td>SET-219</td><td>Oct 16-31</td><td>118</td><td>₹3,36,000</td><td>₹33,600</td><td>₹2,88,200</td><td><span class="badge badge-green">Transferred</span></td><td>Nov 5</td></tr>
+            <tr><td>SET-218</td><td>Oct 1-15</td><td>95</td><td>₹2,70,000</td><td>₹27,000</td><td>₹2,32,100</td><td><span class="badge badge-green">Transferred</span></td><td>Oct 20</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ════ ANALYTICS ════ -->
+    <div class="page" id="page-analytics">
+      <div class="date-filter">
+        <button class="df-btn">Today</button><button class="df-btn">Last 7 Days</button><button class="df-btn active">Last 30 Days</button><button class="df-btn">This Month</button><button class="df-btn">Last Month</button><button class="df-btn">Custom</button>
+        <button class="btn-sm btn-outline-sm" style="margin-left:auto;"><i class="fas fa-download"></i> Export CSV</button>
+        <button class="btn-sm btn-outline-sm"><i class="fas fa-file-excel"></i> Export Excel</button>
+      </div>
+      <div class="analytics-kpi">
+        <div class="kpi-card"><div class="kpi-label">Total Sales</div><div class="kpi-value">₹18.4L</div><div class="kpi-change up">↑ 31%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total Orders</div><div class="kpi-value">1,420</div><div class="kpi-change up">↑ 18%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Best Selling</div><div class="kpi-value" style="font-size:1rem;">EV Battery 60V</div></div>
+        <div class="kpi-card"><div class="kpi-label">Cancellation Rate</div><div class="kpi-value">2.9%</div><div class="kpi-change dn">↓ 0.4%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Return Rate</div><div class="kpi-value">1.3%</div><div class="kpi-change up">↑ 0.1%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Avg Rating</div><div class="kpi-value" style="color:#f59e0b">4.6 ★</div></div>
+      </div>
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-title">Revenue Growth</div>
+          <div class="chart-bars" id="analyticsChart"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Order Performance</div>
+          <div class="donut-wrap">
+            <svg class="donut-svg" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#E3E9E4" stroke-width="3.8"/>
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#16A34A" stroke-width="3.8" stroke-dasharray="92.8 7.2" stroke-dashoffset="25"/>
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#f59e0b" stroke-width="3.8" stroke-dasharray="4 96" stroke-dashoffset="-67.8"/>
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-dasharray="3.2 96.8" stroke-dashoffset="-71.8"/>
+            </svg>
+            <div class="donut-legend">
+              <div class="donut-leg-item"><div class="donut-dot" style="background:#16A34A"></div>Delivered (92.8%)</div>
+              <div class="donut-leg-item"><div class="donut-dot" style="background:#f59e0b"></div>Cancelled (4%)</div>
+              <div class="donut-leg-item"><div class="donut-dot" style="background:#dc2626"></div>Returned (1.3%)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><span class="table-title">Product Performance Report</span></div>
+        <table>
+          <thead><tr><th>Product</th><th>Category</th><th>Units Sold</th><th>Revenue</th><th>Avg Rating</th><th>Returns</th><th>Performance</th></tr></thead>
+          <tbody>
+            <tr><td>EV Battery 60V 30Ah</td><td>Batteries</td><td>142</td><td>₹5,68,000</td><td>★ 4.8</td><td>2</td><td><span class="badge badge-green">Top Seller</span></td></tr>
+            <tr><td>BLDC Motor 350W</td><td>Motors</td><td>76</td><td>₹2,27,924</td><td>★ 4.5</td><td>1</td><td><span class="badge badge-blue">Good</span></td></tr>
+            <tr><td>Fast Charger 72V</td><td>Chargers</td><td>98</td><td>₹1,76,202</td><td>★ 4.6</td><td>0</td><td><span class="badge badge-blue">Good</span></td></tr>
+            <tr><td>Tubeless Tyre 90/90</td><td>Tyres</td><td>14</td><td>₹12,586</td><td>★ 3.8</td><td>3</td><td><span class="badge badge-orange">Low</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ════ PROFILE ════ -->
+    <div class="page" id="page-profile">
+      <div class="form-wrap">
+        <div class="profile-tabs">
+          <span class="ptab active" onclick="switchPTab(this,'pPersonal')">Personal Info</span>
+          <span class="ptab" onclick="switchPTab(this,'pBusiness')">Business Info</span>
+          <span class="ptab" onclick="switchPTab(this,'pAddress')">Address</span>
+          <span class="ptab" onclick="switchPTab(this,'pWarehouse')">Warehouse</span>
+          <span class="ptab" onclick="switchPTab(this,'pBank')">Bank Details</span>
+          <span class="ptab" onclick="switchPTab(this,'pCategories')">Categories</span>
+          <span class="ptab" onclick="switchPTab(this,'pBrands')">EV Brands</span>
+        </div>
+        <div class="profile-tab-content active" id="pPersonal">
+          <div class="form-row"><div class="form-group"><label class="form-label">Full Name</label><input type="text" class="form-input" value="Suresh Sharma"/></div><div class="form-group"><label class="form-label">Mobile Number</label><input type="text" class="form-input" value="+91 98765 43210"/></div></div>
+          <div class="form-row"><div class="form-group"><label class="form-label">Email Address</label><input type="email" class="form-input" value="suresh@speedparts.in"/></div><div class="form-group"><label class="form-label">Designation</label><input type="text" class="form-input" value="Owner"/></div></div>
+          <div style="display:flex;justify-content:flex-end;padding-top:16px;"><button class="btn-submit" onclick="showToast('Profile updated!','Saved','success')">Save Changes</button></div>
+        </div>
+        <div class="profile-tab-content" id="pBusiness">
+          <div class="form-row"><div class="form-group"><label class="form-label">Business Name</label><input type="text" class="form-input" value="SpeedParts Pvt. Ltd."/></div><div class="form-group"><label class="form-label">Business Type</label><select class="form-select"><option selected>Private Limited Company</option></select></div></div>
+          <div class="form-row"><div class="form-group"><label class="form-label">GST Number</label><input type="text" class="form-input" value="27AABCS1234D1Z5"/></div><div class="form-group"><label class="form-label">PAN Number</label><input type="text" class="form-input" value="AABCS1234D"/></div></div>
+          <div style="display:flex;justify-content:flex-end;padding-top:16px;"><button class="btn-submit" onclick="showToast('Business info saved!','Saved','success')">Save Changes</button></div>
+        </div>
+        <div class="profile-tab-content" id="pAddress"><p style="color:var(--text-mid);padding:20px;">Business and warehouse address details here.</p></div>
+        <div class="profile-tab-content" id="pWarehouse"><p style="color:var(--text-mid);padding:20px;">Warehouse details management here.</p></div>
+        <div class="profile-tab-content" id="pBank">
+          <p style="font-size:.82rem;color:var(--warning);background:#fffbeb;border:1px solid #fde68a;border-radius:9px;padding:12px;margin-bottom:16px;">⚠️ Bank account changes require additional verification. Contact support to update bank details.</p>
+          <div class="form-row"><div class="form-group"><label class="form-label">Account Holder</label><input type="text" class="form-input" value="Suresh Sharma" readonly/></div><div class="form-group"><label class="form-label">Bank Name</label><input type="text" class="form-input" value="State Bank of India" readonly/></div></div>
+          <div class="form-row"><div class="form-group"><label class="form-label">Account Number</label><input type="text" class="form-input" value="XXXX XXXX 4321" readonly/></div><div class="form-group"><label class="form-label">IFSC Code</label><input type="text" class="form-input" value="SBIN0012345" readonly/></div></div>
+        </div>
+        <div class="profile-tab-content" id="pCategories"><p style="color:var(--text-mid);padding:20px;">Product category management here.</p></div>
+        <div class="profile-tab-content" id="pBrands"><p style="color:var(--text-mid);padding:20px;">Supported EV brands management here.</p></div>
+      </div>
+    </div>
+
+    <!-- ════ DOCUMENTS ════ -->
+    <div class="page" id="page-documents">
+      <div class="table-wrap">
+        <div class="table-header"><span class="table-title">Business Documents</span></div>
+        <table>
+          <thead><tr><th>Document</th><th>Type</th><th>Uploaded</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td>PAN Card</td><td>PDF</td><td>Nov 1</td><td><span class="badge badge-green">Verified</span></td><td class="td-actions"><button class="action-btn view">View</button></td></tr>
+            <tr><td>GST Certificate</td><td>PDF</td><td>Nov 1</td><td><span class="badge badge-green">Verified</span></td><td class="td-actions"><button class="action-btn view">View</button></td></tr>
+            <tr><td>Business Registration</td><td>PDF</td><td>Nov 1</td><td><span class="badge badge-green">Verified</span></td><td class="td-actions"><button class="action-btn view">View</button></td></tr>
+            <tr><td>Address Proof</td><td>JPG</td><td>Nov 1</td><td><span class="badge badge-yellow">Under Review</span></td><td class="td-actions"><button class="action-btn view">View</button><button class="action-btn edit">Replace</button></td></tr>
+            <tr><td>Cancelled Cheque</td><td>PDF</td><td>Nov 1</td><td><span class="badge badge-green">Verified</span></td><td class="td-actions"><button class="action-btn view">View</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ════ TEAM ════ -->
+    <div class="page" id="page-team">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:16px;"><button class="btn-sm btn-primary-sm" onclick="openModal('teamModal')"><i class="fas fa-plus"></i> Add Team Member</button></div>
+      <div class="table-wrap">
+        <div class="table-header"><span class="table-title">Team Members</span></div>
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Added On</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td><div class="product-cell"><div class="vmp-avatar" style="width:34px;height:34px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;">S</div><div class="product-name">Suresh Sharma</div></div></td><td>suresh@speedparts.in</td><td><span class="badge badge-purple">Owner</span></td><td><span class="badge badge-green">Active</span></td><td>Nov 1</td><td class="td-actions"><span style="color:var(--text-mid);font-size:.78rem;">Owner</span></td></tr>
+            <tr><td><div class="product-cell"><div class="vmp-avatar" style="width:34px;height:34px;border-radius:50%;background:#0ea5e9;color:white;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;">R</div><div class="product-name">Rahul Verma</div></div></td><td>rahul@speedparts.in</td><td><span class="badge badge-blue">Order Manager</span></td><td><span class="badge badge-green">Active</span></td><td>Nov 5</td><td class="td-actions"><button class="action-btn edit">Edit</button><button class="action-btn danger">Remove</button></td></tr>
+            <tr><td><div class="product-cell"><div class="vmp-avatar" style="width:34px;height:34px;border-radius:50%;background:#7c3aed;color:white;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;">M</div><div class="product-name">Meena Shah</div></div></td><td>meena@speedparts.in</td><td><span class="badge badge-orange">Accountant</span></td><td><span class="badge badge-green">Active</span></td><td>Nov 10</td><td class="td-actions"><button class="action-btn edit">Edit</button><button class="action-btn danger">Remove</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ════ NOTIFICATIONS ════ -->
+    <div class="page" id="page-notifications">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:16px;gap:10px;">
+        <button class="btn-sm btn-outline-sm">Mark All Read</button>
+        <button class="btn-sm btn-outline-sm"><i class="fas fa-cog"></i> Preferences</button>
+      </div>
+      <div class="form-wrap">
+        <div class="notif-list">
+          <div class="notif-item unread"><div class="notif-icon" style="background:#fef9c3">🛍️</div><div><div class="notif-title">New Order Received — #ORD-5821</div><div class="notif-desc">Ramesh Kumar ordered EV Battery 60V 30Ah. Amount: ₹8,500. Payment: Confirmed.</div><div class="notif-time">Just now</div></div></div>
+          <div class="notif-item unread"><div class="notif-icon" style="background:#fee2e2">⚠️</div><div><div class="notif-title">Low Stock Alert — EV Battery 48V 20Ah</div><div class="notif-desc">Only 3 units remaining. Please restock to avoid lost sales.</div><div class="notif-time">30 min ago</div></div></div>
+          <div class="notif-item unread"><div class="notif-icon" style="background:#f0fdf4">✅</div><div><div class="notif-title">Product Approved — BLDC Motor 500W</div><div class="notif-desc">Your product has been approved by the admin and is now live on the customer panel.</div><div class="notif-time">2 hours ago</div></div></div>
+          <div class="notif-item"><div class="notif-icon" style="background:#eff6ff">💬</div><div><div class="notif-title">New Customer Enquiry — #ENQ-301</div><div class="notif-desc">Ramesh Kumar asked: "Is this compatible with Ola S1 Pro?"</div><div class="notif-time">3 hours ago</div></div></div>
+          <div class="notif-item"><div class="notif-icon" style="background:#ecfdf5">💵</div><div><div class="notif-title">Settlement Completed — SET-220</div><div class="notif-desc">₹3,45,600 has been transferred to your registered bank account.</div><div class="notif-time">Yesterday</div></div></div>
+          <div class="notif-item"><div class="notif-icon" style="background:#fdf4ff">⭐</div><div><div class="notif-title">New Review — EV Battery 60V 30Ah</div><div class="notif-desc">Ramesh Kumar gave 5 stars: "Excellent battery, works perfectly!"</div><div class="notif-time">2 days ago</div></div></div>
+          <div class="notif-item"><div class="notif-icon" style="background:#fef9c3">🔄</div><div><div class="notif-title">Return Request — #RET-101</div><div class="notif-desc">A return has been requested for Order #ORD-5810. Reason: Defective product.</div><div class="notif-time">3 days ago</div></div></div>
+          <div class="notif-item"><div class="notif-icon" style="background:#f0fdf4">🏢</div><div><div class="notif-title">Account Approved</div><div class="notif-desc">Congratulations! Your SpeedParts Pvt. Ltd. vendor account has been approved.</div><div class="notif-time">Nov 1</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ SUPPORT TICKETS ════ -->
+    <div class="page" id="page-support">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:16px;"><button class="btn-sm btn-primary-sm" onclick="openModal('ticketModal')"><i class="fas fa-plus"></i> Create Ticket</button></div>
+      <div class="filter-tabs" style="background:white;border-radius:var(--radius) var(--radius) 0 0;border:1px solid var(--border);border-bottom:none;">
+        <span class="ftab active" onclick="setTab(this)">All</span><span class="ftab" onclick="setTab(this)">Open (2)</span><span class="ftab" onclick="setTab(this)">In Progress (1)</span><span class="ftab" onclick="setTab(this)">Resolved (4)</span>
+      </div>
+      <div style="background:white;border-radius:0 0 var(--radius) var(--radius);border:1px solid var(--border);padding:16px;">
+        <div class="ticket-card"><div class="ticket-top"><span class="ticket-id">#TKT-052</span><span class="badge badge-yellow">Open</span></div><div class="ticket-title">Product approval taking more than 7 days</div><div class="ticket-desc">I submitted 3 products for approval a week ago but haven't received any update.</div><div class="ticket-footer"><span class="ticket-meta"><i class="fas fa-tag"></i> Product Approval</span><span class="ticket-meta"><i class="fas fa-clock"></i> 2 days ago</span></div></div>
+        <div class="ticket-card"><div class="ticket-top"><span class="ticket-id">#TKT-051</span><span class="badge badge-blue">In Progress</span></div><div class="ticket-title">Settlement amount discrepancy for November</div><div class="ticket-desc">The settlement amount received is different from what was shown in the dashboard.</div><div class="ticket-footer"><span class="ticket-meta"><i class="fas fa-tag"></i> Payments</span><span class="ticket-meta"><i class="fas fa-clock"></i> 4 days ago</span></div></div>
+        <div class="ticket-card"><div class="ticket-top"><span class="ticket-id">#TKT-048</span><span class="badge badge-green">Resolved</span></div><div class="ticket-title">Unable to upload product images larger than 2MB</div><div class="ticket-desc">Getting an error when uploading high-quality product images.</div><div class="ticket-footer"><span class="ticket-meta"><i class="fas fa-tag"></i> Technical Issue</span><span class="ticket-meta"><i class="fas fa-clock"></i> Nov 20</span></div></div>
+      </div>
+    </div>
+
+    <!-- ════ SETTINGS ════ -->
+    <div class="page" id="page-settings">
+      <div class="settings-section">
+        <div class="settings-section-title">Notification Preferences</div>
+        <div class="settings-row"><div><div class="settings-label">Email Notifications</div><div class="settings-desc">Receive order, payment and account alerts via email</div></div><label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-slider"></span></label></div>
+        <div class="settings-row"><div><div class="settings-label">SMS Notifications</div><div class="settings-desc">Receive critical alerts via SMS</div></div><label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-slider"></span></label></div>
+        <div class="settings-row"><div><div class="settings-label">WhatsApp Notifications</div><div class="settings-desc">Receive order updates on WhatsApp</div></div><label class="toggle-switch"><input type="checkbox"/><span class="toggle-slider"></span></label></div>
+        <div class="settings-row"><div><div class="settings-label">In-app Notifications</div><div class="settings-desc">Show notifications inside the dashboard</div></div><label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-slider"></span></label></div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-title">Inventory Alerts</div>
+        <div class="settings-row"><div><div class="settings-label">Low Stock Alert</div><div class="settings-desc">Notify when stock falls below minimum level</div></div><label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-slider"></span></label></div>
+        <div class="settings-row"><div><div class="settings-label">Out of Stock Alert</div><div class="settings-desc">Notify when a product goes out of stock</div></div><label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-slider"></span></label></div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-title">Order Preferences</div>
+        <div class="settings-row"><div><div class="settings-label">Auto-accept Orders</div><div class="settings-desc">Automatically accept new orders (not recommended)</div></div><label class="toggle-switch"><input type="checkbox"/><span class="toggle-slider"></span></label></div>
+        <div class="settings-row"><div><div class="settings-label">Order Sound Alert</div><div class="settings-desc">Play sound when new order arrives</div></div><label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-slider"></span></label></div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-title">Security</div>
+        <div class="settings-row"><div><div class="settings-label">Two-Factor Authentication</div><div class="settings-desc">Add extra security to your account</div></div><button class="btn-sm btn-outline-sm">Enable 2FA</button></div>
+        <div class="settings-row"><div><div class="settings-label">Change Password</div><div class="settings-desc">Update your login password</div></div><button class="btn-sm btn-outline-sm">Change</button></div>
+        <div class="settings-row"><div><div class="settings-label">Active Sessions</div><div class="settings-desc">View and manage active login sessions</div></div><button class="btn-sm btn-outline-sm">View Sessions</button></div>
+      </div>
+    </div>
+
+    <!-- ════ PRODUCT CATEGORIES ════ -->
+    <div class="page" id="page-product-categories">
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);">
+        <div class="stat-card"><div class="stat-value">17</div><div class="stat-label">Total Categories</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--primary-mid)">248</div><div class="stat-label">Total Products</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--warning)">5</div><div class="stat-label">Active Categories</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--info)">12</div><div class="stat-label">Sub-categories</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><span class="table-title">Product Categories</span></div>
+        <table>
+          <thead><tr><th>Category</th><th>Products</th><th>Active</th><th>Revenue</th></tr></thead>
+          <tbody>
+            <tr><td>EV Batteries</td><td>42</td><td>38</td><td>₹5.68L</td></tr>
+            <tr><td>Battery Chargers</td><td>28</td><td>25</td><td>₹1.76L</td></tr>
+            <tr><td>Electric Motors</td><td>18</td><td>15</td><td>₹2.28L</td></tr>
+            <tr><td>Motor Controllers</td><td>22</td><td>20</td><td>₹1.4L</td></tr>
+            <tr><td>Tyres and Tubes</td><td>35</td><td>28</td><td>₹0.84L</td></tr>
+            <tr><td>Lights & Indicators</td><td>48</td><td>42</td><td>₹0.96L</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main-area -->
+
+<!-- ══════════════ MODALS ══════════════ -->
+
+<!-- Order Detail Modal -->
+<div class="modal-overlay" id="orderDetailModal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Order Details — #ORD-5821</span><button class="modal-close" onclick="closeModal('orderDetailModal')">✕</button></div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+        <div><div style="font-size:.72rem;color:var(--text-mid);font-weight:600;text-transform:uppercase;">Customer</div><div style="font-weight:700;">Ramesh Kumar</div><div style="font-size:.8rem;color:var(--text-mid);">+91 98765 43210</div></div>
+        <div><div style="font-size:.72rem;color:var(--text-mid);font-weight:600;text-transform:uppercase;">Order Date</div><div style="font-weight:700;">Nov 30, 2025</div><div style="font-size:.8rem;color:var(--text-mid);">10:22 AM</div></div>
+        <div><div style="font-size:.72rem;color:var(--text-mid);font-weight:600;text-transform:uppercase;">Product</div><div style="font-weight:700;">EV Battery 60V 30Ah</div><div style="font-size:.8rem;color:var(--text-mid);">SKU: BAT-6030-01 | Qty: 1</div></div>
+        <div><div style="font-size:.72rem;color:var(--text-mid);font-weight:600;text-transform:uppercase;">Amount</div><div style="font-weight:700;color:var(--primary-mid);">₹8,500</div><div><span class="badge badge-green">Paid</span></div></div>
+      </div>
+      <div style="margin-bottom:16px;padding:14px;background:var(--bg);border-radius:10px;font-size:.82rem;"><div style="font-weight:700;margin-bottom:6px;">Delivery Address</div><div style="color:var(--text-mid);">123, Green Park Colony, Mumbai, Maharashtra - 400001</div></div>
+      <div style="font-size:.88rem;font-weight:700;margin-bottom:12px;">Order Timeline</div>
+      <div class="order-timeline">
+        <div class="timeline-step"><div class="ts-dot done"><i class="fas fa-check"></i></div><div><div class="ts-label">Order Placed</div><div class="ts-time">Nov 30, 10:22 AM</div></div></div>
+        <div class="timeline-step"><div class="ts-dot done"><i class="fas fa-check"></i></div><div><div class="ts-label">Payment Confirmed</div><div class="ts-time">Nov 30, 10:24 AM</div></div></div>
+        <div class="timeline-step"><div class="ts-dot current">📦</div><div><div class="ts-label">Awaiting Vendor Acceptance</div><div class="ts-time">Now</div></div></div>
+        <div class="timeline-step"><div class="ts-dot"><i class="fas fa-box"></i></div><div><div class="ts-label" style="color:var(--text-mid);">Processing</div></div></div>
+        <div class="timeline-step"><div class="ts-dot"><i class="fas fa-truck"></i></div><div><div class="ts-label" style="color:var(--text-mid);">Shipped</div></div></div>
+        <div class="timeline-step"><div class="ts-dot"><i class="fas fa-home"></i></div><div><div class="ts-label" style="color:var(--text-mid);">Delivered</div></div></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-draft" onclick="closeModal('orderDetailModal')">Close</button>
+      <button class="btn-sm btn-outline-sm"><i class="fas fa-print"></i> Invoice</button>
+      <button class="btn-submit" onclick="closeModal('orderDetailModal');showToast('Order accepted!','Order Updated','success')">Accept Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stock Update Modal -->
+<div class="modal-overlay" id="stockModal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Update Stock</span><button class="modal-close" onclick="closeModal('stockModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Product</label><input type="text" class="form-input" value="EV Battery 60V 30Ah" readonly/></div>
+      <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Current Stock</label><input type="text" class="form-input" value="142 units" readonly/></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Transaction Type</label><select class="form-select"><option>Add Stock</option><option>Remove Stock</option><option>Adjust</option><option>Damaged</option></select></div>
+        <div class="form-group"><label class="form-label">Quantity <span class="req">*</span></label><input type="number" class="form-input" placeholder="0"/></div>
+      </div>
+      <div class="form-group"><label class="form-label">Reason</label><textarea class="form-textarea" placeholder="Reason for stock change..." style="min-height:60px;"></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn-draft" onclick="closeModal('stockModal')">Cancel</button><button class="btn-submit" onclick="closeModal('stockModal');showToast('Stock updated successfully!','Stock Updated','success')">Update Stock</button></div>
+  </div>
+</div>
+
+<!-- Shipment Modal -->
+<div class="modal-overlay" id="shipModal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Add Courier Information</span><button class="modal-close" onclick="closeModal('shipModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Courier Company <span class="req">*</span></label><select class="form-select"><option>Delhivery</option><option>Shiprocket</option><option>DTDC</option><option>India Post</option><option>Blue Dart</option><option>Other</option></select></div>
+      <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Tracking ID <span class="req">*</span></label><input type="text" class="form-input" placeholder="Enter AWB / tracking number"/></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Ship Date <span class="req">*</span></label><input type="date" class="form-input"/></div>
+        <div class="form-group"><label class="form-label">Expected Delivery</label><input type="date" class="form-input"/></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn-draft" onclick="closeModal('shipModal')">Cancel</button><button class="btn-submit" onclick="closeModal('shipModal');showToast('Courier info added!','Shipped','success')">Save & Dispatch</button></div>
+  </div>
+</div>
+
+<!-- Reply Modal -->
+<div class="modal-overlay" id="replyModal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Reply to Customer</span><button class="modal-close" onclick="closeModal('replyModal')">✕</button></div>
+    <div class="modal-body">
+      <div style="background:var(--bg);border-radius:9px;padding:14px;margin-bottom:16px;font-size:.84rem;"><div style="font-weight:700;margin-bottom:4px;">Customer Question:</div><div style="color:var(--text-mid);">"Is this battery compatible with Ola S1 Pro 2024 model?"</div></div>
+      <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Your Reply <span class="req">*</span></label><textarea class="form-textarea" placeholder="Type your reply..."></textarea></div>
+      <div class="form-group"><label class="form-label">Internal Note (not visible to customer)</label><textarea class="form-textarea" placeholder="Add internal notes..." style="min-height:60px;"></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn-draft" onclick="closeModal('replyModal')">Cancel</button><button class="btn-submit" onclick="closeModal('replyModal');showToast('Reply sent to customer!','Replied','success')">Send Reply</button></div>
+  </div>
+</div>
+
+<!-- Return Review Modal -->
+<div class="modal-overlay" id="returnModal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Review Return Request — #RET-101</span><button class="modal-close" onclick="closeModal('returnModal')">✕</button></div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;font-size:.84rem;">
+        <div><div style="font-weight:700;">Customer:</div> Rahul Verma</div>
+        <div><div style="font-weight:700;">Order:</div> #ORD-5810</div>
+        <div><div style="font-weight:700;">Product:</div> EV Battery 60V</div>
+        <div><div style="font-weight:700;">Reason:</div> Defective product</div>
+      </div>
+      <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Your Decision</label><select class="form-select"><option>Approve Return</option><option>Reject Return</option><option>Request More Info</option><option>Recommend Replacement</option><option>Recommend Refund</option></select></div>
+      <div class="form-group"><label class="form-label">Remarks</label><textarea class="form-textarea" placeholder="Remarks for the customer or admin..."></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn-draft" onclick="closeModal('returnModal')">Cancel</button><button class="btn-submit" onclick="closeModal('returnModal');showToast('Return decision submitted!','Updated','success')">Submit Decision</button></div>
+  </div>
+</div>
+
+<!-- Coupon Modal -->
+<div class="modal-overlay" id="couponModal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Create Coupon</span><button class="modal-close" onclick="closeModal('couponModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label class="form-label">Coupon Name <span class="req">*</span></label><input type="text" class="form-input" placeholder="e.g. Diwali Special"/></div><div class="form-group"><label class="form-label">Coupon Code <span class="req">*</span></label><input type="text" class="form-input" placeholder="e.g. DIWALI20"/></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Discount Type</label><select class="form-select"><option>Percentage (%)</option><option>Flat Amount (₹)</option></select></div><div class="form-group"><label class="form-label">Discount Value <span class="req">*</span></label><input type="number" class="form-input" placeholder="20"/></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Min. Order Value</label><input type="number" class="form-input" placeholder="₹1000"/></div><div class="form-group"><label class="form-label">Max Discount (₹)</label><input type="number" class="form-input" placeholder="₹500"/></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Start Date</label><input type="date" class="form-input"/></div><div class="form-group"><label class="form-label">End Date</label><input type="date" class="form-input"/></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Usage Limit</label><input type="number" class="form-input" placeholder="100"/></div></div>
+    </div>
+    <div class="modal-footer"><button class="btn-draft" onclick="closeModal('couponModal')">Cancel</button><button class="btn-submit" onclick="closeModal('couponModal');showToast('Coupon created!','Created','success')">Create Coupon</button></div>
+  </div>
+</div>
+
+<!-- Support Ticket Modal -->
+<div class="modal-overlay" id="ticketModal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Create Support Ticket</span><button class="modal-close" onclick="closeModal('ticketModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Category <span class="req">*</span></label><select class="form-select"><option>Select category</option><option>Account Verification</option><option>Product Listing</option><option>Product Approval</option><option>Inventory</option><option>Customer Orders</option><option>Shipping</option><option>Returns</option><option>Payments</option><option>Commission</option><option>Technical Issue</option><option>Other</option></select></div>
+      <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Subject <span class="req">*</span></label><input type="text" class="form-input" placeholder="Brief subject..."/></div>
+      <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Description <span class="req">*</span></label><textarea class="form-textarea" placeholder="Describe your issue in detail..."></textarea></div>
+      <div class="form-group"><label class="form-label">Attachments</label><div class="upload-zone" style="padding:14px;"><i class="fas fa-paperclip"></i><div class="upload-zone-hint">Attach relevant screenshots or documents</div></div></div>
+    </div>
+    <div class="modal-footer"><button class="btn-draft" onclick="closeModal('ticketModal')">Cancel</button><button class="btn-submit" onclick="closeModal('ticketModal');showToast('Support ticket created!','Ticket Submitted','success')">Submit Ticket</button></div>
+  </div>
+</div>
+
+<!-- Team Modal -->
+<div class="modal-overlay" id="teamModal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Add Team Member</span><button class="modal-close" onclick="closeModal('teamModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label class="form-label">Full Name <span class="req">*</span></label><input type="text" class="form-input" placeholder="Team member name"/></div><div class="form-group"><label class="form-label">Email <span class="req">*</span></label><input type="email" class="form-input" placeholder="email@example.com"/></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Mobile</label><input type="tel" class="form-input" placeholder="+91 00000 00000"/></div><div class="form-group"><label class="form-label">Role <span class="req">*</span></label><select class="form-select"><option>Manager</option><option>Inventory Manager</option><option>Order Manager</option><option>Accountant</option><option>Support Executive</option></select></div></div>
+    </div>
+    <div class="modal-footer"><button class="btn-draft" onclick="closeModal('teamModal')">Cancel</button><button class="btn-submit" onclick="closeModal('teamModal');showToast('Team member added!','Added','success')">Add Member</button></div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ── PAGE NAVIGATION ──
+function showPage(id, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const pg = document.getElementById('page-'+id);
+  if(pg) pg.classList.add('active');
+  document.getElementById('topbarTitle').textContent = btn ? btn.querySelector('.nav-link-text')?.textContent.trim() || id : id.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+  document.querySelectorAll('.nav-link,.nav-sub-link').forEach(l=>l.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── SIDEBAR TOGGLE ──
+let collapsed=false;
+function toggleSidebar(){
+  collapsed=!collapsed;
+  document.getElementById('sidebar').classList.toggle('collapsed',collapsed);
+  document.getElementById('mainArea').classList.toggle('sidebar-collapsed-main',collapsed);
+}
+function toggleMobileSidebar(){
+  document.getElementById('sidebar').classList.toggle('mobile-open');
+}
+
+// ── SUB-MENU ──
+function toggleSub(btn){
+  const sub=btn.nextElementSibling;
+  btn.classList.toggle('open');
+  sub.classList.toggle('open');
+}
+
+// ── DATE FILTER TABS ──
+document.querySelectorAll('.df-btn').forEach(b=>b.addEventListener('click',function(){
+  this.closest('.date-filter').querySelectorAll('.df-btn').forEach(x=>x.classList.remove('active'));
+  this.classList.add('active');
+}));
+
+// ── FILTER TABS ──
+function setTab(el){
+  el.closest('.filter-tabs').querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── PROFILE TABS ──
+function switchPTab(el,target){
+  document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.profile-tab-content').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(target).classList.add('active');
+}
+
+// ── MODALS ──
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');}));
+
+// ── TOAST ──
+function showToast(msg,title,type){
+  const t=document.createElement('div');
+  t.className='toast'+(type==='error'?' error':type==='warning'?' warning':'');
+  t.innerHTML=`<i class="fas fa-${type==='error'?'times-circle':type==='warning'?'exclamation-triangle':'check-circle'}" style="color:${type==='error'?'var(--danger)':type==='warning'?'var(--warning)':'var(--primary-mid)'}"></i><div class="toast-text"><div class="toast-title">${title}</div><div class="toast-msg">${msg}</div></div>`;
+  document.getElementById('toastContainer').appendChild(t);
+  setTimeout(()=>t.remove(),4000);
+}
+
+// ── PRICING CALCULATOR ──
+function calcPrice(){
+  const mrp=parseFloat(document.getElementById('mrp').value)||0;
+  const sell=parseFloat(document.getElementById('sellPrice').value)||0;
+  const disc=parseFloat(document.getElementById('discount').value)||0;
+  const ship=parseFloat(document.getElementById('shipping').value)||0;
+  const finalSell=sell-disc;
+  document.getElementById('ps-mrp').textContent='₹'+mrp.toFixed(2);
+  document.getElementById('ps-disc').textContent='-₹'+disc.toFixed(2);
+  document.getElementById('ps-sell').textContent='₹'+finalSell.toFixed(2);
+  document.getElementById('ps-ship').textContent='₹'+ship.toFixed(2);
+  document.getElementById('ps-total').textContent='₹'+(finalSell+ship).toFixed(2);
+}
+
+// ── SPEC FIELDS ──
+const specTemplates={
+  battery:`<div class="form-row"><div class="form-group"><label class="form-label">Battery Chemistry</label><select class="form-select"><option>Lithium-ion</option><option>LiFePO4</option><option>Lead Acid</option></select></div><div class="form-group"><label class="form-label">Voltage (V)</label><input type="number" class="form-input" placeholder="48 / 60 / 72"/></div></div><div class="form-row"><div class="form-group"><label class="form-label">Capacity (Ah)</label><input type="number" class="form-input" placeholder="20"/></div><div class="form-group"><label class="form-label">Energy (kWh)</label><input type="number" class="form-input" placeholder="1.44"/></div></div><div class="form-row"><div class="form-group"><label class="form-label">Charging Compatibility</label><input type="text" class="form-input" placeholder="e.g. Standard EV Charger"/></div><div class="form-group"><label class="form-label">Warranty</label><input type="text" class="form-input" placeholder="12 Months"/></div></div><div class="form-row"><div class="form-group"><label class="form-label">Dimensions (LxWxH mm)</label><input type="text" class="form-input" placeholder="300x200x100"/></div><div class="form-group"><label class="form-label">Weight (kg)</label><input type="number" class="form-input" placeholder="8.5"/></div></div>`,
+  charger:`<div class="form-row"><div class="form-group"><label class="form-label">Input Voltage</label><input type="text" class="form-input" placeholder="220V AC"/></div><div class="form-group"><label class="form-label">Output Voltage (V)</label><input type="number" class="form-input" placeholder="72"/></div></div><div class="form-row"><div class="form-group"><label class="form-label">Output Current (A)</label><input type="number" class="form-input" placeholder="15"/></div><div class="form-group"><label class="form-label">Charging Power (W)</label><input type="number" class="form-input" placeholder="1080"/></div></div><div class="form-row"><div class="form-group"><label class="form-label">Connector Type</label><input type="text" class="form-input" placeholder="e.g. CCS, Type 1"/></div><div class="form-group"><label class="form-label">Warranty</label><input type="text" class="form-input" placeholder="12 Months"/></div></div>`,
+  motor:`<div class="form-row"><div class="form-group"><label class="form-label">Motor Type</label><select class="form-select"><option>BLDC Hub Motor</option><option>BLDC Mid Motor</option><option>PMSM</option></select></div><div class="form-group"><label class="form-label">Rated Power (W)</label><input type="number" class="form-input" placeholder="350"/></div></div><div class="form-row"><div class="form-group"><label class="form-label">Voltage (V)</label><input type="number" class="form-input" placeholder="48"/></div><div class="form-group"><label class="form-label">Rated RPM</label><input type="number" class="form-input" placeholder="3000"/></div></div><div class="form-row"><div class="form-group"><label class="form-label">Torque (Nm)</label><input type="number" class="form-input" placeholder="80"/></div><div class="form-group"><label class="form-label">Mounting Type</label><input type="text" class="form-input" placeholder="Rear / Front Hub"/></div></div>`,
+  controller:`<div class="form-row"><div class="form-group"><label class="form-label">Controller Type</label><select class="form-select"><option>Sine Wave</option><option>Square Wave</option><option>Vector</option></select></div><div class="form-group"><label class="form-label">Voltage (V)</label><input type="number" class="form-input" placeholder="48"/></div></div><div class="form-row"><div class="form-group"><label class="form-label">Current Rating (A)</label><input type="number" class="form-input" placeholder="60"/></div><div class="form-group"><label class="form-label">Communication Interface</label><input type="text" class="form-input" placeholder="CAN / UART"/></div></div><div class="form-row full"><div class="form-group"><label class="form-label">Protection Features</label><input type="text" class="form-input" placeholder="Over-voltage, over-current, temperature protection"/></div></div>`,
+  tyres:`<div class="form-row"><div class="form-group"><label class="form-label">Tyre Size</label><input type="text" class="form-input" placeholder="90/90-10"/></div><div class="form-group"><label class="form-label">Type</label><select class="form-select"><option>Tubeless</option><option>Tube Type</option></select></div></div><div class="form-row"><div class="form-group"><label class="form-label">Load Rating</label><input type="text" class="form-input" placeholder="52J"/></div><div class="form-group"><label class="form-label">Compatible Models</label><input type="text" class="form-input" placeholder="Ola S1 Pro, Ather 450X"/></div></div>`,
+  brakes:`<div class="form-row"><div class="form-group"><label class="form-label">Brake Type</label><select class="form-select"><option>Disc Brake</option><option>Drum Brake</option><option>Regenerative</option></select></div><div class="form-group"><label class="form-label">Component Type</label><input type="text" class="form-input" placeholder="Caliper / Disc / Pad"/></div></div><div class="form-row"><div class="form-group"><label class="form-label">Material</label><input type="text" class="form-input" placeholder="Cast Iron / Alloy"/></div><div class="form-group"><label class="form-label">Compatible Models</label><input type="text" class="form-input" placeholder="Enter compatible vehicles"/></div></div>`
+};
+function updateSpecFields(cat){
+  const f=document.getElementById('specFields');
+  f.innerHTML=specTemplates[cat]||'<p style="color:var(--text-mid);font-size:.85rem;text-align:center;padding:16px;">Enter basic details for the specification fields of this category.</p>';
+}
+
+// ── COMPATIBILITY ROWS ──
+function addCompatRow(){
+  const row=document.createElement('div');
+  row.className='compatibility-row';
+  row.innerHTML=`<div class="form-group" style="flex:1"><select class="form-select"><option>Ola Electric</option><option>Ather Energy</option><option>Tata Motors</option><option>Ampere</option><option>Hero Electric</option><option>TVS</option><option>Bajaj</option><option>All Brands</option></select></div><div class="form-group" style="flex:1"><select class="form-select"><option>Electric Scooter</option><option>Electric Auto</option><option>Electric Cycle</option></select></div><div class="form-group" style="flex:1"><input type="text" class="form-input" placeholder="Model"/></div><div class="form-group" style="flex:1"><input type="text" class="form-input" placeholder="Year"/></div><button class="compat-remove-btn" onclick="removeCompatRow(this)"><i class="fas fa-trash"></i></button>`;
+  document.getElementById('compatRows').appendChild(row);
+}
+function removeCompatRow(btn){btn.closest('.compatibility-row').remove();}
+
+// ── FILE UPLOAD TRIGGER ──
+function triggerUpload(){
+  const i=document.createElement('input');i.type='file';i.accept='image/*,.pdf';i.click();
+}
+
+// ── CONFIRM LOGOUT ──
+function confirmLogout(){if(confirm('Are you sure you want to logout?'))location.href='vendor.html#login-section';}
+
+// ── REVENUE CHART ──
+function renderChart(containerId, data, labels, labelContainerId){
+  const c=document.getElementById(containerId);
+  if(!c)return;
+  const max=Math.max(...data);
+  c.innerHTML=data.map((v,i)=>`<div class="chart-bar-wrap"><div class="chart-bar" style="height:${(v/max)*120}px;background:${i===data.length-1?'var(--accent-dark)':'var(--primary-mid)'};" title="₹${v.toLocaleString()}"></div></div>`).join('');
+  const lc=document.getElementById(labelContainerId);
+  if(lc)lc.innerHTML=labels.map(l=>`<span style="font-size:.64rem;color:var(--text-mid);">${l}</span>`).join('');
+}
+renderChart('revenueChart',[84000,96000,120000,108000,132000,148000,168000,156000,180000,196000,172000,210000],['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],'revenueLabels');
+renderChart('earningsChart',[60000,72000,88000,76000,96000,110000,124000,112000,136000,148000,128000,158000],['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],'earningsLabels');
+renderChart('analyticsChart',[80000,92000,110000,98000,124000,142000],['Jul','Aug','Sep','Oct','Nov','Dec'],null);
+
+// Mobile menu button show
+if(window.innerWidth<=768){document.getElementById('mobileMenuBtn').style.display='flex';}
+window.addEventListener('resize',()=>{
+  if(window.innerWidth<=768) document.getElementById('mobileMenuBtn').style.display='flex';
+  else document.getElementById('mobileMenuBtn').style.display='none';
+});
+</script>
+</body>
+</html>
