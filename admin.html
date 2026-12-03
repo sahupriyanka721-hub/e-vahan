@@ -252,23 +252,23 @@ tbody td{padding:11px 13px;font-size:.81rem;vertical-align:middle;}
         </select>
       </div>
       <div class="form-group" style="margin-bottom:12px;">
-        <label class="form-label">Admin Email / Mobile <span class="req">*</span></label>
-        <input id="adminLoginEmail" class="form-input" value="superadmin@evahan.in" required/>
-      </div>
-      <div class="form-group" style="margin-bottom:12px;">
-        <label class="form-label">Password <span class="req">*</span></label>
-        <input type="password" class="form-input" value="EVahanAdmin#2026" required/>
+        <label class="form-label">Registered Admin Mobile Number <span class="req">*</span></label>
+        <div style="display:flex;gap:8px;">
+          <input id="adminLoginMobile" type="tel" class="form-input" value="9800000001" placeholder="10-digit mobile number" required/>
+          <button type="button" class="btn-sm btn-green-sm" style="white-space:nowrap;" onclick="sendAdminOtp()">Send OTP</button>
+        </div>
+        <span class="form-hint" id="adminOtpHint">Click "Send OTP" to receive a 6-digit verification code.</span>
       </div>
       <div class="form-group" style="margin-bottom:14px;">
-        <label class="form-label">2FA Security Code (Optional in Dev Mode)</label>
-        <input class="form-input" placeholder="6-digit authenticator code (e.g. 482910)" value="482910"/>
+        <label class="form-label">6-Digit OTP <span class="req">*</span></label>
+        <input id="adminLoginOtp" type="text" maxlength="6" class="form-input" placeholder="Enter 6-digit OTP" required/>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:.8rem;">
         <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" checked/> Remember Session</label>
-        <a href="#" onclick="showToast('Admin password reset requires Super Admin authorization','Security','warning');return false;" style="color:var(--primary-mid);font-weight:600;text-decoration:none;">Forgot Password?</a>
+        <a href="#" onclick="sendAdminOtp();return false;" style="color:var(--primary-mid);font-weight:600;text-decoration:none;">Resend OTP</a>
       </div>
       <button type="submit" class="btn-sm btn-primary-sm" style="width:100%;justify-content:center;padding:12px;font-size:.9rem;">
-        <i class="fas fa-lock"></i> Sign In to Admin Panel
+        <i class="fas fa-mobile-alt"></i> Verify OTP & Login
       </button>
     </form>
   </div>
@@ -964,15 +964,68 @@ function init(){
   renderAll();
 }
 
-function handleAdminLogin(e){
+let activeAdminOtp = '';
+
+async function sendAdminOtp(){
+  const mobile = document.getElementById('adminLoginMobile').value.replace(/\D/g,'').slice(-10);
+  if(mobile.length !== 10){
+    showToast('Please enter a valid 10-digit Admin mobile number.','Invalid Mobile','error');
+    return;
+  }
+  const hint = document.getElementById('adminOtpHint');
+  if(window.EVahanAPI && window.EVahanAPI.connected){
+    try {
+      const res = await window.EVahanAPI.request('/auth/admin/send-otp', {
+        method:'POST', body:JSON.stringify({ mobile })
+      });
+      activeAdminOtp = res.devOtp || '';
+      hint.innerHTML = res.devOtp
+        ? `<span style="color:var(--primary-mid);font-weight:700;">OTP sent (Dev Preview OTP: ${res.devOtp})</span>`
+        : 'OTP sent to your registered mobile number.';
+      showToast('OTP sent to Admin mobile','OTP Dispatched','success');
+      return;
+    } catch(err){
+      showToast(err.message,'OTP Error','error');
+      return;
+    }
+  }
+  activeAdminOtp = String(Math.floor(100000 + Math.random()*900000));
+  hint.innerHTML = `<span style="color:var(--primary-mid);font-weight:700;">Local Demo OTP: ${activeAdminOtp}</span>`;
+  showToast(`Demo OTP generated: ${activeAdminOtp}`,'OTP Ready','success');
+}
+
+async function handleAdminLogin(e){
   e.preventDefault();
+  const mobile = document.getElementById('adminLoginMobile').value.replace(/\D/g,'').slice(-10);
+  const otp = document.getElementById('adminLoginOtp').value.trim();
   const role = document.getElementById('loginAdminRole').value;
+  if(mobile.length !== 10 || otp.length !== 6){
+    showToast('Enter valid 10-digit mobile number and 6-digit OTP.','Validation','error');
+    return;
+  }
+  if(window.EVahanAPI && window.EVahanAPI.connected){
+    try {
+      const res = await window.EVahanAPI.request('/auth/admin/verify-otp', {
+        method:'POST', body:JSON.stringify({ mobile, otp })
+      });
+      if(res.token){
+        window.EVahanAPI.token = res.token;
+        localStorage.setItem('evahan_jwt', res.token);
+      }
+    } catch(err){
+      showToast(err.message,'OTP Verification Failed','error');
+      return;
+    }
+  } else if(!activeAdminOtp || otp !== activeAdminOtp){
+    showToast('Invalid or expired OTP. Click "Send OTP" first.','Invalid OTP','error');
+    return;
+  }
   document.getElementById('adminAuthShell').classList.add('hidden');
   document.getElementById('adminAppShell').classList.remove('hidden');
   applyAdminRole(role);
-  logAudit('Authentication', 'Admin Login', 'SESSION', `Logged in as ${role}`);
+  logAudit('Authentication', 'Admin Mobile+OTP Login', 'SESSION', `Mobile ending ${mobile.slice(-4)} as ${role}`);
   renderAll();
-  showToast(`Signed in as ${role}`,'Authenticated','success');
+  showToast(`Signed in via Mobile + OTP as ${role}`,'Authenticated','success');
 }
 function logoutAdmin(){
   logAudit('Authentication', 'Admin Logout', 'SESSION', 'Session ended');

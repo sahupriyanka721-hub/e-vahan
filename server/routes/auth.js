@@ -110,4 +110,94 @@ router.get('/me', requireAuth, (req, res) => {
   res.json({ user: req.user });
 });
 
+// In-memory OTP store for Admin Mobile + OTP login (replace with SMS gateway + Redis in production)
+const adminOtpStore = new Map();
+
+function normalizePhone(phone) {
+  return String(phone || '').replace(/\D/g, '').slice(-10);
+}
+
+router.post('/admin/send-otp', async (req, res) => {
+  try {
+    const mobile = normalizePhone(req.body.mobile);
+    if (mobile.length !== 10) {
+      return res.status(400).json({ error: 'Valid 10-digit mobile number is required' });
+    }
+
+    const admin = await User.findOne({
+      role: { $in: ADMIN_ROLES },
+      isActive: true
+    }).where('phone').regex(new RegExp(mobile + '$'));
+
+    if (!admin) {
+      return res.status(403).json({ error: 'Mobile number is not authorized for Admin access' });
+    }
+
+    const otp = String(Math.floor(100000 + Math.random() * 900000));
+    adminOtpStore.set(mobile, {
+      otp,
+      adminId: admin._id.toString(),
+      expiresAt: Date.now() + 5 * 60 * 1000
+    });
+
+    await AuditLog.create({
+      actorId: admin._id,
+      actorName: admin.name,
+      actorRole: admin.role,
+      module: 'Authentication',
+      action: 'Admin OTP Requested',
+      recordId: admin.code || admin._id.toString(),
+      details: `OTP requested for mobile ending ${mobile.slice(-4)}`
+    });
+
+    res.json({
+      message: 'OTP generated (configure SMS provider for live SMS delivery)',
+      devOtp: process.env.NODE_ENV === 'production' ? undefined : otp
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.post('/admin/verify-otp', async (req, res) => {
+  try {
+    const mobile = normalizePhone(req.body.mobile);
+    const otp = String(req.body.otp || '').trim();
+    const record = adminOtpStore.get(mobile);
+
+    if (!record || Date.now() > record.expiresAt) {
+      return res.status(401).json({ error: 'OTP expired or not requested' });
+    }
+    if (record.otp !== otp) {
+      return res.status(401).json({ error: 'Invalid OTP' });
+    }
+
+    adminOtpStore.delete(mobile);
+    const admin = await User.findById(record.adminId).select('-passwordHash');
+    if (!admin || !ADMIN_ROLES.includes(admin.role) || !admin.isActive) {
+      return res.status(403).json({ error: 'Admin access denied' });
+    }
+
+    const token = jwt.sign(
+      { id: admin._id, role: admin.role },
+      process.env.JWT_SECRET || 'dev_secret',
+      { expiresIn: '7d' }
+    );
+
+    await AuditLog.create({
+      actorId: admin._id,
+      actorName: admin.name,
+      actorRole: admin.role,
+      module: 'Authentication',
+      action: 'Admin OTP Login',
+      recordId: admin.code || admin._id.toString(),
+      details: `Logged in via Mobile + OTP`
+    });
+
+    res.json({ token, user: admin });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 module.exports = router;
