@@ -1103,10 +1103,14 @@
     try { list = JSON.parse(localStorage.getItem(SHARED_BOOKINGS_KEY) || '[]'); } catch(e){}
     list.unshift(bk);
     localStorage.setItem(SHARED_BOOKINGS_KEY, JSON.stringify(list));
+    if(window.EVahanAPI && window.EVahanAPI.connected){
+      window.EVahanAPI.createServiceBooking(bk).catch(err => console.warn('API sync:', err.message));
+    }
     out.innerHTML = `<span style="color:#16A34A;font-weight:700;">✅ Booking ${id} confirmed! Open <a href="service-partner.html">Service Partner Panel</a> to accept & assign a technician.</span>`;
     renderCustBookings();
   }
   renderCustBookings();
 </script>
+<script src="api-client.js"></script>
 </body>
 </html>

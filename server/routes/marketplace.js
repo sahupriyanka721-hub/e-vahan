@@ -1,0 +1,148 @@
+const express = require('express');
+const Product = require('../models/Product');
+const User = require('../models/User');
+const CustomerRequest = require('../models/CustomerRequest');
+const ServiceBooking = require('../models/ServiceBooking');
+const ServiceCatalogue = require('../models/ServiceCatalogue');
+
+const router = express.Router();
+
+// Public Customer Panel: ONLY Approved + Active vehicles & spare parts from Approved + Active vendors
+router.get('/products', async (req, res) => {
+  try {
+    const { type } = req.query;
+    const approvedVendors = await User.find({
+      role: { $in: ['vehicle_vendor', 'spare_vendor'] },
+      approvalStatus: 'Approved',
+      isActive: true
+    }).select('_id');
+    const vendorIds = approvedVendors.map(v => v._id);
+
+    const filter = {
+      approvalStatus: 'Approved',
+      isActive: true,
+      vendorId: { $in: vendorIds }
+    };
+    if (type) filter.productType = type;
+
+    const products = await Product.find(filter).sort({ createdAt: -1 });
+    res.json({ products });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Eligible Service Partners for a PIN code
+router.get('/service-partners', async (req, res) => {
+  try {
+    const { pin } = req.query;
+    const partners = await User.find({
+      role: 'service_partner',
+      approvalStatus: 'Approved',
+      isActive: true
+    }).select('code name businessInfo');
+
+    const filtered = pin
+      ? partners.filter(p => {
+          const pins = [p.businessInfo?.primaryPin, ...(p.businessInfo?.additionalPins || [])];
+          return pins.includes(pin);
+        })
+      : partners;
+
+    const services = await ServiceCatalogue.find({
+      adminApprovalStatus: 'Approved',
+      isActive: true
+    });
+
+    res.json({ partners: filtered, services });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Customer submits ANY request -> recorded first in Central Admin Request Inbox
+router.post('/requests', async (req, res) => {
+  try {
+    const { type, customerName, customerPhone, customerEmail, city, pin, vehicleType, brand, model, details } = req.body;
+    if (!type || !customerName || !pin) {
+      return res.status(400).json({ error: 'type, customerName, and pin are required' });
+    }
+    const requestId = `REQ-${Date.now().toString().slice(-6)}`;
+    const doc = await CustomerRequest.create({
+      requestId,
+      type,
+      customerName,
+      customerPhone,
+      customerEmail,
+      city,
+      pin,
+      vehicleType,
+      brand,
+      model,
+      details,
+      status: 'New',
+      history: [{ actor: 'Customer Panel', action: 'Submitted to Central Admin Request Inbox' }]
+    });
+    res.status(201).json({ message: 'Request received by Admin Panel', request: doc });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Customer books EV service -> creates Central Request + Service Booking (awaiting Admin assignment unless assigned)
+router.post('/service-bookings', async (req, res) => {
+  try {
+    const {
+      customerName, phone, address, pin, vehicleType, brand, model, regNo,
+      serviceName, serviceCategory, problem, preferredDate, timeSlot, serviceType
+    } = req.body;
+
+    if (!customerName || !pin || !vehicleType || !serviceName) {
+      return res.status(400).json({ error: 'customerName, pin, vehicleType, and serviceName are required' });
+    }
+
+    const requestId = `REQ-${Date.now().toString().slice(-6)}`;
+    const bookingId = `BK-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 899)}`;
+
+    const centralReq = await CustomerRequest.create({
+      requestId,
+      type: 'Service Booking Request',
+      customerName,
+      customerPhone: phone,
+      pin,
+      vehicleType,
+      brand,
+      model,
+      details: `${serviceName} (${serviceType || 'Home Service'}, ${preferredDate} ${timeSlot})`,
+      status: 'New',
+      history: [{ actor: 'Customer Panel', action: 'Service booking submitted to Central Admin Inbox' }]
+    });
+
+    const booking = await ServiceBooking.create({
+      bookingId,
+      requestId,
+      customerName,
+      phone,
+      address,
+      pin,
+      vehicleType,
+      brand,
+      model,
+      regNo,
+      serviceName,
+      serviceCategory: serviceCategory || serviceName,
+      problem,
+      preferredDate,
+      timeSlot,
+      serviceType: serviceType || 'Home Service',
+      status: 'New Request',
+      history: [{ actor: 'Customer Panel', action: 'Booking created and queued for Admin/Partner' }]
+    });
+
+    res.status(201).json({ message: 'Service booking created', booking, centralRequest: centralReq });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+module.exports = router;
