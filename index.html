@@ -461,6 +461,16 @@
       </div>
     </li>
     <li class="nav-item">
+      <a href="#service-booking">EV Servicing <i class="fas fa-chevron-down arrow"></i></a>
+      <div class="dropdown">
+        <a href="#service-booking"><i class="fas fa-home"></i> Book Doorstep Service</a>
+        <a href="#service-booking"><i class="fas fa-wrench"></i> Workshop Servicing</a>
+        <a href="#service-booking"><i class="fas fa-clipboard-check"></i> Track Service Status</a>
+        <div class="dropdown-divider"></div>
+        <a href="service-partner.html"><i class="fas fa-user-cog"></i> Service Partner Panel</a>
+      </div>
+    </li>
+    <li class="nav-item">
       <a href="#how">How It Works <i class="fas fa-chevron-down arrow"></i></a>
       <div class="dropdown">
         <a href="#how"><i class="fas fa-search"></i> Browse & Filter</a>
@@ -472,8 +482,8 @@
       <a href="vendor.html" style="color:var(--green);font-weight:700;">Become a Partner <i class="fas fa-chevron-down arrow"></i></a>
       <div class="dropdown">
         <a href="vendor.html#register"><i class="fas fa-motorcycle"></i> Vehicle Vendor</a>
-        <a href="vendor.html#register"><i class="fas fa-wrench"></i> Spare Parts Vendor</a>
-        <a href="vendor.html#register"><i class="fas fa-tools"></i> Service Partner</a>
+        <a href="spare-vendor.html"><i class="fas fa-wrench"></i> Spare Parts Vendor Dashboard</a>
+        <a href="service-partner.html"><i class="fas fa-tools"></i> Service Partner Panel</a>
         <div class="dropdown-divider"></div>
         <a href="vendor.html#login-section"><i class="fas fa-sign-in-alt"></i> Partner Login</a>
       </div>
@@ -824,6 +834,96 @@
   </div>
 </section>
 
+<!-- ════════════ CUSTOMER EV SERVICE BOOKING (INTEGRATED WITH SERVICE PARTNER PANEL) ════════════ -->
+<section id="service-booking" style="background:white;padding:80px 5%;">
+  <div style="max-width:1100px;margin:0 auto;">
+    <div style="text-align:center;max-width:640px;margin:0 auto 40px;">
+      <div class="section-tag" style="justify-content:center;"><i class="fas fa-tools"></i> Doorstep & Workshop EV Servicing</div>
+      <h2 class="section-title">Book Verified <span>EV Servicing</span></h2>
+      <p class="section-sub" style="margin:0 auto;">Select your electric scooter or electric auto, check approved Service Partners in your PIN code, and book instant doorstep or workshop maintenance.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:start;">
+      <div style="background:var(--bg);border:1.5px solid var(--border);border-radius:18px;padding:26px;">
+        <h3 style="color:var(--navy);font-size:1.05rem;margin-bottom:16px;">Book Service Appointment</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+          <div>
+            <label style="display:block;font-size:.78rem;font-weight:700;margin-bottom:5px;">Vehicle Type</label>
+            <select id="custVehType" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);background:white;">
+              <option>Electric Scooter</option>
+              <option>Electric Auto</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:.78rem;font-weight:700;margin-bottom:5px;">Vehicle Brand & Model</label>
+            <input id="custVehModel" value="Ather 450X" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);"/>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+          <div>
+            <label style="display:block;font-size:.78rem;font-weight:700;margin-bottom:5px;">Required Service (Approved)</label>
+            <select id="custServiceSel" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);background:white;">
+              <option value="General Electric Scooter Servicing">General Electric Scooter Servicing (₹799+)</option>
+              <option value="Electric Auto Periodic Servicing">Electric Auto Periodic Servicing (₹1,499+)</option>
+              <option value="Lithium-Ion Battery Health & BMS Check">Lithium-Ion Battery Health & BMS Check (₹499+)</option>
+              <option value="BLDC Hub Motor & Hall Sensor Repair">BLDC Hub Motor & Hall Sensor Repair (₹1,299+)</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:.78rem;font-weight:700;margin-bottom:5px;">Service PIN Code</label>
+            <input id="custPin" value="411004" placeholder="e.g. 411001, 411004" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);"/>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px;">
+          <div>
+            <label style="display:block;font-size:.78rem;font-weight:700;margin-bottom:5px;">Service Mode</label>
+            <select id="custSvcMode" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);background:white;">
+              <option>Home Service</option>
+              <option>Workshop Service</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:.78rem;font-weight:700;margin-bottom:5px;">Preferred Date</label>
+            <input id="custDate" type="date" value="2026-12-03" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);"/>
+          </div>
+          <div>
+            <label style="display:block;font-size:.78rem;font-weight:700;margin-bottom:5px;">Time Slot</label>
+            <select id="custSlot" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);background:white;">
+              <option>10:00 AM - 11:30 AM</option>
+              <option>12:00 PM - 01:30 PM</option>
+              <option>02:30 PM - 04:00 PM</option>
+              <option>04:30 PM - 06:00 PM</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+          <input id="custName" placeholder="Your Full Name" value="Karan Mehta" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);"/>
+          <input id="custPhone" placeholder="Mobile Number" value="+91 98220 55432" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);"/>
+        </div>
+        <input id="custAddr" placeholder="Complete Doorstep Address" value="12, Karve Road, Kothrud, Pune" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);margin-bottom:14px;"/>
+        <button onclick="submitCustomerServiceBooking()" class="btn-primary" style="width:100%;padding:12px;font-size:.95rem;">
+          <i class="fas fa-calendar-check"></i> Confirm Service Booking with VoltCare EV Hub
+        </button>
+        <div id="custBookingConfirm" style="margin-top:12px;font-size:.82rem;"></div>
+      </div>
+
+      <div style="background:white;border:1.5px solid var(--border);border-radius:18px;padding:24px;box-shadow:var(--shadow);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h4 style="color:var(--navy);font-size:1rem;">Eligible Approved Partner</h4>
+          <span style="background:var(--green-soft);color:var(--green-dark);padding:3px 10px;border-radius:50px;font-size:.72rem;font-weight:700;">4.8 ★ Verified</span>
+        </div>
+        <div style="font-weight:700;font-size:.96rem;margin-bottom:4px;">VoltCare EV Service Hub</div>
+        <p style="font-size:.8rem;color:var(--text-light);margin-bottom:12px;">6+ Years Experience • PINs: 411001, 411002, 411004, 411005, 411038 • Home & Workshop Service</p>
+        <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:12px;">
+          <strong style="font-size:.84rem;color:var(--navy);">Recent Bookings Synced with Service Partner Panel</strong>
+          <div id="custSyncedBookings" style="margin-top:8px;font-size:.8rem;color:var(--text-mid);"></div>
+        </div>
+        <a href="service-partner.html" class="btn-outline" style="display:block;text-align:center;margin-top:14px;font-size:.82rem;">Open Service Partner Panel →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ════════════ TESTIMONIALS ════════════ -->
 <section class="testimonials-section">
   <div style="text-align:center;max-width:540px;margin:0 auto">
@@ -952,6 +1052,61 @@
       btn.style.color = btn.textContent==='♥'?'#ef4444':'';
     });
   });
+
+  // Customer Service Booking Sync (shared with service-partner.html)
+  const SHARED_BOOKINGS_KEY = 'evahan_shared_service_bookings';
+  const COVERED_PINS = ['411001','411002','411004','411005','411038'];
+  function renderCustBookings(){
+    const box = document.getElementById('custSyncedBookings');
+    if(!box) return;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(SHARED_BOOKINGS_KEY) || '[]'); } catch(e){}
+    box.innerHTML = list.length ? list.slice(0,3).map(b=>`<div style="padding:6px 0;border-bottom:1px solid var(--border);"><strong>${b.id}</strong> — ${b.serviceName} (${b.preferredDate}) • <em>${b.status}</em></div>`).join('') : 'No custom bookings placed in this browser yet.';
+  }
+  function submitCustomerServiceBooking(){
+    const pin = document.getElementById('custPin').value.trim();
+    const out = document.getElementById('custBookingConfirm');
+    if(!COVERED_PINS.includes(pin)){
+      out.innerHTML = `<span style="color:#dc2626;font-weight:700;">❌ PIN ${pin} is outside active partner coverage (${COVERED_PINS.join(', ')}).</span>`;
+      return;
+    }
+    const modelFull = document.getElementById('custVehModel').value.trim() || 'Ather 450X';
+    const svc = document.getElementById('custServiceSel').value;
+    const id = 'BK-2026-' + Math.floor(900 + Math.random()*90);
+    const bk = {
+      id,
+      customerName: document.getElementById('custName').value.trim() || 'Customer',
+      phone: document.getElementById('custPhone').value.trim() || '+91 98000 00000',
+      address: document.getElementById('custAddr').value.trim() || 'Pune',
+      pin,
+      vehicleType: document.getElementById('custVehType').value,
+      brand: modelFull.split(' ')[0],
+      model: modelFull,
+      regNo: '',
+      serviceName: svc,
+      serviceCategory: svc,
+      problem: 'Booked directly via E-VAHAN Customer Panel',
+      preferredDate: document.getElementById('custDate').value,
+      timeSlot: document.getElementById('custSlot').value,
+      serviceType: document.getElementById('custSvcMode').value,
+      distanceKm: 3.4,
+      bookingDate: new Date().toISOString().slice(0,10),
+      paymentStatus: 'Pending',
+      status: 'New Request',
+      technicianId: '',
+      workNotes: '',
+      completionPhotos: [],
+      estimate: null,
+      history: [{ ts: new Date().toISOString().slice(0,16).replace('T',' '), actor:'Customer Panel', action:'Booking placed by customer' }]
+    };
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(SHARED_BOOKINGS_KEY) || '[]'); } catch(e){}
+    list.unshift(bk);
+    localStorage.setItem(SHARED_BOOKINGS_KEY, JSON.stringify(list));
+    out.innerHTML = `<span style="color:#16A34A;font-weight:700;">✅ Booking ${id} confirmed! Open <a href="service-partner.html">Service Partner Panel</a> to accept & assign a technician.</span>`;
+    renderCustBookings();
+  }
+  renderCustBookings();
 </script>
 </body>
 </html>

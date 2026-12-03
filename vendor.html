@@ -387,10 +387,12 @@
     <li class="nav-item">
       <a href="#" class="active">Become a Partner <i class="fas fa-chevron-down arrow"></i></a>
       <div class="dropdown">
-        <a href="#register"><i class="fas fa-car"></i> Vehicle Vendor</a>
-        <a href="#register"><i class="fas fa-wrench"></i> Spare Parts Vendor</a>
-        <a href="#register"><i class="fas fa-tools"></i> Service Partner</a>
+        <a href="#register" onclick="selectPartnerType('vehicle')"><i class="fas fa-car"></i> Vehicle Vendor</a>
+        <a href="#register" onclick="selectPartnerType('parts')"><i class="fas fa-wrench"></i> Spare Parts Vendor</a>
+        <a href="#register" onclick="selectPartnerType('service')"><i class="fas fa-tools"></i> Service Partner</a>
         <div class="dropdown-divider"></div>
+        <a href="spare-vendor.html"><i class="fas fa-boxes"></i> Spare Parts Dashboard</a>
+        <a href="service-partner.html"><i class="fas fa-user-cog"></i> Service Partner Dashboard</a>
         <a href="#login-section"><i class="fas fa-sign-in-alt"></i> Partner Login</a>
       </div>
     </li>
@@ -503,6 +505,9 @@
       <a href="#register" class="btn-partner" onclick="selectPartnerType('parts')">
         <i class="fas fa-arrow-right"></i> Register Now
       </a>
+      <a href="spare-vendor.html" style="display:block;text-align:center;margin-top:10px;font-size:.82rem;font-weight:700;color:var(--primary-mid);text-decoration:none;">
+        Open Spare Parts Dashboard →
+      </a>
     </div>
 
     <div class="partner-card reveal">
@@ -517,8 +522,11 @@
         <li><i class="fas fa-check-circle"></i> Earn through service assignments</li>
         <li><i class="fas fa-check-circle"></i> Generate service invoices</li>
       </ul>
-      <a href="#register" class="btn-partner" onclick="selectPartnerType('service')">
-        <i class="fas fa-arrow-right"></i> Register Now
+      <a href="service-partner.html?view=register" class="btn-partner">
+        <i class="fas fa-arrow-right"></i> Service Partner Registration
+      </a>
+      <a href="service-partner.html" style="display:block;text-align:center;margin-top:10px;font-size:.82rem;font-weight:700;color:var(--primary-mid);text-decoration:none;">
+        Open Service Partner Dashboard →
       </a>
     </div>
 
@@ -1025,16 +1033,24 @@
 
     <div class="login-form">
       <div class="form-group">
+        <label class="form-label">Partner Portal <span>*</span></label>
+        <select class="form-select" id="loginPartnerPortal">
+          <option value="service">Service Partner Dashboard</option>
+          <option value="parts">Spare Parts Vendor Dashboard</option>
+          <option value="vehicle">Vehicle Vendor (Pending Approval Preview)</option>
+        </select>
+      </div>
+      <div class="form-group">
         <label class="form-label">Registered Email / Mobile <span>*</span></label>
-        <input type="text" class="form-input" placeholder="email@example.com or mobile"/>
+        <input type="text" id="loginEmailInput" class="form-input" placeholder="email@example.com or mobile" value="partner@voltcare-ev.in"/>
       </div>
       <div class="form-group">
         <label class="form-label">Password <span>*</span></label>
-        <input type="password" class="form-input" placeholder="Enter your password"/>
+        <input type="password" class="form-input" placeholder="Enter your password" value="VoltCare@2026"/>
       </div>
       <div class="login-row">
         <label class="remember"><input type="checkbox"/> Remember me</label>
-        <a href="#" class="forgot">Forgot Password?</a>
+        <a href="service-partner.html?view=login" class="forgot">Forgot Password?</a>
       </div>
       <button class="btn-login-full" onclick="simulateLogin()">
         <i class="fas fa-sign-in-alt"></i> Login to Dashboard
@@ -1196,10 +1212,18 @@
   }
 
   function simulateLogin(){
-    // Demo: show pending message
-    const email = document.querySelector('.login-form .form-input').value;
+    const portal = document.getElementById('loginPartnerPortal')?.value || 'vehicle';
+    const email = document.getElementById('loginEmailInput')?.value || document.querySelector('.login-form .form-input').value;
     if(!email){
       alert('Please enter your registered email or mobile number.');
+      return;
+    }
+    if(portal === 'service'){
+      window.location.href = 'service-partner.html';
+      return;
+    }
+    if(portal === 'parts'){
+      window.location.href = 'spare-vendor.html';
       return;
     }
     document.getElementById('msgPending').style.display = 'block';

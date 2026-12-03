@@ -1,0 +1,2920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Service Partner Panel | E-VAHAN</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+:root{
+  --primary:#14532D;--primary-mid:#16A34A;--accent:#B7F34A;--accent-dark:#84cc16;
+  --bg:#F8FAF8;--white:#FFFFFF;--text:#17211B;--text-mid:#5A6B60;--border:#E3E9E4;
+  --danger:#dc2626;--warning:#d97706;--info:#0284c7;--purple:#7c3aed;
+  --shadow:0 2px 12px rgba(20,83,45,0.07);--shadow-lg:0 8px 32px rgba(20,83,45,0.12);
+  --sidebar-w:270px;--sidebar-collapsed:70px;--topbar:64px;--radius:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.hidden{display:none!important;}
+
+/* ══ AUTH / LOGIN / REGISTRATION SHELL ══ */
+.auth-shell{min-height:100vh;background:linear-gradient(135deg,#f0fdf4 0%,#ecfdf5 45%,#F8FAF8 100%);display:flex;flex-direction:column;}
+.auth-nav{height:68px;background:rgba(255,255,255,0.96);border-bottom:1px solid var(--border);padding:0 5%;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.brand-link{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--primary);}
+.brand-link img{width:40px;height:40px;border-radius:9px;object-fit:contain;border:1px solid var(--border);background:white;padding:2px;}
+.brand-name{font-family:'Manrope',sans-serif;font-size:1.25rem;font-weight:800;color:var(--primary);}
+.brand-name span{color:var(--primary-mid);}
+.auth-nav-actions{display:flex;gap:10px;align-items:center;}
+.auth-container{max-width:980px;width:94%;margin:34px auto 60px;flex:1;}
+.auth-card{background:white;border-radius:18px;border:1px solid var(--border);box-shadow:var(--shadow-lg);overflow:hidden;}
+.auth-login-box{max-width:480px;margin:24px auto;background:white;border-radius:18px;border:1px solid var(--border);box-shadow:var(--shadow-lg);padding:34px;}
+.status-banner{padding:14px 16px;border-radius:10px;font-size:.83rem;line-height:1.5;margin-bottom:18px;display:flex;gap:10px;align-items:flex-start;}
+.status-banner.pending{background:#fef9c3;color:#854d0e;border:1px solid #fde047;}
+.status-banner.review{background:#e0f2fe;color:#075985;border:1px solid #7dd3fc;}
+.status-banner.docs{background:#fff7ed;color:#9a3412;border:1px solid #fdba74;}
+.status-banner.rejected{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;}
+.status-banner.suspended{background:#f3f4f6;color:#374151;border:1px solid #d1d5db;}
+
+/* Wizard */
+.wizard-head{background:linear-gradient(135deg,var(--primary),#166534);color:white;padding:24px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.wizard-steps-bar{display:flex;overflow-x:auto;padding:16px 24px;background:#f4f9f5;border-bottom:1px solid var(--border);gap:12px;}
+.wstep{display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:600;color:var(--text-mid);white-space:nowrap;cursor:pointer;}
+.wstep-num{width:26px;height:26px;border-radius:50%;background:white;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.75rem;}
+.wstep.active{color:var(--primary);}
+.wstep.active .wstep-num{background:var(--primary);border-color:var(--primary);color:white;}
+.wstep.done{color:var(--primary-mid);}
+.wstep.done .wstep-num{background:var(--primary-mid);border-color:var(--primary-mid);color:white;}
+.wizard-body{padding:28px;}
+.reg-step{display:none;}
+.reg-step.active{display:block;}
+.wizard-foot{padding:16px 28px;border-top:1px solid var(--border);background:var(--bg);display:flex;justify-content:space-between;align-items:center;}
+
+/* ══ APP SHELL ══ */
+.app-shell{display:flex;min-height:100vh;width:100%;}
+
+/* SIDEBAR */
+.sidebar{
+  width:var(--sidebar-w);min-height:100vh;background:var(--primary);
+  display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;
+  z-index:220;transition:width .25s ease,transform .25s ease;overflow:hidden;
+}
+.sidebar.collapsed{width:var(--sidebar-collapsed);}
+.sidebar-brand{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid rgba(255,255,255,0.12);flex-shrink:0;}
+.sidebar-brand img{width:38px;height:38px;border-radius:9px;background:white;padding:2px;flex-shrink:0;object-fit:contain;}
+.sidebar-brand-text{font-family:'Manrope',sans-serif;font-size:1rem;font-weight:800;color:white;white-space:nowrap;}
+.sidebar-brand-text span{color:var(--accent);}
+.sidebar-brand-sub{font-size:.66rem;color:rgba(255,255,255,0.68);font-weight:500;}
+.sidebar-toggle{margin-left:auto;width:30px;height:30px;border-radius:7px;background:rgba(255,255,255,0.12);border:none;color:white;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sidebar-toggle:hover{background:rgba(255,255,255,0.22);}
+.sidebar-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px 0;}
+.sidebar-nav::-webkit-scrollbar{width:4px;}
+.sidebar-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.22);border-radius:4px;}
+.nav-section-label{font-size:.62rem;font-weight:700;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:.8px;padding:12px 18px 5px;white-space:nowrap;}
+.nav-item{position:relative;}
+.nav-link{
+  display:flex;align-items:center;gap:11px;padding:10px 18px;
+  color:rgba(255,255,255,0.8);text-decoration:none;font-size:.84rem;font-weight:500;
+  transition:all .18s;cursor:pointer;white-space:nowrap;border:none;background:none;width:100%;text-align:left;
+}
+.nav-link:hover{color:white;background:rgba(255,255,255,0.09);}
+.nav-link.active{color:white;background:rgba(183,243,74,0.16);border-right:3px solid var(--accent);font-weight:600;}
+.nav-link i{width:19px;text-align:center;font-size:.9rem;flex-shrink:0;}
+.nav-link-text{flex:1;}
+.nav-badge{background:var(--accent);color:var(--primary);font-size:.64rem;font-weight:800;padding:2px 7px;border-radius:50px;}
+.nav-badge.red{background:#ef4444;color:white;}
+.nav-link .caret{margin-left:auto;font-size:.65rem;transition:transform .2s;}
+.nav-link.open .caret{transform:rotate(180deg);}
+.nav-sub{max-height:0;overflow:hidden;transition:max-height .3s ease;background:rgba(0,0,0,0.14);}
+.nav-sub.open{max-height:420px;}
+.nav-sub-link{
+  display:flex;align-items:center;gap:10px;padding:8px 18px 8px 48px;
+  color:rgba(255,255,255,0.68);font-size:.8rem;font-weight:500;
+  transition:all .16s;cursor:pointer;white-space:nowrap;border:none;background:none;width:100%;text-align:left;
+}
+.nav-sub-link:hover,.nav-sub-link.active{color:white;background:rgba(255,255,255,0.08);}
+.nav-sub-link::before{content:'';width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,0.35);flex-shrink:0;}
+.nav-sub-link.active::before{background:var(--accent);}
+.sidebar.collapsed .nav-link-text,.sidebar.collapsed .nav-badge,.sidebar.collapsed .caret,
+.sidebar.collapsed .nav-sub,.sidebar.collapsed .nav-section-label,.sidebar.collapsed .brand-meta{display:none;}
+.sidebar-footer{padding:12px;border-top:1px solid rgba(255,255,255,0.12);}
+.vendor-mini-profile{display:flex;align-items:center;gap:10px;padding:9px;border-radius:10px;background:rgba(255,255,255,0.09);}
+.vmp-avatar{width:36px;height:36px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.88rem;font-weight:800;color:var(--primary);flex-shrink:0;}
+.vmp-name{font-size:.8rem;font-weight:700;color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px;}
+.vmp-role{font-size:.69rem;color:rgba(255,255,255,0.65);}
+.sidebar.collapsed .vmp-meta{display:none;}
+
+/* MAIN AREA & TOPBAR */
+.main-area{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;transition:margin-left .25s ease;min-width:0;}
+.main-area.sidebar-collapsed-main{margin-left:var(--sidebar-collapsed);}
+.topbar{
+  position:sticky;top:0;z-index:120;display:flex;align-items:center;gap:12px;
+  padding:0 22px;height:var(--topbar);background:white;border-bottom:1px solid var(--border);box-shadow:var(--shadow);
+}
+.mobile-menu-btn{display:none;background:none;border:1px solid var(--border);border-radius:8px;width:36px;height:36px;align-items:center;justify-content:center;cursor:pointer;color:var(--text);}
+.topbar-title{font-family:'Manrope',sans-serif;font-size:1.05rem;font-weight:800;color:var(--text);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;padding:6px 12px;width:250px;}
+.search-bar input{border:none;background:none;outline:none;font-size:.83rem;color:var(--text);width:100%;}
+.role-switcher{display:flex;align-items:center;gap:6px;background:#f0fdf4;border:1px solid rgba(22,163,74,0.25);padding:5px 10px;border-radius:8px;font-size:.76rem;font-weight:600;color:var(--primary);}
+.role-switcher select{border:none;background:transparent;color:var(--primary);font-weight:700;font-size:.76rem;outline:none;cursor:pointer;}
+.topbar-actions{display:flex;align-items:center;gap:8px;}
+.topbar-icon-btn{width:37px;height:37px;border-radius:9px;border:1.5px solid var(--border);background:white;display:flex;align-items:center;justify-content:center;font-size:.88rem;color:var(--text-mid);cursor:pointer;position:relative;transition:all .2s;}
+.topbar-icon-btn:hover{border-color:var(--primary-mid);color:var(--primary);}
+.notif-dot{position:absolute;top:5px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--danger);border:2px solid white;}
+.topbar-dropdown-wrap{position:relative;}
+.topbar-profile{display:flex;align-items:center;gap:8px;cursor:pointer;padding:5px 10px;border-radius:9px;border:1.5px solid var(--border);background:white;}
+.tp-avatar{width:28px;height:28px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;color:white;}
+.tp-name{font-size:.8rem;font-weight:600;}
+.topbar-menu{position:absolute;top:calc(100% + 6px);right:0;min-width:210px;background:white;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);padding:6px;display:none;z-index:260;}
+.topbar-dropdown-wrap.open .topbar-menu{display:block;}
+.topbar-menu button,.topbar-menu a{display:flex;align-items:center;gap:9px;width:100%;padding:9px 12px;border:none;background:none;border-radius:8px;font-size:.82rem;color:var(--text);cursor:pointer;text-decoration:none;text-align:left;}
+.topbar-menu button:hover,.topbar-menu a:hover{background:var(--bg);color:var(--primary);}
+
+/* CONTENT & PAGES */
+.content{padding:22px;flex:1;}
+.page{display:none;}
+.page.active{display:block;}
+.page-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px;}
+.page-sub{font-size:.83rem;color:var(--text-mid);margin-top:3px;}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:14px;margin-bottom:22px;}
+.stat-card{background:white;border-radius:var(--radius);padding:18px;border:1px solid var(--border);transition:all .2s;}
+.stat-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px);}
+.stat-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
+.stat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;}
+.stat-trend{font-size:.7rem;font-weight:700;padding:3px 8px;border-radius:50px;}
+.trend-up{background:#f0fdf4;color:var(--primary-mid);}
+.trend-dn{background:#fef2f2;color:var(--danger);}
+.stat-value{font-size:1.45rem;font-weight:800;color:var(--text);margin-bottom:3px;}
+.stat-label{font-size:.76rem;color:var(--text-mid);font-weight:500;}
+
+/* CHARTS & GRID CARDS */
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px;}
+.chart-card,.section-card,.table-wrap,.form-wrap{background:white;border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;margin-bottom:20px;}
+.chart-card{padding:18px;margin-bottom:0;}
+.chart-title{font-size:.9rem;font-weight:700;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
+.chart-bars{display:flex;align-items:flex-end;gap:8px;height:135px;padding-top:10px;}
+.chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end;}
+.chart-bar{width:100%;max-width:34px;border-radius:5px 5px 0 0;background:var(--primary-mid);min-height:4px;transition:height .4s;}
+.chart-bar-label{font-size:.66rem;color:var(--text-mid);}
+.section-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+.section-card-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);}
+.section-card-title{font-size:.9rem;font-weight:700;}
+.link-btn{font-size:.78rem;color:var(--primary-mid);font-weight:600;cursor:pointer;background:none;border:none;}
+
+/* TABLES & BUTTONS */
+.table-header{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px;}
+.table-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.table-search{display:flex;align-items:center;gap:7px;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;padding:6px 11px;}
+.table-search input{border:none;background:none;outline:none;font-size:.82rem;width:165px;}
+.filter-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);overflow-x:auto;}
+.ftab{padding:10px 16px;font-size:.8rem;font-weight:600;color:var(--text-mid);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;background:none;border-top:none;border-left:none;border-right:none;}
+.ftab.active,.ftab:hover{color:var(--primary);border-bottom-color:var(--primary);}
+.table-scroll{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;min-width:700px;}
+thead th{padding:11px 14px;text-align:left;font-size:.72rem;font-weight:700;color:var(--text-mid);text-transform:uppercase;letter-spacing:.4px;background:var(--bg);border-bottom:1px solid var(--border);}
+tbody tr{border-bottom:1px solid var(--border);}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:#fafcfa;}
+tbody td{padding:11px 14px;font-size:.82rem;vertical-align:middle;}
+.td-actions{display:flex;gap:5px;flex-wrap:wrap;}
+
+.btn-sm{padding:7px 13px;border-radius:8px;font-size:.79rem;font-weight:600;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:6px;transition:all .18s;}
+.btn-primary-sm{background:var(--primary);color:white;}
+.btn-primary-sm:hover{background:var(--primary-mid);}
+.btn-outline-sm{background:white;color:var(--text);border:1.5px solid var(--border);}
+.btn-outline-sm:hover{border-color:var(--primary-mid);color:var(--primary);}
+.btn-green-sm{background:#f0fdf4;color:var(--primary-mid);border:1px solid rgba(22,163,74,0.28);}
+.btn-green-sm:hover{background:var(--primary-mid);color:white;}
+.btn-danger-sm{background:#fef2f2;color:var(--danger);border:1px solid #fecaca;}
+.btn-danger-sm:hover{background:var(--danger);color:white;}
+.action-btn{padding:5px 9px;border-radius:6px;font-size:.74rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:white;color:var(--text);}
+.action-btn:hover{border-color:var(--primary-mid);color:var(--primary);}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:50px;font-size:.71rem;font-weight:700;white-space:nowrap;}
+.badge-green{background:#dcfce7;color:#15803d;}
+.badge-blue{background:#dbeafe;color:#1d4ed8;}
+.badge-yellow{background:#fef9c3;color:#a16207;}
+.badge-red{background:#fee2e2;color:#b91c1c;}
+.badge-gray{background:#f3f4f6;color:#4b5563;}
+.badge-purple{background:#ede9fe;color:#6d28d9;}
+.badge-orange{background:#fff7ed;color:#c2410c;}
+
+/* FORMS */
+.form-section-header{padding:14px 20px;background:var(--bg);border-bottom:1px solid var(--border);font-size:.88rem;font-weight:700;color:var(--primary);display:flex;align-items:center;justify-content:space-between;}
+.form-body{padding:20px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.form-row.cols-3{grid-template-columns:1fr 1fr 1fr;}
+.form-row.full{grid-template-columns:1fr;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-label{font-size:.79rem;font-weight:600;color:var(--text);}
+.form-label span.req{color:var(--danger);}
+.form-input,.form-select,.form-textarea{padding:9px 12px;border-radius:8px;border:1.5px solid var(--border);font-size:.84rem;color:var(--text);font-family:'Inter',sans-serif;background:white;outline:none;width:100%;}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--primary-mid);}
+.form-textarea{resize:vertical;min-height:80px;}
+.form-hint{font-size:.71rem;color:var(--text-mid);}
+.check-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;}
+.check-pill{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:.8rem;font-weight:500;cursor:pointer;background:white;}
+.check-pill input{accent-color:var(--primary);}
+.upload-zone{border:2px dashed var(--border);border-radius:10px;padding:18px;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg);}
+.upload-zone:hover{border-color:var(--primary-mid);background:#f0fdf4;}
+
+/* CALENDAR */
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;padding:18px;}
+.cal-day-head{font-size:.73rem;font-weight:700;color:var(--text-mid);text-align:center;padding-bottom:6px;}
+.cal-cell{border:1px solid var(--border);border-radius:10px;padding:10px;min-height:92px;background:white;display:flex;flex-direction:column;gap:4px;cursor:pointer;}
+.cal-cell:hover{border-color:var(--primary-mid);}
+.cal-cell.holiday{background:#fef2f2;border-color:#fecaca;}
+.cal-cell.today{border-color:var(--primary-mid);background:#f0fdf4;}
+.slots-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;padding:18px;}
+.slot-box{border:1.5px solid var(--border);border-radius:10px;padding:12px;cursor:pointer;transition:all .2s;}
+.slot-box.occupied{background:#fef2f2;border-color:#fecaca;cursor:not-allowed;}
+.slot-box.blocked{background:#f3f4f6;border-color:#d1d5db;}
+.slot-box.available{background:#f0fdf4;border-color:#bbf7d0;}
+
+/* TIMELINE & MAP */
+.timeline-step{display:flex;gap:14px;padding-bottom:16px;position:relative;}
+.timeline-step::after{content:'';position:absolute;left:15px;top:30px;bottom:0;width:2px;background:var(--border);}
+.timeline-step:last-child::after{display:none;}
+.ts-dot{width:30px;height:30px;border-radius:50%;background:var(--primary-mid);color:white;display:flex;align-items:center;justify-content:center;font-size:.72rem;flex-shrink:0;z-index:1;}
+.map-fallback{background:linear-gradient(135deg,#ecfdf5,#e0f2fe);border:1.5px dashed #86efac;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:10px;}
+
+/* MODAL & TOAST */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:500;display:none;align-items:center;justify-content:center;padding:18px;}
+.modal-overlay.open{display:flex;}
+.modal{background:white;border-radius:16px;width:100%;max-width:680px;max-height:92vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,0.24);}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border);position:sticky;top:0;background:white;z-index:5;}
+.modal-title{font-size:1rem;font-weight:800;}
+.modal-close{width:32px;height:32px;border-radius:8px;border:1.5px solid var(--border);background:white;cursor:pointer;}
+.modal-body{padding:20px 22px;}
+.modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;background:var(--bg);}
+.toast-container{position:fixed;bottom:22px;right:22px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
+.toast{display:flex;align-items:center;gap:10px;padding:13px 16px;background:white;border-radius:11px;border-left:4px solid var(--primary-mid);box-shadow:0 8px 24px rgba(0,0,0,0.14);min-width:270px;}
+.toast.error{border-left-color:var(--danger);}
+.toast.warning{border-left-color:var(--warning);}
+
+/* TABS & TOGGLES */
+.profile-tabs{display:flex;border-bottom:1px solid var(--border);overflow-x:auto;background:white;}
+.ptab{padding:12px 18px;font-size:.83rem;font-weight:600;color:var(--text-mid);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;white-space:nowrap;}
+.ptab.active{color:var(--primary);border-bottom-color:var(--primary);}
+.tab-pane{display:none;padding:20px;}
+.tab-pane.active{display:block;}
+.toggle-switch{position:relative;width:42px;height:23px;display:inline-block;flex-shrink:0;}
+.toggle-switch input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;inset:0;background:#cbd5e1;border-radius:50px;cursor:pointer;transition:.25s;}
+.toggle-slider::before{content:'';position:absolute;width:17px;height:17px;border-radius:50%;background:white;left:3px;top:3px;transition:.25s;}
+.toggle-switch input:checked + .toggle-slider{background:var(--primary-mid);}
+.toggle-switch input:checked + .toggle-slider::before{transform:translateX(19px);}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);gap:14px;}
+.settings-row:last-child{border-bottom:none;}
+
+.empty-state{text-align:center;padding:42px 18px;color:var(--text-mid);}
+
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%);width:var(--sidebar-w)!important;}
+  .sidebar.mobile-open{transform:translateX(0);}
+  .main-area{margin-left:0!important;}
+  .mobile-menu-btn{display:flex;}
+  .charts-row,.section-row{grid-template-columns:1fr;}
+  .form-row,.form-row.cols-3{grid-template-columns:1fr;}
+  .search-bar{display:none;}
+  .calendar-grid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- 1. AUTH SHELL (LOGIN & 7-STEP SERVICE REGISTRATION) -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="auth-shell hidden" id="authShell">
+  <header class="auth-nav">
+    <a href="index.html" class="brand-link">
+      <img src="logo.jpg" alt="E-VAHAN"/>
+      <div>
+        <div class="brand-name">E-<span>VAHAN</span></div>
+        <div style="font-size:.68rem;color:var(--text-mid);font-weight:600;">Service Partner Portal</div>
+      </div>
+    </a>
+    <div class="auth-nav-actions">
+      <button class="btn-sm btn-outline-sm" onclick="switchAuthTab('login')"><i class="fas fa-sign-in-alt"></i> Partner Login</button>
+      <button class="btn-sm btn-primary-sm" onclick="switchAuthTab('register')"><i class="fas fa-user-plus"></i> Register Workshop</button>
+      <a href="index.html" class="btn-sm btn-outline-sm"><i class="fas fa-home"></i> Customer Site</a>
+    </div>
+  </header>
+
+  <div class="auth-container">
+    <!-- LOGIN VIEW -->
+    <div id="authLoginView" class="auth-login-box">
+      <div style="text-align:center;margin-bottom:22px;">
+        <img src="logo.jpg" alt="E-VAHAN" style="width:52px;height:52px;border-radius:12px;border:1px solid var(--border);margin-bottom:10px;"/>
+        <h2 style="font-family:'Manrope',sans-serif;font-size:1.35rem;font-weight:800;color:var(--primary);">Service Partner Login</h2>
+        <p style="font-size:.83rem;color:var(--text-mid);margin-top:4px;">Sign in to manage EV bookings, technicians, estimates & earnings</p>
+      </div>
+
+      <!-- Status / Approval Gate Banner -->
+      <div id="loginStatusBanner"></div>
+
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="form-label">Simulate Account Approval State (Admin Enforcement Preview)</label>
+        <select class="form-select" id="loginStatusPreview" onchange="previewApprovalStatus(this.value)">
+          <option value="Approved">Approved & Active (Access Allowed)</option>
+          <option value="Pending Verification">Pending Verification (Access Blocked)</option>
+          <option value="Under Review">Under Review (Access Blocked)</option>
+          <option value="Documents Required">Documents Required (Action Needed)</option>
+          <option value="Rejected">Rejected (Access Blocked)</option>
+          <option value="Suspended">Suspended (Access Blocked)</option>
+        </select>
+      </div>
+
+      <form onsubmit="handlePartnerLogin(event)">
+        <div class="form-group" style="margin-bottom:14px;">
+          <label class="form-label">Mobile Number or Email <span class="req">*</span></label>
+          <input type="text" id="loginIdentifier" class="form-input" value="partner@voltcare-ev.in" required/>
+        </div>
+        <div class="form-group" style="margin-bottom:12px;">
+          <label class="form-label">Password <span class="req">*</span></label>
+          <input type="password" id="loginPassword" class="form-input" value="VoltCare@2026" required/>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:.8rem;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" checked/> Remember Me</label>
+          <a href="#" onclick="openForgotModal(event)" style="color:var(--primary-mid);font-weight:600;text-decoration:none;">Forgot Password?</a>
+        </div>
+        <button type="submit" class="btn-sm btn-primary-sm" style="width:100%;justify-content:center;padding:12px;font-size:.9rem;">
+          <i class="fas fa-shield-alt"></i> Login to Service Dashboard
+        </button>
+      </form>
+
+      <div style="text-align:center;margin-top:18px;padding-top:16px;border-top:1px solid var(--border);font-size:.82rem;color:var(--text-mid);">
+        New EV service workshop or technician?
+        <a href="#" onclick="switchAuthTab('register');return false;" style="color:var(--primary);font-weight:700;">Register as Service Partner</a>
+      </div>
+    </div>
+
+    <!-- 7-STEP SERVICE PARTNER REGISTRATION VIEW -->
+    <div id="authRegisterView" class="auth-card hidden">
+      <div class="wizard-head">
+        <div>
+          <h2 style="font-family:'Manrope',sans-serif;font-size:1.25rem;font-weight:800;">Service Partner Registration</h2>
+          <p style="font-size:.82rem;opacity:.88;margin-top:3px;">Register your EV workshop, garage, or independent technician profile for Admin verification</p>
+        </div>
+        <span class="badge" style="background:rgba(183,243,74,0.22);color:#ecfccb;">Application Status: Draft</span>
+      </div>
+
+      <div class="wizard-steps-bar" id="regStepsBar">
+        <div class="wstep active" onclick="goRegStep(1)"><span class="wstep-num">1</span>Personal Info</div>
+        <div class="wstep" onclick="goRegStep(2)"><span class="wstep-num">2</span>Business Info</div>
+        <div class="wstep" onclick="goRegStep(3)"><span class="wstep-num">3</span>Service Categories</div>
+        <div class="wstep" onclick="goRegStep(4)"><span class="wstep-num">4</span>Coverage Area</div>
+        <div class="wstep" onclick="goRegStep(5)"><span class="wstep-num">5</span>Documents</div>
+        <div class="wstep" onclick="goRegStep(6)"><span class="wstep-num">6</span>Bank Details</div>
+        <div class="wstep" onclick="goRegStep(7)"><span class="wstep-num">7</span>Terms & Submit</div>
+      </div>
+
+      <div class="wizard-body">
+        <!-- Step 1 -->
+        <div class="reg-step active" id="regStep1">
+          <h3 style="margin-bottom:14px;color:var(--primary);">Step 1: Personal Information</h3>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Full Name <span class="req">*</span></label><input id="regName" class="form-input" placeholder="Authorized person full name"/></div>
+            <div class="form-group"><label class="form-label">Mobile Number <span class="req">*</span></label><div style="display:flex;gap:8px;"><input id="regMobile" class="form-input" placeholder="+91 98765 43210"/><button type="button" class="btn-sm btn-green-sm" onclick="verifyContact('Mobile')">Verify OTP</button></div></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Email Address <span class="req">*</span></label><div style="display:flex;gap:8px;"><input id="regEmail" type="email" class="form-input" placeholder="workshop@example.com"/><button type="button" class="btn-sm btn-green-sm" onclick="verifyContact('Email')">Verify Email</button></div></div>
+            <div class="form-group"><label class="form-label">Alternate Contact Number</label><input id="regAltMobile" class="form-input" placeholder="Optional backup phone"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Password <span class="req">*</span></label><input id="regPass" type="password" class="form-input" placeholder="Minimum 8 strong characters"/></div>
+            <div class="form-group"><label class="form-label">Profile Photograph</label><input type="file" accept="image/*" class="form-input"/></div>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="reg-step" id="regStep2">
+          <h3 style="margin-bottom:14px;color:var(--primary);">Step 2: Business & Workshop Information</h3>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Business / Workshop Name <span class="req">*</span></label><input id="regBizName" class="form-input" placeholder="e.g. VoltCare EV Service Hub"/></div>
+            <div class="form-group"><label class="form-label">Business Type <span class="req">*</span></label>
+              <select id="regBizType" class="form-select">
+                <option>Individual Technician</option>
+                <option>EV Repair Workshop</option>
+                <option>Authorized Service Center</option>
+                <option>Multi-Brand Service Center</option>
+                <option>Service Company</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Business Registration Number</label><input id="regRegNo" class="form-input" placeholder="Udyam / Shop Act / CIN (if applicable)"/></div>
+            <div class="form-group"><label class="form-label">GST Number (Optional)</label><input id="regGst" class="form-input" placeholder="27AABCV1234D1Z9"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Years of Experience <span class="req">*</span></label><input id="regExp" type="number" class="form-input" placeholder="e.g. 5"/></div>
+            <div class="form-group"><label class="form-label">Number of Technicians <span class="req">*</span></label><input id="regTechCount" type="number" class="form-input" placeholder="e.g. 4"/></div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group"><label class="form-label">Workshop Address <span class="req">*</span></label><input id="regAddress" class="form-input" placeholder="Plot/Shop No, Street, Landmark"/></div>
+          </div>
+          <div class="form-row cols-3">
+            <div class="form-group"><label class="form-label">City <span class="req">*</span></label><input id="regCity" class="form-input" placeholder="Pune"/></div>
+            <div class="form-group"><label class="form-label">State <span class="req">*</span></label><input id="regState" class="form-input" placeholder="Maharashtra"/></div>
+            <div class="form-group"><label class="form-label">PIN Code <span class="req">*</span></label><input id="regPin" class="form-input" placeholder="411001"/></div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group"><label class="form-label">Google Maps Location URL / Coordinates</label><input id="regMapUrl" class="form-input" placeholder="https://maps.google.com/?q=18.5204,73.8567"/></div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group"><label class="form-label">Business Description</label><textarea id="regDesc" class="form-textarea" placeholder="Describe your EV servicing capabilities, diagnostic tools, and brands supported..."></textarea></div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="reg-step" id="regStep3">
+          <h3 style="margin-bottom:8px;color:var(--primary);">Step 3: Service Categories</h3>
+          <p class="form-hint" style="margin-bottom:14px;">Select all EV services you provide. Admin manages master categories dynamically.</p>
+          <div class="check-grid" id="regCategoryGrid"></div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="reg-step" id="regStep4">
+          <h3 style="margin-bottom:14px;color:var(--primary);">Step 4: Service Coverage Area</h3>
+          <div class="form-row cols-3">
+            <div class="form-group"><label class="form-label">Primary Service PIN Code <span class="req">*</span></label><input id="regPrimPin" class="form-input" placeholder="411001"/></div>
+            <div class="form-group"><label class="form-label">Additional PIN Codes (comma-separated)</label><input id="regAddPins" class="form-input" placeholder="411002, 411004, 411038"/></div>
+            <div class="form-group"><label class="form-label">Service Radius (KM)</label><input id="regRadius" type="number" class="form-input" value="15"/></div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group"><label class="form-label">Cities and Areas Covered</label><input id="regAreas" class="form-input" placeholder="Shivajinagar, Kothrud, Baner, Pimpri-Chinchwad"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Home / Doorstep Service Available?</label><select id="regHomeSvc" class="form-select"><option value="Yes">Yes</option><option value="No">No</option></select></div>
+            <div class="form-group"><label class="form-label">Workshop Service Available?</label><select id="regWorkshopSvc" class="form-select"><option value="Yes">Yes</option><option value="No">No</option></select></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Emergency Breakdown Service?</label><select id="regEmergencySvc" class="form-select"><option value="Yes">Yes</option><option value="No">No</option></select></div>
+            <div class="form-group"><label class="form-label">Pickup and Drop Available?</label><select id="regPickupSvc" class="form-select"><option value="Yes">Yes</option><option value="No">No</option></select></div>
+          </div>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="reg-step" id="regStep5">
+          <h3 style="margin-bottom:8px;color:var(--primary);">Step 5: Verification Documents Upload</h3>
+          <p class="form-hint" style="margin-bottom:14px;">Documents are stored securely. Only authorized Admin users can access verification files.</p>
+          <div class="form-row" id="regDocsGrid"></div>
+        </div>
+
+        <!-- Step 6 -->
+        <div class="reg-step" id="regStep6">
+          <h3 style="margin-bottom:14px;color:var(--primary);">Step 6: Settlement Bank Details</h3>
+          <p class="form-hint" style="margin-bottom:14px;">Bank details are encrypted/masked and never publicly visible to customers.</p>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Account Holder Name <span class="req">*</span></label><input id="regAccHolder" class="form-input" placeholder="As per bank passbook"/></div>
+            <div class="form-group"><label class="form-label">Bank Name <span class="req">*</span></label><input id="regBankName" class="form-input" placeholder="HDFC Bank / SBI"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Account Number <span class="req">*</span></label><input id="regAccNum" type="password" class="form-input" placeholder="Enter account number"/></div>
+            <div class="form-group"><label class="form-label">IFSC Code <span class="req">*</span></label><input id="regIfsc" class="form-input" placeholder="HDFC0001234"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">UPI ID (Optional)</label><input id="regUpi" class="form-input" placeholder="workshop@okhdfcbank"/></div>
+          </div>
+        </div>
+
+        <!-- Step 7 -->
+        <div class="reg-step" id="regStep7">
+          <h3 style="margin-bottom:14px;color:var(--primary);">Step 7: Terms, Policies & Submission</h3>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
+            <label class="check-pill"><input type="checkbox" id="t1"/> Accept Service Partner Agreement</label>
+            <label class="check-pill"><input type="checkbox" id="t2"/> Accept Platform Commission Policy</label>
+            <label class="check-pill"><input type="checkbox" id="t3"/> Accept Cancellation and Refund Policy</label>
+            <label class="check-pill"><input type="checkbox" id="t4"/> Accept EV Mobility Service Guidelines & SLA</label>
+          </div>
+          <div class="status-banner review">
+            <i class="fas fa-info-circle" style="margin-top:2px;"></i>
+            <div>After submission, your application status becomes <strong>Submitted / Pending Verification</strong>. Operational bookings unlock only after Admin approval.</div>
+          </div>
+        </div>
+
+        <!-- Submitted Confirmation -->
+        <div class="reg-step" id="regStepSuccess">
+          <div style="text-align:center;padding:28px 16px;">
+            <div style="font-size:3rem;margin-bottom:10px;">✅</div>
+            <h3 style="color:var(--primary);margin-bottom:8px;">Application Submitted for Admin Approval!</h3>
+            <p style="font-size:.86rem;color:var(--text-mid);max-width:520px;margin:0 auto 16px;">Application ID: <strong id="regAppIdDisplay">EVSP-2026-001</strong> — Current Status: <span class="badge badge-yellow">Pending Verification</span></p>
+            <button class="btn-sm btn-primary-sm" onclick="switchAuthTab('login');previewApprovalStatus('Pending Verification');">Go to Partner Login</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="wizard-foot" id="regWizardFoot">
+        <button class="btn-sm btn-outline-sm" id="regPrevBtn" onclick="moveRegStep(-1)"><i class="fas fa-arrow-left"></i> Previous</button>
+        <span style="font-size:.8rem;color:var(--text-mid);" id="regStepCounter">Step 1 of 7</span>
+        <button class="btn-sm btn-primary-sm" id="regNextBtn" onclick="moveRegStep(1)">Next <i class="fas fa-arrow-right"></i></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- 2. MAIN SERVICE PARTNER DASHBOARD SHELL             -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="app-shell" id="appShell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="logo.jpg" alt="E-VAHAN"/>
+      <div class="brand-meta">
+        <div class="sidebar-brand-text">E-<span>VAHAN</span></div>
+        <div class="sidebar-brand-sub">Service Partner Panel</div>
+      </div>
+      <button class="sidebar-toggle" onclick="toggleSidebar()" title="Collapse Sidebar"><i class="fas fa-bars"></i></button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Overview</div>
+      <button class="nav-link active" data-page="dashboard" onclick="showPage('dashboard',this)"><i class="fas fa-th-large"></i><span class="nav-link-text">Dashboard</span></button>
+
+      <div class="nav-section-label">Operations</div>
+      <div class="nav-item">
+        <button class="nav-link open" onclick="toggleSub(this)"><i class="fas fa-calendar-check"></i><span class="nav-link-text">Service Bookings</span><span class="nav-badge" id="sbNewCount">0</span><i class="fas fa-chevron-down caret"></i></button>
+        <div class="nav-sub open">
+          <button class="nav-sub-link" data-page="bookings-all" onclick="showBookingList('all',this)">All Bookings</button>
+          <button class="nav-sub-link" data-page="bookings-new" onclick="showBookingList('new',this)">New Booking Requests</button>
+          <button class="nav-sub-link" data-page="bookings-upcoming" onclick="showBookingList('upcoming',this)">Upcoming Services</button>
+          <button class="nav-sub-link" data-page="bookings-progress" onclick="showBookingList('progress',this)">In Progress Services</button>
+          <button class="nav-sub-link" data-page="bookings-completed" onclick="showBookingList('completed',this)">Completed Services</button>
+          <button class="nav-sub-link" data-page="bookings-cancelled" onclick="showBookingList('cancelled',this)">Cancelled Services</button>
+        </div>
+      </div>
+
+      <div class="nav-item owner-only">
+        <button class="nav-link" onclick="toggleSub(this)"><i class="fas fa-tools"></i><span class="nav-link-text">Service Management</span><i class="fas fa-chevron-down caret"></i></button>
+        <div class="nav-sub">
+          <button class="nav-sub-link" data-page="catalogue" onclick="showPage('catalogue',this)">Service Catalogue</button>
+          <button class="nav-sub-link" data-page="pricing" onclick="showPage('pricing',this)">Service Pricing</button>
+          <button class="nav-sub-link" data-page="spare-parts" onclick="showPage('spare-parts',this)">Spare Parts Integration</button>
+          <button class="nav-sub-link" data-page="areas" onclick="showPage('areas',this)">Service Areas</button>
+        </div>
+      </div>
+
+      <div class="nav-item">
+        <button class="nav-link" onclick="toggleSub(this)"><i class="fas fa-user-cog"></i><span class="nav-link-text">Team & Schedule</span><i class="fas fa-chevron-down caret"></i></button>
+        <div class="nav-sub">
+          <button class="nav-sub-link owner-only" data-page="technicians" onclick="showPage('technicians',this)">Technician Management</button>
+          <button class="nav-sub-link" data-page="calendar" onclick="showPage('calendar',this)">Availability Calendar</button>
+        </div>
+      </div>
+
+      <div class="nav-section-label owner-only">Customers</div>
+      <div class="nav-item owner-only">
+        <button class="nav-link" onclick="toggleSub(this)"><i class="fas fa-comments"></i><span class="nav-link-text">Customer Engagement</span><i class="fas fa-chevron-down caret"></i></button>
+        <div class="nav-sub">
+          <button class="nav-sub-link" data-page="enquiries" onclick="showPage('enquiries',this)">Customer Enquiries</button>
+          <button class="nav-sub-link" data-page="reviews" onclick="showPage('reviews',this)">Customer Reviews</button>
+        </div>
+      </div>
+
+      <div class="nav-section-label owner-only">Finance & Reports</div>
+      <div class="nav-item owner-only">
+        <button class="nav-link" onclick="toggleSub(this)"><i class="fas fa-rupee-sign"></i><span class="nav-link-text">Finance & Analytics</span><i class="fas fa-chevron-down caret"></i></button>
+        <div class="nav-sub">
+          <button class="nav-sub-link" data-page="payments" onclick="showPage('payments',this)">Payments</button>
+          <button class="nav-sub-link" data-page="earnings" onclick="showPage('earnings',this)">Earnings</button>
+          <button class="nav-sub-link" data-page="settlements" onclick="showPage('settlements',this)">Settlements</button>
+          <button class="nav-sub-link" data-page="reports" onclick="showPage('reports',this)">Reports and Analytics</button>
+        </div>
+      </div>
+
+      <div class="nav-section-label">Account</div>
+      <button class="nav-link owner-only" data-page="profile" onclick="showPage('profile',this)"><i class="fas fa-store"></i><span class="nav-link-text">Business Profile</span></button>
+      <button class="nav-link owner-only" data-page="documents" onclick="showPage('documents',this)"><i class="fas fa-file-shield"></i><span class="nav-link-text">Documents</span></button>
+      <button class="nav-link" data-page="notifications" onclick="showPage('notifications',this)"><i class="fas fa-bell"></i><span class="nav-link-text">Notifications</span><span class="nav-badge red" id="sbNotifCount">0</span></button>
+      <button class="nav-link owner-only" data-page="support" onclick="showPage('support',this)"><i class="fas fa-headset"></i><span class="nav-link-text">Support Tickets</span></button>
+      <button class="nav-link owner-only" data-page="settings" onclick="showPage('settings',this)"><i class="fas fa-cog"></i><span class="nav-link-text">Settings</span></button>
+      <button class="nav-link" onclick="logoutPartner()" style="color:#fca5a5;"><i class="fas fa-sign-out-alt"></i><span class="nav-link-text">Logout</span></button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="vendor-mini-profile">
+        <div class="vmp-avatar" id="vmpAvatar">VC</div>
+        <div class="vmp-meta">
+          <div class="vmp-name" id="vmpName">VoltCare EV Service Hub</div>
+          <div class="vmp-role" id="vmpRole">Approved Service Partner</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <div class="main-area" id="mainArea">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="mobile-menu-btn" onclick="toggleMobileSidebar()"><i class="fas fa-bars"></i></button>
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+
+      <div class="search-bar">
+        <i class="fas fa-search" style="color:var(--text-mid);font-size:.82rem;"></i>
+        <input type="text" id="globalSearch" placeholder="Search booking ID, customer, vehicle..." oninput="handleGlobalSearch(this.value)"/>
+      </div>
+
+      <div class="role-switcher" title="Switch RBAC view between Partner Owner and Assigned Technician">
+        <i class="fas fa-user-shield"></i>
+        <select id="rbacRoleSelect" onchange="switchRoleView(this.value)">
+          <option value="owner">Role: Service Partner Owner</option>
+          <option value="technician">Role: Technician (Rajesh K. — Restricted)</option>
+        </select>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="topbar-icon-btn" title="Notifications" onclick="showPage('notifications',null)">
+          <i class="fas fa-bell"></i>
+          <span class="notif-dot" id="topbarNotifDot"></span>
+        </button>
+
+        <div class="topbar-dropdown-wrap" id="profileDropdownWrap">
+          <div class="topbar-profile" onclick="document.getElementById('profileDropdownWrap').classList.toggle('open')">
+            <div class="tp-avatar">VC</div>
+            <span class="tp-name" id="tpRoleLabel">VoltCare Hub</span>
+            <i class="fas fa-chevron-down" style="font-size:.65rem;color:var(--text-mid);"></i>
+          </div>
+          <div class="topbar-menu">
+            <button onclick="showPage('profile',null);closeTopMenus()"><i class="fas fa-building"></i> Business Profile</button>
+            <button onclick="showPage('documents',null);closeTopMenus()"><i class="fas fa-file-alt"></i> Verification Docs</button>
+            <button onclick="openAuthModal('register');closeTopMenus()"><i class="fas fa-user-plus"></i> Registration Wizard</button>
+            <a href="index.html"><i class="fas fa-external-link-alt"></i> Customer Storefront</a>
+            <a href="spare-vendor.html"><i class="fas fa-cogs"></i> Spare Parts Panel</a>
+            <button onclick="resetDemoState()" style="color:var(--warning);"><i class="fas fa-undo"></i> Reset Sample Data</button>
+            <button onclick="logoutPartner()" style="color:var(--danger);"><i class="fas fa-sign-out-alt"></i> Logout / Test Login Rules</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <main class="content">
+
+      <!-- ══ PAGE: DASHBOARD ══ -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-header">
+          <div>
+            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Service Partner Operations Overview</h2>
+            <p class="page-sub">Live operational metrics calculated from current bookings, technicians, reviews, and payment records.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-sm btn-outline-sm" onclick="simulateNewCustomerBooking()"><i class="fas fa-plus-circle"></i> Simulate Customer Booking</button>
+            <button class="btn-sm btn-primary-sm" onclick="showBookingList('new',null)"><i class="fas fa-inbox"></i> Review New Requests</button>
+          </div>
+        </div>
+
+        <!-- 12 Dynamic KPI Cards -->
+        <div class="stats-grid" id="dashboardStatsGrid"></div>
+
+        <!-- Charts -->
+        <div class="charts-row">
+          <div class="chart-card">
+            <div class="chart-title">
+              <span><i class="fas fa-chart-bar" style="color:var(--primary-mid);margin-right:6px;"></i>Monthly Service Bookings</span>
+              <span class="badge badge-green">2026 Live</span>
+            </div>
+            <div class="chart-bars" id="monthlyBookingsChart"></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">
+              <span><i class="fas fa-rupee-sign" style="color:var(--primary-mid);margin-right:6px;"></i>Monthly Service Revenue (₹)</span>
+              <span class="badge badge-blue">INR</span>
+            </div>
+            <div class="chart-bars" id="monthlyRevenueChart"></div>
+          </div>
+        </div>
+
+        <div class="charts-row" style="margin-top:16px;">
+          <div class="chart-card">
+            <div class="chart-title"><span><i class="fas fa-layer-group" style="color:var(--primary-mid);margin-right:6px;"></i>Service Category Performance</span></div>
+            <div id="categoryPerfBars"></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title"><span><i class="fas fa-chart-pie" style="color:var(--primary-mid);margin-right:6px;"></i>Booking Status Distribution</span></div>
+            <div id="statusDistChart"></div>
+          </div>
+        </div>
+
+        <!-- Dashboard Live Sections -->
+        <div class="section-row" style="margin-top:20px;">
+          <div class="section-card">
+            <div class="section-card-header">
+              <span class="section-card-title">Recent Booking Requests</span>
+              <button class="link-btn" onclick="showBookingList('new',null)">View All →</button>
+            </div>
+            <div id="dashRecentRequests" style="padding:14px 18px;"></div>
+          </div>
+          <div class="section-card">
+            <div class="section-card-header">
+              <span class="section-card-title">Today's Service Schedule & Upcoming</span>
+              <button class="link-btn" onclick="showPage('calendar',null)">Calendar →</button>
+            </div>
+            <div id="dashTodaySchedule" style="padding:14px 18px;"></div>
+          </div>
+        </div>
+
+        <div class="section-row">
+          <div class="section-card">
+            <div class="section-card-header">
+              <span class="section-card-title">Recent Customer Reviews</span>
+              <button class="link-btn" onclick="showPage('reviews',null)">All Reviews →</button>
+            </div>
+            <div id="dashRecentReviews" style="padding:14px 18px;"></div>
+          </div>
+          <div class="section-card owner-only">
+            <div class="section-card-header">
+              <span class="section-card-title">Recent Payment Transactions</span>
+              <button class="link-btn" onclick="showPage('payments',null)">View Ledger →</button>
+            </div>
+            <div id="dashRecentPayments" style="padding:14px 18px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ PAGE: SERVICE BOOKINGS ══ -->
+      <section class="page" id="page-bookings">
+        <div class="page-header">
+          <div>
+            <h2 id="bookingsPageHeading" style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Service Bookings</h2>
+            <p class="page-sub">Manage doorstep & workshop EV bookings, transactional acceptance locks, technician dispatch, estimates, and completion proof.</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-sm btn-outline-sm" onclick="simulateNewCustomerBooking()"><i class="fas fa-plus"></i> New Customer Booking</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <div class="filter-tabs" id="bookingFilterTabs">
+            <button class="ftab active" onclick="filterBookingTab('all',this)">All</button>
+            <button class="ftab" onclick="filterBookingTab('new',this)">New Requests</button>
+            <button class="ftab" onclick="filterBookingTab('upcoming',this)">Upcoming</button>
+            <button class="ftab" onclick="filterBookingTab('progress',this)">In Progress</button>
+            <button class="ftab" onclick="filterBookingTab('completed',this)">Completed</button>
+            <button class="ftab" onclick="filterBookingTab('cancelled',this)">Cancelled / Rejected</button>
+          </div>
+          <div class="table-header">
+            <div class="table-search"><i class="fas fa-search"></i><input type="text" id="bookingSearchInput" placeholder="Search ID, customer, vehicle, PIN..." oninput="renderBookingsTable()"/></div>
+            <div class="table-actions">
+              <select id="bookingTypeFilter" class="form-select" style="width:auto;padding:6px 10px;" onchange="renderBookingsTable()">
+                <option value="all">All Service Types</option>
+                <option value="Home Service">Home / Doorstep</option>
+                <option value="Workshop Service">Workshop</option>
+              </select>
+              <select id="bookingVehicleFilter" class="form-select" style="width:auto;padding:6px 10px;" onchange="renderBookingsTable()">
+                <option value="all">All Vehicles</option>
+                <option value="Electric Scooter">Electric Scooter</option>
+                <option value="Electric Auto">Electric Auto</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>Customer & Location</th>
+                  <th>Vehicle</th>
+                  <th>Service & Schedule</th>
+                  <th>Technician</th>
+                  <th>Status & Payment</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bookingsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ PAGE: SERVICE CATALOGUE ══ -->
+      <section class="page" id="page-catalogue">
+        <div class="page-header">
+          <div>
+            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Service Catalogue Management</h2>
+            <p class="page-sub">Configure offered EV services, doorstep vs workshop pricing, vehicle compatibility, and Admin visibility approvals.</p>
+          </div>
+          <button class="btn-sm btn-primary-sm" onclick="openServiceModal()"><i class="fas fa-plus"></i> Add New Service</button>
+        </div>
+        <div class="table-wrap">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Service Name</th>
+                  <th>Category</th>
+                  <th>Vehicle & Brands</th>
+                  <th>Duration & Warranty</th>
+                  <th>Workshop / Home Price</th>
+                  <th>Admin Visibility</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="catalogueTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ PAGE: SERVICE PRICING & ESTIMATES ══ -->
+      <section class="page" id="page-pricing">
+        <div class="page-header">
+          <div>
+            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Service Pricing & Quotations</h2>
+            <p class="page-sub">Configure base fees, visit surcharges, GST, and track customer-approved service estimates with revision history.</p>
+          </div>
+        </div>
+
+        <div class="form-wrap">
+          <div class="form-section-header"><span><i class="fas fa-sliders-h"></i> Standard Rate Card & Fee Configuration (INR)</span><button class="btn-sm btn-primary-sm" onclick="savePricingConfig()">Save Pricing Rules</button></div>
+          <div class="form-body">
+            <div class="form-row cols-3">
+              <div class="form-group"><label class="form-label">Standard Labour Charge (₹/hr)</label><input id="cfgLabour" type="number" class="form-input"/></div>
+              <div class="form-group"><label class="form-label">Vehicle Inspection Fee (₹)</label><input id="cfgInspection" type="number" class="form-input"/></div>
+              <div class="form-group"><label class="form-label">Doorstep / Home Visit Charge (₹)</label><input id="cfgHomeVisit" type="number" class="form-input"/></div>
+            </div>
+            <div class="form-row cols-3">
+              <div class="form-group"><label class="form-label">Pickup & Drop Charge (₹)</label><input id="cfgPickup" type="number" class="form-input"/></div>
+              <div class="form-group"><label class="form-label">Emergency Breakdown Charge (₹)</label><input id="cfgEmergency" type="number" class="form-input"/></div>
+              <div class="form-group"><label class="form-label">GST Rate (%)</label><input id="cfgGst" type="number" class="form-input"/></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Max Partner Discount Allowed (%)</label><input id="cfgMaxDiscount" type="number" class="form-input"/></div>
+              <div class="form-group"><label class="form-label">Additional Parts Markup Policy</label><input id="cfgPartsPolicy" class="form-input" value="As per Admin-approved Spare Parts Vendor MRP"/></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-header"><span style="font-weight:700;">Service Estimates & Customer Approvals</span></div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Estimate ID</th><th>Booking</th><th>Customer</th><th>Labour + Parts + Visit</th><th>Tax & Discount</th><th>Final Total</th><th>Approval Status</th><th>Action</th></tr></thead>
+              <tbody id="estimatesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ PAGE: SPARE PARTS INTEGRATION ══ -->
+      <section class="page" id="page-spare-parts">
+        <div class="page-header">
+          <div>
+            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Spare Parts Requirement & Vendor Integration</h2>
+            <p class="page-sub">Search Admin-approved spare parts from verified Spare Parts Vendors, attach to estimates, and track delivery status.</p>
+          </div>
+          <a href="spare-vendor.html" class="btn-sm btn-outline-sm"><i class="fas fa-external-link-alt"></i> Open Spare Parts Vendor Panel</a>
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-header">
+            <span style="font-weight:700;">Approved Spare Parts Catalog (Active Vendors Only)</span>
+            <div class="table-search"><i class="fas fa-search"></i><input id="spareSearchInput" placeholder="Search part name, SKU, vehicle..." oninput="renderSparePartsPage()"/></div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Part & SKU</th><th>Vendor (Verified)</th><th>Compatible EVs</th><th>Stock</th><th>Unit Price (₹)</th><th>Action</th></tr></thead>
+              <tbody id="approvedPartsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-header"><span style="font-weight:700;">Active Spare Part Requests & Orders</span></div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Request ID</th><th>Linked Booking</th><th>Part Requested & Qty</th><th>Vendor</th><th>Customer Authorized</th><th>Delivery Status</th><th>Recorded Used</th></tr></thead>
+              <tbody id="partRequestsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ PAGE: SERVICE AREAS ══ -->
+      <section class="page" id="page-areas">
+        <div class="page-header">
+          <div>
+            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Service Coverage Areas & Doorstep Config</h2>
+            <p class="page-sub">Bookings are routed strictly to your approved PIN codes and radius.</p>
+          </div>
+          <button class="btn-sm btn-primary-sm" onclick="saveServiceAreas()"><i class="fas fa-save"></i> Save Coverage Settings</button>
+        </div>
+
+        <div class="form-wrap">
+          <div class="form-section-header"><span><i class="fas fa-map-marked-alt"></i> PIN Code & Radius Configuration</span></div>
+          <div class="form-body">
+            <div class="form-row cols-3">
+              <div class="form-group"><label class="form-label">Primary Workshop PIN Code</label><input id="areaPrimaryPin" class="form-input"/></div>
+              <div class="form-group"><label class="form-label">Service Radius (KM)</label><input id="areaRadius" type="number" class="form-input"/></div>
+              <div class="form-group"><label class="form-label">Additional PIN Codes</label><input id="areaAddPins" class="form-input"/></div>
+            </div>
+            <div class="form-row full">
+              <div class="form-group"><label class="form-label">Cities & Localities Covered</label><input id="areaLocalities" class="form-input"/></div>
+            </div>
+            <div class="form-row">
+              <label class="check-pill"><input type="checkbox" id="areaHome"/> Home / Doorstep Service Available</label>
+              <label class="check-pill"><input type="checkbox" id="areaWorkshop"/> Workshop Walk-in Service Available</label>
+              <label class="check-pill"><input type="checkbox" id="areaEmergency"/> Emergency Roadside Breakdown Support</label>
+              <label class="check-pill"><input type="checkbox" id="areaPickup"/> Vehicle Pickup & Drop Service</label>
+            </div>
+            <div style="margin-top:14px;">
+              <label class="form-label">Test PIN Code Eligibility Checker</label>
+              <div style="display:flex;gap:8px;max-width:380px;margin-top:6px;">
+                <input id="pinTestInput" class="form-input" placeholder="Enter 6-digit PIN e.g. 411004"/>
+                <button class="btn-sm btn-green-sm" onclick="testPinCoverage()">Check Coverage</button>
+              </div>
+              <div id="pinTestResult" class="form-hint" style="margin-top:6px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ PAGE: TECHNICIAN MANAGEMENT ══ -->
+      <section class="page" id="page-technicians">
+        <div class="page-header">
+          <div>
+            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Technician Management</h2>
+            <p class="page-sub">Manage EV specialists, skills, working hours, PIN coverage, and double-booking conflict protection.</p>
+          </div>
+          <button class="btn-sm btn-primary-sm" onclick="openTechnicianModal()"><i class="fas fa-user-plus"></i> Add Technician</button>
+        </div>
+        <div class="table-wrap">
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Technician</th><th>Skills & Specialization</th><th>Coverage PINs & Hours</th><th>Assigned / Completed</th><th>Rating</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="techniciansTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ PAGE: AVAILABILITY CALENDAR ══ -->
+      <section class="page" id="page-calendar">
+        <div class="page-header">
+          <div>
+            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Availability & Slot Calendar</h2>
+            <p class="page-sub">Daily, weekly, and monthly capacity control with booking buffer and conflict prevention.</p>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-sm btn-primary-sm cal-view-btn" onclick="setCalView('daily',this)">Daily View</button>
+            <button class="btn-sm btn-outline-sm cal-view-btn" onclick="setCalView('weekly',this)">Weekly View</button>
+            <button class="btn-sm btn-outline-sm cal-view-btn" onclick="setCalView('monthly',this)">Monthly View</button>
+          </div>
+        </div>
+
+        <div class="form-wrap">
+          <div class="form-section-header"><span>Working Hours, Break Time, Buffer & Holidays</span><button class="btn-sm btn-primary-sm" onclick="saveScheduleSettings()">Save Schedule Rules</button></div>
+          <div class="form-body">
+            <div class="form-row cols-3">
+              <div class="form-group"><label class="form-label">Working Hours</label><input id="calWorkHours" class="form-input" value="09:00 AM - 07:00 PM"/></div>
+              <div class="form-group"><label class="form-label">Lunch Break</label><input id="calBreakTime" class="form-input" value="01:30 PM - 02:30 PM"/></div>
+              <div class="form-group"><label class="form-label">Buffer Between Bookings (mins)</label><input id="calBuffer" type="number" class="form-input" value="30"/></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Working Days</label><input id="calWorkDays" class="form-input" value="Mon, Tue, Wed, Thu, Fri, Sat"/></div>
+              <div class="form-group"><label class="form-label">Mark Unavailable / Holiday Date</label><div style="display:flex;gap:8px;"><input id="calHolidayInput" type="date" class="form-input"/><button class="btn-sm btn-outline-sm" onclick="addHolidayDate()">Mark Holiday</button></div></div>
+            </div>
+            <div id="calHolidayTags" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;"></div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-header"><span id="calendarViewLabel" style="font-weight:700;">Time Slots & Conflict Status</span><span class="form-hint">Click an available slot to toggle block/unblock</span></div>
+          <div id="calendarViewContainer"></div>
+        </div>
+      </section>
+
+      <!-- ══ PAGE: CUSTOMER ENQUIRIES ══ -->
+      <section class="page" id="page-enquiries">
+        <div class="page-header">
+          <div>
+            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Customer Enquiries & Communication</h2>
+            <p class="page-sub">Respond via In-App, Email, SMS, or WhatsApp (when configured), send estimates, or convert enquiries into bookings.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Enquiry ID</th><th>Customer</th><th>Vehicle & Query</th><th>PIN / Type</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="enquiriesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ PAGE: CUSTOMER REVIEWS ══ -->
+      <section class="page" id="page-reviews">
+        <div class="page-header">
+          <div>
+            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Customer Reviews & Ratings</h2>
+            <p class="page-sub">Partners can view ratings and post replies. Customer reviews cannot be edited or deleted by partners (Admin moderated).</p>
+          </div>
+        </div>
+        <div class="stats-grid" id="reviewsSummaryGrid"></div>
+        <div id="reviewsListContainer"></div>
+      </section>
+
+      <!-- ══ PAGE: PAYMENTS ══ -->
+      <section class="page" id="page-payments">
+        <div class="page-header">
+          <div>
+            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Payment Transactions</h2>
+            <p class="page-sub">Detailed INR breakdown including labour, spare parts, GST, platform commission, gateway fee, and net partner earnings.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Txn ID / Date</th><th>Booking & Customer</th><th>Service + Parts + Tax</th><th>Commission & Gateway Fee</th><th>Net Partner Earning</th><th>Method & Gateway Status</th></tr></thead>
+              <tbody id="paymentsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ PAGE: EARNINGS ══ -->
+      <section class="page" id="page-earnings">
+        <div class="page-header">
+          <div>
+            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Earnings Dashboard</h2>
+            <p class="page-sub">Financial totals computed from verified payment records (Admin controls commission rules).</p>
+          </div>
+        </div>
+        <div class="stats-grid" id="earningsStatsGrid"></div>
+      </section>
+
+      <!-- ══ PAGE: SETTLEMENTS ══ -->
+      <section class="page" id="page-settlements">
+        <div class="page-header">
+          <div>
+            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Settlement History</h2>
+            <p class="page-sub">Bank payouts approved by Admin to your verified settlement account.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Settlement ID</th><th>Settlement Date</th><th>Bank Account (Masked)</th><th>Gross - Commission</th><th>Payout Amount</th><th>UTR / Reference</th><th>Status</th></tr></thead>
+              <tbody id="settlementsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ PAGE: REPORTS & ANALYTICS ══ -->
+      <section class="page" id="page-reports">
+        <div class="page-header">
+          <div>
+            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Reports & Analytics</h2>
+            <p class="page-sub">Filter service operations and export real CSV reports.</p>
+          </div>
+          <button class="btn-sm btn-primary-sm" onclick="exportReportCSV()"><i class="fas fa-file-csv"></i> Download CSV Report</button>
+        </div>
+        <div class="form-wrap">
+          <div class="form-body">
+            <div class="form-row cols-3">
+              <div class="form-group"><label class="form-label">Report Type</label>
+                <select id="reportTypeSelect" class="form-select" onchange="renderReportsPreview()">
+                  <option value="bookings">Bookings Report (Daily / Weekly / Monthly)</option>
+                  <option value="financial">Revenue, Earnings & Commission Report</option>
+                  <option value="technicians">Technician Performance Report</option>
+                  <option value="categories">Service Category Performance</option>
+                  <option value="ratings">Customer Ratings Report</option>
+                </select>
+              </div>
+              <div class="form-group"><label class="form-label">Status Filter</label>
+                <select id="reportStatusFilter" class="form-select" onchange="renderReportsPreview()">
+                  <option value="all">All Statuses</option>
+                  <option value="Service Completed">Completed</option>
+                  <option value="Cancelled">Cancelled</option>
+                  <option value="Service In Progress">In Progress</option>
+                </select>
+              </div>
+              <div class="form-group"><label class="form-label">Technician Filter</label>
+                <select id="reportTechFilter" class="form-select" onchange="renderReportsPreview()"><option value="all">All Technicians</option></select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-header"><span style="font-weight:700;">Report Preview</span></div>
+          <div class="table-scroll" id="reportPreviewContainer"></div>
+        </div>
+      </section>
+
+      <!-- ══ PAGE: BUSINESS PROFILE ══ -->
+      <section class="page" id="page-profile">
+        <div class="page-header">
+          <div>
+            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Business Profile Management</h2>
+            <p class="page-sub">Changes to legal name, GST, bank account, or primary workshop address require Admin re-verification.</p>
+          </div>
+          <button class="btn-sm btn-primary-sm" onclick="saveBusinessProfile()"><i class="fas fa-save"></i> Save Profile Changes</button>
+        </div>
+        <div class="form-wrap">
+          <div class="profile-tabs">
+            <button class="ptab active" onclick="switchProfileTab('prof-basic',this)">Workshop Info</button>
+            <button class="ptab" onclick="switchProfileTab('prof-bank',this)">Bank Details (Masked)</button>
+            <button class="ptab" onclick="switchProfileTab('prof-gallery',this)">Gallery & Hours</button>
+          </div>
+          <div class="tab-pane active" id="prof-basic">
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Business / Workshop Name</label><input id="profBizName" class="form-input"/></div>
+              <div class="form-group"><label class="form-label">Business Type</label><input id="profBizType" class="form-input" readonly/></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Primary Contact Phone</label><input id="profPhone" class="form-input"/></div>
+              <div class="form-group"><label class="form-label">Email Address</label><input id="profEmail" class="form-input"/></div>
+            </div>
+            <div class="form-row full"><div class="form-group"><label class="form-label">Workshop Address</label><input id="profAddress" class="form-input"/></div></div>
+            <div class="form-row full"><div class="form-group"><label class="form-label">Business Description</label><textarea id="profDesc" class="form-textarea"></textarea></div></div>
+          </div>
+          <div class="tab-pane" id="prof-bank">
+            <div class="status-banner review"><i class="fas fa-lock"></i><div>Bank details are encrypted. Only last 4 digits are displayed. Updates trigger Admin verification.</div></div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Account Holder</label><input id="profAccHolder" class="form-input" readonly/></div>
+              <div class="form-group"><label class="form-label">Bank Name</label><input id="profBankName" class="form-input" readonly/></div>
+            </div>
+            <div class="form-row cols-3">
+              <div class="form-group"><label class="form-label">Account Number</label><input id="profAccMasked" class="form-input" readonly/></div>
+              <div class="form-group"><label class="form-label">IFSC Code</label><input id="profIfsc" class="form-input" readonly/></div>
+              <div class="form-group"><label class="form-label">UPI ID</label><input id="profUpi" class="form-input"/></div>
+            </div>
+          </div>
+          <div class="tab-pane" id="prof-gallery">
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Business Hours</label><input id="profHours" class="form-input" value="Mon-Sat: 09:00 AM - 07:00 PM"/></div>
+              <div class="form-group"><label class="form-label">Google Maps Location URL</label><input id="profMapUrl" class="form-input"/></div>
+            </div>
+            <div class="upload-zone" onclick="showToast('Workshop image selected for upload queue','Gallery','success')">
+              <i class="fas fa-images" style="font-size:1.6rem;color:var(--primary-mid);margin-bottom:6px;"></i>
+              <div style="font-size:.85rem;font-weight:600;">Upload Workshop Bay & Equipment Photos</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ PAGE: DOCUMENTS ══ -->
+      <section class="page" id="page-documents">
+        <div class="page-header">
+          <div>
+            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Compliance & Verification Documents</h2>
+            <p class="page-sub">Track Admin verification status, expiry reminders, remarks, and upload resubmissions securely.</p>
+          </div>
+        </div>
+        <div id="docAlertBanner"></div>
+        <div class="table-wrap">
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Document Type</th><th>File Reference</th><th>Expiry Date</th><th>Verification Status</th><th>Admin Remarks</th><th>Action</th></tr></thead>
+              <tbody id="documentsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ PAGE: NOTIFICATIONS ══ -->
+      <section class="page" id="page-notifications">
+        <div class="page-header">
+          <div>
+            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Notifications Center</h2>
+            <p class="page-sub">Real-time operational alerts across bookings, estimates, spare parts, payments, settlements, and documents.</p>
+          </div>
+          <button class="btn-sm btn-outline-sm" onclick="markAllNotifsRead()"><i class="fas fa-check-double"></i> Mark All Read</button>
+        </div>
+        <div class="table-wrap" id="notificationsContainer"></div>
+      </section>
+
+      <!-- ══ PAGE: SUPPORT TICKETS ══ -->
+      <section class="page" id="page-support">
+        <div class="page-header">
+          <div>
+            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Support & Dispute Tickets</h2>
+            <p class="page-sub">Raise tickets for booking issues, settlement delays, document verification, or technical help.</p>
+          </div>
+          <button class="btn-sm btn-primary-sm" onclick="openModal('ticketModal')"><i class="fas fa-plus"></i> Raise Support Ticket</button>
+        </div>
+        <div id="ticketsListContainer"></div>
+      </section>
+
+      <!-- ══ PAGE: SETTINGS & INTEGRATIONS ══ -->
+      <section class="page" id="page-settings">
+        <div class="page-header">
+          <div>
+            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Settings & Integration Readiness</h2>
+            <p class="page-sub">Manage notification channels, security, and external API configuration status.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <div class="form-section-header"><span>Notification Preferences</span></div>
+          <div class="settings-row"><div><strong>In-App Notifications</strong><div class="form-hint">Instant dashboard & bell alerts for new bookings</div></div><label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-slider"></span></label></div>
+          <div class="settings-row"><div><strong>Email Notifications</strong><div class="form-hint">Receive invoices, settlements & estimate approvals via email</div></div><label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-slider"></span></label></div>
+          <div class="settings-row"><div><strong>SMS Alerts</strong><div class="form-hint">Technician dispatch and customer booking OTP alerts</div></div><label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-slider"></span></label></div>
+          <div class="settings-row"><div><strong>WhatsApp Business Alerts (Integration-Ready)</strong><div class="form-hint">Requires configured WhatsApp Cloud API key</div></div><label class="toggle-switch"><input type="checkbox" id="cfgWhatsapp" onchange="toggleConfigNotice('WhatsApp API',this.checked)"/><span class="toggle-slider"></span></label></div>
+        </div>
+
+        <div class="table-wrap">
+          <div class="form-section-header"><span>Integration-Ready External Services Status</span></div>
+          <div class="settings-row"><div><strong>Google Maps / Geocoding API</strong><div class="form-hint">Used for distance calculation & doorstep route maps (Fallback: Direct Google Maps link)</div></div><span class="badge badge-yellow">API Key Not Configured (Fallback Active)</span></div>
+          <div class="settings-row"><div><strong>Indian Payment Gateway (Razorpay / Cashfree)</strong><div class="form-hint">Server-side webhook required before marking payments as Paid</div></div><span class="badge badge-yellow">Integration-Ready Config</span></div>
+          <div class="settings-row"><div><strong>Backend API & Database Persistence</strong><div class="form-hint">Current mode: Local browser storage (`evahan_sp_v1`) — ready to bind to PostgreSQL/Prisma API</div></div><span class="badge badge-blue">Development Mode</span></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- MODALS                                              -->
+<!-- ═══════════════════════════════════════════════════ -->
+
+<!-- BOOKING DETAIL & WORKFLOW MODAL -->
+<div class="modal-overlay" id="bookingDetailModal">
+  <div class="modal" style="max-width:780px;">
+    <div class="modal-header">
+      <span class="modal-title" id="bdTitle">Booking Details</span>
+      <button class="modal-close" onclick="closeModal('bookingDetailModal')">✕</button>
+    </div>
+    <div class="modal-body" id="bdBody"></div>
+    <div class="modal-footer" id="bdFooter"></div>
+  </div>
+</div>
+
+<!-- ASSIGN TECHNICIAN MODAL -->
+<div class="modal-overlay" id="assignTechModal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Assign Technician (Conflict-Checked)</span><button class="modal-close" onclick="closeModal('assignTechModal')">✕</button></div>
+    <div class="modal-body" id="assignTechBody"></div>
+    <div class="modal-footer">
+      <button class="btn-sm btn-outline-sm" onclick="closeModal('assignTechModal')">Cancel</button>
+      <button class="btn-sm btn-primary-sm" onclick="confirmAssignTech()">Confirm Assignment</button>
+    </div>
+  </div>
+</div>
+
+<!-- GENERATE / REVISE ESTIMATE MODAL -->
+<div class="modal-overlay" id="estimateModal">
+  <div class="modal" style="max-width:680px;">
+    <div class="modal-header"><span class="modal-title">Generate Service Estimate / Quotation</span><button class="modal-close" onclick="closeModal('estimateModal')">✕</button></div>
+    <div class="modal-body" id="estimateModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn-sm btn-outline-sm" onclick="closeModal('estimateModal')">Cancel</button>
+      <button class="btn-sm btn-primary-sm" onclick="submitEstimate()">Send Estimate to Customer</button>
+    </div>
+  </div>
+</div>
+
+<!-- REJECT / RESCHEDULE MODAL -->
+<div class="modal-overlay" id="bookingActionModal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title" id="baTitle">Booking Action</span><button class="modal-close" onclick="closeModal('bookingActionModal')">✕</button></div>
+    <div class="modal-body" id="baBody"></div>
+    <div class="modal-footer">
+      <button class="btn-sm btn-outline-sm" onclick="closeModal('bookingActionModal')">Cancel</button>
+      <button class="btn-sm btn-primary-sm" id="baConfirmBtn">Submit</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD / EDIT SERVICE CATALOGUE MODAL -->
+<div class="modal-overlay" id="serviceModal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Add / Edit Service Offering</span><button class="modal-close" onclick="closeModal('serviceModal')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="svcEditId"/>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Service Name <span class="req">*</span></label><input id="svcName" class="form-input" placeholder="e.g. Complete EV Scooter Servicing"/></div>
+        <div class="form-group"><label class="form-label">Category <span class="req">*</span></label><select id="svcCat" class="form-select"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Vehicle Type</label><select id="svcVehType" class="form-select"><option>Electric Scooter</option><option>Electric Auto</option><option>Both Scooter & Auto</option></select></div>
+        <div class="form-group"><label class="form-label">Compatible Brands</label><input id="svcBrands" class="form-input" placeholder="Ola, Ather, TVS, Bajaj, Piaggio"/></div>
+      </div>
+      <div class="form-row cols-3">
+        <div class="form-group"><label class="form-label">Duration (mins)</label><input id="svcDuration" type="number" class="form-input" value="90"/></div>
+        <div class="form-group"><label class="form-label">Workshop Price (₹)</label><input id="svcWorkshopPrice" type="number" class="form-input" value="799"/></div>
+        <div class="form-group"><label class="form-label">Home Service Price (₹)</label><input id="svcHomePrice" type="number" class="form-input" value="999"/></div>
+      </div>
+      <div class="form-row cols-3">
+        <div class="form-group"><label class="form-label">Inspection Charge (₹)</label><input id="svcInspPrice" type="number" class="form-input" value="199"/></div>
+        <div class="form-group"><label class="form-label">Warranty</label><input id="svcWarranty" class="form-input" value="30 Days Service Warranty"/></div>
+        <div class="form-group"><label class="form-label">Status</label><select id="svcStatus" class="form-select"><option value="Active">Active</option><option value="Inactive">Inactive</option></select></div>
+      </div>
+      <div class="form-row full"><div class="form-group"><label class="form-label">Compatible Models & Description</label><textarea id="svcDesc" class="form-textarea" placeholder="S1 Pro, 450X, iQube, Treo... Checklist & deliverables"></textarea></div></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm btn-outline-sm" onclick="closeModal('serviceModal')">Cancel</button>
+      <button class="btn-sm btn-primary-sm" onclick="saveServiceItem()">Save & Submit for Admin Visibility</button>
+    </div>
+  </div>
+</div>
+
+<!-- TECHNICIAN MODAL -->
+<div class="modal-overlay" id="technicianModal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Add / Edit Technician</span><button class="modal-close" onclick="closeModal('technicianModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Technician Name <span class="req">*</span></label><input id="techName" class="form-input" placeholder="Full name"/></div>
+        <div class="form-group"><label class="form-label">Mobile Number <span class="req">*</span></label><input id="techMobile" class="form-input" placeholder="+91 98..."/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Email</label><input id="techEmail" class="form-input" placeholder="tech@voltcare-ev.in"/></div>
+        <div class="form-group"><label class="form-label">Experience (Years)</label><input id="techExp" type="number" class="form-input" value="4"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Specialization</label><input id="techSpec" class="form-input" placeholder="High-Voltage Battery & BLDC Motor"/></div>
+        <div class="form-group"><label class="form-label">PIN Code Coverage</label><input id="techPins" class="form-input" placeholder="411001, 411004"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Working Hours</label><input id="techHours" class="form-input" value="09:00 AM - 06:30 PM"/></div>
+        <div class="form-group"><label class="form-label">Working Days</label><input id="techDays" class="form-input" value="Mon - Sat"/></div>
+      </div>
+      <div class="form-row full"><div class="form-group"><label class="form-label">Certifications & Skills</label><input id="techCerts" class="form-input" placeholder="ARAI EV Safety Certified, CAN Diagnostics"/></div></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm btn-outline-sm" onclick="closeModal('technicianModal')">Cancel</button>
+      <button class="btn-sm btn-primary-sm" onclick="saveTechnician()">Save Technician</button>
+    </div>
+  </div>
+</div>
+
+<!-- ENQUIRY REPLY / CONVERT MODAL -->
+<div class="modal-overlay" id="enquiryModal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title" id="enqModalTitle">Enquiry Communication</span><button class="modal-close" onclick="closeModal('enquiryModal')">✕</button></div>
+    <div class="modal-body" id="enqModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn-sm btn-outline-sm" onclick="closeModal('enquiryModal')">Close</button>
+      <button class="btn-sm btn-green-sm" onclick="convertEnquiryToBooking()"><i class="fas fa-calendar-plus"></i> Convert to Booking</button>
+      <button class="btn-sm btn-primary-sm" onclick="sendEnquiryReply()"><i class="fas fa-paper-plane"></i> Send Reply</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUPPORT TICKET MODAL -->
+<div class="modal-overlay" id="ticketModal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Raise Support Ticket</span><button class="modal-close" onclick="closeModal('ticketModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="form-label">Issue Category <span class="req">*</span></label>
+        <select id="tkCategory" class="form-select">
+          <option>Booking Issue</option><option>Payment Issue</option><option>Settlement Issue</option>
+          <option>Customer Complaint</option><option>Technician Issue</option><option>Document Verification</option>
+          <option>Technical Issue</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Subject <span class="req">*</span></label><input id="tkSubject" class="form-input" placeholder="Short summary of issue"/></div>
+      <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Description <span class="req">*</span></label><textarea id="tkDesc" class="form-textarea" placeholder="Provide booking ID or transaction reference if applicable..."></textarea></div>
+      <div class="form-group"><label class="form-label">Attachments</label><input type="file" class="form-input"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm btn-outline-sm" onclick="closeModal('ticketModal')">Cancel</button>
+      <button class="btn-sm btn-primary-sm" onclick="submitSupportTicket()">Submit Ticket</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// DATA STORE & ECOSYSTEM SYNC
+// ═══════════════════════════════════════════════════
+const STORAGE_KEY = 'evahan_sp_v1';
+const SHARED_BOOKINGS_KEY = 'evahan_shared_service_bookings';
+
+const ALL_CATEGORIES = [
+  'General Electric Scooter Servicing','Electric Auto Servicing','Battery Inspection',
+  'Battery Repair / Replacement','Motor Repair','Controller Repair',
+  'Wiring and Electrical Repair','Brake Repair','Tyre Replacement','Suspension Repair',
+  'Charging System Repair','Software / Controller Diagnostics','Accident Repair',
+  'Vehicle Inspection','Regular Maintenance','Emergency Breakdown Support','Other Services'
+];
+
+const REQUIRED_DOCS = [
+  { key:'aadhaar', name:'Aadhaar Card / Identity Proof', req:true },
+  { key:'pan', name:'PAN Card', req:true },
+  { key:'bizreg', name:'Business Registration Certificate', req:false },
+  { key:'gst', name:'GST Certificate', req:false },
+  { key:'workshop', name:'Workshop Photograph', req:true },
+  { key:'techcert', name:'Technician Certificates', req:false },
+  { key:'address', name:'Address Proof', req:true },
+  { key:'cheque', name:'Cancelled Cheque / Bank Proof', req:true }
+];
+
+const DEFAULT_STATE = {
+  partner: {
+    id: 'SP-1001',
+    name: 'Vikram Deshmukh',
+    businessName: 'VoltCare EV Service Hub',
+    businessType: 'Multi-Brand Service Center',
+    email: 'partner@voltcare-ev.in',
+    phone: '+91 98220 44110',
+    address: 'Plot 14, EV Mobility Plaza, Shivajinagar, Pune, Maharashtra',
+    primaryPin: '411001',
+    additionalPins: '411002, 411004, 411005, 411038',
+    radiusKm: 18,
+    areas: 'Shivajinagar, Deccan, Kothrud, Baner, Camp',
+    homeService: true,
+    workshopService: true,
+    emergencyService: true,
+    pickupService: true,
+    hours: 'Mon-Sat: 09:00 AM - 07:00 PM',
+    mapUrl: 'https://maps.google.com/?q=18.5204,73.8567',
+    description: 'Authorized multi-brand EV scooter & electric auto diagnostics, Li-ion battery health testing, BLDC motor repair, and doorstep preventive servicing.',
+    approvalStatus: 'Approved',
+    isActive: true,
+    bank: { holder:'VoltCare EV Service Hub', bankName:'HDFC Bank', maskedAcc:'XXXX XXXX 7842', ifsc:'HDFC0000148', upi:'voltcare.ev@okhdfcbank' }
+  },
+  pricingConfig: {
+    labourRate: 350, inspectionFee: 199, homeVisitFee: 150, pickupFee: 250, emergencyFee: 400, gstPercent: 18, maxDiscountPercent: 15
+  },
+  services: [
+    { id:'SVC-01', name:'General Electric Scooter Servicing', category:'General Electric Scooter Servicing', vehicleType:'Electric Scooter', brands:'Ola, Ather, TVS, Bajaj, Ampere', models:'S1 Pro, 450X, iQube, Chetak', duration:90, workshopPrice:799, homePrice:949, inspection:199, warranty:'30 Days', active:true, adminApproved:'Approved', desc:'Full 24-point EV check, brake tuning, belt/hub inspection, BMS scan & wash.' },
+    { id:'SVC-02', name:'Electric Auto Periodic Servicing', category:'Electric Auto Servicing', vehicleType:'Electric Auto', brands:'Mahindra, Piaggio, Bajaj EV', models:'Treo, Ape E-City', duration:120, workshopPrice:1499, homePrice:1799, inspection:299, warranty:'45 Days', active:true, adminApproved:'Approved', desc:'Differential oil check, controller cooling check, suspension & brake overhaul.' },
+    { id:'SVC-03', name:'Lithium-Ion Battery Health & BMS Check', category:'Battery Inspection', vehicleType:'Both Scooter & Auto', brands:'All EV Brands', models:'48V / 60V / 72V Packs', duration:60, workshopPrice:499, homePrice:649, inspection:199, warranty:'15 Days', active:true, adminApproved:'Approved', desc:'Cell voltage balancing diagnostic, SoH report, thermal sensor check.' },
+    { id:'SVC-04', name:'BLDC Hub Motor & Hall Sensor Repair', category:'Motor Repair', vehicleType:'Both Scooter & Auto', brands:'Ola, Ather, Hero, Mahindra', models:'All BLDC Models', duration:150, workshopPrice:1299, homePrice:1549, inspection:249, warranty:'90 Days', active:true, adminApproved:'Approved', desc:'Motor winding check, bearing replacement, hall sensor calibration.' },
+    { id:'SVC-05', name:'Emergency Roadside Breakdown Assistance', category:'Emergency Breakdown Support', vehicleType:'Both Scooter & Auto', brands:'All Brands', models:'Universal EV', duration:45, workshopPrice:499, homePrice:699, inspection:0, warranty:'N/A', active:true, adminApproved:'Pending Admin Approval', desc:'Rapid mobile technician dispatch within 18 km service radius.' }
+  ],
+  technicians: [
+    { id:'TECH-1', name:'Rajesh Kulkarni', mobile:'+91 98231 11001', email:'rajesh@voltcare-ev.in', exp:6, specialization:'BMS & Lithium Battery Diagnostics', pins:'411001, 411004, 411038', hours:'09:00 AM - 06:30 PM', days:'Mon-Sat', certs:'ARAI High-Voltage Level 2', active:true, completedJobs:142, rating:4.9 },
+    { id:'TECH-2', name:'Imran Shaikh', mobile:'+91 98231 11002', email:'imran@voltcare-ev.in', exp:4, specialization:'BLDC Motor & Controller Repair', pins:'411001, 411002, 411005', hours:'09:30 AM - 07:00 PM', days:'Mon-Sat', certs:'Bosch EV Drivetrain Cert', active:true, completedJobs:98, rating:4.7 },
+    { id:'TECH-3', name:'Suresh Jadhav', mobile:'+91 98231 11003', email:'suresh@voltcare-ev.in', exp:5, specialization:'Electric Auto Brakes, Suspension & Wiring', pins:'411001, 411002, 411004', hours:'09:00 AM - 06:00 PM', days:'Tue-Sun', certs:'Mahindra Treo Certified', active:true, completedJobs:116, rating:4.8 }
+  ],
+  bookings: [
+    {
+      id:'BK-2026-841', customerName:'Ananya Joshi', phone:'+91 98901 22411',
+      address:'Flat 402, Green Park Residency, Law College Road, Pune', pin:'411004',
+      vehicleType:'Electric Scooter', brand:'Ather', model:'450X Gen 3', regNo:'MH12 EV 4509',
+      serviceName:'General Electric Scooter Servicing', serviceCategory:'General Electric Scooter Servicing',
+      problem:'Rear disc squeaking and sudden battery drop from 25% to 10%.',
+      preferredDate:'2026-12-03', timeSlot:'10:00 AM - 11:30 AM', serviceType:'Home Service',
+      distanceKm:4.2, bookingDate:'2026-12-02', paymentStatus:'Pending', status:'New Request',
+      technicianId:'', workNotes:'', completionPhotos:[],
+      estimate:null,
+      history:[{ ts:'2026-12-02 18:10', actor:'Customer (Ananya Joshi)', action:'Booking created via Customer Panel' }]
+    },
+    {
+      id:'BK-2026-840', customerName:'Rohan Patil', phone:'+91 97654 88912',
+      address:'18/B, MG Road, Camp, Pune', pin:'411001',
+      vehicleType:'Electric Auto', brand:'Mahindra', model:'Treo Zor', regNo:'MH12 EV 8812',
+      serviceName:'BLDC Hub Motor & Hall Sensor Repair', serviceCategory:'Motor Repair',
+      problem:'Jerking on acceleration and controller error code E04.',
+      preferredDate:'2026-12-03', timeSlot:'02:30 PM - 04:00 PM', serviceType:'Workshop Service',
+      distanceKm:2.8, bookingDate:'2026-12-02', paymentStatus:'Pending', status:'Technician Assigned',
+      technicianId:'TECH-2', workNotes:'Initial multimeter test scheduled.', completionPhotos:[],
+      estimate:{ id:'EST-501', serviceName:'BLDC Hub Motor & Hall Sensor Repair', labour:700, parts:[{name:'Hall Sensor Harness Kit', qty:1, price:850}], additional:150, gst:306, discount:0, total:2006, eta:'3 Hours', remarks:'Requires motor cover opening and sensor harness swap', status:'Customer Approval Pending', revisions:1 },
+      history:[
+        { ts:'2026-12-02 14:20', actor:'Customer (Rohan Patil)', action:'Booking placed' },
+        { ts:'2026-12-02 14:45', actor:'VoltCare Hub (Owner)', action:'Accepted booking' },
+        { ts:'2026-12-02 15:00', actor:'VoltCare Hub (Owner)', action:'Assigned Technician Imran Shaikh' }
+      ]
+    },
+    {
+      id:'BK-2026-839', customerName:'Sneha Kulkarni', phone:'+91 98500 33190',
+      address:'Bungalow 7, Prabhat Road, Deccan, Pune', pin:'411004',
+      vehicleType:'Electric Scooter', brand:'Ola Electric', model:'S1 Pro', regNo:'MH12 EV 1120',
+      serviceName:'Lithium-Ion Battery Health & BMS Check', serviceCategory:'Battery Inspection',
+      problem:'Slow charging after 60% SoC.',
+      preferredDate:'2026-12-03', timeSlot:'12:00 PM - 01:30 PM', serviceType:'Home Service',
+      distanceKm:3.6, bookingDate:'2026-12-01', paymentStatus:'Pending', status:'Service In Progress',
+      technicianId:'TECH-1', workNotes:'BMS cell balance check running at customer doorstep.', completionPhotos:[],
+      estimate:{ id:'EST-500', serviceName:'Lithium-Ion Battery Health & BMS Check', labour:350, parts:[{name:'BMS Thermal Sensor Probe', qty:1, price:420}], additional:150, gst:166, discount:50, total:1036, eta:'90 mins', remarks:'Home visit + thermal sensor replacement approved by customer', status:'Additional Work Approved', revisions:1 },
+      history:[
+        { ts:'2026-12-01 11:00', actor:'Customer (Sneha Kulkarni)', action:'Booking placed' },
+        { ts:'2026-12-01 11:15', actor:'VoltCare Hub', action:'Accepted & Assigned Rajesh Kulkarni' },
+        { ts:'2026-12-03 11:45', actor:'Technician (Rajesh Kulkarni)', action:'Technician On The Way' },
+        { ts:'2026-12-03 12:02', actor:'Technician (Rajesh Kulkarni)', action:'Reached Customer Location & Started Service' }
+      ]
+    },
+    {
+      id:'BK-2026-835', customerName:'Amit Deshpande', phone:'+91 98221 77400',
+      address:'44, FC Road, Shivajinagar, Pune', pin:'411005',
+      vehicleType:'Electric Scooter', brand:'TVS', model:'iQube ST', regNo:'MH12 EV 6021',
+      serviceName:'General Electric Scooter Servicing', serviceCategory:'Regular Maintenance',
+      problem:'10,000 km scheduled periodic maintenance.',
+      preferredDate:'2026-12-01', timeSlot:'10:00 AM - 11:30 AM', serviceType:'Home Service',
+      distanceKm:1.9, bookingDate:'2026-11-30', paymentStatus:'Paid (Verified)', status:'Closed',
+      technicianId:'TECH-1', workNotes:'Brake pads cleaned, belt tensioned, software updated.', completionPhotos:['front_after.jpg','odometer_after.jpg'],
+      estimate:{ id:'EST-492', serviceName:'General Electric Scooter Servicing', labour:799, parts:[{name:'EV Disc Brake Pad Set', qty:1, price:450}], additional:150, gst:252, discount:0, total:1651, eta:'90 mins', remarks:'Completed cleanly', status:'Additional Work Approved', revisions:1 },
+      history:[
+        { ts:'2026-11-30 09:00', actor:'Customer (Amit Deshpande)', action:'Booking placed' },
+        { ts:'2026-12-01 11:25', actor:'Technician (Rajesh Kulkarni)', action:'Service Completed & Photos Uploaded' },
+        { ts:'2026-12-01 11:40', actor:'Payment Gateway Webhook', action:'Payment ₹1,651 verified' }
+      ]
+    },
+    {
+      id:'BK-2026-832', customerName:'Prakash Mane', phone:'+91 98111 40219',
+      address:'Shop 2, Market Yard, Pune', pin:'411038',
+      vehicleType:'Electric Auto', brand:'Piaggio', model:'Ape E-City', regNo:'MH12 EV 9931',
+      serviceName:'Brake Repair', serviceCategory:'Brake Repair',
+      problem:'Customer rescheduled out of city.',
+      preferredDate:'2026-11-29', timeSlot:'04:00 PM - 05:30 PM', serviceType:'Workshop Service',
+      distanceKm:6.4, bookingDate:'2026-11-28', paymentStatus:'Refunded', status:'Cancelled',
+      technicianId:'TECH-3', workNotes:'Cancelled by customer prior to dispatch.', completionPhotos:[],
+      estimate:null,
+      history:[{ ts:'2026-11-28 16:00', actor:'Customer (Prakash Mane)', action:'Cancelled booking' }]
+    }
+  ],
+  approvedPartsCatalog: [
+    { sku:'SP-BAT-60V30', name:'60V 30Ah LiFePO4 Smart BMS Pack', vendor:'SpeedParts Pvt. Ltd.', compatible:'Ola S1, Ampere, Universal 60V', stock:18, price:18500, adminApproved:true },
+    { sku:'SP-BRK-DISC01', name:'Ceramic EV Disc Brake Pad Set', vendor:'SpeedParts Pvt. Ltd.', compatible:'Ather 450X, TVS iQube, Ola S1 Pro', stock:64, price:450, adminApproved:true },
+    { sku:'SP-HALL-KIT', name:'BLDC Motor Hall Sensor Harness Kit', vendor:'ElectroSpare India', compatible:'Mahindra Treo, Piaggio Ape EV', stock:27, price:850, adminApproved:true },
+    { sku:'SP-BMS-THERM', name:'BMS NTC Thermal Sensor Probe', vendor:'SpeedParts Pvt. Ltd.', compatible:'All 48V-72V Lithium Packs', stock:42, price:420, adminApproved:true },
+    { sku:'SP-CHG-15A', name:'72V 15A Fast Smart EV Charger', vendor:'VoltGrid Components', compatible:'Mahindra Treo, Commercial Autos', stock:11, price:4200, adminApproved:true }
+  ],
+  partRequests: [
+    { id:'PR-901', bookingId:'BK-2026-840', partName:'BLDC Motor Hall Sensor Harness Kit', qty:1, unitPrice:850, vendor:'ElectroSpare India', customerAuthorized:'Pending Estimate Approval', deliveryStatus:'Requested / Hold', usedRecorded:false },
+    { id:'PR-899', bookingId:'BK-2026-839', partName:'BMS NTC Thermal Sensor Probe', qty:1, unitPrice:420, vendor:'SpeedParts Pvt. Ltd.', customerAuthorized:'Authorized', deliveryStatus:'Delivered to Workshop', usedRecorded:true },
+    { id:'PR-895', bookingId:'BK-2026-835', partName:'Ceramic EV Disc Brake Pad Set', qty:1, unitPrice:450, vendor:'SpeedParts Pvt. Ltd.', customerAuthorized:'Authorized', deliveryStatus:'Delivered', usedRecorded:true }
+  ],
+  enquiries: [
+    { id:'ENQ-301', customer:'Meera Nair', phone:'+91 98229 55102', pin:'411004', vehicle:'Ather 450X', query:'Do you provide doorstep BMS diagnostic and firmware calibration in Kothrud?', type:'Home Service', status:'Open', messages:[{from:'Customer', text:'Do you provide doorstep BMS diagnostic and firmware calibration in Kothrud?', ts:'Today, 10:15 AM'}] },
+    { id:'ENQ-300', customer:'Kiran More', phone:'+91 97661 82019', pin:'411001', vehicle:'Mahindra Treo', query:'Need estimated cost for rear brake shoe replacement and controller check.', type:'Workshop Service', status:'Replied', messages:[{from:'Customer', text:'Need estimated cost for rear brake shoe replacement and controller check.', ts:'Yesterday'}, {from:'Partner (Email)', text:'Standard inspection is ₹299 and brake overhaul starts at ₹950.', ts:'Yesterday'}] }
+  ],
+  reviews: [
+    { id:'REV-71', bookingId:'BK-2026-835', customer:'Amit Deshpande', rating:5, quality:5, behavior:5, punctuality:5, date:'2026-12-01', text:'Rajesh arrived right on time for doorstep service. Clean brake tuning and detailed battery health report shared!', photo:'service_proof.jpg', reply:'Thank you Amit! Glad our doorstep EV team kept your iQube running smoothly.' },
+    { id:'REV-68', bookingId:'BK-2026-819', customer:'Neha Gokhale', rating:4, quality:5, behavior:4, punctuality:4, date:'2026-11-26', text:'Very knowledgeable technicians for EV controller issues. Transparent pricing before work started.', photo:'', reply:'' }
+  ],
+  payments: [
+    { txnId:'TXN-99241', date:'2026-12-01', bookingId:'BK-2026-835', customer:'Amit Deshpande', serviceAmt:799, labourAmt:0, partsAmt:450, additional:150, tax:252, discount:0, totalPaid:1651, commission:165, gatewayFee:33, netEarning:1453, method:'UPI (Razorpay)', status:'Paid (Verified)' },
+    { txnId:'TXN-99190', date:'2026-11-28', bookingId:'BK-2026-824', customer:'Vivek Shinde', serviceAmt:1499, labourAmt:350, partsAmt:850, additional:0, tax:486, discount:100, totalPaid:3085, commission:309, gatewayFee:62, netEarning:2714, method:'Card', status:'Paid (Verified)' },
+    { txnId:'TXN-99142', date:'2026-11-25', bookingId:'BK-2026-819', customer:'Neha Gokhale', serviceAmt:499, labourAmt:0, partsAmt:0, additional:150, tax:117, discount:0, totalPaid:766, commission:77, gatewayFee:15, netEarning:674, method:'UPI', status:'Paid (Verified)' }
+  ],
+  settlements: [
+    { id:'STL-2026-11', date:'2026-11-30', amount:24850, bank:'HDFC Bank ••••7842', gross:28100, commission:2810, utr:'UTR41109283741', status:'Settled' },
+    { id:'STL-2026-12', date:'Pending Cycle', amount:4841, bank:'HDFC Bank ••••7842', gross:5502, commission:551, utr:'Awaiting Admin Payout', status:'Pending Admin Approval' }
+  ],
+  documents: [
+    { key:'aadhaar', name:'Aadhaar Card / Identity Proof', file:'aadhaar_vikram.pdf', expiry:'N/A', status:'Verified', remarks:'Identity verified by Admin' },
+    { key:'pan', name:'PAN Card', file:'pan_voltcare.pdf', expiry:'N/A', status:'Verified', remarks:'PAN matched with bank records' },
+    { key:'bizreg', name:'Business Registration Certificate', file:'udyam_cert.pdf', expiry:'2028-03-31', status:'Verified', remarks:'Active registration' },
+    { key:'gst', name:'GST Certificate', file:'gst_27aabcv.pdf', expiry:'N/A', status:'Verified', remarks:'GSTIN active' },
+    { key:'workshop', name:'Workshop Photograph', file:'workshop_front.jpg', expiry:'N/A', status:'Verified', remarks:'Signage & service bay clear' },
+    { key:'techcert', name:'Technician Certificates', file:'arai_ev_cert.pdf', expiry:'2026-12-20', status:'Expiring Soon', remarks:'Renewal due in 17 days — upload renewed certificate' },
+    { key:'address', name:'Address Proof', file:'mseb_bill.pdf', expiry:'N/A', status:'Verified', remarks:'Verified' },
+    { key:'cheque', name:'Cancelled Cheque / Bank Proof', file:'hdfc_cheque.jpg', expiry:'N/A', status:'Verified', remarks:'IFSC & account verified' }
+  ],
+  notifications: [
+    { id:'N-1', type:'New Booking Request', title:'New Doorstep Booking #BK-2026-841', desc:'Ananya Joshi booked General EV Scooter Servicing (Ather 450X) for 10:00 AM - 11:30 AM (PIN 411004).', time:'12 mins ago', read:false },
+    { id:'N-2', type:'Document Verification Update', title:'Technician Certificate Expiring Soon', desc:'ARAI EV Safety Certificate expires on 2026-12-20. Upload renewed copy in Documents.', time:'2 hours ago', read:false },
+    { id:'N-3', type:'Customer Estimate Approved', title:'Estimate #EST-500 Approved', desc:'Sneha Kulkarni approved ₹1,036 estimate for Booking #BK-2026-839.', time:'5 hours ago', read:true },
+    { id:'N-4', type:'Settlement Processed', title:'Settlement #STL-2026-11 Credited', desc:'₹24,850 settled to HDFC Bank ••••7842 (UTR41109283741).', time:'3 days ago', read:true }
+  ],
+  tickets: [
+    { id:'TKT-402', category:'Settlement Issue', subject:'Verify TDS deduction on Nov Cycle', desc:'Requesting TDS breakdown for settlement STL-2026-11.', status:'Open', date:'2026-12-01', replies:[{from:'Partner', text:'Please share Form 26AS mapping for November settlements.', ts:'2026-12-01'}] },
+    { id:'TKT-388', category:'Spare Parts / Booking Issue', subject:'Doorstep PIN 411045 radius expansion', desc:'Added Kothrud outer boundary PIN to coverage.', status:'Resolved', date:'2026-11-22', replies:[{from:'Admin Support', text:'Coverage PIN approved and updated.', ts:'2026-11-23'}] }
+  ],
+  calendar: {
+    holidays: ['2026-12-25'],
+    blockedSlots: [],
+    slots: ['09:00 AM - 10:30 AM','10:00 AM - 11:30 AM','12:00 PM - 01:30 PM','02:30 PM - 04:00 PM','04:30 PM - 06:00 PM','06:00 PM - 07:30 PM']
+  }
+};
+
+function loadState(){
+  let s;
+  try { s = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch(e){ s = null; }
+  if(!s) s = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  // Merge bookings submitted from Customer Panel (index.html)
+  try {
+    const ext = JSON.parse(localStorage.getItem(SHARED_BOOKINGS_KEY) || '[]');
+    ext.forEach(eb => {
+      if(!s.bookings.some(b => b.id === eb.id)) s.bookings.unshift(eb);
+    });
+  } catch(e){}
+  return s;
+}
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+let state = loadState();
+let currentRole = 'owner'; // 'owner' | 'technician'
+let currentBookingFilter = 'all';
+let activeBookingId = null;
+let activeEnquiryId = null;
+let calViewMode = 'daily';
+let regStep = 1;
+
+// ═══════════════════════════════════════════════════
+// INITIALIZATION & ROLE / AUTH GATE
+// ═══════════════════════════════════════════════════
+function init(){
+  const params = new URLSearchParams(window.location.search);
+  if(params.get('view') === 'register'){ openAuthModal('register'); }
+  else if(params.get('view') === 'login'){ openAuthModal('login'); }
+
+  renderRegistrationFields();
+  renderAll();
+}
+
+function openAuthModal(tab){
+  document.getElementById('appShell').classList.add('hidden');
+  document.getElementById('authShell').classList.remove('hidden');
+  switchAuthTab(tab);
+}
+function switchAuthTab(tab){
+  document.getElementById('authLoginView').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('authRegisterView').classList.toggle('hidden', tab !== 'register');
+}
+
+function previewApprovalStatus(status){
+  const banner = document.getElementById('loginStatusBanner');
+  const map = {
+    'Approved': '',
+    'Pending Verification': `<div class="status-banner pending"><i class="fas fa-clock"></i><div><strong>Application Pending Verification:</strong> Your registration is awaiting Admin verification. Operational features remain locked until approval.</div></div>`,
+    'Under Review': `<div class="status-banner review"><i class="fas fa-search"></i><div><strong>Verification In Progress:</strong> Our compliance team is reviewing your workshop & technician details.</div></div>`,
+    'Documents Required': `<div class="status-banner docs"><i class="fas fa-file-upload"></i><div><strong>Documents Required:</strong> Admin requested additional clarity on your Workshop Photograph / Technician Certificate. Please re-upload.</div></div>`,
+    'Rejected': `<div class="status-banner rejected"><i class="fas fa-times-circle"></i><div><strong>Application Rejected:</strong> Workshop address proof did not match PIN coverage. Contact partner-support@evahan.in for re-evaluation.</div></div>`,
+    'Suspended': `<div class="status-banner suspended"><i class="fas fa-ban"></i><div><strong>Account Suspended:</strong> Your partner account is temporarily suspended by Admin. Contact support to resolve.</div></div>`
+  };
+  banner.innerHTML = map[status] || '';
+}
+
+function handlePartnerLogin(e){
+  e.preventDefault();
+  const status = document.getElementById('loginStatusPreview').value;
+  previewApprovalStatus(status);
+  if(status !== 'Approved'){
+    showToast(`Login blocked: Account status is "${status}"`,'Access Restricted','error');
+    return;
+  }
+  document.getElementById('authShell').classList.add('hidden');
+  document.getElementById('appShell').classList.remove('hidden');
+  showToast('Welcome back to VoltCare EV Service Hub!','Login Successful','success');
+}
+
+function logoutPartner(){
+  openAuthModal('login');
+  previewApprovalStatus('Approved');
+}
+
+function switchRoleView(role){
+  currentRole = role;
+  document.querySelectorAll('.owner-only').forEach(el=>{
+    el.classList.toggle('hidden', role === 'technician');
+  });
+  if(role === 'technician'){
+    document.getElementById('vmpName').textContent = 'Rajesh Kulkarni';
+    document.getElementById('vmpRole').textContent = 'Technician (Restricted View)';
+    document.getElementById('tpRoleLabel').textContent = 'Rajesh K. (Tech)';
+    showBookingList('all', null);
+    showToast('Switched to Technician view: Only assigned jobs are visible; financials/settings hidden.','RBAC Enforced','warning');
+  } else {
+    document.getElementById('vmpName').textContent = state.partner.businessName;
+    document.getElementById('vmpRole').textContent = 'Approved Service Partner';
+    document.getElementById('tpRoleLabel').textContent = 'VoltCare Hub';
+    showPage('dashboard', document.querySelector('[data-page="dashboard"]'));
+  }
+  renderAll();
+}
+
+// ═══════════════════════════════════════════════════
+// REGISTRATION WIZARD
+// ═══════════════════════════════════════════════════
+function renderRegistrationFields(){
+  document.getElementById('regCategoryGrid').innerHTML = ALL_CATEGORIES.map((c,i)=>`
+    <label class="check-pill"><input type="checkbox" ${i<4?'checked':''} value="${c}"/> ${c}</label>
+  `).join('');
+  document.getElementById('regDocsGrid').innerHTML = REQUIRED_DOCS.map(d=>`
+    <div class="form-group">
+      <label class="form-label">${d.name} ${d.req?'<span class="req">*</span>':''}</label>
+      <input type="file" accept=".pdf,.jpg,.jpeg,.png" class="form-input"/>
+    </div>
+  `).join('');
+}
+function verifyContact(type){ showToast(`Verification link / OTP queued (Development integration-ready mode)`, `${type} Verification`, 'success'); }
+function goRegStep(n){
+  regStep = n;
+  document.querySelectorAll('.reg-step').forEach(el=>el.classList.remove('active'));
+  document.getElementById('regStep'+n).classList.add('active');
+  document.querySelectorAll('#regStepsBar .wstep').forEach((el,idx)=>{
+    el.classList.toggle('active', idx+1===n);
+    el.classList.toggle('done', idx+1<n);
+  });
+  document.getElementById('regStepCounter').textContent = `Step ${n} of 7`;
+  document.getElementById('regPrevBtn').style.visibility = n===1?'hidden':'visible';
+  document.getElementById('regNextBtn').innerHTML = n===7?'Submit Application <i class="fas fa-paper-plane"></i>':'Next <i class="fas fa-arrow-right"></i>';
+}
+function moveRegStep(dir){
+  if(dir===1 && regStep===7){
+    if(!['t1','t2','t3','t4'].every(id=>document.getElementById(id).checked)){
+      showToast('Please accept all 4 Service Partner agreements before submitting.','Terms Required','error');
+      return;
+    }
+    const appId = 'EVSP-2026-' + Math.floor(100 + Math.random()*900);
+    document.getElementById('regAppIdDisplay').textContent = appId;
+    document.querySelectorAll('.reg-step').forEach(el=>el.classList.remove('active'));
+    document.getElementById('regStepSuccess').classList.add('active');
+    document.getElementById('regWizardFoot').classList.add('hidden');
+    showToast(`Application ${appId} submitted for Admin review!`,'Submitted','success');
+    return;
+  }
+  const next = Math.max(1, Math.min(7, regStep+dir));
+  goRegStep(next);
+}
+
+// ═══════════════════════════════════════════════════
+// NAVIGATION & LAYOUT
+// ═══════════════════════════════════════════════════
+function showPage(pageId, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const target = document.getElementById('page-'+pageId);
+  if(target) target.classList.add('active');
+  document.querySelectorAll('.nav-link,.nav-sub-link').forEach(x=>x.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.getElementById('topbarTitle').textContent = btn ? btn.textContent.trim().replace(/\d+$/,'') : pageId.toUpperCase();
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  window.scrollTo(0,0);
+}
+function showBookingList(filter, btn){
+  currentBookingFilter = filter;
+  showPage('bookings', btn);
+  const titles = {all:'All Service Bookings', new:'New Booking Requests', upcoming:'Upcoming Services', progress:'In Progress Services', completed:'Completed Services', cancelled:'Cancelled & Rejected Bookings'};
+  document.getElementById('bookingsPageHeading').textContent = titles[filter] || 'Service Bookings';
+  document.getElementById('topbarTitle').textContent = titles[filter] || 'Service Bookings';
+  document.querySelectorAll('#bookingFilterTabs .ftab').forEach((t,i)=>{
+    const keys=['all','new','upcoming','progress','completed','cancelled'];
+    t.classList.toggle('active', keys[i]===filter);
+  });
+  renderBookingsTable();
+}
+function filterBookingTab(filter, el){
+  currentBookingFilter = filter;
+  document.querySelectorAll('#bookingFilterTabs .ftab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderBookingsTable();
+}
+function toggleSub(btn){
+  btn.classList.toggle('open');
+  btn.nextElementSibling.classList.toggle('open');
+}
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('collapsed');
+  document.getElementById('mainArea').classList.toggle('sidebar-collapsed-main');
+}
+function toggleMobileSidebar(){ document.getElementById('sidebar').classList.toggle('mobile-open'); }
+function closeTopMenus(){ document.getElementById('profileDropdownWrap').classList.remove('open'); }
+function handleGlobalSearch(q){
+  if(!q.trim()) return;
+  document.getElementById('bookingSearchInput').value = q;
+  showBookingList('all', null);
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER ALL SECTIONS
+// ═══════════════════════════════════════════════════
+function renderAll(){
+  renderDashboard();
+  renderBookingsTable();
+  renderCatalogue();
+  renderPricingPage();
+  renderSparePartsPage();
+  renderServiceAreas();
+  renderTechnicians();
+  renderCalendar();
+  renderEnquiries();
+  renderReviews();
+  renderPaymentsAndEarnings();
+  renderReportsPreview();
+  renderBusinessProfile();
+  renderDocuments();
+  renderNotifications();
+  renderTickets();
+}
+
+function visibleBookings(){
+  if(currentRole === 'technician') return state.bookings.filter(b => b.technicianId === 'TECH-1');
+  return state.bookings;
+}
+
+// ── DASHBOARD ──
+function renderDashboard(){
+  const bks = visibleBookings();
+  const newCount = bks.filter(b => ['New Request','Pending Acceptance'].includes(b.status)).length;
+  const pendingCount = bks.filter(b => ['New Request','Pending Acceptance','Customer Approval Pending'].includes(b.status)).length;
+  const todayStr = '2026-12-03';
+  const todayCount = bks.filter(b => b.preferredDate === todayStr && !['Cancelled','Rejected'].includes(b.status)).length;
+  const upcomingCount = bks.filter(b => ['Accepted','Technician Assigned','Confirmed','Rescheduled'].includes(b.status)).length;
+  const inProgressCount = bks.filter(b => ['Technician On The Way','Reached Customer Location','Service In Progress','Estimate Submitted','Customer Approval Pending','Additional Work Approved'].includes(b.status)).length;
+  const completedCount = bks.filter(b => ['Service Completed','Payment Pending','Closed'].includes(b.status)).length;
+  const cancelledCount = bks.filter(b => ['Cancelled','Rejected'].includes(b.status)).length;
+
+  const totalRev = state.payments.reduce((a,p)=>a+p.totalPaid,0);
+  const totalNet = state.payments.reduce((a,p)=>a+p.netEarning,0);
+  const pendingPay = bks.filter(b=>b.paymentStatus!=='Paid (Verified)' && b.paymentStatus!=='Refunded' && b.estimate).reduce((a,b)=>a+(b.estimate?.total||0),0);
+  const avgRating = state.reviews.length ? (state.reviews.reduce((a,r)=>a+r.rating,0)/state.reviews.length).toFixed(1) : '0.0';
+
+  document.getElementById('sbNewCount').textContent = newCount;
+  const unreadNotifs = state.notifications.filter(n=>!n.read).length;
+  document.getElementById('sbNotifCount').textContent = unreadNotifs;
+  document.getElementById('topbarNotifDot').style.display = unreadNotifs ? 'block' : 'none';
+
+  const cards = [
+    { label:'Total Bookings', val:bks.length, icon:'fa-calendar-alt', bg:'#dcfce7', col:'#15803d', click:"showBookingList('all',null)" },
+    { label:'New Booking Requests', val:newCount, icon:'fa-bell', bg:'#fef9c3', col:'#a16207', click:"showBookingList('new',null)" },
+    { label:'Pending Bookings', val:pendingCount, icon:'fa-hourglass-half', bg:'#fff7ed', col:'#c2410c', click:"showBookingList('all',null)" },
+    { label:"Today's Services", val:todayCount, icon:'fa-calendar-day', bg:'#dbeafe', col:'#1d4ed8', click:"showPage('calendar',null)" },
+    { label:'Upcoming Services', val:upcomingCount, icon:'fa-clock', bg:'#e0f2fe', col:'#0369a1', click:"showBookingList('upcoming',null)" },
+    { label:'Services In Progress', val:inProgressCount, icon:'fa-wrench', bg:'#ede9fe', col:'#6d28d9', click:"showBookingList('progress',null)" },
+    { label:'Completed Services', val:completedCount, icon:'fa-check-circle', bg:'#dcfce7', col:'#15803d', click:"showBookingList('completed',null)" },
+    { label:'Cancelled / Rejected', val:cancelledCount, icon:'fa-times-circle', bg:'#fee2e2', col:'#b91c1c', click:"showBookingList('cancelled',null)" },
+    ...(currentRole==='owner' ? [
+      { label:'Total Revenue', val:'₹'+totalRev.toLocaleString('en-IN'), icon:'fa-indian-rupee-sign', bg:'#dcfce7', col:'#14532D', click:"showPage('payments',null)" },
+      { label:'Pending Payments', val:'₹'+pendingPay.toLocaleString('en-IN'), icon:'fa-file-invoice-dollar', bg:'#fef9c3', col:'#a16207', click:"showPage('payments',null)" },
+      { label:'Net Partner Earnings', val:'₹'+totalNet.toLocaleString('en-IN'), icon:'fa-wallet', bg:'#ecfccb', col:'#3f6212', click:"showPage('earnings',null)" }
+    ] : []),
+    { label:'Customer Rating', val:`${avgRating} ★`, icon:'fa-star', bg:'#fef3c7', col:'#d97706', click:"showPage('reviews',null)" }
+  ];
+
+  document.getElementById('dashboardStatsGrid').innerHTML = cards.map(c=>`
+    <div class="stat-card" style="cursor:pointer;" onclick="${c.click}">
+      <div class="stat-card-top">
+        <div class="stat-icon" style="background:${c.bg};color:${c.col};"><i class="fas ${c.icon}"></i></div>
+        <span class="stat-trend trend-up">Live</span>
+      </div>
+      <div class="stat-value">${c.val}</div>
+      <div class="stat-label">${c.label}</div>
+    </div>
+  `).join('');
+
+  // Charts
+  const mLabels = ['Jul','Aug','Sep','Oct','Nov','Dec'];
+  const mBks = [18,22,26,24,31,bks.length+24];
+  const maxB = Math.max(...mBks,1);
+  document.getElementById('monthlyBookingsChart').innerHTML = mBks.map((v,i)=>`
+    <div class="chart-bar-wrap"><div class="chart-bar" style="height:${(v/maxB)*100}%;" title="${v} bookings"></div><span class="chart-bar-label">${mLabels[i]} (${v})</span></div>
+  `).join('');
+
+  const mRev = [18400,22500,29100,26400,34200,totalRev+28500];
+  const maxR = Math.max(...mRev,1);
+  document.getElementById('monthlyRevenueChart').innerHTML = mRev.map((v,i)=>`
+    <div class="chart-bar-wrap"><div class="chart-bar" style="height:${(v/maxR)*100}%;background:var(--primary);" title="₹${v.toLocaleString('en-IN')}"></div><span class="chart-bar-label">${mLabels[i]}</span></div>
+  `).join('');
+
+  const catCounts = {};
+  bks.forEach(b=>catCounts[b.serviceCategory]=(catCounts[b.serviceCategory]||0)+1);
+  document.getElementById('categoryPerfBars').innerHTML = Object.entries(catCounts).map(([k,v])=>`
+    <div style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:4px;"><span>${k}</span><strong>${v} bookings</strong></div>
+      <div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden;"><div style="height:100%;width:${Math.min(100,(v/Math.max(1,bks.length))*100)}%;background:var(--primary-mid);"></div></div>
+    </div>
+  `).join('');
+
+  const dist = [
+    { label:'New / Pending', val:newCount, color:'#d97706' },
+    { label:'Upcoming', val:upcomingCount, color:'#0284c7' },
+    { label:'In Progress', val:inProgressCount, color:'#7c3aed' },
+    { label:'Completed / Closed', val:completedCount, color:'#16A34A' },
+    { label:'Cancelled / Rejected', val:cancelledCount, color:'#dc2626' }
+  ];
+  document.getElementById('statusDistChart').innerHTML = dist.map(d=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:.81rem;">
+      <span style="display:flex;align-items:center;gap:8px;"><span style="width:10px;height:10px;border-radius:50%;background:${d.color};display:inline-block;"></span>${d.label}</span>
+      <strong>${d.val}</strong>
+    </div>
+  `).join('');
+
+  // Recent Requests & Today's Schedule
+  const reqs = bks.slice(0,4);
+  document.getElementById('dashRecentRequests').innerHTML = reqs.length ? reqs.map(b=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);gap:8px;">
+      <div>
+        <div style="font-weight:700;font-size:.83rem;">${b.id} — ${b.customerName}</div>
+        <div class="form-hint">${b.brand} ${b.model} • ${b.serviceName} (${b.serviceType})</div>
+      </div>
+      <button class="action-btn" onclick="openBookingDetail('${b.id}')">${b.status}</button>
+    </div>
+  `).join('') : '<div class="empty-state">No bookings found</div>';
+
+  const todays = bks.filter(b=>b.preferredDate===todayStr);
+  document.getElementById('dashTodaySchedule').innerHTML = todays.length ? todays.map(b=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);">
+      <div>
+        <div style="font-weight:700;font-size:.83rem;">${b.timeSlot} — ${b.customerName}</div>
+        <div class="form-hint">${b.serviceType} • PIN ${b.pin} • Tech: ${techName(b.technicianId)}</div>
+      </div>
+      ${statusBadge(b.status)}
+    </div>
+  `).join('') : '<div class="empty-state">No services scheduled for today</div>';
+
+  document.getElementById('dashRecentReviews').innerHTML = state.reviews.slice(0,2).map(r=>`
+    <div style="padding:8px 0;border-bottom:1px solid var(--border);">
+      <div style="display:flex;justify-content:space-between;font-size:.82rem;"><strong>${r.customer}</strong><span style="color:#d97706;">${'★'.repeat(r.rating)}</span></div>
+      <div class="form-hint" style="margin-top:3px;">"${r.text}"</div>
+    </div>
+  `).join('');
+
+  document.getElementById('dashRecentPayments').innerHTML = state.payments.slice(0,3).map(p=>`
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:.82rem;">
+      <div><strong>${p.bookingId}</strong><div class="form-hint">${p.customer} • ${p.method}</div></div>
+      <div style="text-align:right;"><strong style="color:var(--primary-mid);">+₹${p.netEarning.toLocaleString('en-IN')}</strong><div class="form-hint">Net Earning</div></div>
+    </div>
+  `).join('');
+}
+
+function techName(id){
+  if(!id) return 'Unassigned';
+  const t = state.technicians.find(x=>x.id===id);
+  return t ? t.name : 'Unassigned';
+}
+
+function statusBadge(st){
+  const map = {
+    'New Request':'badge-yellow','Pending Acceptance':'badge-yellow',
+    'Accepted':'badge-blue','Technician Assigned':'badge-blue','Confirmed':'badge-blue',
+    'Technician On The Way':'badge-purple','Reached Customer Location':'badge-purple',
+    'Service In Progress':'badge-purple','Estimate Submitted':'badge-orange',
+    'Customer Approval Pending':'badge-orange','Additional Work Approved':'badge-green',
+    'Service Completed':'badge-green','Payment Pending':'badge-yellow','Closed':'badge-green',
+    'Rejected':'badge-red','Cancelled':'badge-red','Rescheduled':'badge-orange','Disputed':'badge-red'
+  };
+  return `<span class="badge ${map[st]||'badge-gray'}">${st}</span>`;
+}
+
+// ═══════════════════════════════════════════════════
+// BOOKINGS TABLE & FULL WORKFLOW
+// ═══════════════════════════════════════════════════
+function renderBookingsTable(){
+  const q = (document.getElementById('bookingSearchInput')?.value || '').toLowerCase();
+  const sType = document.getElementById('bookingTypeFilter')?.value || 'all';
+  const vType = document.getElementById('bookingVehicleFilter')?.value || 'all';
+
+  let list = visibleBookings().filter(b=>{
+    if(currentBookingFilter==='new' && !['New Request','Pending Acceptance'].includes(b.status)) return false;
+    if(currentBookingFilter==='upcoming' && !['Accepted','Technician Assigned','Confirmed','Rescheduled'].includes(b.status)) return false;
+    if(currentBookingFilter==='progress' && !['Technician On The Way','Reached Customer Location','Service In Progress','Estimate Submitted','Customer Approval Pending','Additional Work Approved'].includes(b.status)) return false;
+    if(currentBookingFilter==='completed' && !['Service Completed','Payment Pending','Closed'].includes(b.status)) return false;
+    if(currentBookingFilter==='cancelled' && !['Cancelled','Rejected'].includes(b.status)) return false;
+    if(sType!=='all' && b.serviceType!==sType) return false;
+    if(vType!=='all' && b.vehicleType!==vType) return false;
+    if(q && !(`${b.id} ${b.customerName} ${b.brand} ${b.model} ${b.pin} ${b.serviceName}`.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  const tbody = document.getElementById('bookingsTableBody');
+  if(!list.length){
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><i class="fas fa-calendar-times" style="font-size:2rem;margin-bottom:8px;"></i><div>No bookings match your current filter.</div></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(b=>{
+    const accepted = !['New Request','Pending Acceptance','Rejected','Cancelled'].includes(b.status);
+    const contactDisplay = accepted ? b.phone : 'Masked until accepted';
+    const addrDisplay = accepted ? b.address : `Area PIN ${b.pin} (${b.distanceKm} km away)`;
+    return `
+      <tr>
+        <td><strong>${b.id}</strong><div class="form-hint">Booked: ${b.bookingDate}</div></td>
+        <td><strong>${b.customerName}</strong><div class="form-hint">${contactDisplay}</div><div class="form-hint">${addrDisplay}</div></td>
+        <td><strong>${b.brand} ${b.model}</strong><div class="form-hint">${b.vehicleType} • ${b.regNo||'No Reg#'}</div></td>
+        <td><strong>${b.serviceName}</strong><div class="form-hint">${b.preferredDate} • ${b.timeSlot}</div><span class="badge ${b.serviceType==='Home Service'?'badge-green':'badge-blue'}">${b.serviceType}</span></td>
+        <td><strong>${techName(b.technicianId)}</strong></td>
+        <td>${statusBadge(b.status)}<div class="form-hint" style="margin-top:4px;">Pay: ${b.paymentStatus}</div></td>
+        <td class="td-actions">
+          <button class="action-btn" onclick="openBookingDetail('${b.id}')"><i class="fas fa-eye"></i> Manage</button>
+          ${b.status==='New Request' && currentRole==='owner' ? `<button class="btn-sm btn-green-sm" onclick="acceptBooking('${b.id}')">Accept</button>` : ''}
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function openBookingDetail(id){
+  activeBookingId = id;
+  const b = state.bookings.find(x=>x.id===id);
+  if(!b) return;
+  const accepted = !['New Request','Pending Acceptance','Rejected','Cancelled'].includes(b.status);
+  document.getElementById('bdTitle').textContent = `Booking ${b.id} — ${b.serviceName}`;
+
+  const mapQuery = encodeURIComponent(`${b.address}, ${b.pin}`);
+  const estHtml = b.estimate ? `
+    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px;margin-top:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Estimate #${b.estimate.id} (Rev ${b.estimate.revisions})</strong>
+        <span class="badge ${b.estimate.status==='Additional Work Approved'?'badge-green':'badge-orange'}">${b.estimate.status}</span>
+      </div>
+      <div class="form-hint" style="margin:6px 0;">Labour: ₹${b.estimate.labour} | Parts: ₹${b.estimate.parts.reduce((a,p)=>a+p.price*p.qty,0)} | Visit/Add: ₹${b.estimate.additional} | GST: ₹${b.estimate.gst} | Discount: -₹${b.estimate.discount}</div>
+      <div style="font-size:1rem;font-weight:800;color:var(--primary);">Estimated Total: ₹${b.estimate.total.toLocaleString('en-IN')} (ETA: ${b.estimate.eta})</div>
+      ${b.estimate.status==='Customer Approval Pending' ? `<button class="btn-sm btn-green-sm" style="margin-top:8px;" onclick="simulateCustomerApproveEstimate('${b.id}')">Simulate Customer Approval</button>` : ''}
+    </div>
+  ` : '<div class="form-hint" style="margin-top:8px;">No inspection estimate generated yet.</div>';
+
+  document.getElementById('bdBody').innerHTML = `
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+      ${statusBadge(b.status)}
+      <span class="badge badge-gray">Payment: ${b.paymentStatus}</span>
+    </div>
+    <div class="form-row">
+      <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);">
+        <div style="font-weight:700;font-size:.82rem;margin-bottom:6px;color:var(--primary);">Customer & Doorstep Location</div>
+        <div style="font-size:.83rem;"><strong>Name:</strong> ${b.customerName}</div>
+        <div style="font-size:.83rem;"><strong>Contact:</strong> ${accepted ? b.phone : 'Hidden until accepted'}</div>
+        <div style="font-size:.83rem;"><strong>Address:</strong> ${accepted ? b.address : 'Masked (Accept to unlock full address)'}</div>
+        <div style="font-size:.83rem;"><strong>PIN & Distance:</strong> ${b.pin} (${b.distanceKm} km)</div>
+      </div>
+      <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);">
+        <div style="font-weight:700;font-size:.82rem;margin-bottom:6px;color:var(--primary);">Vehicle & Problem Reported</div>
+        <div style="font-size:.83rem;"><strong>Vehicle:</strong> ${b.brand} ${b.model} (${b.vehicleType})</div>
+        <div style="font-size:.83rem;"><strong>Reg No:</strong> ${b.regNo || 'Not provided'}</div>
+        <div style="font-size:.83rem;"><strong>Schedule:</strong> ${b.preferredDate} | ${b.timeSlot}</div>
+        <div style="font-size:.83rem;"><strong>Issue:</strong> ${b.problem}</div>
+      </div>
+    </div>
+
+    <div class="map-fallback" style="margin-top:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <strong><i class="fas fa-map-marker-alt" style="color:var(--primary-mid);"></i> Location Snapshot (${b.serviceType})</strong>
+        <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${mapQuery}" class="btn-sm btn-primary-sm"><i class="fas fa-directions"></i> Open Google Maps Directions</a>
+      </div>
+      <div class="form-hint">PIN ${b.pin} validated inside VoltCare ${state.partner.radiusKm} km radius. Map API key not configured — integration-ready fallback active.</div>
+    </div>
+
+    ${estHtml}
+
+    <div style="margin-top:14px;">
+      <label class="form-label">Technician Work Notes & Completion Proof</label>
+      <div style="display:flex;gap:8px;margin-top:6px;">
+        <input id="bdWorkNotesInput" class="form-input" value="${b.workNotes||''}" placeholder="Enter inspection findings or work completed..."/>
+        <button class="btn-sm btn-outline-sm" onclick="saveWorkNotes('${b.id}')">Save Note</button>
+        <button class="btn-sm btn-outline-sm" onclick="uploadCompletionPhoto('${b.id}')"><i class="fas fa-camera"></i> Photo (${b.completionPhotos.length})</button>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;">
+      <strong style="font-size:.85rem;">Complete Booking Status History</strong>
+      <div style="margin-top:10px;">
+        ${b.history.map(h=>`
+          <div class="timeline-step">
+            <div class="ts-dot"><i class="fas fa-check"></i></div>
+            <div><div style="font-size:.82rem;font-weight:600;">${h.action}</div><div class="form-hint">${h.ts} • ${h.actor}</div></div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  // Dynamic workflow action buttons
+  let actions = '';
+  if(currentRole==='owner' && ['New Request','Pending Acceptance'].includes(b.status)){
+    actions += `<button class="btn-sm btn-danger-sm" onclick="openRejectModal('${b.id}')">Reject</button>`;
+    actions += `<button class="btn-sm btn-outline-sm" onclick="openRescheduleModal('${b.id}')">Request Reschedule</button>`;
+    actions += `<button class="btn-sm btn-primary-sm" onclick="acceptBooking('${b.id}')">Accept Booking</button>`;
+  }
+  if(['Accepted','Confirmed','Technician Assigned','Technician On The Way','Reached Customer Location','Service In Progress','Additional Work Approved'].includes(b.status)){
+    if(currentRole==='owner') actions += `<button class="btn-sm btn-outline-sm" onclick="openAssignTechModal('${b.id}')"><i class="fas fa-user-cog"></i> Assign Technician</button>`;
+    actions += `<button class="btn-sm btn-outline-sm" onclick="openEstimateModal('${b.id}')"><i class="fas fa-file-invoice"></i> ${b.estimate?'Revise':'Create'} Estimate</button>`;
+  }
+  if(b.status==='Technician Assigned' || b.status==='Confirmed' || b.status==='Accepted'){
+    actions += `<button class="btn-sm btn-green-sm" onclick="updateBookingStatus('${b.id}','Technician On The Way','Technician started travel to customer')">On The Way</button>`;
+  }
+  if(b.status==='Technician On The Way'){
+    actions += `<button class="btn-sm btn-green-sm" onclick="updateBookingStatus('${b.id}','Reached Customer Location','Technician reached doorstep location')">Reached Location</button>`;
+  }
+  if(['Reached Customer Location','Accepted','Technician Assigned','Additional Work Approved'].includes(b.status)){
+    actions += `<button class="btn-sm btn-primary-sm" onclick="updateBookingStatus('${b.id}','Service In Progress','Service work started')">Start Service</button>`;
+  }
+  if(['Service In Progress','Additional Work Approved'].includes(b.status)){
+    actions += `<button class="btn-sm btn-primary-sm" onclick="completeServiceAndInvoice('${b.id}')"><i class="fas fa-check-double"></i> Mark Completed & Generate Invoice</button>`;
+  }
+  if(b.status==='Service Completed' || b.status==='Payment Pending'){
+    actions += `<button class="btn-sm btn-green-sm" onclick="recordVerifiedPayment('${b.id}')">Verify Gateway Payment & Close</button>`;
+  }
+  actions += `<button class="btn-sm btn-outline-sm" onclick="closeModal('bookingDetailModal')">Close</button>`;
+  document.getElementById('bdFooter').innerHTML = actions;
+  openModal('bookingDetailModal');
+}
+
+function nowStamp(){
+  const d = new Date();
+  return d.toISOString().slice(0,16).replace('T',' ');
+}
+
+function acceptBooking(id){
+  const b = state.bookings.find(x=>x.id===id);
+  if(!b) return;
+  // Transactional lock simulation check: cannot accept if already accepted/assigned by another partner
+  if(!['New Request','Pending Acceptance'].includes(b.status)){
+    showToast('Transactional lock: This booking has already been claimed or updated.','Conflict Prevented','error');
+    return;
+  }
+  b.status = 'Accepted';
+  b.history.push({ts:nowStamp(), actor:`${state.partner.businessName} (Owner)`, action:'Accepted booking (Transactional assignment lock acquired)'});
+  saveState(); renderAll();
+  if(document.getElementById('bookingDetailModal').classList.contains('open')) openBookingDetail(id);
+  showToast(`Booking ${id} accepted! Customer address & contact unlocked.`,'Accepted','success');
+}
+
+function updateBookingStatus(id, newStatus, note){
+  const b = state.bookings.find(x=>x.id===id);
+  if(!b) return;
+  b.status = newStatus;
+  b.history.push({ts:nowStamp(), actor:currentRole==='technician'?'Technician (Rajesh Kulkarni)':state.partner.businessName, action:note || `Status changed to ${newStatus}`});
+  saveState(); renderAll(); openBookingDetail(id);
+  showToast(`Status updated to ${newStatus}`, 'Booking Updated', 'success');
+}
+
+function openRejectModal(id){
+  document.getElementById('baTitle').textContent = `Reject Booking ${id}`;
+  document.getElementById('baBody').innerHTML = `
+    <div class="form-group"><label class="form-label">Rejection Reason <span class="req">*</span></label>
+    <textarea id="baReasonInput" class="form-textarea" placeholder="e.g. No technician available for this PIN slot / vehicle brand unsupported"></textarea></div>
+  `;
+  document.getElementById('baConfirmBtn').onclick = ()=>{
+    const r = document.getElementById('baReasonInput').value.trim();
+    if(!r){ showToast('Please provide a rejection reason.','Required','error'); return; }
+    const b = state.bookings.find(x=>x.id===id);
+    b.status = 'Rejected';
+    b.history.push({ts:nowStamp(), actor:state.partner.businessName, action:`Rejected booking: ${r}`});
+    saveState(); closeModal('bookingActionModal'); openBookingDetail(id); renderAll();
+    showToast(`Booking ${id} rejected`,'Rejected','warning');
+  };
+  openModal('bookingActionModal');
+}
+
+function openRescheduleModal(id){
+  const b = state.bookings.find(x=>x.id===id);
+  document.getElementById('baTitle').textContent = `Request Rescheduling — ${id}`;
+  document.getElementById('baBody').innerHTML = `
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Proposed Date</label><input id="baReschDate" type="date" class="form-input" value="${b.preferredDate}"/></div>
+      <div class="form-group"><label class="form-label">Proposed Time Slot</label><select id="baReschSlot" class="form-select">${state.calendar.slots.map(s=>`<option>${s}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-group"><label class="form-label">Message to Customer</label><textarea id="baReschNote" class="form-textarea" placeholder="Reason for requesting reschedule..."></textarea></div>
+  `;
+  document.getElementById('baConfirmBtn').onclick = ()=>{
+    b.preferredDate = document.getElementById('baReschDate').value;
+    b.timeSlot = document.getElementById('baReschSlot').value;
+    b.status = 'Rescheduled';
+    b.history.push({ts:nowStamp(), actor:state.partner.businessName, action:`Requested reschedule to ${b.preferredDate} (${b.timeSlot})`});
+    saveState(); closeModal('bookingActionModal'); openBookingDetail(id); renderAll();
+    showToast('Reschedule request sent to customer','Rescheduled','success');
+  };
+  openModal('bookingActionModal');
+}
+
+function openAssignTechModal(id){
+  activeBookingId = id;
+  const b = state.bookings.find(x=>x.id===id);
+  document.getElementById('assignTechBody').innerHTML = `
+    <p class="form-hint" style="margin-bottom:12px;">Booking slot: <strong>${b.preferredDate} • ${b.timeSlot}</strong> (PIN ${b.pin}). System checks for double-booking conflicts.</p>
+    <div class="form-group">
+      <label class="form-label">Select Technician</label>
+      <select id="assignTechSelect" class="form-select">
+        ${state.technicians.filter(t=>t.active).map(t=>{
+          const conflict = state.bookings.some(ob => ob.id!==id && ob.technicianId===t.id && ob.preferredDate===b.preferredDate && ob.timeSlot===b.timeSlot && !['Cancelled','Rejected','Closed'].includes(ob.status));
+          return `<option value="${t.id}" ${conflict?'disabled':''}>${t.name} (${t.specialization}) ${conflict ? '— [CONFLICT: Busy in this slot]' : '— Available'}</option>`;
+        }).join('')}
+      </select>
+    </div>
+  `;
+  openModal('assignTechModal');
+}
+
+function confirmAssignTech(){
+  const tid = document.getElementById('assignTechSelect').value;
+  if(!tid){ showToast('No available technician selected','Conflict','error'); return; }
+  const b = state.bookings.find(x=>x.id===activeBookingId);
+  b.technicianId = tid;
+  if(['Accepted','Confirmed'].includes(b.status)) b.status = 'Technician Assigned';
+  b.history.push({ts:nowStamp(), actor:state.partner.businessName, action:`Assigned technician ${techName(tid)}`});
+  saveState(); closeModal('assignTechModal'); openBookingDetail(b.id); renderAll();
+  showToast(`Technician ${techName(tid)} assigned & notified`,'Assigned','success');
+}
+
+function openEstimateModal(id){
+  activeBookingId = id;
+  const b = state.bookings.find(x=>x.id===id);
+  const partsOpts = state.approvedPartsCatalog.map(p=>`<option value="${p.sku}">${p.name} (₹${p.price} — ${p.vendor})</option>`).join('');
+  document.getElementById('estimateModalBody').innerHTML = `
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Service Name</label><input id="estSvc" class="form-input" value="${b.serviceName}"/></div>
+      <div class="form-group"><label class="form-label">Labour Charges (₹)</label><input id="estLabour" type="number" class="form-input" value="${b.estimate?.labour ?? 500}"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Approved Spare Part Required</label><select id="estPartSku" class="form-select"><option value="">None</option>${partsOpts}</select></div>
+      <div class="form-group"><label class="form-label">Part Quantity</label><input id="estPartQty" type="number" class="form-input" value="1" min="1"/></div>
+    </div>
+    <div class="form-row cols-3">
+      <div class="form-group"><label class="form-label">Home Visit / Add. Charges (₹)</label><input id="estAdd" type="number" class="form-input" value="${b.serviceType==='Home Service'?state.pricingConfig.homeVisitFee:0}"/></div>
+      <div class="form-group"><label class="form-label">Discount (₹)</label><input id="estDisc" type="number" class="form-input" value="0"/></div>
+      <div class="form-group"><label class="form-label">Estimated Completion Time</label><input id="estEta" class="form-input" value="2 Hours"/></div>
+    </div>
+    <div class="form-group"><label class="form-label">Technician Inspection Remarks</label><textarea id="estRemarks" class="form-textarea" placeholder="Inspection notes explaining parts/labour...">${b.estimate?.remarks||''}</textarea></div>
+  `;
+  openModal('estimateModal');
+}
+
+function submitEstimate(){
+  const b = state.bookings.find(x=>x.id===activeBookingId);
+  const labour = Number(document.getElementById('estLabour').value)||0;
+  const sku = document.getElementById('estPartSku').value;
+  const qty = Number(document.getElementById('estPartQty').value)||1;
+  const add = Number(document.getElementById('estAdd').value)||0;
+  const disc = Number(document.getElementById('estDisc').value)||0;
+  const parts = [];
+  let partsAmt = 0;
+  if(sku){
+    const part = state.approvedPartsCatalog.find(p=>p.sku===sku);
+    if(part){
+      parts.push({name:part.name, qty, price:part.price});
+      partsAmt = part.price * qty;
+      state.partRequests.unshift({
+        id:'PR-'+(900+state.partRequests.length+1), bookingId:b.id, partName:part.name,
+        qty, unitPrice:part.price, vendor:part.vendor, customerAuthorized:'Pending Estimate Approval',
+        deliveryStatus:'Requested / Hold', usedRecorded:false
+      });
+    }
+  }
+  const sub = Math.max(0, labour + partsAmt + add - disc);
+  const gst = Math.round(sub * (state.pricingConfig.gstPercent/100));
+  const total = sub + gst;
+  const revs = (b.estimate?.revisions || 0) + 1;
+  b.estimate = {
+    id: b.estimate?.id || ('EST-'+(500+Math.floor(Math.random()*99))),
+    serviceName: document.getElementById('estSvc').value,
+    labour, parts, additional:add, gst, discount:disc, total,
+    eta: document.getElementById('estEta').value,
+    remarks: document.getElementById('estRemarks').value,
+    status:'Customer Approval Pending', revisions:revs
+  };
+  b.status = 'Customer Approval Pending';
+  b.history.push({ts:nowStamp(), actor:state.partner.businessName, action:`Submitted Estimate #${b.estimate.id} (Rev ${revs}) for ₹${total}`});
+  saveState(); closeModal('estimateModal'); openBookingDetail(b.id); renderAll();
+  showToast('Estimate sent! Additional paid work waits for customer authorization.','Estimate Sent','success');
+}
+
+function simulateCustomerApproveEstimate(id){
+  const b = state.bookings.find(x=>x.id===id);
+  if(!b || !b.estimate) return;
+  b.estimate.status = 'Additional Work Approved';
+  b.status = 'Additional Work Approved';
+  state.partRequests.filter(pr=>pr.bookingId===id).forEach(pr=>{ pr.customerAuthorized='Authorized'; pr.deliveryStatus='Dispatched by Vendor'; });
+  b.history.push({ts:nowStamp(), actor:`Customer (${b.customerName})`, action:`Approved Estimate #${b.estimate.id} (₹${b.estimate.total})`});
+  saveState(); openBookingDetail(id); renderAll();
+  showToast('Customer approved estimate! Spare parts order authorized.','Estimate Approved','success');
+}
+
+function saveWorkNotes(id){
+  const b = state.bookings.find(x=>x.id===id);
+  b.workNotes = document.getElementById('bdWorkNotesInput').value;
+  b.history.push({ts:nowStamp(), actor:techName(b.technicianId), action:`Updated work notes: ${b.workNotes}`});
+  saveState(); renderAll();
+  showToast('Work notes saved to booking record','Saved','success');
+}
+
+function uploadCompletionPhoto(id){
+  const b = state.bookings.find(x=>x.id===id);
+  b.completionPhotos.push(`completion_${b.completionPhotos.length+1}.jpg`);
+  b.history.push({ts:nowStamp(), actor:techName(b.technicianId), action:`Uploaded completion verification photo #${b.completionPhotos.length}`});
+  saveState(); openBookingDetail(id);
+  showToast('Completion photograph attached','Photo Uploaded','success');
+}
+
+function completeServiceAndInvoice(id){
+  const b = state.bookings.find(x=>x.id===id);
+  if(!b.estimate){
+    b.estimate = { id:'EST-STD', serviceName:b.serviceName, labour:799, parts:[], additional:b.serviceType==='Home Service'?150:0, gst:171, discount:0, total:b.serviceType==='Home Service'?1120:943, eta:'Completed', remarks:'Standard service completion', status:'Additional Work Approved', revisions:1 };
+  }
+  b.status = 'Payment Pending';
+  b.paymentStatus = 'Invoice Generated — Awaiting Gateway Payment';
+  b.history.push({ts:nowStamp(), actor:techName(b.technicianId), action:`Marked Service Completed & generated Invoice for ₹${b.estimate.total}`});
+  saveState(); renderAll(); openBookingDetail(id);
+  showToast(`Service completed! Invoice (₹${b.estimate.total}) sent to Customer Panel.`,'Invoice Sent','success');
+}
+
+function recordVerifiedPayment(id){
+  const b = state.bookings.find(x=>x.id===id);
+  const total = b.estimate?.total || 999;
+  const partsAmt = b.estimate?.parts?.reduce((a,p)=>a+p.price*p.qty,0) || 0;
+  const commission = Math.round(total * 0.10);
+  const gatewayFee = Math.round(total * 0.02);
+  const net = total - commission - gatewayFee;
+  b.status = 'Closed';
+  b.paymentStatus = 'Paid (Verified)';
+  state.payments.unshift({
+    txnId:'TXN-'+Math.floor(99300+Math.random()*600), date:'2026-12-03', bookingId:b.id,
+    customer:b.customerName, serviceAmt:b.estimate?.labour||799, labourAmt:0, partsAmt,
+    additional:b.estimate?.additional||0, tax:b.estimate?.gst||0, discount:b.estimate?.discount||0,
+    totalPaid:total, commission, gatewayFee, netEarning:net, method:'UPI (Gateway Webhook)', status:'Paid (Verified)'
+  });
+  b.history.push({ts:nowStamp(), actor:'Payment Gateway Verification', action:`Verified payment ₹${total} — Booking Closed`});
+  saveState(); renderAll(); openBookingDetail(id);
+  showToast(`Payment ₹${total} verified & Net ₹${net} added to Earnings!`,'Booking Closed','success');
+}
+
+function simulateNewCustomerBooking(){
+  const id = 'BK-2026-' + Math.floor(850 + Math.random()*140);
+  state.bookings.unshift({
+    id, customerName:'Siddharth Rao', phone:'+91 98224 61900',
+    address:'22, Lane 5, Koregaon Park, Pune', pin:'411001',
+    vehicleType:'Electric Scooter', brand:'Bajaj', model:'Chetak Urbane', regNo:'MH12 EV 7704',
+    serviceName:'Brake Repair', serviceCategory:'Brake Repair',
+    problem:'Front brake lever spongy at doorstep check.',
+    preferredDate:'2026-12-03', timeSlot:'04:30 PM - 06:00 PM', serviceType:'Home Service',
+    distanceKm:3.1, bookingDate:'2026-12-03', paymentStatus:'Pending', status:'New Request',
+    technicianId:'', workNotes:'', completionPhotos:[], estimate:null,
+    history:[{ts:nowStamp(), actor:'Customer (Siddharth Rao)', action:'New booking created from Customer Panel'}]
+  });
+  state.notifications.unshift({id:'N-'+Date.now(), type:'New Booking Request', title:`New Booking ${id}`, desc:'Siddharth Rao booked Brake Repair (PIN 411001).', time:'Just now', read:false});
+  saveState(); renderAll();
+  showToast(`New customer booking ${id} arrived!`,'New Request','success');
+}
+
+// ═══════════════════════════════════════════════════
+// SERVICE CATALOGUE, PRICING, SPARE PARTS, AREAS
+// ═══════════════════════════════════════════════════
+function renderCatalogue(){
+  document.getElementById('svcCat').innerHTML = ALL_CATEGORIES.map(c=>`<option>${c}</option>`).join('');
+  document.getElementById('catalogueTableBody').innerHTML = state.services.map(s=>`
+    <tr>
+      <td><strong>${s.name}</strong><div class="form-hint">${s.desc.slice(0,55)}...</div></td>
+      <td>${s.category}</td>
+      <td>${s.vehicleType}<div class="form-hint">${s.brands}</div></td>
+      <td>${s.duration} mins<div class="form-hint">Warranty: ${s.warranty}</div></td>
+      <td>Workshop: ₹${s.workshopPrice}<div class="form-hint">Home: ₹${s.homePrice} • Insp: ₹${s.inspection}</div></td>
+      <td><span class="badge ${s.adminApproved==='Approved'?'badge-green':'badge-yellow'}">${s.adminApproved}</span></td>
+      <td><span class="badge ${s.active?'badge-green':'badge-gray'}">${s.active?'Active':'Inactive'}</span></td>
+      <td class="td-actions">
+        <button class="action-btn" onclick="openServiceModal('${s.id}')">Edit</button>
+        <button class="action-btn" onclick="toggleServiceActive('${s.id}')">${s.active?'Disable':'Enable'}</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function openServiceModal(id){
+  const s = id ? state.services.find(x=>x.id===id) : null;
+  document.getElementById('svcEditId').value = id || '';
+  document.getElementById('svcName').value = s?.name || '';
+  document.getElementById('svcBrands').value = s?.brands || '';
+  document.getElementById('svcDuration').value = s?.duration || 90;
+  document.getElementById('svcWorkshopPrice').value = s?.workshopPrice || 799;
+  document.getElementById('svcHomePrice').value = s?.homePrice || 949;
+  document.getElementById('svcInspPrice').value = s?.inspection || 199;
+  document.getElementById('svcWarranty').value = s?.warranty || '30 Days';
+  document.getElementById('svcDesc').value = s?.desc || '';
+  openModal('serviceModal');
+}
+
+function saveServiceItem(){
+  const id = document.getElementById('svcEditId').value;
+  const item = {
+    id: id || ('SVC-0'+(state.services.length+1)),
+    name: document.getElementById('svcName').value.trim(),
+    category: document.getElementById('svcCat').value,
+    vehicleType: document.getElementById('svcVehType').value,
+    brands: document.getElementById('svcBrands').value,
+    models: 'All Supported Models',
+    duration: Number(document.getElementById('svcDuration').value)||60,
+    workshopPrice: Number(document.getElementById('svcWorkshopPrice').value)||0,
+    homePrice: Number(document.getElementById('svcHomePrice').value)||0,
+    inspection: Number(document.getElementById('svcInspPrice').value)||0,
+    warranty: document.getElementById('svcWarranty').value,
+    active: document.getElementById('svcStatus').value==='Active',
+    adminApproved: id ? 'Approved' : 'Pending Admin Approval',
+    desc: document.getElementById('svcDesc').value
+  };
+  if(!item.name){ showToast('Service Name is required','Validation','error'); return; }
+  if(id){
+    const idx = state.services.findIndex(x=>x.id===id);
+    state.services[idx] = item;
+  } else {
+    state.services.unshift(item);
+  }
+  saveState(); closeModal('serviceModal'); renderCatalogue();
+  showToast('Service listing saved & queued for Admin visibility check','Saved','success');
+}
+
+function toggleServiceActive(id){
+  const s = state.services.find(x=>x.id===id);
+  s.active = !s.active;
+  saveState(); renderCatalogue();
+}
+
+function renderPricingPage(){
+  const c = state.pricingConfig;
+  document.getElementById('cfgLabour').value = c.labourRate;
+  document.getElementById('cfgInspection').value = c.inspectionFee;
+  document.getElementById('cfgHomeVisit').value = c.homeVisitFee;
+  document.getElementById('cfgPickup').value = c.pickupFee;
+  document.getElementById('cfgEmergency').value = c.emergencyFee;
+  document.getElementById('cfgGst').value = c.gstPercent;
+  document.getElementById('cfgMaxDiscount').value = c.maxDiscountPercent;
+
+  const estBookings = state.bookings.filter(b=>b.estimate);
+  document.getElementById('estimatesTableBody').innerHTML = estBookings.map(b=>{
+    const e = b.estimate;
+    const parts = e.parts.reduce((a,p)=>a+p.price*p.qty,0);
+    return `<tr>
+      <td><strong>${e.id}</strong><div class="form-hint">Rev ${e.revisions}</div></td>
+      <td>${b.id}</td>
+      <td>${b.customerName}</td>
+      <td>₹${e.labour} + ₹${parts} + ₹${e.additional}</td>
+      <td>+₹${e.gst} GST / -₹${e.discount}</td>
+      <td><strong>₹${e.total.toLocaleString('en-IN')}</strong></td>
+      <td><span class="badge ${e.status==='Additional Work Approved'?'badge-green':'badge-orange'}">${e.status}</span></td>
+      <td><button class="action-btn" onclick="openBookingDetail('${b.id}')">Open</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function savePricingConfig(){
+  state.pricingConfig = {
+    labourRate:Number(document.getElementById('cfgLabour').value)||0,
+    inspectionFee:Number(document.getElementById('cfgInspection').value)||0,
+    homeVisitFee:Number(document.getElementById('cfgHomeVisit').value)||0,
+    pickupFee:Number(document.getElementById('cfgPickup').value)||0,
+    emergencyFee:Number(document.getElementById('cfgEmergency').value)||0,
+    gstPercent:Number(document.getElementById('cfgGst').value)||18,
+    maxDiscountPercent:Number(document.getElementById('cfgMaxDiscount').value)||10
+  };
+  saveState(); showToast('Service rate card updated!','Pricing Saved','success');
+}
+
+function renderSparePartsPage(){
+  const q = (document.getElementById('spareSearchInput')?.value||'').toLowerCase();
+  const cat = state.approvedPartsCatalog.filter(p=>!q || `${p.name} ${p.sku} ${p.compatible} ${p.vendor}`.toLowerCase().includes(q));
+  document.getElementById('approvedPartsTableBody').innerHTML = cat.map(p=>`
+    <tr>
+      <td><strong>${p.name}</strong><div class="form-hint">${p.sku}</div></td>
+      <td>${p.vendor} <span class="badge badge-green">Verified</span></td>
+      <td>${p.compatible}</td>
+      <td><span class="badge ${p.stock>15?'badge-green':'badge-yellow'}">${p.stock} in stock</span></td>
+      <td><strong>₹${p.price.toLocaleString('en-IN')}</strong></td>
+      <td><button class="btn-sm btn-green-sm" onclick="requestPartForActiveBooking('${p.sku}')">Request for Estimate</button></td>
+    </tr>
+  `).join('');
+
+  document.getElementById('partRequestsTableBody').innerHTML = state.partRequests.map(pr=>`
+    <tr>
+      <td><strong>${pr.id}</strong></td>
+      <td>${pr.bookingId}</td>
+      <td>${pr.partName} (x${pr.qty}) — ₹${(pr.unitPrice*pr.qty).toLocaleString('en-IN')}</td>
+      <td>${pr.vendor}</td>
+      <td><span class="badge ${pr.customerAuthorized==='Authorized'?'badge-green':'badge-orange'}">${pr.customerAuthorized}</span></td>
+      <td><span class="badge badge-blue">${pr.deliveryStatus}</span></td>
+      <td><button class="action-btn" onclick="togglePartUsed('${pr.id}')">${pr.usedRecorded?'Recorded Used ✅':'Mark Used'}</button></td>
+    </tr>
+  `).join('');
+}
+
+function requestPartForActiveBooking(sku){
+  const part = state.approvedPartsCatalog.find(p=>p.sku===sku);
+  const openBk = state.bookings.find(b=>!['Closed','Cancelled','Rejected'].includes(b.status));
+  if(!openBk){ showToast('No active booking found to attach part.','No Active Booking','warning'); return; }
+  state.partRequests.unshift({
+    id:'PR-'+(900+state.partRequests.length+1), bookingId:openBk.id, partName:part.name,
+    qty:1, unitPrice:part.price, vendor:part.vendor, customerAuthorized:'Pending Customer Approval',
+    deliveryStatus:'Requested from Vendor', usedRecorded:false
+  });
+  saveState(); renderSparePartsPage();
+  showToast(`Requested "${part.name}" for ${openBk.id} (requires customer authorization before billing)`,'Part Requested','success');
+}
+function togglePartUsed(id){
+  const r = state.partRequests.find(x=>x.id===id);
+  r.usedRecorded = !r.usedRecorded;
+  saveState(); renderSparePartsPage();
+}
+
+function renderServiceAreas(){
+  const p = state.partner;
+  document.getElementById('areaPrimaryPin').value = p.primaryPin;
+  document.getElementById('areaRadius').value = p.radiusKm;
+  document.getElementById('areaAddPins').value = p.additionalPins;
+  document.getElementById('areaLocalities').value = p.areas;
+  document.getElementById('areaHome').checked = p.homeService;
+  document.getElementById('areaWorkshop').checked = p.workshopService;
+  document.getElementById('areaEmergency').checked = p.emergencyService;
+  document.getElementById('areaPickup').checked = p.pickupService;
+}
+function saveServiceAreas(){
+  state.partner.primaryPin = document.getElementById('areaPrimaryPin').value.trim();
+  state.partner.radiusKm = Number(document.getElementById('areaRadius').value)||15;
+  state.partner.additionalPins = document.getElementById('areaAddPins').value;
+  state.partner.areas = document.getElementById('areaLocalities').value;
+  state.partner.homeService = document.getElementById('areaHome').checked;
+  state.partner.workshopService = document.getElementById('areaWorkshop').checked;
+  state.partner.emergencyService = document.getElementById('areaEmergency').checked;
+  state.partner.pickupService = document.getElementById('areaPickup').checked;
+  saveState(); showToast('Coverage PINs & service modes updated!','Saved','success');
+}
+function testPinCoverage(){
+  const pin = document.getElementById('pinTestInput').value.trim();
+  const validPins = [state.partner.primaryPin, ...state.partner.additionalPins.split(',').map(x=>x.trim())];
+  const res = document.getElementById('pinTestResult');
+  if(validPins.includes(pin)) res.innerHTML = `<span style="color:var(--primary-mid);font-weight:700;">✅ PIN ${pin} is covered within your ${state.partner.radiusKm} km service zone.</span>`;
+  else res.innerHTML = `<span style="color:var(--danger);font-weight:700;">❌ PIN ${pin} is outside your configured service area.</span>`;
+}
+
+// ═══════════════════════════════════════════════════
+// TECHNICIANS & AVAILABILITY CALENDAR
+// ═══════════════════════════════════════════════════
+function renderTechnicians(){
+  document.getElementById('techniciansTableBody').innerHTML = state.technicians.map(t=>{
+    const activeAssigned = state.bookings.filter(b=>b.technicianId===t.id && !['Closed','Cancelled','Rejected'].includes(b.status)).length;
+    return `<tr>
+      <td><strong>${t.name}</strong><div class="form-hint">${t.mobile} • ${t.exp} yrs exp</div></td>
+      <td>${t.specialization}<div class="form-hint">${t.certs}</div></td>
+      <td>PINs: ${t.pins}<div class="form-hint">${t.days} (${t.hours})</div></td>
+      <td><strong>${activeAssigned}</strong> active / ${t.completedJobs} done</td>
+      <td><strong style="color:#d97706;">${t.rating} ★</strong></td>
+      <td><span class="badge ${t.active?'badge-green':'badge-gray'}">${t.active?'Active':'Inactive'}</span></td>
+      <td class="td-actions">
+        <button class="action-btn" onclick="toggleTechActive('${t.id}')">${t.active?'Deactivate':'Activate'}</button>
+        <button class="action-btn" onclick="showToast('Booking schedule sent to ${t.name}','Notified','success')">Notify</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+function openTechnicianModal(){ openModal('technicianModal'); }
+function saveTechnician(){
+  const name = document.getElementById('techName').value.trim();
+  const mobile = document.getElementById('techMobile').value.trim();
+  if(!name || !mobile){ showToast('Name and Mobile required','Validation','error'); return; }
+  state.technicians.push({
+    id:'TECH-'+(state.technicians.length+1), name, mobile,
+    email:document.getElementById('techEmail').value, exp:Number(document.getElementById('techExp').value)||1,
+    specialization:document.getElementById('techSpec').value, pins:document.getElementById('techPins').value,
+    hours:document.getElementById('techHours').value, days:document.getElementById('techDays').value,
+    certs:document.getElementById('techCerts').value, active:true, completedJobs:0, rating:5.0
+  });
+  saveState(); closeModal('technicianModal'); renderTechnicians();
+  showToast(`${name} added to technician roster!`,'Technician Added','success');
+}
+function toggleTechActive(id){
+  const t = state.technicians.find(x=>x.id===id);
+  t.active = !t.active;
+  saveState(); renderTechnicians();
+}
+
+function setCalView(mode, btn){
+  calViewMode = mode;
+  document.querySelectorAll('.cal-view-btn').forEach(b=>{b.classList.remove('btn-primary-sm');b.classList.add('btn-outline-sm');});
+  btn.classList.remove('btn-outline-sm');btn.classList.add('btn-primary-sm');
+  renderCalendar();
+}
+function addHolidayDate(){
+  const d = document.getElementById('calHolidayInput').value;
+  if(!d) return;
+  if(!state.calendar.holidays.includes(d)) state.calendar.holidays.push(d);
+  saveState(); renderCalendar();
+}
+function saveScheduleSettings(){ showToast('Working hours, break & buffer saved!','Schedule Updated','success'); }
+function renderCalendar(){
+  document.getElementById('calHolidayTags').innerHTML = state.calendar.holidays.map(d=>`
+    <span class="badge badge-red">Holiday: ${d} <button onclick="state.calendar.holidays=state.calendar.holidays.filter(x=>x!=='${d}');saveState();renderCalendar();" style="border:none;background:none;cursor:pointer;color:#991b1b;">✕</button></span>
+  `).join('');
+
+  const c = document.getElementById('calendarViewContainer');
+  if(calViewMode === 'daily'){
+    document.getElementById('calendarViewLabel').textContent = 'Daily Time Slots (2026-12-03) — Conflict Protected';
+    c.innerHTML = `<div class="slots-grid">${state.calendar.slots.map(slot=>{
+      const occ = state.bookings.find(b=>b.preferredDate==='2026-12-03' && b.timeSlot===slot && !['Cancelled','Rejected'].includes(b.status));
+      const blk = state.calendar.blockedSlots.includes(slot);
+      const cls = occ ? 'occupied' : blk ? 'blocked' : 'available';
+      return `<div class="slot-box ${cls}" onclick="toggleSlotBlock('${slot}',${!!occ})">
+        <div style="font-weight:700;font-size:.82rem;">${slot}</div>
+        <div class="form-hint" style="margin-top:4px;">${occ ? `Booked: ${occ.id} (${occ.customerName})` : blk ? 'Blocked by Partner' : 'Available for Booking'}</div>
+      </div>`;
+    }).join('')}</div>`;
+  } else if(calViewMode === 'weekly'){
+    document.getElementById('calendarViewLabel').textContent = 'Weekly View (Nov 30 – Dec 6, 2026)';
+    const days = ['2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-05','2026-12-06'];
+    c.innerHTML = `<div class="calendar-grid">${days.map(d=>{
+      const cnt = state.bookings.filter(b=>b.preferredDate===d).length;
+      const hol = state.calendar.holidays.includes(d);
+      return `<div class="cal-cell ${d==='2026-12-03'?'today':''} ${hol?'holiday':''}">
+        <strong style="font-size:.8rem;">${d}</strong>
+        <span class="badge ${cnt?'badge-blue':'badge-green'}">${cnt} bookings</span>
+      </div>`;
+    }).join('')}</div>`;
+  } else {
+    document.getElementById('calendarViewLabel').textContent = 'Monthly View (December 2026)';
+    let cells = '';
+    for(let day=1; day<=31; day++){
+      const dStr = `2026-12-${String(day).padStart(2,'0')}`;
+      const cnt = state.bookings.filter(b=>b.preferredDate===dStr).length;
+      const hol = state.calendar.holidays.includes(dStr);
+      cells += `<div class="cal-cell ${day===3?'today':''} ${hol?'holiday':''}">
+        <strong style="font-size:.78rem;">Dec ${day}</strong>
+        ${hol?'<span class="badge badge-red">Holiday</span>': cnt?`<span class="badge badge-blue">${cnt} Jobs</span>`:'<span class="form-hint">Open</span>'}
+      </div>`;
+    }
+    c.innerHTML = `<div class="calendar-grid">${cells}</div>`;
+  }
+}
+function toggleSlotBlock(slot, isOcc){
+  if(isOcc){ showToast('Slot occupied by confirmed booking — cannot modify directly','Conflict Protection','error'); return; }
+  if(state.calendar.blockedSlots.includes(slot)) state.calendar.blockedSlots = state.calendar.blockedSlots.filter(s=>s!==slot);
+  else state.calendar.blockedSlots.push(slot);
+  saveState(); renderCalendar();
+}
+
+// ═══════════════════════════════════════════════════
+// ENQUIRIES, REVIEWS, FINANCE, REPORTS, PROFILE, DOCS, SUPPORT
+// ═══════════════════════════════════════════════════
+function renderEnquiries(){
+  document.getElementById('enquiriesTableBody').innerHTML = state.enquiries.map(e=>`
+    <tr>
+      <td><strong>${e.id}</strong></td>
+      <td><strong>${e.customer}</strong><div class="form-hint">${e.phone}</div></td>
+      <td><strong>${e.vehicle}</strong><div class="form-hint">${e.query}</div></td>
+      <td>PIN ${e.pin} • ${e.type}</td>
+      <td><span class="badge ${e.status==='Converted'?'badge-green':e.status==='Replied'?'badge-blue':'badge-yellow'}">${e.status}</span></td>
+      <td><button class="action-btn" onclick="openEnquiryModal('${e.id}')">Reply / Convert</button></td>
+    </tr>
+  `).join('');
+}
+function openEnquiryModal(id){
+  activeEnquiryId = id;
+  const e = state.enquiries.find(x=>x.id===id);
+  document.getElementById('enqModalTitle').textContent = `Enquiry ${e.id} — ${e.customer}`;
+  document.getElementById('enqModalBody').innerHTML = `
+    <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);max-height:180px;overflow-y:auto;margin-bottom:14px;">
+      ${e.messages.map(m=>`<div style="margin-bottom:8px;font-size:.82rem;"><strong>${m.from}:</strong> ${m.text} <span class="form-hint">(${m.ts})</span></div>`).join('')}
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Communication Channel</label><select id="enqChannel" class="form-select"><option>In-App & Email</option><option>SMS</option><option>WhatsApp (if configured)</option></select></div>
+      <div class="form-group"><label class="form-label">Quick Action</label><button type="button" class="btn-sm btn-outline-sm" onclick="document.getElementById('enqReplyTxt').value='Estimated starting price ₹649 including doorstep inspection.'">Insert Service Estimate</button></div>
+    </div>
+    <div class="form-group"><label class="form-label">Reply Message</label><textarea id="enqReplyTxt" class="form-textarea" placeholder="Write response or request photos..."></textarea></div>
+  `;
+  openModal('enquiryModal');
+}
+function sendEnquiryReply(){
+  const txt = document.getElementById('enqReplyTxt').value.trim();
+  if(!txt) return;
+  const e = state.enquiries.find(x=>x.id===activeEnquiryId);
+  const ch = document.getElementById('enqChannel').value;
+  e.messages.push({from:`Partner (${ch})`, text:txt, ts:nowStamp()});
+  e.status = 'Replied';
+  saveState(); openEnquiryModal(e.id); renderEnquiries();
+  showToast(`Reply sent via ${ch}`,'Sent','success');
+}
+function convertEnquiryToBooking(){
+  const e = state.enquiries.find(x=>x.id===activeEnquiryId);
+  const id = 'BK-2026-' + Math.floor(860 + Math.random()*99);
+  state.bookings.unshift({
+    id, customerName:e.customer, phone:e.phone, address:`Address via Enquiry (${e.pin})`, pin:e.pin,
+    vehicleType:'Electric Scooter', brand:e.vehicle.split(' ')[0], model:e.vehicle, regNo:'',
+    serviceName:'Vehicle Inspection', serviceCategory:'Vehicle Inspection', problem:e.query,
+    preferredDate:'2026-12-04', timeSlot:'10:00 AM - 11:30 AM', serviceType:e.type,
+    distanceKm:3.5, bookingDate:'2026-12-03', paymentStatus:'Pending', status:'Accepted',
+    technicianId:'', workNotes:'', completionPhotos:[], estimate:null,
+    history:[{ts:nowStamp(), actor:state.partner.businessName, action:`Converted from Enquiry ${e.id}`}]
+  });
+  e.status = 'Converted';
+  saveState(); closeModal('enquiryModal'); renderAll();
+  showToast(`Enquiry converted to Booking ${id}!`,'Booking Created','success');
+}
+
+function renderReviews(){
+  const avg = state.reviews.length ? (state.reviews.reduce((a,r)=>a+r.rating,0)/state.reviews.length).toFixed(1) : '0.0';
+  document.getElementById('reviewsSummaryGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-value">${avg} ★</div><div class="stat-label">Overall Partner Rating (${state.reviews.length} Reviews)</div></div>
+    <div class="stat-card"><div class="stat-value">4.9 ★</div><div class="stat-label">Service Quality Score</div></div>
+    <div class="stat-card"><div class="stat-value">4.8 ★</div><div class="stat-label">Technician Behaviour & Punctuality</div></div>
+  `;
+  document.getElementById('reviewsListContainer').innerHTML = state.reviews.map(r=>`
+    <div class="table-wrap" style="padding:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div><strong>${r.customer}</strong> <span class="form-hint">• Booking ${r.bookingId} • ${r.date}</span></div>
+        <span class="badge badge-yellow">${'★'.repeat(r.rating)} (${r.rating}/5)</span>
+      </div>
+      <p style="font-size:.86rem;margin-bottom:8px;">"${r.text}"</p>
+      <div class="form-hint" style="margin-bottom:10px;">Quality: ${r.quality}/5 • Behaviour: ${r.behavior}/5 • Punctuality: ${r.punctuality}/5 ${r.photo?'• 📷 Photo Attached':''}</div>
+      ${r.reply ? `<div style="background:#f0fdf4;padding:10px 12px;border-radius:8px;font-size:.82rem;"><strong>Partner Reply:</strong> ${r.reply}</div>` : `
+        <div style="display:flex;gap:8px;"><input id="rep_${r.id}" class="form-input" placeholder="Write a public reply to ${r.customer}..."/><button class="btn-sm btn-primary-sm" onclick="submitReviewReply('${r.id}')">Reply</button></div>
+      `}
+    </div>
+  `).join('');
+}
+function submitReviewReply(id){
+  const r = state.reviews.find(x=>x.id===id);
+  const val = document.getElementById('rep_'+id).value.trim();
+  if(!val) return;
+  r.reply = val; saveState(); renderReviews();
+  showToast('Reply posted (Note: reviews are Admin-moderated and read-only)','Replied','success');
+}
+
+function renderPaymentsAndEarnings(){
+  document.getElementById('paymentsTableBody').innerHTML = state.payments.map(p=>`
+    <tr>
+      <td><strong>${p.txnId}</strong><div class="form-hint">${p.date}</div></td>
+      <td><strong>${p.bookingId}</strong><div class="form-hint">${p.customer}</div></td>
+      <td>₹${p.serviceAmt+p.labourAmt} + ₹${p.partsAmt} parts + ₹${p.tax} GST<div class="form-hint">Total Paid: <strong>₹${p.totalPaid.toLocaleString('en-IN')}</strong></div></td>
+      <td>-₹${p.commission} Comm / -₹${p.gatewayFee} PG</td>
+      <td><strong style="color:var(--primary-mid);">₹${p.netEarning.toLocaleString('en-IN')}</strong></td>
+      <td>${p.method}<div style="margin-top:3px;"><span class="badge badge-green">${p.status}</span></div></td>
+    </tr>
+  `).join('');
+
+  const gross = state.payments.reduce((a,p)=>a+p.totalPaid,0);
+  const comm = state.payments.reduce((a,p)=>a+p.commission,0);
+  const net = state.payments.reduce((a,p)=>a+p.netEarning,0);
+  const settled = state.settlements.filter(s=>s.status==='Settled').reduce((a,s)=>a+s.amount,0);
+  const pendingStl = state.settlements.filter(s=>s.status!=='Settled').reduce((a,s)=>a+s.amount,0);
+
+  document.getElementById('earningsStatsGrid').innerHTML = [
+    { l:'Gross Service Revenue', v:'₹'+gross.toLocaleString('en-IN') },
+    { l:'Platform Commission', v:'₹'+comm.toLocaleString('en-IN') },
+    { l:'Net Partner Earnings', v:'₹'+net.toLocaleString('en-IN') },
+    { l:'Paid Settlements', v:'₹'+settled.toLocaleString('en-IN') },
+    { l:'Pending Settlements', v:'₹'+pendingStl.toLocaleString('en-IN') },
+    { l:'Refunds Processed', v:'₹0' }
+  ].map(x=>`<div class="stat-card"><div class="stat-value">${x.v}</div><div class="stat-label">${x.l}</div></div>`).join('');
+
+  document.getElementById('settlementsTableBody').innerHTML = state.settlements.map(s=>`
+    <tr>
+      <td><strong>${s.id}</strong></td><td>${s.date}</td><td>${s.bank}</td>
+      <td>₹${s.gross.toLocaleString('en-IN')} - ₹${s.commission.toLocaleString('en-IN')}</td>
+      <td><strong>₹${s.amount.toLocaleString('en-IN')}</strong></td>
+      <td>${s.utr}</td>
+      <td><span class="badge ${s.status==='Settled'?'badge-green':'badge-yellow'}">${s.status}</span></td>
+    </tr>
+  `).join('');
+}
+
+function renderReportsPreview(){
+  const sel = document.getElementById('reportTechFilter');
+  if(sel && sel.options.length<=1){
+    state.technicians.forEach(t=>{ const o=document.createElement('option'); o.value=t.id; o.textContent=t.name; sel.appendChild(o); });
+  }
+  const type = document.getElementById('reportTypeSelect')?.value || 'bookings';
+  const stFilter = document.getElementById('reportStatusFilter')?.value || 'all';
+  const tFilter = document.getElementById('reportTechFilter')?.value || 'all';
+
+  let html = '';
+  if(type==='bookings'){
+    const rows = state.bookings.filter(b=>(stFilter==='all'||b.status===stFilter)&&(tFilter==='all'||b.technicianId===tFilter));
+    html = `<table><thead><tr><th>Booking ID</th><th>Date</th><th>Customer</th><th>Service</th><th>Technician</th><th>Status</th></tr></thead><tbody>
+      ${rows.map(b=>`<tr><td>${b.id}</td><td>${b.preferredDate}</td><td>${b.customerName}</td><td>${b.serviceName}</td><td>${techName(b.technicianId)}</td><td>${b.status}</td></tr>`).join('')}
+    </tbody></table>`;
+  } else if(type==='financial'){
+    html = `<table><thead><tr><th>Txn ID</th><th>Booking</th><th>Gross (₹)</th><th>Commission (₹)</th><th>Net Partner Earning (₹)</th></tr></thead><tbody>
+      ${state.payments.map(p=>`<tr><td>${p.txnId}</td><td>${p.bookingId}</td><td>${p.totalPaid}</td><td>${p.commission}</td><td>${p.netEarning}</td></tr>`).join('')}
+    </tbody></table>`;
+  } else if(type==='technicians'){
+    html = `<table><thead><tr><th>Technician</th><th>Specialization</th><th>Completed Jobs</th><th>Rating</th></tr></thead><tbody>
+      ${state.technicians.map(t=>`<tr><td>${t.name}</td><td>${t.specialization}</td><td>${t.completedJobs}</td><td>${t.rating}</td></tr>`).join('')}
+    </tbody></table>`;
+  } else {
+    html = `<table><thead><tr><th>Service</th><th>Category</th><th>Workshop Price</th><th>Home Price</th></tr></thead><tbody>
+      ${state.services.map(s=>`<tr><td>${s.name}</td><td>${s.category}</td><td>₹${s.workshopPrice}</td><td>₹${s.homePrice}</td></tr>`).join('')}
+    </tbody></table>`;
+  }
+  document.getElementById('reportPreviewContainer').innerHTML = html;
+}
+
+function exportReportCSV(){
+  const rows = [['Booking ID','Date','Customer','PIN','Vehicle','Service','Technician','Status','Payment']];
+  state.bookings.forEach(b=>rows.push([b.id,b.preferredDate,b.customerName,b.pin,`${b.brand} ${b.model}`,b.serviceName,techName(b.technicianId),b.status,b.paymentStatus]));
+  const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv],{type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `evahan-service-partner-report-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  showToast('CSV report downloaded!','Export Complete','success');
+}
+
+function switchProfileTab(id, el){
+  document.querySelectorAll('.ptab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+function renderBusinessProfile(){
+  const p = state.partner;
+  document.getElementById('profBizName').value = p.businessName;
+  document.getElementById('profBizType').value = p.businessType;
+  document.getElementById('profPhone').value = p.phone;
+  document.getElementById('profEmail').value = p.email;
+  document.getElementById('profAddress').value = p.address;
+  document.getElementById('profDesc').value = p.description;
+  document.getElementById('profAccHolder').value = p.bank.holder;
+  document.getElementById('profBankName').value = p.bank.bankName;
+  document.getElementById('profAccMasked').value = p.bank.maskedAcc;
+  document.getElementById('profIfsc').value = p.bank.ifsc;
+  document.getElementById('profUpi').value = p.bank.upi;
+  document.getElementById('profHours').value = p.hours;
+  document.getElementById('profMapUrl').value = p.mapUrl;
+}
+function saveBusinessProfile(){
+  state.partner.businessName = document.getElementById('profBizName').value;
+  state.partner.phone = document.getElementById('profPhone').value;
+  state.partner.description = document.getElementById('profDesc').value;
+  saveState(); renderDashboard();
+  showToast('Profile saved. Sensitive modifications are sent for Admin review.','Profile Saved','success');
+}
+
+function renderDocuments(){
+  const expCount = state.documents.filter(d=>d.status==='Expiring Soon'||d.status==='Rejected').length;
+  document.getElementById('docAlertBanner').innerHTML = expCount ? `<div class="status-banner docs"><i class="fas fa-exclamation-triangle"></i><div><strong>Reminder:</strong> ${expCount} compliance document is expiring soon or requires resubmission.</div></div>` : '';
+  document.getElementById('documentsTableBody').innerHTML = state.documents.map(d=>`
+    <tr>
+      <td><strong>${d.name}</strong></td>
+      <td>${d.file} <span class="badge badge-gray">Admin Only</span></td>
+      <td>${d.expiry}</td>
+      <td><span class="badge ${d.status==='Verified'?'badge-green':d.status==='Pending Review'?'badge-blue':'badge-orange'}">${d.status}</span></td>
+      <td class="form-hint">${d.remarks}</td>
+      <td><button class="btn-sm btn-outline-sm" onclick="resubmitDocument('${d.key}')">Upload / Renew</button></td>
+    </tr>
+  `).join('');
+}
+function resubmitDocument(key){
+  const doc = state.documents.find(d=>d.key===key);
+  doc.status = 'Pending Review';
+  doc.remarks = 'Resubmitted by Partner — awaiting Admin verification';
+  saveState(); renderDocuments();
+  showToast(`${doc.name} uploaded for Admin review`,'Resubmitted','success');
+}
+
+function renderNotifications(){
+  document.getElementById('notificationsContainer').innerHTML = state.notifications.map(n=>`
+    <div style="display:flex;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border);background:${n.read?'white':'#f0fdf4'};">
+      <div class="stat-icon" style="background:#dcfce7;color:var(--primary);width:36px;height:36px;flex-shrink:0;"><i class="fas fa-bell"></i></div>
+      <div style="flex:1;">
+        <div style="display:flex;justify-content:space-between;"><strong style="font-size:.85rem;">${n.title}</strong><span class="form-hint">${n.time}</span></div>
+        <div class="form-hint" style="margin-top:3px;">${n.desc}</div>
+      </div>
+    </div>
+  `).join('');
+}
+function markAllNotifsRead(){
+  state.notifications.forEach(n=>n.read=true);
+  saveState(); renderAll();
+  showToast('All notifications marked read','Done','success');
+}
+
+function renderTickets(){
+  document.getElementById('ticketsListContainer').innerHTML = state.tickets.map(t=>`
+    <div class="table-wrap" style="padding:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <div><span class="badge badge-gray">${t.id}</span> <span class="badge badge-blue">${t.category}</span></div>
+        <span class="badge ${t.status==='Resolved'?'badge-green':'badge-yellow'}">${t.status}</span>
+      </div>
+      <h4 style="margin:6px 0;">${t.subject}</h4>
+      <p class="form-hint" style="margin-bottom:10px;">${t.desc}</p>
+      <div style="background:var(--bg);padding:10px;border-radius:8px;font-size:.8rem;">
+        ${t.replies.map(r=>`<div><strong>${r.from}:</strong> ${r.text} <span class="form-hint">(${r.ts})</span></div>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+function submitSupportTicket(){
+  const sub = document.getElementById('tkSubject').value.trim();
+  const desc = document.getElementById('tkDesc').value.trim();
+  if(!sub || !desc){ showToast('Subject and description required','Validation','error'); return; }
+  state.tickets.unshift({
+    id:'TKT-'+(400+state.tickets.length+1), category:document.getElementById('tkCategory').value,
+    subject:sub, desc, status:'Open', date:'2026-12-03', replies:[{from:'Partner', text:desc, ts:nowStamp()}]
+  });
+  saveState(); closeModal('ticketModal'); renderTickets();
+  showToast('Support ticket submitted to E-VAHAN Partner Support','Ticket Created','success');
+}
+
+function toggleConfigNotice(name, enabled){
+  if(enabled) showToast(`${name} toggle enabled (Integration-ready config: supply API key on server before production)`, 'Configuration', 'warning');
+}
+function openForgotModal(e){
+  e.preventDefault();
+  showToast('Password reset link dispatch is integration-ready (configure Email/SMS gateway in production)','Reset Password','warning');
+}
+function resetDemoState(){
+  if(confirm('Reset Service Partner workspace back to clean sample records?')){
+    localStorage.removeItem(STORAGE_KEY);
+    state = loadState();
+    renderAll();
+    showToast('Sample records restored','Reset Done','success');
+  }
+}
+
+// ── HELPERS ──
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');}));
+function showToast(msg,title,type){
+  const t = document.createElement('div');
+  t.className = 'toast' + (type==='error'?' error':type==='warning'?' warning':'');
+  t.innerHTML = `<i class="fas fa-${type==='error'?'times-circle':type==='warning'?'exclamation-triangle':'check-circle'}" style="color:${type==='error'?'var(--danger)':type==='warning'?'var(--warning)':'var(--primary-mid)'}"></i><div><strong style="font-size:.83rem;">${title}</strong><div style="font-size:.76rem;color:var(--text-mid);">${msg}</div></div>`;
+  document.getElementById('toastContainer').appendChild(t);
+  setTimeout(()=>t.remove(), 4200);
+}
+
+init();
+</script>
+</body>
+</html>
