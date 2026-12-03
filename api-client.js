@@ -1,7 +1,7 @@
 (function () {
   const DEFAULT_API = window.location.port === '5000'
     ? '/api'
-    : (localStorage.getItem('evahan_api_url') || 'http://localhost:5000/api');
+    : (localStorage.getItem('evahan_api_url') || 'https://e-vahan.onrender.com/api');
 
   const EVahanAPI = {
     baseUrl: DEFAULT_API,
