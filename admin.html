@@ -262,6 +262,10 @@ tbody td{padding:11px 13px;font-size:.81rem;vertical-align:middle;}
       <div class="form-group" style="margin-bottom:14px;">
         <label class="form-label">6-Digit OTP <span class="req">*</span></label>
         <input id="adminLoginOtp" type="text" maxlength="6" class="form-input" placeholder="Enter 6-digit OTP" required/>
+        <div id="adminOtpAutoFillBox" class="hidden" style="margin-top:8px;padding:10px 12px;border-radius:9px;background:#f0fdf4;border:1px solid #bbf7d0;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <span style="font-size:.82rem;color:var(--primary);">OTP: <strong id="adminOtpDisplayCode" style="letter-spacing:2px;font-size:.95rem;"></strong></span>
+          <button type="button" class="btn-sm btn-green-sm" onclick="autoFillAdminOtp()"><i class="fas fa-magic"></i> Auto-Fill OTP</button>
+        </div>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:.8rem;">
         <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" checked/> Remember Session</label>
@@ -967,6 +971,17 @@ function init(){
 const AUTHORIZED_ADMIN_MOBILE = '8319955741';
 let activeAdminOtp = '';
 
+function showOtpOnScreen(otp){
+  document.getElementById('adminOtpDisplayCode').textContent = otp;
+  document.getElementById('adminOtpAutoFillBox').classList.remove('hidden');
+}
+
+function autoFillAdminOtp(){
+  if(!activeAdminOtp) return;
+  document.getElementById('adminLoginOtp').value = activeAdminOtp;
+  showToast('OTP filled into input box!','Auto-Filled','success');
+}
+
 async function sendAdminOtp(){
   const mobile = document.getElementById('adminLoginMobile').value.replace(/\D/g,'').slice(-10);
   if(mobile.length !== 10){
@@ -974,16 +989,16 @@ async function sendAdminOtp(){
     return;
   }
   const hint = document.getElementById('adminOtpHint');
-  const otpInput = document.getElementById('adminLoginOtp');
+  document.getElementById('adminLoginOtp').value = '';
   if(window.EVahanAPI && window.EVahanAPI.connected){
     try {
       const res = await window.EVahanAPI.request('/auth/admin/send-otp', {
         method:'POST', body:JSON.stringify({ mobile })
       });
       activeAdminOtp = res.devOtp || '';
-      if(activeAdminOtp) otpInput.value = activeAdminOtp;
-      hint.innerHTML = `<span style="color:var(--primary-mid);font-weight:700;">OTP verified & auto-filled! Click "Verify OTP & Login".</span>`;
-      showToast('OTP auto-filled for authorized Admin','OTP Ready','success');
+      if(activeAdminOtp) showOtpOnScreen(activeAdminOtp);
+      hint.innerHTML = `<span style="color:var(--primary-mid);font-weight:700;">OTP generated! Click "Auto-Fill OTP" or enter it below.</span>`;
+      showToast('OTP displayed on screen','OTP Sent','success');
       return;
     } catch(err){
       showToast(err.message,'OTP Error','error');
@@ -995,9 +1010,9 @@ async function sendAdminOtp(){
     return;
   }
   activeAdminOtp = String(Math.floor(100000 + Math.random()*900000));
-  otpInput.value = activeAdminOtp;
-  hint.innerHTML = `<span style="color:var(--primary-mid);font-weight:700;">OTP auto-filled! Click "Verify OTP & Login".</span>`;
-  showToast('OTP auto-filled for authorized Admin','OTP Ready','success');
+  showOtpOnScreen(activeAdminOtp);
+  hint.innerHTML = `<span style="color:var(--primary-mid);font-weight:700;">OTP generated! Click "Auto-Fill OTP" or enter it below.</span>`;
+  showToast('OTP displayed on screen','OTP Ready','success');
 }
 
 async function handleAdminLogin(e){
