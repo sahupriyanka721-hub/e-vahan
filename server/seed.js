@@ -21,7 +21,7 @@ async function seed() {
   const hash = await bcrypt.hash('EVahan@2026', 10);
 
   const [superAdmin, vehicleVendor, spareVendor, servicePartner, customer] = await User.insertMany([
-    { code: 'ADM-1', name: 'Priyanka Sahu', email: 'superadmin@evahan.in', phone: '+91 98000 00001', passwordHash: hash, role: 'Super Admin', approvalStatus: 'Approved', isActive: true },
+    { code: 'ADM-1', name: 'Priyanka Sahu', email: 'superadmin@evahan.in', phone: '+91 83199 55741', passwordHash: hash, role: 'Super Admin', approvalStatus: 'Approved', isActive: true },
     { code: 'VV-101', name: 'Sandeep Patil', email: 'sales@greenwheelev.in', phone: '+91 98230 55110', passwordHash: hash, role: 'vehicle_vendor', approvalStatus: 'Approved', isActive: true, businessInfo: { businessName: 'GreenWheel EV Dealership', city: 'Pune', primaryPin: '411001', additionalPins: ['411004', '411038'] } },
     { code: 'SV-201', name: 'Arjun Mehta', email: 'orders@speedparts.in', phone: '+91 98201 33445', passwordHash: hash, role: 'spare_vendor', approvalStatus: 'Approved', isActive: true, businessInfo: { businessName: 'SpeedParts Pvt. Ltd.', city: 'Pune', primaryPin: '411001' } },
     { code: 'SP-1001', name: 'Vikram Deshmukh', email: 'partner@voltcare-ev.in', phone: '+91 98220 44110', passwordHash: hash, role: 'service_partner', approvalStatus: 'Approved', isActive: true, businessInfo: { businessName: 'VoltCare EV Service Hub', businessType: 'Multi-Brand Service Center', city: 'Pune', primaryPin: '411001', additionalPins: ['411002', '411004', '411005', '411038'], radiusKm: 18, homeService: true, workshopService: true, emergencyService: true } },

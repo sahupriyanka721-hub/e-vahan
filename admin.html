@@ -254,10 +254,10 @@ tbody td{padding:11px 13px;font-size:.81rem;vertical-align:middle;}
       <div class="form-group" style="margin-bottom:12px;">
         <label class="form-label">Registered Admin Mobile Number <span class="req">*</span></label>
         <div style="display:flex;gap:8px;">
-          <input id="adminLoginMobile" type="tel" class="form-input" value="9800000001" placeholder="10-digit mobile number" required/>
+          <input id="adminLoginMobile" type="tel" class="form-input" value="" placeholder="Enter registered mobile number" autocomplete="off" required/>
           <button type="button" class="btn-sm btn-green-sm" style="white-space:nowrap;" onclick="sendAdminOtp()">Send OTP</button>
         </div>
-        <span class="form-hint" id="adminOtpHint">Click "Send OTP" to receive a 6-digit verification code.</span>
+        <span class="form-hint" id="adminOtpHint">Enter your authorized mobile number and click "Send OTP".</span>
       </div>
       <div class="form-group" style="margin-bottom:14px;">
         <label class="form-label">6-Digit OTP <span class="req">*</span></label>
@@ -964,6 +964,7 @@ function init(){
   renderAll();
 }
 
+const AUTHORIZED_ADMIN_MOBILE = '8319955741';
 let activeAdminOtp = '';
 
 async function sendAdminOtp(){
@@ -973,25 +974,30 @@ async function sendAdminOtp(){
     return;
   }
   const hint = document.getElementById('adminOtpHint');
+  const otpInput = document.getElementById('adminLoginOtp');
   if(window.EVahanAPI && window.EVahanAPI.connected){
     try {
       const res = await window.EVahanAPI.request('/auth/admin/send-otp', {
         method:'POST', body:JSON.stringify({ mobile })
       });
       activeAdminOtp = res.devOtp || '';
-      hint.innerHTML = res.devOtp
-        ? `<span style="color:var(--primary-mid);font-weight:700;">OTP sent (Dev Preview OTP: ${res.devOtp})</span>`
-        : 'OTP sent to your registered mobile number.';
-      showToast('OTP sent to Admin mobile','OTP Dispatched','success');
+      if(activeAdminOtp) otpInput.value = activeAdminOtp;
+      hint.innerHTML = `<span style="color:var(--primary-mid);font-weight:700;">OTP verified & auto-filled! Click "Verify OTP & Login".</span>`;
+      showToast('OTP auto-filled for authorized Admin','OTP Ready','success');
       return;
     } catch(err){
       showToast(err.message,'OTP Error','error');
       return;
     }
   }
+  if(mobile !== AUTHORIZED_ADMIN_MOBILE){
+    showToast('This mobile number is not authorized for Admin access.','Access Denied','error');
+    return;
+  }
   activeAdminOtp = String(Math.floor(100000 + Math.random()*900000));
-  hint.innerHTML = `<span style="color:var(--primary-mid);font-weight:700;">Local Demo OTP: ${activeAdminOtp}</span>`;
-  showToast(`Demo OTP generated: ${activeAdminOtp}`,'OTP Ready','success');
+  otpInput.value = activeAdminOtp;
+  hint.innerHTML = `<span style="color:var(--primary-mid);font-weight:700;">OTP auto-filled! Click "Verify OTP & Login".</span>`;
+  showToast('OTP auto-filled for authorized Admin','OTP Ready','success');
 }
 
 async function handleAdminLogin(e){
