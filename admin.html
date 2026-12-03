@@ -300,8 +300,8 @@ tbody td{padding:11px 13px;font-size:.81rem;vertical-align:middle;}
 
       <div class="nav-section-label">Central Dispatch</div>
       <div class="nav-item" data-perm="requests">
-        <button class="nav-link open" onclick="toggleSub(this)"><i class="fas fa-inbox"></i><span class="nav-link-text">Central Requests</span><span class="nav-badge red" id="sbUnassignedCount">0</span><i class="fas fa-chevron-down caret"></i></button>
-        <div class="nav-sub open">
+        <button class="nav-link" onclick="toggleSub(this)"><i class="fas fa-inbox"></i><span class="nav-link-text">Central Requests</span><span class="nav-badge red" id="sbUnassignedCount">0</span><i class="fas fa-chevron-down caret"></i></button>
+        <div class="nav-sub">
           <button class="nav-sub-link" onclick="showPage('requests',this)">Customer Requests Inbox</button>
           <button class="nav-sub-link" onclick="showPage('assignment',this)">Request Assignment</button>
           <button class="nav-sub-link" onclick="showPage('quotations',this)">Quotation Management</button>
@@ -311,8 +311,8 @@ tbody td{padding:11px 13px;font-size:.81rem;vertical-align:middle;}
 
       <div class="nav-section-label">Partners & Approvals</div>
       <div class="nav-item" data-perm="vendors">
-        <button class="nav-link open" onclick="toggleSub(this)"><i class="fas fa-store"></i><span class="nav-link-text">Vendor Management</span><i class="fas fa-chevron-down caret"></i></button>
-        <div class="nav-sub open">
+        <button class="nav-link" onclick="toggleSub(this)"><i class="fas fa-store"></i><span class="nav-link-text">Vendor Management</span><i class="fas fa-chevron-down caret"></i></button>
+        <div class="nav-sub">
           <button class="nav-sub-link" onclick="showPage('vehicle-vendors',this)">Vehicle Vendor Management</button>
           <button class="nav-sub-link" onclick="showPage('spare-vendors',this)">Spare Parts Vendor Management</button>
           <button class="nav-sub-link" onclick="showPage('service-partners',this)">Service Partner Management</button>
@@ -1108,7 +1108,17 @@ function showPage(id, btn){
   document.getElementById('sidebar').classList.remove('mobile-open');
   window.scrollTo(0,0);
 }
-function toggleSub(btn){ btn.classList.toggle('open'); btn.nextElementSibling.classList.toggle('open'); }
+function toggleSub(btn){
+  const wasOpen = btn.classList.contains('open');
+  document.querySelectorAll('.sidebar-nav .nav-link.open').forEach(el => {
+    if(el !== btn){
+      el.classList.remove('open');
+      if(el.nextElementSibling) el.nextElementSibling.classList.remove('open');
+    }
+  });
+  btn.classList.toggle('open', !wasOpen);
+  btn.nextElementSibling.classList.toggle('open', !wasOpen);
+}
 function toggleSidebar(){ document.getElementById('sidebar').classList.toggle('collapsed'); document.getElementById('mainArea').classList.toggle('sidebar-collapsed-main'); }
 function toggleMobileSidebar(){ document.getElementById('sidebar').classList.toggle('mobile-open'); }
 
