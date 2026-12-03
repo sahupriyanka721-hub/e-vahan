@@ -430,22 +430,48 @@
     .reveal { opacity:0; transform:translateY(28px); transition:all .6s ease; }
     .reveal.visible { opacity:1; transform:translateY(0); }
 
-    /* ══════ RESPONSIVE ══════ */
-    .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; padding:4px; }
-    .hamburger span { width:24px; height:2px; background:var(--navy); border-radius:2px; transition:all .3s; }
-    @media(max-width:900px){
+    /* ══════ RESPONSIVE (MOBILE & TABLET) ══════ */
+    html, body { overflow-x:hidden; max-width:100%; }
+    .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; padding:6px; background:none; border:none; }
+    .hamburger span { width:24px; height:2.5px; background:var(--navy); border-radius:2px; transition:all .3s; }
+    .mobile-nav-drawer {
+      display:none; position:fixed; top:72px; left:0; right:0; background:white;
+      border-bottom:1px solid var(--border); box-shadow:var(--shadow-lg);
+      padding:16px 5% 22px; z-index:199; flex-direction:column; gap:10px;
+      max-height:calc(100vh - 72px); overflow-y:auto;
+    }
+    .mobile-nav-drawer.open { display:flex; }
+    .mobile-nav-drawer a {
+      padding:10px 12px; border-radius:9px; text-decoration:none; color:var(--text-dark);
+      font-weight:600; font-size:0.92rem; border:1px solid var(--border); background:var(--bg);
+      display:flex; align-items:center; gap:10px;
+    }
+    .service-booking-grid { display:grid; grid-template-columns:1.2fr 1fr; gap:24px; align-items:start; }
+    .sb-form-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+    .sb-form-grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:12px; }
+
+    @media(max-width:1024px){
       .nav-links,.nav-cta{display:none;}
       .hamburger{display:flex;}
-      .hero{flex-direction:column;text-align:center;padding-top:80px;}
+      .hero{flex-direction:column;text-align:center;padding-top:96px;padding-bottom:40px;}
       .hero-content{max-width:100%;}
-      .hero-actions{justify-content:center;}
-      .hero-stats{justify-content:center;}
-      .hero-visual{width:100%;}
-      .hero h1{font-size:2.4rem;}
+      .hero-actions,.hero-stats{justify-content:center;}
+      .hero-visual{width:100%;padding:28px 0 10px;}
+      .hero h1{font-size:2.5rem;}
       .fc1,.fc2,.fc3{display:none;}
-      .charging-wrap{grid-template-columns:1fr;}
+      .charging-wrap,.service-booking-grid{grid-template-columns:1fr;}
       .footer-grid{grid-template-columns:1fr 1fr;}
       .section-header{flex-direction:column;align-items:flex-start;}
+    }
+    @media(max-width:600px){
+      section{padding:56px 5%;}
+      .hero h1{font-size:2rem;}
+      .hero-stats{gap:20px;flex-wrap:wrap;}
+      .hero-wrap{max-width:340px;}
+      .hero-slides{height:430px;}
+      .sb-form-grid-2,.sb-form-grid-3,.footer-grid{grid-template-columns:1fr;}
+      .charging-info{padding:28px 20px;}
+      .charging-stats{grid-template-columns:1fr 1fr;}
     }
   </style>
 </head>
@@ -511,10 +537,20 @@
     <a href="#" class="btn-outline">Sign In</a>
     <a href="vendor.html" class="btn-primary">Become a Partner</a>
   </div>
-  <div class="hamburger">
+  <button class="hamburger" onclick="toggleIndexMobileNav()" aria-label="Toggle Menu">
     <span></span><span></span><span></span>
-  </div>
+  </button>
 </nav>
+
+<div class="mobile-nav-drawer" id="mobileNavDrawer">
+  <a href="#" onclick="toggleIndexMobileNav()"><i class="fas fa-home"></i> Home</a>
+  <a href="#listings" onclick="toggleIndexMobileNav()"><i class="fas fa-car"></i> Electric Vehicles</a>
+  <a href="#charging" onclick="toggleIndexMobileNav()"><i class="fas fa-bolt"></i> Charging Network</a>
+  <a href="#service-booking" onclick="toggleIndexMobileNav()"><i class="fas fa-tools"></i> Book EV Servicing</a>
+  <a href="vendor.html"><i class="fas fa-handshake"></i> Become a Partner</a>
+  <a href="spare-vendor.html"><i class="fas fa-wrench"></i> Spare Parts Dashboard</a>
+  <a href="service-partner.html"><i class="fas fa-user-cog"></i> Service Partner Panel</a>
+</div>
 
 <!-- ════════════ HERO ════════════ -->
 <section class="hero">
@@ -881,10 +917,10 @@
       <p class="section-sub" style="margin:0 auto;">Select your electric scooter or electric auto, check approved Service Partners in your PIN code, and book instant doorstep or workshop maintenance.</p>
     </div>
 
-    <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:start;">
-      <div style="background:var(--bg);border:1.5px solid var(--border);border-radius:18px;padding:26px;">
+    <div class="service-booking-grid">
+      <div style="background:var(--bg);border:1.5px solid var(--border);border-radius:18px;padding:24px;">
         <h3 style="color:var(--navy);font-size:1.05rem;margin-bottom:16px;">Book Service Appointment</h3>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div class="sb-form-grid-2">
           <div>
             <label style="display:block;font-size:.78rem;font-weight:700;margin-bottom:5px;">Vehicle Type</label>
             <select id="custVehType" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);background:white;">
@@ -897,7 +933,7 @@
             <input id="custVehModel" value="Ather 450X" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);"/>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div class="sb-form-grid-2">
           <div>
             <label style="display:block;font-size:.78rem;font-weight:700;margin-bottom:5px;">Required Service (Approved)</label>
             <select id="custServiceSel" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);background:white;">
@@ -912,7 +948,7 @@
             <input id="custPin" value="411004" placeholder="e.g. 411001, 411004" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);"/>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div class="sb-form-grid-3">
           <div>
             <label style="display:block;font-size:.78rem;font-weight:700;margin-bottom:5px;">Service Mode</label>
             <select id="custSvcMode" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);background:white;">
@@ -934,7 +970,7 @@
             </select>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+        <div class="sb-form-grid-2">
           <input id="custName" placeholder="Your Full Name" value="Karan Mehta" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);"/>
           <input id="custPhone" placeholder="Mobile Number" value="+91 98220 55432" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);"/>
         </div>
@@ -1161,6 +1197,10 @@
   }
   function moveHeroSlide(dir) { goHeroSlide(heroSlideIdx + dir); }
   setInterval(() => moveHeroSlide(1), 4500);
+
+  function toggleIndexMobileNav() {
+    document.getElementById('mobileNavDrawer').classList.toggle('open');
+  }
 </script>
 <script src="api-client.js"></script>
 </body>

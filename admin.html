@@ -208,14 +208,20 @@ tbody td{padding:11px 13px;font-size:.81rem;vertical-align:middle;}
 .toast.error{border-left-color:var(--danger);}
 .toast.warning{border-left-color:var(--warning);}
 
-@media(max-width:900px){
+@media(max-width:1024px){
+  html,body{overflow-x:hidden;}
   .sidebar{transform:translateX(-100%);width:var(--sidebar-w)!important;}
-  .sidebar.mobile-open{transform:translateX(0);}
+  .sidebar.mobile-open{transform:translateX(0);box-shadow:0 0 40px rgba(0,0,0,0.35);}
   .main-area{margin-left:0!important;}
   .mobile-menu-btn{display:flex;}
   .charts-row,.section-row{grid-template-columns:1fr;}
   .form-row,.form-row.cols-3{grid-template-columns:1fr;}
-  .search-bar{display:none;}
+  .search-bar,.role-switcher{display:none;}
+}
+@media(max-width:600px){
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .content{padding:14px;}
+  .topbar{padding:0 12px;}
 }
 </style>
 </head>

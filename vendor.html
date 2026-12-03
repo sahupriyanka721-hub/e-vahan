@@ -328,16 +328,28 @@
     .vendor-fields{display:none;}
     .vendor-fields.active{display:block;}
 
-    @media(max-width:900px){
+    html,body{overflow-x:hidden;max-width:100%;}
+    .mobile-nav-drawer{
+      display:none;position:fixed;top:70px;left:0;right:0;background:white;
+      border-bottom:1px solid var(--border);box-shadow:var(--shadow-lg);
+      padding:14px 5% 20px;z-index:199;flex-direction:column;gap:8px;
+    }
+    .mobile-nav-drawer.open{display:flex;}
+    .mobile-nav-drawer a{padding:10px 12px;border-radius:9px;text-decoration:none;color:var(--text);font-weight:600;font-size:.9rem;background:var(--bg);border:1px solid var(--border);}
+    @media(max-width:1024px){
       .nav-links,.nav-cta{display:none;}
       .hamburger{display:flex;}
       .hero-inner{flex-direction:column;}
-      .hero-visual{display:none;}
+      .hero-visual{width:100%;flex:none;}
       .partner-grid{grid-template-columns:1fr;}
       .type-grid{grid-template-columns:1fr;}
       .form-row{grid-template-columns:1fr;}
-      .wizard-steps{gap:0;}
-      .wizard-body,.wizard-footer,.wizard-header{padding-left:20px;padding-right:20px;}
+      .wizard-steps{gap:4px;}
+      .wizard-body,.wizard-footer,.wizard-header{padding-left:18px;padding-right:18px;}
+    }
+    @media(max-width:600px){
+      .hero h1{font-size:2.1rem;}
+      .hero-stats{gap:20px;flex-wrap:wrap;}
     }
   </style>
 </head>
@@ -401,10 +413,17 @@
     <a href="#login-section" class="btn-login">Partner Login</a>
     <a href="#register" class="btn-register">Become a Partner</a>
   </div>
-  <div class="hamburger">
+  <div class="hamburger" onclick="document.getElementById('vendorMobileNav').classList.toggle('open')">
     <span></span><span></span><span></span>
   </div>
 </nav>
+<div class="mobile-nav-drawer" id="vendorMobileNav">
+  <a href="index.html">Home (Customer Site)</a>
+  <a href="#register" onclick="document.getElementById('vendorMobileNav').classList.remove('open')">Become a Partner</a>
+  <a href="spare-vendor.html">Spare Parts Vendor Dashboard</a>
+  <a href="service-partner.html">Service Partner Dashboard</a>
+  <a href="#login-section" onclick="document.getElementById('vendorMobileNav').classList.remove('open')">Partner Login</a>
+</div>
 
 <!-- ══ HERO ══ -->
 <section class="hero">
