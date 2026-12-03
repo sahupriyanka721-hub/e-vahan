@@ -230,7 +230,7 @@ tbody td{padding:11px 13px;font-size:.81rem;vertical-align:middle;}
 <!-- ═══════════════════════════════════════════════════ -->
 <!-- 1. ADMIN SECURE LOGIN SHELL                         -->
 <!-- ═══════════════════════════════════════════════════ -->
-<div class="auth-shell hidden" id="adminAuthShell">
+<div class="auth-shell" id="adminAuthShell">
   <div class="auth-card">
     <div style="text-align:center;margin-bottom:20px;">
       <img src="logo.jpg" alt="E-VAHAN" style="width:52px;height:52px;border-radius:12px;border:1px solid var(--border);margin-bottom:10px;"/>
@@ -274,7 +274,7 @@ tbody td{padding:11px 13px;font-size:.81rem;vertical-align:middle;}
         </div>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:.8rem;">
-        <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" checked/> Remember Session</label>
+        <label style="display:flex;align-items:center;gap:6px;"><input id="adminRememberSession" type="checkbox"/> Remember Session</label>
         <a href="#" onclick="sendAdminOtp();return false;" style="color:var(--primary-mid);font-weight:600;text-decoration:none;">Resend OTP</a>
       </div>
       <button type="submit" class="btn-sm btn-primary-sm" style="width:100%;justify-content:center;padding:12px;font-size:.9rem;">
@@ -287,7 +287,7 @@ tbody td{padding:11px 13px;font-size:.81rem;vertical-align:middle;}
 <!-- ═══════════════════════════════════════════════════ -->
 <!-- 2. MAIN ADMIN DASHBOARD SHELL                       -->
 <!-- ═══════════════════════════════════════════════════ -->
-<div class="app-shell" id="adminAppShell">
+<div class="app-shell hidden" id="adminAppShell">
 
   <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
@@ -970,6 +970,14 @@ function logAudit(module, action, recordId, details){
 }
 
 function init(){
+  const authed = sessionStorage.getItem('evahan_admin_authed') === '1' || localStorage.getItem('evahan_admin_authed') === '1';
+  if(authed){
+    document.getElementById('adminAuthShell').classList.add('hidden');
+    document.getElementById('adminAppShell').classList.remove('hidden');
+  } else {
+    document.getElementById('adminAuthShell').classList.remove('hidden');
+    document.getElementById('adminAppShell').classList.add('hidden');
+  }
   applyAdminRole(state.currentRole || 'Super Admin', true);
   renderAll();
 }
@@ -1047,6 +1055,10 @@ async function handleAdminLogin(e){
     showToast('Invalid or expired OTP. Click "Send OTP" first.','Invalid OTP','error');
     return;
   }
+  sessionStorage.setItem('evahan_admin_authed', '1');
+  if(document.getElementById('adminRememberSession')?.checked){
+    localStorage.setItem('evahan_admin_authed', '1');
+  }
   document.getElementById('adminAuthShell').classList.add('hidden');
   document.getElementById('adminAppShell').classList.remove('hidden');
   applyAdminRole(role);
@@ -1055,6 +1067,12 @@ async function handleAdminLogin(e){
   showToast(`Signed in via Mobile + OTP as ${role}`,'Authenticated','success');
 }
 function logoutAdmin(){
+  sessionStorage.removeItem('evahan_admin_authed');
+  localStorage.removeItem('evahan_admin_authed');
+  localStorage.removeItem('evahan_jwt');
+  activeAdminOtp = '';
+  document.getElementById('adminLoginOtp').value = '';
+  document.getElementById('adminOtpAutoFillBox').classList.add('hidden');
   logAudit('Authentication', 'Admin Logout', 'SESSION', 'Session ended');
   document.getElementById('adminAppShell').classList.add('hidden');
   document.getElementById('adminAuthShell').classList.remove('hidden');

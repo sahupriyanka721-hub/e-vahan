@@ -160,7 +160,7 @@ router.post('/admin/send-otp', async (req, res) => {
 
     res.json({
       message: 'OTP generated (configure SMS provider for live SMS delivery)',
-      devOtp: process.env.NODE_ENV === 'production' ? undefined : otp
+      devOtp: process.env.SMS_PROVIDER ? undefined : otp
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
