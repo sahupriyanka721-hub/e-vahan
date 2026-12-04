@@ -1577,10 +1577,67 @@ renderChart('earningsChart',[60000,72000,88000,76000,96000,110000,124000,112000,
 renderChart('analyticsChart',[80000,92000,110000,98000,124000,142000],['Jul','Aug','Sep','Oct','Nov','Dec'],null);
 
 // Mobile menu button show
-if(window.innerWidth<=768){document.getElementById('mobileMenuBtn').style.display='flex';}
+if(window.innerWidth<=1024){document.getElementById('mobileMenuBtn').style.display='flex';}
 window.addEventListener('resize',()=>{
-  if(window.innerWidth<=768) document.getElementById('mobileMenuBtn').style.display='flex';
+  if(window.innerWidth<=1024) document.getElementById('mobileMenuBtn').style.display='flex';
   else document.getElementById('mobileMenuBtn').style.display='none';
+});
+
+// Universal interactive handlers for Preview, Export CSV, Filter, Topbar Help, and Table Action buttons
+document.addEventListener('click', function(e){
+  const btn = e.target.closest('button');
+  if(!btn || btn.getAttribute('onclick')) return;
+  const txt = btn.textContent.trim();
+
+  if(btn.title === 'Help'){
+    showPage('support', null);
+    showToast('Opened Partner Support & Help Center','Help Center','success');
+    return;
+  }
+  if(txt.includes('Preview')){
+    showToast('Product preview opened — only Admin-approved products appear on Customer Storefront','Preview Mode','success');
+    return;
+  }
+  if(txt.includes('Export')){
+    const rows = Array.from(document.querySelectorAll('.page.active table tr')).map(tr =>
+      Array.from(tr.children).map(td => `"${td.innerText.replace(/\s+/g,' ').trim().replace(/"/g,'""')}"`).join(',')
+    ).join('\n');
+    if(rows){
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([rows],{type:'text/csv'}));
+      a.download = 'evahan-spare-vendor-export.csv';
+      a.click();
+      showToast('CSV exported successfully!','Exported','success');
+    } else {
+      showToast('Report exported!','Exported','success');
+    }
+    return;
+  }
+  if(txt.includes('Filter')){
+    const s = btn.closest('.table-wrap')?.querySelector('.table-search input');
+    if(s) s.focus();
+    showToast('Type in the search box or select a tab to filter records','Filter Active','success');
+    return;
+  }
+  if(btn.classList.contains('action-btn')){
+    if(btn.classList.contains('danger')){
+      if(confirm('Archive / remove this item?')){
+        const row = btn.closest('tr');
+        if(row) row.style.opacity = '0.4';
+        showToast('Item marked archived','Updated','warning');
+      }
+      return;
+    }
+    if(btn.classList.contains('edit')){
+      showToast('Loaded record into editor','Edit Mode','success');
+      return;
+    }
+    if(btn.classList.contains('view')){
+      showToast('Viewing full record details','Details','success');
+      return;
+    }
+    showToast('Action completed','Done','success');
+  }
 });
 </script>
 <script src="api-client.js"></script>

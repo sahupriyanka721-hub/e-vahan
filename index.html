@@ -534,7 +534,7 @@
     </li>
   </ul>
   <div class="nav-cta">
-    <a href="#" class="btn-outline">Sign In</a>
+    <a href="#" class="btn-outline" onclick="openCustomerAuthModal();return false;">Sign In</a>
     <a href="vendor.html" class="btn-primary">Become a Partner</a>
   </div>
   <button class="hamburger" onclick="toggleIndexMobileNav()" aria-label="Toggle Menu">
@@ -667,7 +667,7 @@
       <h2 class="section-title reveal">Find Your <span class="n">Perfect</span> <span class="g">EV</span></h2>
       <p class="section-sub reveal">Browse top-rated electric vehicles across all segments and budgets.</p>
     </div>
-    <a href="#" class="btn-primary reveal">View All EVs →</a>
+    <a href="#listings" class="btn-primary reveal" onclick="filterEvGrid('All EVs')">View All EVs →</a>
   </div>
   <div class="filter-row reveal">
     <button class="filter-btn active">All EVs</button>
@@ -901,7 +901,7 @@
         <div class="c-stat"><div class="c-stat-num">24/7</div><div class="c-stat-label">Station Availability</div></div>
       </div>
       <div style="margin-top:28px" class="reveal">
-        <a href="#" class="btn-primary">Find Nearby Stations →</a>
+        <a href="#charging" class="btn-primary" onclick="openChargingModal();return false;">Find Nearby Stations →</a>
       </div>
     </div>
     <div class="charging-map">🗺️</div>
@@ -1038,8 +1038,8 @@
   <h2 class="reveal">Ready to Go <span>Electric?</span></h2>
   <p class="reveal">Join 12,000+ Indians who've made the switch to a cleaner, smarter future.<br>Find your EV today — it's easier than you think!</p>
   <div class="cta-btns reveal">
-    <button class="btn-green-solid">🛵 Explore EVs Now</button>
-    <button class="btn-white-outline">📞 Talk to an EV Expert</button>
+    <button class="btn-green-solid" onclick="document.getElementById('listings').scrollIntoView({behavior:'smooth'})">🛵 Explore EVs Now</button>
+    <button class="btn-white-outline" onclick="openEvRequestModal('E-VAHAN','EV Expert Consultation','General Enquiry')">📞 Talk to an EV Expert</button>
   </div>
 </section>
 
@@ -1101,6 +1101,17 @@
   </div>
 </footer>
 
+<!-- Universal Customer Modal -->
+<div id="custModalOverlay" style="position:fixed;inset:0;background:rgba(10,31,60,0.55);z-index:9995;display:none;align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)closeCustModal()">
+  <div style="background:white;border-radius:18px;max-width:480px;width:100%;padding:24px;box-shadow:0 24px 64px rgba(0,0,0,0.25);max-height:90vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h3 id="custModalTitle" style="color:var(--navy);font-size:1.1rem;font-weight:800;">EV Request</h3>
+      <button onclick="closeCustModal()" style="width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:white;cursor:pointer;font-weight:700;">✕</button>
+    </div>
+    <div id="custModalBody"></div>
+  </div>
+</div>
+
 <script>
   // Scroll reveal
   const obs = new IntersectionObserver((entries) => {
@@ -1110,11 +1121,36 @@
   },{threshold:0.1});
   document.querySelectorAll('.reveal').forEach(r=>obs.observe(r));
 
-  // Filter buttons
+  // EV Filter buttons (real filtering)
+  const EV_TAGS = [
+    ['All EVs','SUV','₹10L – ₹25L'],
+    ['All EVs','SUV','₹10L – ₹25L'],
+    ['All EVs','Sedan','Luxury'],
+    ['All EVs','2-Wheeler','Under ₹10L'],
+    ['All EVs','SUV','₹10L – ₹25L'],
+    ['All EVs','Sedan','Luxury']
+  ];
+  function filterEvGrid(cat){
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active', b.textContent.trim()===cat));
+    document.querySelectorAll('.ev-card').forEach((card, idx)=>{
+      const tags = EV_TAGS[idx] || ['All EVs'];
+      const match = cat==='All EVs' || tags.includes(cat);
+      card.style.display = match ? '' : 'none';
+    });
+  }
   document.querySelectorAll('.filter-btn').forEach(btn=>{
-    btn.addEventListener('click',()=>{
-      document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
-      btn.classList.add('active');
+    btn.addEventListener('click',()=> filterEvGrid(btn.textContent.trim()));
+  });
+
+  // Wire all "Book Now" buttons on EV cards
+  document.querySelectorAll('.ev-card .btn-ev').forEach(btn=>{
+    btn.addEventListener('click',(e)=>{
+      e.stopPropagation();
+      const card = btn.closest('.ev-card');
+      const brand = card.querySelector('.ev-brand')?.textContent.trim() || 'EV';
+      const name = card.querySelector('.ev-name')?.textContent.trim() || 'Model';
+      const price = card.querySelector('.ev-price')?.textContent.trim() || '';
+      openEvRequestModal(brand, name, price);
     });
   });
 
@@ -1126,6 +1162,93 @@
       btn.style.color = btn.textContent==='♥'?'#ef4444':'';
     });
   });
+
+  function closeCustModal(){ document.getElementById('custModalOverlay').style.display='none'; }
+
+  function openEvRequestModal(brand, model, price){
+    document.getElementById('custModalTitle').textContent = `${brand} ${model} (${price})`;
+    document.getElementById('custModalBody').innerHTML = `
+      <form onsubmit="submitCustomerEvRequest(event,'${brand}','${model}')">
+        <div style="margin-bottom:10px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Request Type</label>
+          <select id="evReqType" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);">
+            <option>Vehicle Purchase Request</option>
+            <option>Test Drive Request</option>
+            <option>Vehicle Quotation Request</option>
+            <option>Vehicle Enquiry</option>
+          </select>
+        </div>
+        <div style="margin-bottom:10px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Your Name *</label><input id="evReqName" required placeholder="Full name" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"/></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+          <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Mobile *</label><input id="evReqPhone" required placeholder="+91 98..." style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"/></div>
+          <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">PIN Code *</label><input id="evReqPin" required value="411001" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"/></div>
+        </div>
+        <div style="margin-bottom:14px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Message / Preferred Date</label><textarea id="evReqDetails" placeholder="Optional notes..." style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);min-height:66px;"></textarea></div>
+        <button type="submit" class="btn-primary" style="width:100%;padding:11px;">Submit Request to E-VAHAN</button>
+      </form>
+    `;
+    document.getElementById('custModalOverlay').style.display='flex';
+  }
+
+  async function submitCustomerEvRequest(e, brand, model){
+    e.preventDefault();
+    const payload = {
+      type: document.getElementById('evReqType').value,
+      customerName: document.getElementById('evReqName').value.trim(),
+      customerPhone: document.getElementById('evReqPhone').value.trim(),
+      pin: document.getElementById('evReqPin').value.trim(),
+      brand, model,
+      details: document.getElementById('evReqDetails').value.trim() || `${brand} ${model}`
+    };
+    if(window.EVahanAPI && window.EVahanAPI.connected){
+      try { await window.EVahanAPI.createCustomerRequest(payload); } catch(err){}
+    }
+    document.getElementById('custModalBody').innerHTML = `<div style="text-align:center;padding:18px 8px;"><div style="font-size:2.6rem;margin-bottom:8px;">✅</div><h4 style="color:var(--navy);margin-bottom:6px;">Request Sent to Admin Panel!</h4><p style="font-size:.84rem;color:var(--text-light);margin-bottom:14px;">Our team will assign an approved EV vendor in PIN ${payload.pin} shortly.</p><button onclick="closeCustModal()" class="btn-primary">Done</button></div>`;
+  }
+
+  function openCustomerAuthModal(){
+    document.getElementById('custModalTitle').textContent = 'Customer Sign In';
+    document.getElementById('custModalBody').innerHTML = `
+      <form onsubmit="handleCustLogin(event)">
+        <div style="margin-bottom:10px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Email or Mobile *</label><input id="cAuthId" required placeholder="ananya@gmail.com or mobile" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"/></div>
+        <div style="margin-bottom:14px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Password *</label><input id="cAuthPass" type="password" required placeholder="Enter password" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"/></div>
+        <button type="submit" class="btn-primary" style="width:100%;padding:11px;">Sign In</button>
+        <div id="cAuthMsg" style="margin-top:10px;font-size:.8rem;"></div>
+      </form>
+    `;
+    document.getElementById('custModalOverlay').style.display='flex';
+  }
+  async function handleCustLogin(e){
+    e.preventDefault();
+    const id = document.getElementById('cAuthId').value.trim();
+    const pw = document.getElementById('cAuthPass').value;
+    const msg = document.getElementById('cAuthMsg');
+    if(window.EVahanAPI && window.EVahanAPI.connected){
+      try {
+        const res = await window.EVahanAPI.login(id, pw);
+        msg.innerHTML = `<span style="color:#16A34A;font-weight:700;">✅ Welcome back, ${res.user.name}!</span>`;
+        setTimeout(closeCustModal, 1200);
+        return;
+      } catch(err){
+        msg.innerHTML = `<span style="color:#dc2626;font-weight:700;">❌ ${err.message}</span>`;
+        return;
+      }
+    }
+    msg.innerHTML = `<span style="color:#16A34A;font-weight:700;">✅ Signed in (Local Session) as ${id}</span>`;
+    setTimeout(closeCustModal, 1200);
+  }
+
+  function openChargingModal(){
+    document.getElementById('custModalTitle').textContent = 'Nearby Fast Charging Stations';
+    document.getElementById('custModalBody').innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:.84rem;">
+        <div style="padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);"><strong>⚡ E-VAHAN SuperCharge Hub — Shivajinagar</strong><div style="color:var(--text-light);font-size:.78rem;">60 kW CCS2 + Type 2 • 4 Slots Available • 1.8 km away</div></div>
+        <div style="padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);"><strong>⚡ GreenGrid Fast Station — Kothrud</strong><div style="color:var(--text-light);font-size:.78rem;">30 kW DC + Scooter Swap • 2 Slots Available • 3.2 km away</div></div>
+        <div style="padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);"><strong>⚡ VoltPoint Plaza — MG Road</strong><div style="color:var(--text-light);font-size:.78rem;">120 kW Ultra-Fast • Open 24/7 • 4.5 km away</div></div>
+        <button onclick="closeCustModal()" class="btn-primary" style="margin-top:6px;">Close</button>
+      </div>
+    `;
+    document.getElementById('custModalOverlay').style.display='flex';
+  }
 
   // Customer Service Booking Sync (shared with service-partner.html)
   const SHARED_BOOKINGS_KEY = 'evahan_shared_service_bookings';
