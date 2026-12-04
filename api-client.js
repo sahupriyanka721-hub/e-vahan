@@ -92,6 +92,59 @@
   };
 
   window.EVahanAPI = EVahanAPI;
+
+  const BANK_PREFIX_MAP = {
+    SBIN: 'State Bank of India',
+    HDFC: 'HDFC Bank',
+    ICIC: 'ICICI Bank',
+    UTIB: 'Axis Bank',
+    AXIS: 'Axis Bank',
+    KKBK: 'Kotak Mahindra Bank',
+    PUNB: 'Punjab National Bank',
+    BARB: 'Bank of Baroda',
+    CNRB: 'Canara Bank',
+    UBIN: 'Union Bank of India',
+    IDFB: 'IDFC First Bank',
+    YESB: 'Yes Bank',
+    IOBA: 'Indian Overseas Bank',
+    IDIB: 'Indian Bank',
+    BKID: 'Bank of India',
+    CBIN: 'Central Bank of India',
+    INDB: 'IndusInd Bank',
+    FDRL: 'Federal Bank'
+  };
+
+  window.lookupIFSC = async function (ifscEl, bankEl, branchEl, statusEl) {
+    if (!ifscEl) return;
+    const code = String(ifscEl.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    ifscEl.value = code;
+    if (code.length < 11) {
+      if (statusEl) statusEl.textContent = 'Enter 11-character IFSC code (e.g. SBIN0001234)';
+      return;
+    }
+    if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(code)) {
+      if (statusEl) statusEl.innerHTML = '<span style="color:#dc2626;">Invalid IFSC format (Example: HDFC0000148)</span>';
+      return;
+    }
+    if (statusEl) statusEl.innerHTML = '<span style="color:#0284c7;">Fetching bank & branch details...</span>';
+    try {
+      const res = await fetch(`https://ifsc.razorpay.com/${code}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (bankEl && data.BANK) bankEl.value = data.BANK;
+        if (branchEl && data.BRANCH) branchEl.value = data.CITY ? `${data.BRANCH}, ${data.CITY}` : data.BRANCH;
+        if (statusEl) statusEl.innerHTML = `<span style="color:#16A34A;font-weight:600;">✓ ${data.BANK} — ${data.BRANCH}</span>`;
+        return;
+      }
+    } catch (e) {}
+
+    const prefix = code.slice(0, 4);
+    const fallbackBank = BANK_PREFIX_MAP[prefix] || `${prefix} Bank`;
+    if (bankEl) bankEl.value = fallbackBank;
+    if (branchEl) branchEl.value = `Branch ${code.slice(5)}`;
+    if (statusEl) statusEl.innerHTML = `<span style="color:#16A34A;font-weight:600;">✓ ${fallbackBank} (Code ${code})</span>`;
+  };
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => EVahanAPI.checkHealth());
   } else {

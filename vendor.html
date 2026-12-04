@@ -941,7 +941,7 @@
           </div>
           <div class="form-group">
             <label class="form-label">Bank Name <span>*</span></label>
-            <input type="text" class="form-input" placeholder="e.g. State Bank of India"/>
+            <input type="text" id="vendorBankName" class="form-input" placeholder="Auto-filled from IFSC"/>
           </div>
         </div>
         <div class="form-row">
@@ -957,12 +957,12 @@
         <div class="form-row">
           <div class="form-group">
             <label class="form-label">IFSC Code <span>*</span></label>
-            <input type="text" class="form-input" placeholder="e.g. SBIN0001234"/>
-            <span class="form-hint">11-character IFSC code</span>
+            <input type="text" id="vendorIfsc" maxlength="11" class="form-input" placeholder="e.g. SBIN0001234" oninput="if(window.lookupIFSC) lookupIFSC(this, document.getElementById('vendorBankName'), document.getElementById('vendorBranchName'), document.getElementById('vendorIfscStatus'))"/>
+            <span class="form-hint" id="vendorIfscStatus">11-character IFSC code</span>
           </div>
           <div class="form-group">
             <label class="form-label">Branch Name</label>
-            <input type="text" class="form-input" placeholder="Branch name"/>
+            <input type="text" id="vendorBranchName" class="form-input" placeholder="Auto-filled from IFSC"/>
           </div>
         </div>
         <div class="form-row full">
