@@ -488,28 +488,28 @@
     <li class="nav-item">
       <a href="#listings">Electric Vehicles <i class="fas fa-chevron-down arrow"></i></a>
       <div class="dropdown">
-        <a href="#listings"><i class="fas fa-motorcycle"></i> Electric Scooters</a>
-        <a href="#listings"><i class="fas fa-car"></i> Electric Cars</a>
-        <a href="#listings"><i class="fas fa-truck"></i> Electric Autos</a>
+        <a href="#listings" onclick="filterEvAndScroll('2-Wheeler');return false;"><i class="fas fa-motorcycle"></i> Electric Scooters</a>
+        <a href="#listings" onclick="filterEvAndScroll('Electric Cars');return false;"><i class="fas fa-car"></i> Electric Cars</a>
+        <a href="#listings" onclick="filterEvAndScroll('Electric Auto');return false;"><i class="fas fa-truck"></i> Electric Autos</a>
         <div class="dropdown-divider"></div>
-        <a href="#listings"><i class="fas fa-tags"></i> Compare EVs</a>
-        <a href="#listings"><i class="fas fa-calculator"></i> EMI Calculator</a>
+        <a href="#" onclick="openCompareModal();return false;"><i class="fas fa-tags"></i> Compare EVs</a>
+        <a href="#" onclick="openEmiModal();return false;"><i class="fas fa-calculator"></i> EMI Calculator</a>
       </div>
     </li>
     <li class="nav-item">
       <a href="#charging">Charging <i class="fas fa-chevron-down arrow"></i></a>
       <div class="dropdown">
-        <a href="#charging"><i class="fas fa-map-marker-alt"></i> Find Stations</a>
+        <a href="#" onclick="openChargingModal();return false;"><i class="fas fa-map-marker-alt"></i> Find Stations</a>
         <a href="#charging"><i class="fas fa-bolt"></i> Fast Charging</a>
-        <a href="#charging"><i class="fas fa-calendar"></i> Book Slot</a>
+        <a href="#" onclick="openChargingSlotModal();return false;"><i class="fas fa-calendar"></i> Book Slot</a>
       </div>
     </li>
     <li class="nav-item">
       <a href="#service-booking">EV Servicing <i class="fas fa-chevron-down arrow"></i></a>
       <div class="dropdown">
-        <a href="#service-booking"><i class="fas fa-home"></i> Book Doorstep Service</a>
-        <a href="#service-booking"><i class="fas fa-wrench"></i> Workshop Servicing</a>
-        <a href="#service-booking"><i class="fas fa-clipboard-check"></i> Track Service Status</a>
+        <a href="#service-booking" onclick="selectServiceModeAndScroll('Home Service');return false;"><i class="fas fa-home"></i> Book Doorstep Service</a>
+        <a href="#service-booking" onclick="selectServiceModeAndScroll('Workshop Service');return false;"><i class="fas fa-wrench"></i> Workshop Servicing</a>
+        <a href="#" onclick="openTrackServiceModal();return false;"><i class="fas fa-clipboard-check"></i> Track Service Status</a>
         <div class="dropdown-divider"></div>
         <a href="service-partner.html"><i class="fas fa-user-cog"></i> Service Partner Panel</a>
       </div>
@@ -517,8 +517,8 @@
     <li class="nav-item">
       <a href="#how">How It Works <i class="fas fa-chevron-down arrow"></i></a>
       <div class="dropdown">
-        <a href="#how"><i class="fas fa-search"></i> Browse & Filter</a>
-        <a href="#how"><i class="fas fa-car"></i> Test Drive</a>
+        <a href="#listings"><i class="fas fa-search"></i> Browse & Filter</a>
+        <a href="#" onclick="openEvRequestModal('E-VAHAN','EV Test Drive','Test Drive');return false;"><i class="fas fa-car"></i> Test Drive</a>
         <a href="#how"><i class="fas fa-truck"></i> Doorstep Delivery</a>
       </div>
     </li>
@@ -675,6 +675,8 @@
     <button class="filter-btn">SUV</button>
     <button class="filter-btn">Sedan</button>
     <button class="filter-btn">2-Wheeler</button>
+    <button class="filter-btn">Electric Cars</button>
+    <button class="filter-btn">Electric Auto</button>
     <button class="filter-btn">Under ₹10L</button>
     <button class="filter-btn">₹10L – ₹25L</button>
     <button class="filter-btn">Luxury</button>
@@ -790,6 +792,25 @@
         </div>
         <div class="ev-card-footer">
           <div><div class="ev-price">₹<span class="rupee">41.00</span>L</div><div class="ev-emi">EMI ₹57,500/mo</div></div>
+          <button class="btn-ev">Book Now</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ev-card reveal">
+      <div class="ev-card-img" style="background:linear-gradient(135deg,#ecfccb,#dcfce7);">
+        🛺<span class="badge-new">AUTO</span><button class="wishlist-btn">♡</button>
+      </div>
+      <div class="ev-card-body">
+        <div class="ev-card-top"><span class="ev-brand">Mahindra EV</span><span class="ev-rating">★ 4.7 (780)</span></div>
+        <div class="ev-name">Treo Zor Electric Auto</div>
+        <div class="ev-specs">
+          <div class="ev-spec"><div class="ev-spec-v">125km</div><div class="ev-spec-k">Range</div></div>
+          <div class="ev-spec"><div class="ev-spec-v">7.37kWh</div><div class="ev-spec-k">Battery</div></div>
+          <div class="ev-spec"><div class="ev-spec-v">55km/h</div><div class="ev-spec-k">Top Speed</div></div>
+        </div>
+        <div class="ev-card-footer">
+          <div><div class="ev-price">₹<span class="rupee">3.15</span>L</div><div class="ev-emi">EMI ₹6,400/mo</div></div>
           <button class="btn-ev">Book Now</button>
         </div>
       </div>
@@ -1123,12 +1144,13 @@
 
   // EV Filter buttons (real filtering)
   const EV_TAGS = [
-    ['All EVs','SUV','₹10L – ₹25L'],
-    ['All EVs','SUV','₹10L – ₹25L'],
-    ['All EVs','Sedan','Luxury'],
+    ['All EVs','SUV','Electric Cars','₹10L – ₹25L'],
+    ['All EVs','SUV','Electric Cars','₹10L – ₹25L'],
+    ['All EVs','Sedan','Electric Cars','Luxury'],
     ['All EVs','2-Wheeler','Under ₹10L'],
-    ['All EVs','SUV','₹10L – ₹25L'],
-    ['All EVs','Sedan','Luxury']
+    ['All EVs','SUV','Electric Cars','₹10L – ₹25L'],
+    ['All EVs','Sedan','Electric Cars','Luxury'],
+    ['All EVs','Electric Auto','Under ₹10L']
   ];
   function filterEvGrid(cat){
     document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active', b.textContent.trim()===cat));
@@ -1137,6 +1159,89 @@
       const match = cat==='All EVs' || tags.includes(cat);
       card.style.display = match ? '' : 'none';
     });
+  }
+  function filterEvAndScroll(cat){
+    filterEvGrid(cat);
+    document.getElementById('listings').scrollIntoView({behavior:'smooth'});
+  }
+  function selectServiceModeAndScroll(mode){
+    const sel = document.getElementById('custSvcMode');
+    if(sel) sel.value = mode;
+    document.getElementById('service-booking').scrollIntoView({behavior:'smooth'});
+  }
+  function openCompareModal(){
+    document.getElementById('custModalTitle').textContent = 'Compare Popular EVs Side-by-Side';
+    document.getElementById('custModalBody').innerHTML = `
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:.8rem;">
+          <thead><tr style="background:var(--bg);text-align:left;">
+            <th style="padding:8px;border-bottom:1px solid var(--border);">Spec</th>
+            <th style="padding:8px;border-bottom:1px solid var(--border);">Nexon EV Max</th>
+            <th style="padding:8px;border-bottom:1px solid var(--border);">Ola S1 Pro</th>
+            <th style="padding:8px;border-bottom:1px solid var(--border);">Treo Zor Auto</th>
+          </tr></thead>
+          <tbody>
+            <tr><td style="padding:8px;border-bottom:1px solid var(--border);"><strong>Price</strong></td><td style="padding:8px;border-bottom:1px solid var(--border);">₹19.99L</td><td style="padding:8px;border-bottom:1px solid var(--border);">₹1.47L</td><td style="padding:8px;border-bottom:1px solid var(--border);">₹3.15L</td></tr>
+            <tr><td style="padding:8px;border-bottom:1px solid var(--border);"><strong>Range</strong></td><td style="padding:8px;border-bottom:1px solid var(--border);">437 km</td><td style="padding:8px;border-bottom:1px solid var(--border);">195 km</td><td style="padding:8px;border-bottom:1px solid var(--border);">125 km</td></tr>
+            <tr><td style="padding:8px;border-bottom:1px solid var(--border);"><strong>Battery</strong></td><td style="padding:8px;border-bottom:1px solid var(--border);">75 kWh</td><td style="padding:8px;border-bottom:1px solid var(--border);">4 kWh</td><td style="padding:8px;border-bottom:1px solid var(--border);">7.37 kWh</td></tr>
+            <tr><td style="padding:8px;"><strong>Top Speed</strong></td><td style="padding:8px;">145 km/h</td><td style="padding:8px;">120 km/h</td><td style="padding:8px;">55 km/h</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <button onclick="closeCustModal()" class="btn-primary" style="width:100%;margin-top:14px;">Close Comparison</button>
+    `;
+    document.getElementById('custModalOverlay').style.display='flex';
+  }
+  function openEmiModal(){
+    document.getElementById('custModalTitle').textContent = 'EV Loan & EMI Calculator';
+    document.getElementById('custModalBody').innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:.82rem;">
+        <div><label style="font-weight:700;display:block;margin-bottom:4px;">Vehicle Price (₹)</label><input id="emiPrice" type="number" value="150000" oninput="calcEvEmi()" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"/></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div><label style="font-weight:700;display:block;margin-bottom:4px;">Down Payment (₹)</label><input id="emiDown" type="number" value="30000" oninput="calcEvEmi()" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"/></div>
+          <div><label style="font-weight:700;display:block;margin-bottom:4px;">Interest Rate (% p.a.)</label><input id="emiRate" type="number" step="0.1" value="9.5" oninput="calcEvEmi()" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"/></div>
+        </div>
+        <div><label style="font-weight:700;display:block;margin-bottom:4px;">Tenure (Months)</label><select id="emiMonths" onchange="calcEvEmi()" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"><option value="12">12 Months</option><option value="24">24 Months</option><option value="36" selected>36 Months</option><option value="48">48 Months</option><option value="60">60 Months</option></select></div>
+        <div style="background:var(--bg);padding:14px;border-radius:12px;border:1px solid var(--border);text-align:center;">
+          <div style="color:var(--text-light);font-size:.76rem;">Estimated Monthly EMI</div>
+          <div id="emiResultVal" style="font-size:1.6rem;font-weight:800;color:var(--navy);margin:4px 0;">₹3,844 / mo</div>
+          <div id="emiBreakup" style="font-size:.76rem;color:var(--text-light);">Loan Amount: ₹1,20,000</div>
+        </div>
+      </div>
+    `;
+    document.getElementById('custModalOverlay').style.display='flex';
+    calcEvEmi();
+  }
+  function calcEvEmi(){
+    const P = Math.max(0, (Number(document.getElementById('emiPrice').value)||0) - (Number(document.getElementById('emiDown').value)||0));
+    const r = ((Number(document.getElementById('emiRate').value)||9.5) / 12) / 100;
+    const n = Number(document.getElementById('emiMonths').value)||36;
+    const emi = r === 0 ? P/n : (P * r * Math.pow(1+r,n)) / (Math.pow(1+r,n)-1);
+    document.getElementById('emiResultVal').textContent = '₹' + Math.round(emi).toLocaleString('en-IN') + ' / mo';
+    document.getElementById('emiBreakup').textContent = `Loan Principal: ₹${P.toLocaleString('en-IN')} • Total Payable: ₹${Math.round(emi*n).toLocaleString('en-IN')}`;
+  }
+  function openChargingSlotModal(){
+    document.getElementById('custModalTitle').textContent = 'Book Fast Charging Slot';
+    document.getElementById('custModalBody').innerHTML = `
+      <form onsubmit="event.preventDefault();document.getElementById('custModalBody').innerHTML='<div style=text-align:center;padding:18px><div style=font-size:2.4rem>⚡✅</div><h4>Charging Slot Reserved!</h4><p style=font-size:.82rem;color:var(--text-light);margin:8px 0 14px>Your fast-charging bay is booked.</p><button onclick=closeCustModal() class=btn-primary>Done</button></div>';">
+        <div style="margin-bottom:10px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Select Station</label><select style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"><option>E-VAHAN SuperCharge Hub — Shivajinagar</option><option>GreenGrid Fast Station — Kothrud</option><option>VoltPoint Plaza — MG Road</option></select></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+          <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Date</label><input type="date" value="2026-12-04" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"/></div>
+          <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Time Slot</label><select style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"><option>10:00 AM - 10:45 AM</option><option>02:00 PM - 02:45 PM</option><option>06:00 PM - 06:45 PM</option></select></div>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;padding:11px;">Reserve Charging Slot</button>
+      </form>
+    `;
+    document.getElementById('custModalOverlay').style.display='flex';
+  }
+  function openTrackServiceModal(){
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem('evahan_shared_service_bookings') || '[]'); } catch(e){}
+    document.getElementById('custModalTitle').textContent = 'Track Your EV Service Bookings';
+    document.getElementById('custModalBody').innerHTML = list.length
+      ? list.map(b=>`<div style="padding:10px;border-radius:10px;background:var(--bg);border:1px solid var(--border);margin-bottom:8px;font-size:.82rem;"><strong>${b.id}</strong> — ${b.serviceName}<div style="color:var(--text-light);font-size:.76rem;">${b.preferredDate} • ${b.timeSlot} • Status: <strong>${b.status}</strong></div></div>`).join('')
+      : '<p style="font-size:.84rem;color:var(--text-light);">No service bookings placed yet in this browser. Book one below!</p>';
+    document.getElementById('custModalOverlay').style.display='flex';
   }
   document.querySelectorAll('.filter-btn').forEach(btn=>{
     btn.addEventListener('click',()=> filterEvGrid(btn.textContent.trim()));
@@ -1305,8 +1410,24 @@
     }
     out.innerHTML = `<span style="color:#16A34A;font-weight:700;">✅ Booking ${id} confirmed! Open <a href="service-partner.html">Service Partner Panel</a> to accept & assign a technician.</span>`;
     renderCustBookings();
+
+  // Support deep links from Vendor Portal dropdowns (?filter=... or ?action=...)
+  (function handleQueryActions(){
+    const q = new URLSearchParams(window.location.search);
+    if(q.get('filter')) filterEvAndScroll(q.get('filter'));
+    if(q.get('action')==='compare') openCompareModal();
+    if(q.get('action')==='emi') openEmiModal();
+  })();
   }
   renderCustBookings();
+
+  // Support deep links from Vendor Portal dropdowns (?filter=... or ?action=...)
+  (function handleQueryActions(){
+    const q = new URLSearchParams(window.location.search);
+    if(q.get('filter')) filterEvAndScroll(q.get('filter'));
+    if(q.get('action')==='compare') openCompareModal();
+    if(q.get('action')==='emi') openEmiModal();
+  })();
 
   // Hero Slider
   let heroSlideIdx = 0;
