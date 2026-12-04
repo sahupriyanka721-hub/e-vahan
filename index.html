@@ -1162,6 +1162,7 @@
       const tags = EV_TAGS[idx] || ['All EVs'];
       const match = cat==='All EVs' || tags.includes(cat);
       card.style.display = match ? '' : 'none';
+      if(match) card.classList.add('visible');
     });
   }
   function filterEvAndScroll(cat){
@@ -1273,7 +1274,7 @@
   });
 
   function openCustFullView(){
-    openCustFullView();
+    document.getElementById('custModalOverlay').style.display='flex';
     document.body.style.overflow='hidden';
   }
   function closeCustModal(){
@@ -1421,14 +1422,6 @@
     }
     out.innerHTML = `<span style="color:#16A34A;font-weight:700;">✅ Booking ${id} confirmed! Open <a href="service-partner.html">Service Partner Panel</a> to accept & assign a technician.</span>`;
     renderCustBookings();
-
-  // Support deep links from Vendor Portal dropdowns (?filter=... or ?action=...)
-  (function handleQueryActions(){
-    const q = new URLSearchParams(window.location.search);
-    if(q.get('filter')) filterEvAndScroll(q.get('filter'));
-    if(q.get('action')==='compare') openCompareModal();
-    if(q.get('action')==='emi') openEmiModal();
-  })();
   }
   renderCustBookings();
 
