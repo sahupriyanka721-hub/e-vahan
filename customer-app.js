@@ -804,8 +804,8 @@
           <span id="locPinStatus" style="font-size:.73rem;color:var(--muted);">Enter 6-digit PIN to auto-detect City</span>
         </div>
         <div class="form-group">
-          <label class="form-label">City</label>
-          <input id="locCityIn" class="form-input" value="${state.location.city}" placeholder="Auto-detected from PIN"/>
+          <label class="form-label">City (Enter city to auto-fill PIN)</label>
+          <input id="locCityIn" class="form-input" value="${state.location.city}" placeholder="e.g. Bhopal, Pune, Indore, Delhi" oninput="CustomerApp.lookupCityPin(this.value)"/>
         </div>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -850,6 +850,45 @@
       }
     } catch (e) {}
     if (st) st.textContent = 'Enter your city name manually';
+  }
+
+  const CITY_TO_PIN = {
+    bhopal: '462001', pune: '411001', mumbai: '400001', delhi: '110001', 'new delhi': '110001',
+    bengaluru: '560001', bangalore: '560001', indore: '452001', jaipur: '302001', lucknow: '226001',
+    ahmedabad: '380001', surat: '395001', hyderabad: '500001', chennai: '600001', kolkata: '700001',
+    nagpur: '440001', patna: '800001', jabalpur: '482001', gwalior: '474001', ujjain: '456001',
+    raipur: '492001', chandigarh: '160001', noida: '201301', gurgaon: '122001', gurugram: '122001',
+    kanpur: '208001', varanasi: '221001', agra: '282001', nashik: '422001', vadodara: '390001'
+  };
+  let cityTimer = null;
+
+  function lookupCityPin(val) {
+    const city = String(val || '').trim().toLowerCase();
+    const st = document.getElementById('locPinStatus');
+    const pinEl = document.getElementById('locPinIn');
+    if (!city || city.length < 3 || !pinEl) return;
+
+    if (CITY_TO_PIN[city]) {
+      pinEl.value = CITY_TO_PIN[city];
+      if (st) st.innerHTML = `<span style="color:var(--secondary);font-weight:600;">✓ Auto-filled PIN ${CITY_TO_PIN[city]} for ${val.trim()}</span>`;
+      return;
+    }
+
+    clearTimeout(cityTimer);
+    cityTimer = setTimeout(async () => {
+      if (st) st.innerHTML = '<span style="color:#0284c7;">Searching PIN for city...</span>';
+      try {
+        const res = await fetch(`https://api.postalpincode.in/postoffice/${encodeURIComponent(city)}`);
+        const data = await res.json();
+        if (Array.isArray(data) && data[0]?.Status === 'Success' && data[0]?.PostOffice?.length) {
+          const po = data[0].PostOffice[0];
+          pinEl.value = po.Pincode;
+          if (st) st.innerHTML = `<span style="color:var(--secondary);font-weight:600;">✓ Auto-filled PIN ${po.Pincode} (${po.District}, ${po.State})</span>`;
+          return;
+        }
+      } catch (e) {}
+      if (st) st.textContent = 'Enter 6-digit PIN if city PIN not found';
+    }, 350);
   }
 
   async function saveLocation() {
@@ -1048,7 +1087,7 @@
     openPurchaseFlow, submitVehicleOrder, openTestDrivePage, submitTestDrive, openQuotationPage, submitQuotation,
     openSparePartsPage, renderSpareCatalog, openSpareDetail, checkPartCompat, addToCart, openCartPage, updateCartQty, checkoutCart,
     openServiceBookingPage, submitDoorstepService, toggleCompare, openComparePage, toggleWishlist,
-    openLocationPage, lookupPinCity, saveLocation, openAuthPage, handleAuth, openDashboard, createTicket, logout,
+    openLocationPage, lookupPinCity, lookupCityPin, saveLocation, openAuthPage, handleAuth, openDashboard, createTicket, logout,
     runFinder, resetFinder, openEmiCalculator, calcEmi, handleGlobalSearch, openInfoPage
   };
 
