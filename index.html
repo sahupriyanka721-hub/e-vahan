@@ -1122,13 +1122,17 @@
   </div>
 </footer>
 
-<!-- Universal Customer Modal -->
-<div id="custModalOverlay" style="position:fixed;inset:0;background:rgba(10,31,60,0.55);z-index:9995;display:none;align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)closeCustModal()">
-  <div style="background:white;border-radius:18px;max-width:480px;width:100%;padding:24px;box-shadow:0 24px 64px rgba(0,0,0,0.25);max-height:90vh;overflow-y:auto;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <h3 id="custModalTitle" style="color:var(--navy);font-size:1.1rem;font-weight:800;">EV Request</h3>
-      <button onclick="closeCustModal()" style="width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:white;cursor:pointer;font-weight:700;">✕</button>
+<!-- Full-Window View (Replaces Popup Modals) -->
+<div id="custModalOverlay" style="position:fixed;inset:0;background:var(--bg);z-index:9995;display:none;flex-direction:column;overflow-y:auto;">
+  <div style="position:sticky;top:0;z-index:10;background:white;border-bottom:1px solid var(--border);padding:0 5%;height:70px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow);">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <img src="logo.jpg" alt="E-VAHAN" style="height:40px;width:40px;object-fit:contain;border-radius:8px;"/>
+      <span style="font-family:'Poppins',sans-serif;font-size:1.15rem;font-weight:800;color:var(--navy);">E-<span style="color:var(--green);">VAHAN</span></span>
     </div>
+    <button onclick="closeCustModal()" class="btn-outline" style="display:flex;align-items:center;gap:8px;"><i class="fas fa-arrow-left"></i> Back to Home</button>
+  </div>
+  <div style="max-width:960px;width:92%;margin:34px auto 60px;background:white;border-radius:20px;border:1.5px solid var(--border);padding:32px;box-shadow:var(--shadow-lg);">
+    <h2 id="custModalTitle" style="font-family:'Poppins',sans-serif;color:var(--navy);font-size:1.5rem;font-weight:800;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border);">EV Details</h2>
     <div id="custModalBody"></div>
   </div>
 </div>
@@ -1190,7 +1194,7 @@
       </div>
       <button onclick="closeCustModal()" class="btn-primary" style="width:100%;margin-top:14px;">Close Comparison</button>
     `;
-    document.getElementById('custModalOverlay').style.display='flex';
+    openCustFullView();
   }
   function openEmiModal(){
     document.getElementById('custModalTitle').textContent = 'EV Loan & EMI Calculator';
@@ -1209,7 +1213,7 @@
         </div>
       </div>
     `;
-    document.getElementById('custModalOverlay').style.display='flex';
+    openCustFullView();
     calcEvEmi();
   }
   function calcEvEmi(){
@@ -1232,7 +1236,7 @@
         <button type="submit" class="btn-primary" style="width:100%;padding:11px;">Reserve Charging Slot</button>
       </form>
     `;
-    document.getElementById('custModalOverlay').style.display='flex';
+    openCustFullView();
   }
   function openTrackServiceModal(){
     let list = [];
@@ -1241,7 +1245,7 @@
     document.getElementById('custModalBody').innerHTML = list.length
       ? list.map(b=>`<div style="padding:10px;border-radius:10px;background:var(--bg);border:1px solid var(--border);margin-bottom:8px;font-size:.82rem;"><strong>${b.id}</strong> — ${b.serviceName}<div style="color:var(--text-light);font-size:.76rem;">${b.preferredDate} • ${b.timeSlot} • Status: <strong>${b.status}</strong></div></div>`).join('')
       : '<p style="font-size:.84rem;color:var(--text-light);">No service bookings placed yet in this browser. Book one below!</p>';
-    document.getElementById('custModalOverlay').style.display='flex';
+    openCustFullView();
   }
   document.querySelectorAll('.filter-btn').forEach(btn=>{
     btn.addEventListener('click',()=> filterEvGrid(btn.textContent.trim()));
@@ -1268,7 +1272,14 @@
     });
   });
 
-  function closeCustModal(){ document.getElementById('custModalOverlay').style.display='none'; }
+  function openCustFullView(){
+    openCustFullView();
+    document.body.style.overflow='hidden';
+  }
+  function closeCustModal(){
+    document.getElementById('custModalOverlay').style.display='none';
+    document.body.style.overflow='';
+  }
 
   function openEvRequestModal(brand, model, price){
     document.getElementById('custModalTitle').textContent = `${brand} ${model} (${price})`;
@@ -1291,7 +1302,7 @@
         <button type="submit" class="btn-primary" style="width:100%;padding:11px;">Submit Request to E-VAHAN</button>
       </form>
     `;
-    document.getElementById('custModalOverlay').style.display='flex';
+    openCustFullView();
   }
 
   async function submitCustomerEvRequest(e, brand, model){
@@ -1320,7 +1331,7 @@
         <div id="cAuthMsg" style="margin-top:10px;font-size:.8rem;"></div>
       </form>
     `;
-    document.getElementById('custModalOverlay').style.display='flex';
+    openCustFullView();
   }
   async function handleCustLogin(e){
     e.preventDefault();
@@ -1352,7 +1363,7 @@
         <button onclick="closeCustModal()" class="btn-primary" style="margin-top:6px;">Close</button>
       </div>
     `;
-    document.getElementById('custModalOverlay').style.display='flex';
+    openCustFullView();
   }
 
   // Customer Service Booking Sync (shared with service-partner.html)
