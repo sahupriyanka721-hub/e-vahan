@@ -1,0 +1,994 @@
+(function () {
+  const CUST_STATE_KEY = 'evahan_customer_v2';
+  const SHARED_BOOKINGS_KEY = 'evahan_shared_service_bookings';
+
+  const VEHICLES = [
+    {
+      id: 'EV-SC-01', name: 'Ather 450X Gen 3', brand: 'Ather Energy', category: 'Electric Scooter',
+      usage: 'Personal', price: 149000, exShowroom: 149000, onRoadEst: 164500,
+      rangeKm: 146, rangeNote: 'IDC Certified (Eco Mode)', batteryKwh: 3.7, chargingHrs: '5.4 hrs (0-80%)',
+      topSpeed: 90, motorPower: '6.4 kW PMSM', capacity: '2 Riders', warranty: '3 Years / 30,000 km',
+      chargingType: 'Portable + Ather Grid Fast', colors: ['Space Grey', 'Cosmic Black', 'True Red'],
+      availability: 'In Stock', popular: 98, icon: '🛵',
+      variants: [
+        { name: '450X 2.9 kWh', price: 138000, range: 111 },
+        { name: '450X 3.7 kWh Pro', price: 149000, range: 146 }
+      ]
+    },
+    {
+      id: 'EV-SC-02', name: 'Ola S1 Pro Gen 2', brand: 'Ola Electric', category: 'Electric Scooter',
+      usage: 'Personal', price: 147499, exShowroom: 147499, onRoadEst: 162000,
+      rangeKm: 195, rangeNote: 'ARAI IDC Range', batteryKwh: 4.0, chargingHrs: '6.5 hrs (Home Charger)',
+      topSpeed: 120, motorPower: '11 kW Peak', capacity: '2 Riders', warranty: '3 Years / 40,000 km',
+      chargingType: '750W Portable Charger', colors: ['Matte White', 'Jet Black', 'Stellar Blue'],
+      availability: 'In Stock', popular: 99, icon: '🛵',
+      variants: [
+        { name: 'S1 Air 3 kWh', price: 119999, range: 151 },
+        { name: 'S1 Pro 4 kWh', price: 147499, range: 195 }
+      ]
+    },
+    {
+      id: 'EV-SC-03', name: 'Bajaj Chetak Urbane', brand: 'Bajaj Auto', category: 'Electric Scooter',
+      usage: 'Personal', price: 123000, exShowroom: 123000, onRoadEst: 136500,
+      rangeKm: 113, rangeNote: 'IDC Standard Test', batteryKwh: 2.9, chargingHrs: '4.5 hrs',
+      topSpeed: 73, motorPower: '4.2 kW BLDC', capacity: '2 Riders', warranty: '3 Years / 50,000 km',
+      chargingType: 'On-board 650W', colors: ['Brooklyn Black', 'Cyber White', 'Indigo Metallic'],
+      availability: 'In Stock', popular: 92, icon: '🛵',
+      variants: [
+        { name: 'Urbane Standard', price: 123000, range: 113 },
+        { name: 'Premium TecPac', price: 147000, range: 126 }
+      ]
+    },
+    {
+      id: 'EV-AU-01', name: 'Mahindra Treo Passenger', brand: 'Mahindra Electric', category: 'Electric Passenger Auto',
+      usage: 'Commercial', price: 295000, exShowroom: 295000, onRoadEst: 318000,
+      rangeKm: 130, rangeNote: 'Typical City Cycle (ARAI)', batteryKwh: 7.37, chargingHrs: '3 hrs 50 mins',
+      topSpeed: 55, motorPower: '8 kW IP65', capacity: 'Driver + 3 Passengers', warranty: '3 Years / 80,000 km',
+      chargingType: '15A Household Socket', colors: ['Electric Blue', 'Eco White'],
+      availability: 'In Stock', popular: 94, icon: '🛺',
+      variants: [
+        { name: 'Treo SFT', price: 295000, range: 130 },
+        { name: 'Treo HRT', price: 309000, range: 135 }
+      ]
+    },
+    {
+      id: 'EV-AU-02', name: 'Mahindra Treo Zor Cargo', brand: 'Mahindra Electric', category: 'Electric Cargo Auto',
+      usage: 'Commercial', price: 315000, exShowroom: 315000, onRoadEst: 341000,
+      rangeKm: 125, rangeNote: 'Standard Load Test', batteryKwh: 7.37, chargingHrs: '3 hrs 50 mins',
+      topSpeed: 55, motorPower: '8 kW Peak', capacity: '550 kg Payload', warranty: '3 Years / 80,000 km',
+      chargingType: '15A Plug', colors: ['White Cargo', 'Commercial Yellow'],
+      availability: 'In Stock', popular: 90, icon: '🚚',
+      variants: [
+        { name: 'Pickup Flatbed', price: 315000, range: 125 },
+        { name: 'Delivery Van Box', price: 332000, range: 120 }
+      ]
+    },
+    {
+      id: 'EV-LD-01', name: 'Piaggio Ape E-Xtra FX Loader', brand: 'Piaggio', category: 'Electric Loader',
+      usage: 'Commercial', price: 345000, exShowroom: 345000, onRoadEst: 372000,
+      rangeKm: 115, rangeNote: 'Full Payload Cycle', batteryKwh: 8.0, chargingHrs: '3 hrs 45 mins',
+      topSpeed: 45, motorPower: '9.5 kW', capacity: '506 kg Payload', warranty: '3 Years / 1,00,000 km',
+      chargingType: 'Fixed Battery + Off-board Charger', colors: ['Blue', 'Grey'],
+      availability: 'Limited Stock', popular: 86, icon: '🚛',
+      variants: [{ name: '6ft Deck Loader', price: 345000, range: 115 }]
+    }
+  ];
+
+  const SPARE_PARTS = [
+    { id: 'SP-01', sku: 'EV-BAT-60V30', name: '60V 30Ah LiFePO4 Smart BMS Battery', category: 'Batteries', brand: 'SpeedParts', price: 18500, mrp: 21000, stock: 18, warranty: '24 Months', returns: '7-Day Replacement', vendor: 'SpeedParts Pvt. Ltd.', compatibleModels: ['Ola S1 Pro Gen 2', 'Bajaj Chetak Urbane'], specs: 'LiFePO4 Chemistry • CAN BMS • IP67', icon: '🔋' },
+    { id: 'SP-02', sku: 'EV-CHG-15A', name: '72V 15A Smart Fast EV Charger', category: 'Chargers', brand: 'VoltGrid', price: 4200, mrp: 5100, stock: 14, warranty: '12 Months', returns: '7-Day Replacement', vendor: 'VoltGrid Components', compatibleModels: ['Mahindra Treo Passenger', 'Mahindra Treo Zor Cargo', 'Piaggio Ape E-Xtra FX Loader'], specs: 'Auto Cut-off • Surge Protected', icon: '🔌' },
+    { id: 'SP-03', sku: 'EV-MTR-HUB350', name: 'BLDC Hub Motor & Hall Sensor Kit', category: 'Motors', brand: 'ElectroSpare', price: 6900, mrp: 8200, stock: 11, warranty: '12 Months', returns: '7-Day Replacement', vendor: 'ElectroSpare India', compatibleModels: ['Ather 450X Gen 3', 'Ola S1 Pro Gen 2'], specs: 'IP65 Waterproof • High Torque', icon: '⚙️' },
+    { id: 'SP-04', sku: 'EV-CTRL-72V', name: '72V 100A Sine-Wave Vector Controller', category: 'Controllers', brand: 'ElectroSpare', price: 5900, mrp: 6800, stock: 9, warranty: '12 Months', returns: '7-Day Replacement', vendor: 'ElectroSpare India', compatibleModels: ['Mahindra Treo Passenger', 'Mahindra Treo Zor Cargo'], specs: 'Regenerative Braking • Thermal Cutout', icon: '🎛️' },
+    { id: 'SP-05', sku: 'EV-BRK-PAD01', name: 'Ceramic EV Disc Brake Pad Set', category: 'Brakes', brand: 'SpeedParts', price: 450, mrp: 600, stock: 64, warranty: '6 Months', returns: '7-Day Return', vendor: 'SpeedParts Pvt. Ltd.', compatibleModels: ['Ather 450X Gen 3', 'Ola S1 Pro Gen 2', 'Bajaj Chetak Urbane'], specs: 'Low Dust • High Heat Resistance', icon: '🛑' },
+    { id: 'SP-06', sku: 'EV-TYR-9090', name: '90/90-12 Tubeless Low-Resistance EV Tyre', category: 'Tyres and Tubes', brand: 'CEAT EV', price: 1650, mrp: 1990, stock: 28, warranty: '36 Months', returns: '7-Day Return', vendor: 'SpeedParts Pvt. Ltd.', compatibleModels: ['Ather 450X Gen 3', 'Ola S1 Pro Gen 2', 'Bajaj Chetak Urbane'], specs: 'Extra Range Tread • Puncture Guard', icon: '🛞' },
+    { id: 'SP-07', sku: 'EV-WIR-MAIN', name: 'Waterproof Main EV Wiring Harness', category: 'Wiring & Electrical', brand: 'VoltGrid', price: 1450, mrp: 1800, stock: 16, warranty: '6 Months', returns: '7-Day Replacement', vendor: 'VoltGrid Components', compatibleModels: ['Mahindra Treo Passenger', 'Piaggio Ape E-Xtra FX Loader'], specs: 'Flame-Retardant Copper Core', icon: '⚡' },
+    { id: 'SP-08', sku: 'EV-LGT-LED02', name: 'Projector LED Headlight & Indicator Assembly', category: 'Lighting', brand: 'LuminaEV', price: 1290, mrp: 1600, stock: 22, warranty: '12 Months', returns: '7-Day Return', vendor: 'SpeedParts Pvt. Ltd.', compatibleModels: ['Ola S1 Pro Gen 2', 'Bajaj Chetak Urbane'], specs: '12V-60V DC • High-Beam Cutout', icon: '💡' },
+    { id: 'SP-09', sku: 'EV-MIR-01', name: 'Anti-Glare Wide-Angle EV Side Mirrors (Pair)', category: 'Mirrors', brand: 'RideSafe', price: 540, mrp: 700, stock: 40, warranty: '3 Months', returns: '7-Day Return', vendor: 'SpeedParts Pvt. Ltd.', compatibleModels: ['Ather 450X Gen 3', 'Ola S1 Pro Gen 2', 'Bajaj Chetak Urbane'], specs: 'Universal 10mm Thread', icon: '🪞' },
+    { id: 'SP-10', sku: 'EV-ACC-HLM', name: 'ISI Certified Urban EV Helmet + Phone Mount', category: 'Accessories', brand: 'RideSafe', price: 1399, mrp: 1799, stock: 35, warranty: '12 Months', returns: '7-Day Return', vendor: 'SpeedParts Pvt. Ltd.', compatibleModels: ['Ather 450X Gen 3', 'Ola S1 Pro Gen 2', 'Bajaj Chetak Urbane'], specs: 'ABS Shell • UV Visor', icon: '🪖' }
+  ];
+
+  const SERVICE_TYPES = [
+    { name: 'General Service', price: 799, desc: '24-point EV check, brakes, belt & firmware check' },
+    { name: 'Periodic Maintenance', price: 999, desc: 'Scheduled km service + battery & drivetrain check' },
+    { name: 'Brake Inspection', price: 399, desc: 'Disc/drum pad check, fluid top-up & adjustment' },
+    { name: 'Tyre Replacement', price: 450, desc: 'Labour for tubeless/tube tyre swap & balancing' },
+    { name: 'Battery Inspection', price: 499, desc: 'BMS health report, cell balancing & thermal check' },
+    { name: 'Motor or Controller Diagnosis', price: 699, desc: 'CAN error scan, hall sensor & controller check' },
+    { name: 'Electrical Troubleshooting', price: 499, desc: 'Wiring harness, DC-DC converter & lights test' },
+    { name: 'Charging Issue Diagnosis', price: 399, desc: 'Charger port, BMS cut-off & relay check' },
+    { name: 'Breakdown Assistance', price: 699, desc: 'Emergency roadside dispatch within service radius' },
+    { name: 'Repair', price: 599, desc: 'General mechanical or EV component repair' },
+    { name: 'Spare Parts Installation', price: 350, desc: 'Certified installation of genuine EV spare parts' },
+    { name: 'Other', price: 299, desc: 'Custom EV inspection (estimate shared before repair)' }
+  ];
+
+  const COVERED_PINS = {
+    '411001': { city: 'Pune', delivery: true, testDrive: true, spareShipping: true, doorstep: true, serviceCenter: true },
+    '411002': { city: 'Pune', delivery: true, testDrive: true, spareShipping: true, doorstep: true, serviceCenter: true },
+    '411004': { city: 'Pune', delivery: true, testDrive: true, spareShipping: true, doorstep: true, serviceCenter: true },
+    '411005': { city: 'Pune', delivery: true, testDrive: true, spareShipping: true, doorstep: true, serviceCenter: true },
+    '411038': { city: 'Pune', delivery: true, testDrive: true, spareShipping: true, doorstep: true, serviceCenter: true },
+    '400001': { city: 'Mumbai', delivery: true, testDrive: true, spareShipping: true, doorstep: false, serviceCenter: true },
+    '560001': { city: 'Bengaluru', delivery: true, testDrive: true, spareShipping: true, doorstep: true, serviceCenter: true }
+  };
+
+  const DEFAULT_CUST_STATE = {
+    user: null,
+    location: { city: 'Pune', pin: '411004' },
+    cart: [],
+    wishlist: ['EV-SC-01'],
+    compare: ['EV-SC-01', 'EV-SC-02'],
+    addresses: [
+      { id: 'ADDR-1', label: 'Home', name: 'Ananya Joshi', phone: '+91 98901 22411', line: 'Flat 402, Green Park Residency, Law College Road', city: 'Pune', state: 'Maharashtra', pin: '411004' }
+    ],
+    vehicleOrders: [],
+    spareOrders: [],
+    testDrives: [],
+    quotations: [],
+    tickets: [],
+    notifications: [
+      { id: 'CN-1', title: 'Welcome to E-VAHAN', msg: 'Enter your PIN code to check doorstep service and vehicle delivery coverage.', time: 'Just now', read: false }
+    ],
+    reviews: [
+      { name: 'Priya Sharma (Demo)', city: 'Mumbai', rating: 5, text: 'Seamless test drive booking and transparent quotation breakdown for our EV scooter.' },
+      { name: 'Rahul Verma (Demo)', city: 'Bengaluru', rating: 5, text: 'Ordered genuine disc brake pads and booked doorstep servicing — technician arrived on time.' },
+      { name: 'Anjali Patel (Demo)', city: 'Pune', rating: 4, text: 'Comparison tool helped us pick between Ather 450X and Ola S1 Pro in minutes.' }
+    ]
+  };
+
+  function loadState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CUST_STATE_KEY));
+      if (raw) return { ...JSON.parse(JSON.stringify(DEFAULT_CUST_STATE)), ...raw };
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(DEFAULT_CUST_STATE));
+  }
+  let state = loadState();
+  function saveState() { localStorage.setItem(CUST_STATE_KEY, JSON.stringify(state)); updateHeaderBadges(); }
+
+  function updateHeaderBadges() {
+    const cCount = state.cart.reduce((a, i) => a + i.qty, 0);
+    const wCount = state.wishlist.length;
+    const nCount = state.notifications.filter(n => !n.read).length;
+    const cEl = document.getElementById('hdrCartCount'); if (cEl) cEl.textContent = cCount;
+    const wEl = document.getElementById('hdrWishCount'); if (wEl) wEl.textContent = wCount;
+    const nEl = document.getElementById('hdrNotifCount'); if (nEl) nEl.textContent = nCount;
+    const locEl = document.getElementById('hdrLocationText');
+    if (locEl) locEl.textContent = `${state.location.city} • ${state.location.pin}`;
+    const authEl = document.getElementById('hdrAuthLabel');
+    if (authEl) authEl.textContent = state.user ? state.user.name.split(' ')[0] : 'Sign In / Account';
+  }
+
+  // ── FULL-WINDOW VIEW CONTROLLER ──
+  function openFullView(title, breadcrumb, html, maxWidth = '1060px') {
+    const overlay = document.getElementById('custFullView');
+    const card = document.getElementById('custFullViewCard');
+    document.getElementById('custFullViewTitle').textContent = title;
+    document.getElementById('custFullViewCrumb').textContent = `Home / ${breadcrumb}`;
+    document.getElementById('custFullViewBody').innerHTML = html;
+    card.style.maxWidth = maxWidth;
+    overlay.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    overlay.scrollTop = 0;
+  }
+  function closeFullView() {
+    document.getElementById('custFullView').style.display = 'none';
+    document.body.style.overflow = '';
+  }
+
+  // ── 1. FEATURED VEHICLES + FIND THE RIGHT EV ──
+  function renderFeaturedVehicles(list = VEHICLES) {
+    const grid = document.getElementById('featuredVehiclesGrid');
+    if (!grid) return;
+    if (!list.length) {
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;background:white;border:1px solid var(--border);border-radius:16px;">No matching EVs found. <button class="btn-outline-sm" onclick="CustomerApp.resetFinder()" style="margin-left:8px;">Clear Filters</button></div>`;
+      return;
+    }
+    grid.innerHTML = list.map(v => {
+      const wished = state.wishlist.includes(v.id);
+      const compared = state.compare.includes(v.id);
+      return `
+        <div class="ev-card">
+          <div class="ev-card-img">
+            <span style="font-size:4rem;">${v.icon}</span>
+            <span class="ev-badge">${v.category}</span>
+            <button class="wish-btn" onclick="CustomerApp.toggleWishlist('${v.id}')" title="Wishlist">${wished ? '♥' : '♡'}</button>
+          </div>
+          <div class="ev-card-body">
+            <div class="ev-brand-row"><span>${v.brand}</span><span class="badge-green">${v.availability}</span></div>
+            <h3 class="ev-name">${v.name}</h3>
+            <div class="ev-specs">
+              <div><strong>${v.rangeKm} km</strong><span>${v.rangeNote}</span></div>
+              <div><strong>${v.batteryKwh} kWh</strong><span>Battery</span></div>
+              <div><strong>${v.topSpeed} km/h</strong><span>Top Speed</span></div>
+            </div>
+            <div class="ev-meta-line">Charge: ${v.chargingHrs} • Warranty: ${v.warranty}</div>
+            <div class="ev-price-row">
+              <div><div class="ev-price">₹${v.exShowroom.toLocaleString('en-IN')}</div><div class="ev-price-sub">Ex-showroom (Indicative)</div></div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn-outline-sm" onclick="CustomerApp.toggleCompare('${v.id}')">${compared ? '✓ Compare' : '+ Compare'}</button>
+                <button class="btn-primary-sm" onclick="CustomerApp.openVehicleDetail('${v.id}')">View Details</button>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+              <button class="btn-soft-sm" onclick="CustomerApp.openPurchaseFlow('${v.id}')">Buy Now</button>
+              <button class="btn-soft-sm" onclick="CustomerApp.openQuotationPage('${v.id}')">Quotation</button>
+              <button class="btn-soft-sm" onclick="CustomerApp.openTestDrivePage('${v.id}')">Test Drive</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderSparePartsPreview(list = SPARE_PARTS.slice(0, 6)) {
+    const grid = document.getElementById('homeSparePartsGrid');
+    if (!grid) return;
+    grid.innerHTML = list.map(p => `
+      <div class="ev-card">
+        <div class="ev-card-img" style="height:130px;font-size:3rem;">
+          ${p.icon}
+          <span class="ev-badge">${p.category}</span>
+        </div>
+        <div class="ev-card-body">
+          <div class="ev-brand-row"><span>${p.brand} • ${p.sku}</span><span class="badge-green">${p.stock} in stock</span></div>
+          <h4 class="ev-name" style="font-size:.98rem;">${p.name}</h4>
+          <div class="ev-meta-line">Fits: ${p.compatibleModels.slice(0, 2).join(', ')}</div>
+          <div class="ev-price-row">
+            <div><div class="ev-price">₹${p.price.toLocaleString('en-IN')}</div><div class="ev-price-sub">MRP ₹${p.mrp.toLocaleString('en-IN')}</div></div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-outline-sm" onclick="CustomerApp.openSpareDetail('${p.id}')">Details</button>
+              <button class="btn-primary-sm" onclick="CustomerApp.addToCart('${p.id}')">Add</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ── 2. VEHICLE LISTING PAGE (FILTER / SORT / GRID-LIST) ──
+  function openVehicleListing(presetCategory = 'All') {
+    const html = `
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;align-items:center;justify-content:space-between;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;flex:1;">
+          <input id="vlSearch" class="form-input" style="max-width:220px;" placeholder="Search model, brand..." oninput="CustomerApp.renderListingResults()"/>
+          <select id="vlCat" class="form-select" style="max-width:190px;" onchange="CustomerApp.renderListingResults()">
+            <option value="All">All Categories</option>
+            <option ${presetCategory === 'Electric Scooter' ? 'selected' : ''}>Electric Scooter</option>
+            <option ${presetCategory === 'Electric Passenger Auto' ? 'selected' : ''}>Electric Passenger Auto</option>
+            <option ${presetCategory === 'Electric Cargo Auto' ? 'selected' : ''}>Electric Cargo Auto</option>
+            <option ${presetCategory === 'Electric Loader' ? 'selected' : ''}>Electric Loader</option>
+          </select>
+          <select id="vlUsage" class="form-select" style="max-width:150px;" onchange="CustomerApp.renderListingResults()">
+            <option value="All">All Usage</option><option>Personal</option><option>Commercial</option>
+          </select>
+          <select id="vlSort" class="form-select" style="max-width:170px;" onchange="CustomerApp.renderListingResults()">
+            <option value="popular">Sort: Popularity</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="range-desc">Range: High to Low</option>
+          </select>
+        </div>
+        <button class="btn-outline-sm" onclick="document.getElementById('vlCat').value='All';document.getElementById('vlSearch').value='';document.getElementById('vlUsage').value='All';CustomerApp.renderListingResults();">Clear Filters</button>
+      </div>
+      <div id="vlResultsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;"></div>
+    `;
+    openFullView('Electric Vehicle Marketplace', 'Vehicles', html, '1120px');
+    renderListingResults();
+  }
+
+  function renderListingResults() {
+    const q = (document.getElementById('vlSearch')?.value || '').toLowerCase();
+    const cat = document.getElementById('vlCat')?.value || 'All';
+    const usage = document.getElementById('vlUsage')?.value || 'All';
+    const sort = document.getElementById('vlSort')?.value || 'popular';
+
+    let res = VEHICLES.filter(v => {
+      if (cat !== 'All' && v.category !== cat) return false;
+      if (usage !== 'All' && v.usage !== usage) return false;
+      if (q && !`${v.name} ${v.brand} ${v.category}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    if (sort === 'price-asc') res.sort((a, b) => a.price - b.price);
+    else if (sort === 'price-desc') res.sort((a, b) => b.price - a.price);
+    else if (sort === 'range-desc') res.sort((a, b) => b.rangeKm - a.rangeKm);
+    else res.sort((a, b) => b.popular - a.popular);
+
+    const box = document.getElementById('vlResultsGrid');
+    if (!box) return;
+    box.innerHTML = res.length ? res.map(v => `
+      <div class="ev-card">
+        <div class="ev-card-img" style="height:140px;font-size:3.2rem;">${v.icon}<span class="ev-badge">${v.category}</span></div>
+        <div class="ev-card-body">
+          <div class="ev-brand-row"><span>${v.brand}</span><span class="badge-green">${v.availability}</span></div>
+          <h4 class="ev-name">${v.name}</h4>
+          <div class="ev-meta-line">${v.rangeKm} km (${v.rangeNote}) • ${v.batteryKwh} kWh • ${v.topSpeed} km/h</div>
+          <div class="ev-price-row">
+            <div class="ev-price">₹${v.exShowroom.toLocaleString('en-IN')}</div>
+            <button class="btn-primary-sm" onclick="CustomerApp.openVehicleDetail('${v.id}')">View Details</button>
+          </div>
+        </div>
+      </div>
+    `).join('') : '<div style="grid-column:1/-1;text-align:center;padding:36px;">No vehicles match your filters.</div>';
+  }
+
+  // ── 3. VEHICLE DETAILS PAGE ──
+  function openVehicleDetail(id) {
+    const v = VEHICLES.find(x => x.id === id) || VEHICLES[0];
+    const svc = COVERED_PINS[state.location.pin];
+    const html = `
+      <div style="display:grid;grid-template-columns:1fr 1.25fr;gap:24px;align-items:start;" class="fv-two-col">
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:36px;text-align:center;">
+          <div style="font-size:6rem;margin-bottom:12px;">${v.icon}</div>
+          <span class="badge-green">${v.category} • ${v.usage}</span>
+          <div style="margin-top:16px;text-align:left;font-size:.82rem;">
+            <strong>Available Colours:</strong> ${v.colors.join(', ')}<br/>
+            <strong>Warranty:</strong> ${v.warranty}<br/>
+            <strong>Charging Type:</strong> ${v.chargingType}
+          </div>
+        </div>
+        <div>
+          <div style="font-size:.8rem;font-weight:700;color:var(--secondary);text-transform:uppercase;">${v.brand}</div>
+          <h3 style="font-size:1.5rem;font-weight:800;margin:4px 0 10px;">${v.name}</h3>
+          <div style="margin-bottom:12px;">
+            <label class="form-label">Select Variant</label>
+            <select id="vdVarSel" class="form-select" onchange="CustomerApp.updateVariantPrice('${v.id}',this.value)">
+              ${v.variants.map((vr, i) => `<option value="${i}">${vr.name} — ₹${vr.price.toLocaleString('en-IN')} (${vr.range} km)</option>`).join('')}
+            </select>
+          </div>
+          <div style="background:var(--bg);padding:14px;border-radius:12px;border:1px solid var(--border);margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;font-size:.88rem;"><span>Ex-Showroom Price</span><strong id="vdExPrice">₹${v.exShowroom.toLocaleString('en-IN')}</strong></div>
+            <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin-top:4px;"><span>Estimated On-Road (Confirm with Vendor)</span><span>~₹${v.onRoadEst.toLocaleString('en-IN')}</span></div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;font-size:.8rem;">
+            <div style="background:white;border:1px solid var(--border);padding:8px;border-radius:9px;"><strong>${v.rangeKm} km</strong><div style="color:var(--muted);font-size:.72rem;">${v.rangeNote}</div></div>
+            <div style="background:white;border:1px solid var(--border);padding:8px;border-radius:9px;"><strong>${v.batteryKwh} kWh</strong><div style="color:var(--muted);font-size:.72rem;">${v.chargingHrs}</div></div>
+            <div style="background:white;border:1px solid var(--border);padding:8px;border-radius:9px;"><strong>${v.motorPower}</strong><div style="color:var(--muted);font-size:.72rem;">Top: ${v.topSpeed} km/h</div></div>
+          </div>
+          <div style="font-size:.8rem;margin-bottom:14px;padding:10px;border-radius:9px;background:#f0fdf4;border:1px solid #bbf7d0;">
+            Delivery at PIN <strong>${state.location.pin}</strong>: ${svc?.delivery ? 'Available (Vendor confirmation required for dispatch date)' : 'Contact Sales for out-of-zone delivery'}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-primary-sm" onclick="CustomerApp.openPurchaseFlow('${v.id}')">Buy Now</button>
+            <button class="btn-outline-sm" onclick="CustomerApp.openTestDrivePage('${v.id}')">Book Test Drive</button>
+            <button class="btn-outline-sm" onclick="CustomerApp.openQuotationPage('${v.id}')">Get Quotation</button>
+            <button class="btn-outline-sm" onclick="CustomerApp.toggleCompare('${v.id}');CustomerApp.openComparePage()">Compare</button>
+            <button class="btn-outline-sm" onclick="CustomerApp.toggleWishlist('${v.id}')">Wishlist</button>
+          </div>
+        </div>
+      </div>
+    `;
+    openFullView(v.name, `Vehicles / ${v.name}`, html, '980px');
+  }
+
+  function updateVariantPrice(id, idx) {
+    const v = VEHICLES.find(x => x.id === id);
+    const vr = v?.variants[Number(idx)];
+    if (vr) document.getElementById('vdExPrice').textContent = '₹' + vr.price.toLocaleString('en-IN');
+  }
+
+  // ── 4. MULTI-STEP VEHICLE PURCHASE FLOW (SANDBOX PAYMENT) ──
+  function openPurchaseFlow(id) {
+    const v = VEHICLES.find(x => x.id === id) || VEHICLES[0];
+    const addr = state.addresses[0] || {};
+    const html = `
+      <div style="background:#fffbeb;border:1px solid #fde68a;padding:10px 14px;border-radius:10px;font-size:.8rem;margin-bottom:14px;">
+        <strong>Sandbox / Demo Checkout:</strong> Live payment gateway keys are not configured. Booking amount & finance enquiries are recorded for vendor verification.
+      </div>
+      <form onsubmit="CustomerApp.submitVehicleOrder(event,'${v.id}')">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Vehicle & Variant</label><select id="poVariant" class="form-select">${v.variants.map(vr => `<option value="${vr.name}|${vr.price}">${v.name} — ${vr.name} (₹${vr.price.toLocaleString('en-IN')})</option>`).join('')}</select></div>
+          <div class="form-group"><label class="form-label">Colour</label><select id="poColor" class="form-select">${v.colors.map(c => `<option>${c}</option>`).join('')}</select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Full Name *</label><input id="poName" class="form-input" required value="${addr.name || ''}"/></div>
+          <div class="form-group"><label class="form-label">Mobile Number *</label><input id="poPhone" class="form-input" required value="${addr.phone || ''}"/></div>
+        </div>
+        <div class="form-row cols-3">
+          <div class="form-group"><label class="form-label">PIN Code *</label><input id="poPin" class="form-input" required value="${state.location.pin}"/></div>
+          <div class="form-group"><label class="form-label">City *</label><input id="poCity" class="form-input" required value="${state.location.city}"/></div>
+          <div class="form-group"><label class="form-label">Purchase Preference</label><select id="poPref" class="form-select"><option>Full Payment (Booking ₹5,000)</option><option>Finance Enquiry (Subject to Bank Approval)</option><option>Dealer Assistance</option></select></div>
+        </div>
+        <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Delivery Address *</label><input id="poAddr" class="form-input" required value="${addr.line || ''}"/></div>
+        <button type="submit" class="btn-primary-sm" style="padding:12px 24px;">Submit Vehicle Booking (Sandbox)</button>
+      </form>
+    `;
+    openFullView(`Purchase ${v.name}`, `Checkout / ${v.name}`, html, '820px');
+  }
+
+  async function submitVehicleOrder(e, id) {
+    e.preventDefault();
+    const [variant, priceStr] = document.getElementById('poVariant').value.split('|');
+    const order = {
+      id: 'VO-' + Math.floor(10000 + Math.random() * 89999),
+      vehicleId: id,
+      vehicleName: VEHICLES.find(v => v.id === id)?.name || 'EV',
+      variant,
+      color: document.getElementById('poColor').value,
+      amount: Number(priceStr) || 0,
+      preference: document.getElementById('poPref').value,
+      pin: document.getElementById('poPin').value,
+      paymentStatus: 'Sandbox Pending Gateway Verification',
+      status: 'Submitted to Admin & Vendor',
+      date: new Date().toISOString().slice(0, 10)
+    };
+    state.vehicleOrders.unshift(order);
+    state.notifications.unshift({ id: 'CN-' + Date.now(), title: `Order ${order.id} Submitted`, msg: `${order.vehicleName} (${order.variant}) queued for Admin assignment.`, time: 'Just now', read: false });
+    saveState();
+    if (window.EVahanAPI?.connected) {
+      window.EVahanAPI.createCustomerRequest({
+        type: 'Vehicle Purchase Request', customerName: document.getElementById('poName').value,
+        customerPhone: document.getElementById('poPhone').value, pin: order.pin,
+        brand: order.vehicleName, model: order.variant, details: `${order.preference} • Color: ${order.color}`
+      }).catch(() => {});
+    }
+    document.getElementById('custFullViewBody').innerHTML = `
+      <div style="text-align:center;padding:28px;">
+        <div style="font-size:3rem;">✅</div>
+        <h3>Vehicle Booking Reference: ${order.id}</h3>
+        <p style="color:var(--muted);margin:8px 0 16px;">Status: <strong>${order.status}</strong> • Payment: <strong>${order.paymentStatus}</strong></p>
+        <button class="btn-primary-sm" onclick="CustomerApp.openDashboard('orders')">Track in Customer Dashboard</button>
+      </div>
+    `;
+  }
+
+  // ── 5. TEST DRIVE & QUOTATION PAGES ──
+  function openTestDrivePage(vehicleId = '') {
+    const today = new Date().toISOString().slice(0, 10);
+    const html = `
+      <form onsubmit="CustomerApp.submitTestDrive(event)">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Select Vehicle *</label><select id="tdVehicle" class="form-select">${VEHICLES.map(v => `<option value="${v.name}" ${v.id === vehicleId ? 'selected' : ''}>${v.brand} ${v.name}</option>`).join('')}</select></div>
+          <div class="form-group"><label class="form-label">Preferred Date *</label><input id="tdDate" type="date" min="${today}" value="${today}" class="form-input" required/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Time Slot *</label><select id="tdSlot" class="form-select"><option>10:00 AM - 11:00 AM</option><option>12:00 PM - 01:00 PM</option><option>03:00 PM - 04:00 PM</option><option>05:00 PM - 06:00 PM</option></select></div>
+          <div class="form-group"><label class="form-label">City & PIN *</label><input id="tdPin" class="form-input" value="${state.location.pin}" required/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Full Name *</label><input id="tdName" class="form-input" required placeholder="Your name"/></div>
+          <div class="form-group"><label class="form-label">10-Digit Mobile *</label><input id="tdPhone" type="tel" pattern="[0-9+ ]{10,15}" class="form-input" required placeholder="+91 98..."/></div>
+        </div>
+        <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Preferred Location (Home / Dealership)</label><input id="tdAddr" class="form-input" placeholder="Address for doorstep test drive or dealership visit"/></div>
+        <button type="submit" class="btn-primary-sm" style="padding:12px 24px;">Request Test Drive (Pending Vendor Confirmation)</button>
+      </form>
+    `;
+    openFullView('Book a Test Drive', 'Book a Test Drive', html, '760px');
+  }
+
+  function submitTestDrive(e) {
+    e.preventDefault();
+    const date = document.getElementById('tdDate').value;
+    const slot = document.getElementById('tdSlot').value;
+    if (state.testDrives.some(t => t.date === date && t.slot === slot && t.status !== 'Cancelled')) {
+      alert('You already have a test drive booked for this date and slot.');
+      return;
+    }
+    const td = {
+      id: 'TD-' + Math.floor(1000 + Math.random() * 8999),
+      vehicle: document.getElementById('tdVehicle').value,
+      date, slot, pin: document.getElementById('tdPin').value,
+      status: 'Pending Vendor Confirmation'
+    };
+    state.testDrives.unshift(td);
+    saveState();
+    if (window.EVahanAPI?.connected) {
+      window.EVahanAPI.createCustomerRequest({
+        type: 'Test Drive Request', customerName: document.getElementById('tdName').value,
+        customerPhone: document.getElementById('tdPhone').value, pin: td.pin,
+        brand: td.vehicle, model: td.vehicle, details: `${td.date} • ${td.slot}`
+      }).catch(() => {});
+    }
+    document.getElementById('custFullViewBody').innerHTML = `<div style="text-align:center;padding:24px;"><div style="font-size:2.8rem;">📅</div><h3>Test Drive Request ${td.id}</h3><p style="color:var(--muted);margin:8px 0 16px;">Status: <strong>${td.status}</strong> (Vendor will confirm slot)</p><button class="btn-primary-sm" onclick="CustomerApp.openDashboard('testdrives')">View in Dashboard</button></div>`;
+  }
+
+  function openQuotationPage(vehicleId = '') {
+    const html = `
+      <form onsubmit="CustomerApp.submitQuotation(event)">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Vehicle Model *</label><select id="qtVehicle" class="form-select">${VEHICLES.map(v => `<option value="${v.id}" ${v.id === vehicleId ? 'selected' : ''}>${v.name} (Indicative ₹${v.exShowroom.toLocaleString('en-IN')})</option>`).join('')}</select></div>
+          <div class="form-group"><label class="form-label">Quantity (Fleet / Individual)</label><input id="qtQty" type="number" min="1" value="1" class="form-input"/></div>
+        </div>
+        <div class="form-row cols-3">
+          <div class="form-group"><label class="form-label">Buyer Type</label><select id="qtBuyer" class="form-select"><option>Individual</option><option>Business / Commercial Fleet</option></select></div>
+          <div class="form-group"><label class="form-label">Finance Required?</label><select id="qtFinance" class="form-select"><option>No</option><option>Yes — Send Finance Enquiry</option></select></div>
+          <div class="form-group"><label class="form-label">PIN Code *</label><input id="qtPin" value="${state.location.pin}" class="form-input" required/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Name *</label><input id="qtName" class="form-input" required/></div>
+          <div class="form-group"><label class="form-label">Mobile *</label><input id="qtPhone" class="form-input" required/></div>
+        </div>
+        <button type="submit" class="btn-primary-sm" style="padding:12px 24px;">Request Official Quotation</button>
+      </form>
+    `;
+    openFullView('Get a Personalised EV Quotation', 'Get a Quotation', html, '780px');
+  }
+
+  function submitQuotation(e) {
+    e.preventDefault();
+    const v = VEHICLES.find(x => x.id === document.getElementById('qtVehicle').value) || VEHICLES[0];
+    const qty = Number(document.getElementById('qtQty').value) || 1;
+    const qt = {
+      id: 'QT-' + Math.floor(1000 + Math.random() * 8999),
+      vehicle: v.name, qty, indicativeTotal: v.exShowroom * qty,
+      status: 'Submitted (Awaiting Vendor Final Quote)',
+      date: new Date().toISOString().slice(0, 10)
+    };
+    state.quotations.unshift(qt);
+    saveState();
+    if (window.EVahanAPI?.connected) {
+      window.EVahanAPI.createCustomerRequest({
+        type: 'Vehicle Quotation Request', customerName: document.getElementById('qtName').value,
+        customerPhone: document.getElementById('qtPhone').value, pin: document.getElementById('qtPin').value,
+        brand: v.brand, model: v.name, details: `Qty: ${qty}, Buyer: ${document.getElementById('qtBuyer').value}`
+      }).catch(() => {});
+    }
+    document.getElementById('custFullViewBody').innerHTML = `
+      <div style="background:var(--bg);padding:20px;border-radius:14px;border:1px solid var(--border);">
+        <h3>Quotation Request #${qt.id}</h3>
+        <p style="color:var(--muted);font-size:.85rem;margin:6px 0 12px;">Status: <strong>${qt.status}</strong></p>
+        <div><strong>Vehicle:</strong> ${qt.vehicle} × ${qt.qty}</div>
+        <div><strong>Indicative Ex-Showroom Estimate:</strong> ₹${qt.indicativeTotal.toLocaleString('en-IN')} <span style="font-size:.76rem;color:var(--muted);">(Final quote prepared by assigned vendor)</span></div>
+        <div style="margin-top:16px;display:flex;gap:10px;">
+          <button class="btn-outline-sm" onclick="window.print()">Print Estimate</button>
+          <button class="btn-primary-sm" onclick="CustomerApp.openDashboard('quotations')">Track in Dashboard</button>
+        </div>
+      </div>
+    `;
+  }
+
+  // ── 6. SPARE PARTS MARKETPLACE, COMPATIBILITY & CART ──
+  function openSparePartsPage(presetCat = 'All') {
+    const cats = ['All', ...new Set(SPARE_PARTS.map(p => p.category))];
+    const html = `
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center;">
+        <input id="spSearch" class="form-input" style="max-width:220px;" placeholder="Search part, SKU..." oninput="CustomerApp.renderSpareCatalog()"/>
+        <select id="spCat" class="form-select" style="max-width:190px;" onchange="CustomerApp.renderSpareCatalog()">
+          ${cats.map(c => `<option ${c === presetCat ? 'selected' : ''}>${c}</option>`).join('')}
+        </select>
+        <select id="spCompatVeh" class="form-select" style="max-width:230px;" onchange="CustomerApp.renderSpareCatalog()">
+          <option value="All">Compatibility: All Vehicles</option>
+          ${VEHICLES.map(v => `<option>${v.name}</option>`).join('')}
+        </select>
+      </div>
+      <div id="spCatalogGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;"></div>
+    `;
+    openFullView('Genuine EV Spare Parts Marketplace', 'Spare Parts', html, '1120px');
+    renderSpareCatalog();
+  }
+
+  function renderSpareCatalog() {
+    const q = (document.getElementById('spSearch')?.value || '').toLowerCase();
+    const cat = document.getElementById('spCat')?.value || 'All';
+    const veh = document.getElementById('spCompatVeh')?.value || 'All';
+    const list = SPARE_PARTS.filter(p => {
+      if (cat !== 'All' && p.category !== cat) return false;
+      if (veh !== 'All' && !p.compatibleModels.includes(veh)) return false;
+      if (q && !`${p.name} ${p.sku} ${p.brand}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const box = document.getElementById('spCatalogGrid');
+    if (!box) return;
+    box.innerHTML = list.map(p => `
+      <div class="ev-card">
+        <div class="ev-card-img" style="height:120px;font-size:2.8rem;">${p.icon}<span class="ev-badge">${p.category}</span></div>
+        <div class="ev-card-body">
+          <div class="ev-brand-row"><span>${p.sku}</span><span class="badge-green">${p.stock} left</span></div>
+          <h4 class="ev-name" style="font-size:.94rem;">${p.name}</h4>
+          <div class="ev-meta-line">${p.specs}</div>
+          <div class="ev-price-row">
+            <div class="ev-price">₹${p.price.toLocaleString('en-IN')}</div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-outline-sm" onclick="CustomerApp.openSpareDetail('${p.id}')">Check Fit</button>
+              <button class="btn-primary-sm" onclick="CustomerApp.addToCart('${p.id}')">Add</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openSpareDetail(id) {
+    const p = SPARE_PARTS.find(x => x.id === id) || SPARE_PARTS[0];
+    const html = `
+      <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:22px;">
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:30px;text-align:center;">
+          <div style="font-size:5rem;">${p.icon}</div>
+          <div style="font-size:.8rem;color:var(--muted);margin-top:8px;">SKU: ${p.sku}</div>
+        </div>
+        <div>
+          <h3>${p.name}</h3>
+          <div style="font-size:.83rem;color:var(--muted);margin:6px 0 12px;">Seller: ${p.vendor} • Warranty: ${p.warranty} • ${p.returns}</div>
+          <div style="font-size:1.35rem;font-weight:800;color:var(--primary);margin-bottom:10px;">₹${p.price.toLocaleString('en-IN')} <span style="font-size:.82rem;color:var(--muted);text-decoration:line-through;">₹${p.mrp.toLocaleString('en-IN')}</span></div>
+          <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);margin-bottom:14px;">
+            <label class="form-label">Vehicle Compatibility Checker</label>
+            <select id="compatCheckSel" class="form-select" onchange="CustomerApp.checkPartCompat('${p.id}',this.value)">
+              <option value="">Select your EV model...</option>
+              ${VEHICLES.map(v => `<option>${v.name}</option>`).join('')}
+            </select>
+            <div id="compatResult" style="font-size:.82rem;margin-top:8px;"></div>
+          </div>
+          <button class="btn-primary-sm" onclick="CustomerApp.addToCart('${p.id}');CustomerApp.openCartPage()">Add to Cart & Checkout</button>
+        </div>
+      </div>
+    `;
+    openFullView(p.name, `Spare Parts / ${p.sku}`, html, '860px');
+  }
+
+  function checkPartCompat(partId, model) {
+    const p = SPARE_PARTS.find(x => x.id === partId);
+    const out = document.getElementById('compatResult');
+    if (!model) { out.innerHTML = ''; return; }
+    if (p.compatibleModels.includes(model)) {
+      out.innerHTML = `<span style="color:var(--secondary);font-weight:700;">✅ Compatible with ${model}, based on verified catalog data.</span>`;
+    } else {
+      out.innerHTML = `<span style="color:#dc2626;font-weight:700;">❌ Not compatible with ${model}, based on verified catalog data.</span>`;
+    }
+  }
+
+  function addToCart(partId) {
+    const p = SPARE_PARTS.find(x => x.id === partId);
+    if (!p) return;
+    const item = state.cart.find(c => c.id === partId);
+    if (item) {
+      if (item.qty < p.stock) item.qty++;
+    } else {
+      state.cart.push({ id: p.id, qty: 1 });
+    }
+    saveState();
+    showToast(`${p.name} added to cart`);
+  }
+
+  function openCartPage() {
+    const items = state.cart.map(ci => {
+      const p = SPARE_PARTS.find(x => x.id === ci.id);
+      return p ? { ...p, qty: ci.qty } : null;
+    }).filter(Boolean);
+    const sub = items.reduce((a, i) => a + i.price * i.qty, 0);
+    const vendors = [...new Set(items.map(i => i.vendor))];
+    const html = items.length ? `
+      <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:20px;">
+        <div>
+          ${items.map(i => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;">
+              <div><strong>${i.icon} ${i.name}</strong><div style="font-size:.76rem;color:var(--muted);">Seller: ${i.vendor} • ₹${i.price.toLocaleString('en-IN')}</div></div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <button class="btn-outline-sm" onclick="CustomerApp.updateCartQty('${i.id}',-1)">-</button>
+                <strong>${i.qty}</strong>
+                <button class="btn-outline-sm" onclick="CustomerApp.updateCartQty('${i.id}',1)">+</button>
+              </div>
+            </div>
+          `).join('')}
+          ${vendors.length > 1 ? `<div style="font-size:.78rem;color:#9a3412;background:#fff7ed;padding:10px;border-radius:9px;">Items belong to ${vendors.length} vendors — split shipments may apply.</div>` : ''}
+        </div>
+        <div style="background:var(--bg);padding:18px;border-radius:14px;border:1px solid var(--border);">
+          <h4 style="margin-bottom:10px;">Spare Parts Checkout</h4>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>Subtotal</span><strong>₹${sub.toLocaleString('en-IN')}</strong></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:12px;"><span>Delivery (PIN ${state.location.pin})</span><strong>${sub > 1000 ? 'Free' : '₹99'}</strong></div>
+          <button class="btn-primary-sm" style="width:100%;justify-content:center;padding:11px;" onclick="CustomerApp.checkoutCart()">Place Order (Sandbox Checkout)</button>
+        </div>
+      </div>
+    ` : `<div style="text-align:center;padding:36px;">Your spare parts cart is empty. <button class="btn-primary-sm" onclick="CustomerApp.openSparePartsPage()">Browse Spare Parts</button></div>`;
+    openFullView('Your Spare Parts Cart', 'Cart', html, '960px');
+  }
+
+  function updateCartQty(id, delta) {
+    const idx = state.cart.findIndex(c => c.id === id);
+    if (idx === -1) return;
+    state.cart[idx].qty += delta;
+    if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+    saveState();
+    openCartPage();
+  }
+
+  function checkoutCart() {
+    const total = state.cart.reduce((a, ci) => a + (SPARE_PARTS.find(p => p.id === ci.id)?.price || 0) * ci.qty, 0);
+    const ord = { id: 'SO-' + Math.floor(10000 + Math.random() * 89999), items: [...state.cart], total, status: 'Order Placed (Sandbox Payment Pending)', date: new Date().toISOString().slice(0, 10) };
+    state.spareOrders.unshift(ord);
+    state.cart = [];
+    saveState();
+    document.getElementById('custFullViewBody').innerHTML = `<div style="text-align:center;padding:28px;"><div style="font-size:3rem;">📦</div><h3>Spare Parts Order #${ord.id}</h3><p style="color:var(--muted);margin:8px 0 16px;">Total: ₹${ord.total.toLocaleString('en-IN')} • Status: ${ord.status}</p><button class="btn-primary-sm" onclick="CustomerApp.openDashboard('spareOrders')">View in Dashboard</button></div>`;
+  }
+
+  // ── 7. 6-STEP DOORSTEP SERVICE BOOKING + TRACKING ──
+  function openServiceBookingPage(mode = 'Home Service') {
+    const today = new Date().toISOString().slice(0, 10);
+    const html = `
+      <form onsubmit="CustomerApp.submitDoorstepService(event)">
+        <div class="form-row cols-3">
+          <div class="form-group"><label class="form-label">1. PIN Code *</label><input id="sbPin" class="form-input" value="${state.location.pin}" required/></div>
+          <div class="form-group"><label class="form-label">City</label><input id="sbCity" class="form-input" value="${state.location.city}" required/></div>
+          <div class="form-group"><label class="form-label">Service Mode</label><select id="sbMode" class="form-select"><option ${mode === 'Home Service' ? 'selected' : ''}>Home Service</option><option ${mode === 'Workshop Service' ? 'selected' : ''}>Workshop Service</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">2. Vehicle Type & Model *</label><select id="sbVeh" class="form-select">${VEHICLES.map(v => `<option value="${v.category.includes('Scooter') ? 'Electric Scooter' : 'Electric Auto'}|${v.brand}|${v.name}">${v.brand} ${v.name}</option>`).join('')}</select></div>
+          <div class="form-group"><label class="form-label">3. Service Type *</label><select id="sbType" class="form-select">${SERVICE_TYPES.map(s => `<option value="${s.name}">${s.name} (Indicative ₹${s.price})</option>`).join('')}</select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">4. Preferred Date *</label><input id="sbDate" type="date" min="${today}" value="${today}" class="form-input" required/></div>
+          <div class="form-group"><label class="form-label">Time Slot *</label><select id="sbSlot" class="form-select"><option>10:00 AM - 11:30 AM</option><option>12:00 PM - 01:30 PM</option><option>02:30 PM - 04:00 PM</option><option>04:30 PM - 06:00 PM</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Customer Name *</label><input id="sbName" class="form-input" required placeholder="Full name"/></div>
+          <div class="form-group"><label class="form-label">Mobile Number *</label><input id="sbPhone" class="form-input" required placeholder="+91 98..."/></div>
+        </div>
+        <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Complete Address *</label><input id="sbAddr" class="form-input" required placeholder="House/Flat, Street, Landmark"/></div>
+        <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Problem Description & Notes</label><textarea id="sbProblem" class="form-textarea" placeholder="Describe issue (additional paid repairs require your approval after inspection)..."></textarea></div>
+        <button type="submit" class="btn-primary-sm" style="padding:12px 24px;">Confirm Service Request</button>
+      </form>
+    `;
+    openFullView('Doorstep & Workshop EV Servicing', 'Book a Service', html, '840px');
+  }
+
+  function submitDoorstepService(e) {
+    e.preventDefault();
+    const pin = document.getElementById('sbPin').value.trim();
+    const [vType, brand, model] = document.getElementById('sbVeh').value.split('|');
+    const svc = document.getElementById('sbType').value;
+    const id = 'BK-2026-' + Math.floor(900 + Math.random() * 99);
+    const bk = {
+      id,
+      customerName: document.getElementById('sbName').value.trim(),
+      phone: document.getElementById('sbPhone').value.trim(),
+      address: document.getElementById('sbAddr').value.trim(),
+      pin, vehicleType: vType, brand, model, regNo: '',
+      serviceName: svc, serviceCategory: svc,
+      problem: document.getElementById('sbProblem').value.trim() || 'Requested via Customer Panel',
+      preferredDate: document.getElementById('sbDate').value,
+      timeSlot: document.getElementById('sbSlot').value,
+      serviceType: document.getElementById('sbMode').value,
+      distanceKm: 3.5, bookingDate: new Date().toISOString().slice(0, 10),
+      paymentStatus: 'Pending', status: 'New Request',
+      technicianId: '', workNotes: '', completionPhotos: [], estimate: null,
+      history: [{ ts: new Date().toISOString().slice(0, 16).replace('T', ' '), actor: 'Customer Panel', action: 'Service request submitted' }]
+    };
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(SHARED_BOOKINGS_KEY) || '[]'); } catch (err) {}
+    list.unshift(bk);
+    localStorage.setItem(SHARED_BOOKINGS_KEY, JSON.stringify(list));
+    if (window.EVahanAPI?.connected) window.EVahanAPI.createServiceBooking(bk).catch(() => {});
+    document.getElementById('custFullViewBody').innerHTML = `<div style="text-align:center;padding:28px;"><div style="font-size:3rem;">🛠️✅</div><h3>Service Request #${id} Created!</h3><p style="color:var(--muted);margin:8px 0 16px;">Status: <strong>Requested / Awaiting Partner Assignment</strong></p><button class="btn-primary-sm" onclick="CustomerApp.openDashboard('services')">Track Service Status</button></div>`;
+  }
+
+  // ── 8. COMPARISON, LOCATION, AUTH & 14-TAB CUSTOMER DASHBOARD ──
+  function toggleCompare(id) {
+    if (state.compare.includes(id)) state.compare = state.compare.filter(x => x !== id);
+    else if (state.compare.length < 4) state.compare.push(id);
+    else { showToast('You can compare up to 4 EVs at once'); return; }
+    saveState();
+    renderFeaturedVehicles();
+  }
+
+  function openComparePage() {
+    const list = state.compare.map(id => VEHICLES.find(v => v.id === id)).filter(Boolean);
+    const rows = [
+      ['Category', v => v.category],
+      ['Ex-Showroom Price', v => '₹' + v.exShowroom.toLocaleString('en-IN')],
+      ['Range', v => `${v.rangeKm} km (${v.rangeNote})`],
+      ['Battery Capacity', v => `${v.batteryKwh} kWh`],
+      ['Charging Time', v => v.chargingHrs],
+      ['Top Speed', v => `${v.topSpeed} km/h`],
+      ['Motor Power', v => v.motorPower],
+      ['Capacity', v => v.capacity],
+      ['Warranty', v => v.warranty],
+      ['Availability', v => v.availability]
+    ];
+    const html = list.length ? `
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:.85rem;">
+          <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:10px;border-bottom:1px solid var(--border);">Specification</th>${list.map(v => `<th style="padding:10px;border-bottom:1px solid var(--border);">${v.name} <button onclick="CustomerApp.toggleCompare('${v.id}');CustomerApp.openComparePage()" style="border:none;background:none;color:#dc2626;cursor:pointer;">✕</button></th>`).join('')}</tr></thead>
+          <tbody>${rows.map(([lbl, fn]) => `<tr><td style="padding:10px;border-bottom:1px solid var(--border);font-weight:700;">${lbl}</td>${list.map(v => `<td style="padding:10px;border-bottom:1px solid var(--border);">${fn(v) || 'Not provided'}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>
+      </div>
+    ` : '<p>Select up to 4 EVs using "+ Compare" to compare them side by side.</p>';
+    openFullView('Compare Electric Vehicles (Up to 4)', 'Compare EVs', html, '1040px');
+  }
+
+  function toggleWishlist(id) {
+    if (state.wishlist.includes(id)) state.wishlist = state.wishlist.filter(x => x !== id);
+    else state.wishlist.push(id);
+    saveState();
+    renderFeaturedVehicles();
+  }
+
+  function openLocationPage() {
+    const s = COVERED_PINS[state.location.pin];
+    const html = `
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">City</label><input id="locCityIn" class="form-input" value="${state.location.city}"/></div>
+        <div class="form-group"><label class="form-label">PIN Code (Try: 411001, 411004, 400001, 560001)</label><input id="locPinIn" class="form-input" value="${state.location.pin}"/></div>
+      </div>
+      <button class="btn-primary-sm" onclick="CustomerApp.saveLocation()">Check & Save Location</button>
+      <div style="margin-top:16px;padding:14px;background:var(--bg);border-radius:12px;border:1px solid var(--border);font-size:.84rem;">
+        <strong>Serviceability for PIN ${state.location.pin}:</strong><br/>
+        Vehicle Delivery: ${s?.delivery ? '✅ Available' : '⚠️ Contact Vendor'} •
+        Test Drive: ${s?.testDrive ? '✅ Available' : '⚠️ Limited'} •
+        Spare Shipping: ${s?.spareShipping ? '✅ Available' : '⚠️ Standard Courier'} •
+        Doorstep Service: ${s?.doorstep ? '✅ Available' : '❌ Workshop Only'}
+      </div>
+    `;
+    openFullView('Select City & Check PIN Serviceability', 'Location', html, '680px');
+  }
+
+  function saveLocation() {
+    state.location = { city: document.getElementById('locCityIn').value.trim() || 'Pune', pin: document.getElementById('locPinIn').value.trim() || '411004' };
+    saveState();
+    openLocationPage();
+  }
+
+  function openAuthPage() {
+    if (state.user) { openDashboard('overview'); return; }
+    const html = `
+      <form onsubmit="CustomerApp.handleAuth(event)">
+        <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Full Name (For Sign Up)</label><input id="caName" class="form-input" placeholder="Your name"/></div>
+        <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Email or Mobile *</label><input id="caId" class="form-input" required placeholder="ananya@gmail.com or 98..."/></div>
+        <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Password *</label><input id="caPass" type="password" class="form-input" required placeholder="Password"/></div>
+        <label style="display:flex;gap:8px;font-size:.78rem;margin-bottom:12px;"><input type="checkbox" required checked/> I consent to transactional order & booking updates (Marketing opt-in is separate).</label>
+        <button type="submit" class="btn-primary-sm" style="width:100%;justify-content:center;padding:11px;">Sign In / Create Account</button>
+      </form>
+    `;
+    openFullView('Customer Account Sign In', 'Account', html, '440px');
+  }
+
+  async function handleAuth(e) {
+    e.preventDefault();
+    const id = document.getElementById('caId').value.trim();
+    const name = document.getElementById('caName').value.trim() || id.split('@')[0];
+    if (window.EVahanAPI?.connected) {
+      try {
+        const res = await window.EVahanAPI.login(id, document.getElementById('caPass').value);
+        state.user = res.user;
+      } catch (err) {
+        state.user = { name, email: id };
+      }
+    } else {
+      state.user = { name, email: id };
+    }
+    saveState();
+    openDashboard('overview');
+  }
+
+  function openDashboard(tab = 'overview') {
+    let svcList = [];
+    try { svcList = JSON.parse(localStorage.getItem(SHARED_BOOKINGS_KEY) || '[]'); } catch (e) {}
+    const tabs = [
+      ['overview', 'Overview'], ['profile', 'My Profile'], ['addresses', 'My Addresses'],
+      ['orders', 'Vehicle Orders'], ['testdrives', 'Test Drives'], ['quotations', 'Quotations'],
+      ['spareOrders', 'Spare Orders'], ['services', 'Service Bookings'], ['wishlist', 'Wishlist'],
+      ['notifications', 'Notifications'], ['tickets', 'Support Tickets']
+    ];
+    let content = '';
+    if (tab === 'overview') {
+      content = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;">
+        <div class="dash-kpi"><strong>${state.vehicleOrders.length}</strong><span>Vehicle Orders</span></div>
+        <div class="dash-kpi"><strong>${state.testDrives.length}</strong><span>Test Drives</span></div>
+        <div class="dash-kpi"><strong>${state.quotations.length}</strong><span>Quotations</span></div>
+        <div class="dash-kpi"><strong>${state.spareOrders.length}</strong><span>Spare Orders</span></div>
+        <div class="dash-kpi"><strong>${svcList.length}</strong><span>Service Bookings</span></div>
+        <div class="dash-kpi"><strong>${state.wishlist.length}</strong><span>Wishlist EVs</span></div>
+      </div>`;
+    } else if (tab === 'orders') {
+      content = state.vehicleOrders.map(o => `<div class="dash-row"><strong>${o.id} — ${o.vehicleName}</strong><span>${o.status} • ${o.paymentStatus}</span></div>`).join('') || 'No vehicle orders yet.';
+    } else if (tab === 'testdrives') {
+      content = state.testDrives.map(t => `<div class="dash-row"><strong>${t.id} — ${t.vehicle}</strong><span>${t.date} ${t.slot} • ${t.status}</span></div>`).join('') || 'No test drive bookings yet.';
+    } else if (tab === 'quotations') {
+      content = state.quotations.map(q => `<div class="dash-row"><strong>${q.id} — ${q.vehicle} (×${q.qty})</strong><span>${q.status}</span></div>`).join('') || 'No quotation requests yet.';
+    } else if (tab === 'spareOrders') {
+      content = state.spareOrders.map(s => `<div class="dash-row"><strong>${s.id}</strong><span>₹${s.total.toLocaleString('en-IN')} • ${s.status}</span></div>`).join('') || 'No spare parts orders yet.';
+    } else if (tab === 'services') {
+      content = svcList.map(b => `<div class="dash-row"><strong>${b.id} — ${b.serviceName}</strong><span>${b.preferredDate} • ${b.status}</span></div>`).join('') || 'No service bookings yet.';
+    } else if (tab === 'wishlist') {
+      content = state.wishlist.map(id => { const v = VEHICLES.find(x => x.id === id); return v ? `<div class="dash-row"><strong>${v.name}</strong><button class="btn-outline-sm" onclick="CustomerApp.openVehicleDetail('${v.id}')">View</button></div>` : ''; }).join('') || 'Wishlist is empty.';
+    } else if (tab === 'tickets') {
+      content = `<button class="btn-primary-sm" style="margin-bottom:12px;" onclick="CustomerApp.createTicket()">+ New Support Ticket</button>` + (state.tickets.map(t => `<div class="dash-row"><strong>${t.id} — ${t.subject}</strong><span>${t.status}</span></div>`).join('') || 'No support tickets.');
+    } else {
+      content = `<div class="dash-row"><strong>${state.user?.name || 'Guest Customer'}</strong><span>PIN: ${state.location.pin} (${state.location.city})</span></div>`;
+    }
+
+    const html = `
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        ${tabs.map(([k, l]) => `<button class="${tab === k ? 'btn-primary-sm' : 'btn-outline-sm'}" onclick="CustomerApp.openDashboard('${k}')">${l}</button>`).join('')}
+        ${state.user ? `<button class="btn-outline-sm" style="color:#dc2626;" onclick="CustomerApp.logout()">Logout</button>` : ''}
+      </div>
+      <div>${content}</div>
+    `;
+    openFullView('Customer Dashboard', `Account / ${tab}`, html, '1040px');
+  }
+
+  function createTicket() {
+    const sub = prompt('Enter Support Ticket Subject:');
+    if (!sub) return;
+    state.tickets.unshift({ id: 'CTK-' + Math.floor(100 + Math.random() * 899), subject: sub, status: 'Open' });
+    saveState();
+    openDashboard('tickets');
+  }
+
+  function logout() { state.user = null; saveState(); closeFullView(); }
+
+  // ── 9. FIND THE RIGHT EV + GLOBAL SEARCH + EMI ──
+  function runFinder() {
+    const cat = document.getElementById('fndCat')?.value || 'All';
+    const usage = document.getElementById('fndUsage')?.value || 'All';
+    const budget = Number(document.getElementById('fndBudget')?.value || 9999999);
+    const minRange = Number(document.getElementById('fndRange')?.value || 0);
+    const matches = VEHICLES.filter(v => {
+      if (cat !== 'All' && v.category !== cat) return false;
+      if (usage !== 'All' && v.usage !== usage) return false;
+      if (v.exShowroom > budget) return false;
+      if (v.rangeKm < minRange) return false;
+      return true;
+    });
+    renderFeaturedVehicles(matches);
+    document.getElementById('featuredSection').scrollIntoView({ behavior: 'smooth' });
+  }
+  function resetFinder() { renderFeaturedVehicles(VEHICLES); }
+
+  function openEmiCalculator() {
+    const html = `
+      <div style="display:grid;gap:12px;">
+        <div class="form-row cols-3">
+          <div class="form-group"><label class="form-label">Vehicle Price (₹)</label><input id="emiP" type="number" value="149000" oninput="CustomerApp.calcEmi()" class="form-input"/></div>
+          <div class="form-group"><label class="form-label">Down Payment (₹)</label><input id="emiD" type="number" value="25000" oninput="CustomerApp.calcEmi()" class="form-input"/></div>
+          <div class="form-group"><label class="form-label">Tenure (Months)</label><select id="emiN" onchange="CustomerApp.calcEmi()" class="form-select"><option value="12">12</option><option value="24">24</option><option value="36" selected>36</option><option value="48">48</option></select></div>
+        </div>
+        <div style="background:var(--bg);padding:18px;border-radius:12px;border:1px solid var(--border);text-align:center;">
+          <div style="font-size:.8rem;color:var(--muted);">Indicative Monthly EMI (9.5% p.a. — Enquiry Only)</div>
+          <div id="emiOut" style="font-size:1.8rem;font-weight:800;color:var(--primary);margin-top:4px;">₹3,972 / mo</div>
+        </div>
+      </div>
+    `;
+    openFullView('EV EMI & Finance Calculator', 'EMI Calculator', html, '680px');
+    calcEmi();
+  }
+  function calcEmi() {
+    const P = Math.max(0, (Number(document.getElementById('emiP').value) || 0) - (Number(document.getElementById('emiD').value) || 0));
+    const r = 0.095 / 12, n = Number(document.getElementById('emiN').value) || 36;
+    const emi = (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+    document.getElementById('emiOut').textContent = '₹' + Math.round(emi).toLocaleString('en-IN') + ' / mo';
+  }
+
+  function handleGlobalSearch(q) {
+    const box = document.getElementById('globalSearchResults');
+    if (!box) return;
+    const term = q.trim().toLowerCase();
+    if (!term) { box.style.display = 'none'; return; }
+    const vHits = VEHICLES.filter(v => `${v.name} ${v.brand} ${v.category}`.toLowerCase().includes(term)).slice(0, 3);
+    const pHits = SPARE_PARTS.filter(p => `${p.name} ${p.sku} ${p.category}`.toLowerCase().includes(term)).slice(0, 3);
+    box.innerHTML = [
+      ...pHits.map(p => `<div class="gs-item" onclick="CustomerApp.openSpareDetail('${p.id}');document.getElementById('globalSearchResults').style.display='none'">${p.icon} <strong>${p.name}</strong> <span>(${p.sku})</span></div>`),
+      ...vHits.map(v => `<div class="gs-item" onclick="CustomerApp.openVehicleDetail('${v.id}');document.getElementById('globalSearchResults').style.display='none'">${v.icon} <strong>${v.name}</strong> <span>(₹${v.exShowroom.toLocaleString('en-IN')})</span></div>`)
+    ].join('') || '<div class="gs-item">No matching EVs or spare parts found</div>';
+    box.style.display = 'block';
+  }
+
+  function showToast(msg) {
+    const el = document.createElement('div');
+    el.style.cssText = 'position:fixed;bottom:22px;right:22px;z-index:9999;background:#14532D;color:white;padding:12px 18px;border-radius:10px;font-size:.83rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.2);';
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  }
+
+  function openInfoPage(title, body) {
+    openFullView(title, title, `<div style="line-height:1.75;font-size:.92rem;color:var(--text);">${body}</div>`, '800px');
+  }
+
+  window.CustomerApp = {
+    openFullView, closeFullView, openVehicleListing, renderListingResults, openVehicleDetail, updateVariantPrice,
+    openPurchaseFlow, submitVehicleOrder, openTestDrivePage, submitTestDrive, openQuotationPage, submitQuotation,
+    openSparePartsPage, renderSpareCatalog, openSpareDetail, checkPartCompat, addToCart, openCartPage, updateCartQty, checkoutCart,
+    openServiceBookingPage, submitDoorstepService, toggleCompare, openComparePage, toggleWishlist,
+    openLocationPage, saveLocation, openAuthPage, handleAuth, openDashboard, createTicket, logout,
+    runFinder, resetFinder, openEmiCalculator, calcEmi, handleGlobalSearch, openInfoPage
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderFeaturedVehicles();
+    renderSparePartsPreview();
+    updateHeaderBadges();
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('action') === 'compare') openComparePage();
+    if (q.get('action') === 'emi') openEmiCalculator();
+    if (q.get('filter')) openVehicleListing(q.get('filter'));
+  });
+})();
