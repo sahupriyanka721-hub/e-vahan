@@ -791,29 +791,78 @@
     renderFeaturedVehicles();
   }
 
-  function openLocationPage() {
-    const s = COVERED_PINS[state.location.pin];
+  function openLocationPage(savedMsg = '') {
+    const pin = state.location.pin;
+    const s = COVERED_PINS[pin];
+    const validPin = /^[1-9][0-9]{5}$/.test(pin);
     const html = `
+      ${savedMsg ? `<div style="background:#f0fdf4;border:1px solid #bbf7d0;color:var(--primary);padding:10px 14px;border-radius:10px;font-size:.83rem;font-weight:600;margin-bottom:14px;">${savedMsg}</div>` : ''}
       <div class="form-row">
-        <div class="form-group"><label class="form-label">City</label><input id="locCityIn" class="form-input" value="${state.location.city}"/></div>
-        <div class="form-group"><label class="form-label">PIN Code (Try: 411001, 411004, 400001, 560001)</label><input id="locPinIn" class="form-input" value="${state.location.pin}"/></div>
+        <div class="form-group">
+          <label class="form-label">PIN Code (Any 6-digit Indian PIN, e.g. 462001 for Bhopal)</label>
+          <input id="locPinIn" maxlength="6" class="form-input" value="${pin}" oninput="CustomerApp.lookupPinCity(this.value)"/>
+          <span id="locPinStatus" style="font-size:.73rem;color:var(--muted);">Enter 6-digit PIN to auto-detect City</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">City</label>
+          <input id="locCityIn" class="form-input" value="${state.location.city}" placeholder="Auto-detected from PIN"/>
+        </div>
       </div>
-      <button class="btn-primary-sm" onclick="CustomerApp.saveLocation()">Check & Save Location</button>
-      <div style="margin-top:16px;padding:14px;background:var(--bg);border-radius:12px;border:1px solid var(--border);font-size:.84rem;">
-        <strong>Serviceability for PIN ${state.location.pin}:</strong><br/>
-        Vehicle Delivery: ${s?.delivery ? '✅ Available' : '⚠️ Contact Vendor'} •
-        Test Drive: ${s?.testDrive ? '✅ Available' : '⚠️ Limited'} •
-        Spare Shipping: ${s?.spareShipping ? '✅ Available' : '⚠️ Standard Courier'} •
-        Doorstep Service: ${s?.doorstep ? '✅ Available' : '❌ Workshop Only'}
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn-primary-sm" onclick="CustomerApp.saveLocation()">Check & Save Location</button>
+        <button class="btn-outline-sm" onclick="CustomerApp.closeFullView()">Done</button>
+      </div>
+      <div style="margin-top:16px;padding:16px;background:var(--bg);border-radius:12px;border:1px solid var(--border);font-size:.84rem;line-height:1.7;">
+        <strong>Serviceability for ${state.location.city} (PIN ${pin}):</strong><br/>
+        • <strong>Vehicle Delivery:</strong> ${s?.delivery ? '✅ Available (Local Dealership Network)' : validPin ? '🟡 Available via Regional Partner (Confirm ETA)' : '❌ Invalid PIN'}<br/>
+        • <strong>Test Drive:</strong> ${s?.testDrive ? '✅ Home & Showroom Test Drive Available' : '🟡 Hub / Dealership Visit Only'}<br/>
+        • <strong>Spare Parts Shipping:</strong> ${validPin ? '✅ Available (Pan-India Courier)' : '❌ Invalid PIN'}<br/>
+        • <strong>Doorstep EV Servicing:</strong> ${s?.doorstep ? '✅ Available (Active Service Partner)' : '⚠️ Not yet in doorstep zone — Service Centre / Notify Me available'}
       </div>
     `;
-    openFullView('Select City & Check PIN Serviceability', 'Location', html, '680px');
+    openFullView('Select City & Check PIN Serviceability', 'Location', html, '700px');
   }
 
-  function saveLocation() {
-    state.location = { city: document.getElementById('locCityIn').value.trim() || 'Pune', pin: document.getElementById('locPinIn').value.trim() || '411004' };
+  async function lookupPinCity(val) {
+    const pin = String(val || '').replace(/\D/g, '').slice(0, 6);
+    const pinEl = document.getElementById('locPinIn');
+    if (pinEl) pinEl.value = pin;
+    const st = document.getElementById('locPinStatus');
+    if (pin.length < 6) {
+      if (st) st.textContent = 'Enter 6-digit Indian PIN code';
+      return;
+    }
+    if (st) st.innerHTML = '<span style="color:#0284c7;">Detecting city from PIN...</span>';
+    if (COVERED_PINS[pin]) {
+      document.getElementById('locCityIn').value = COVERED_PINS[pin].city;
+      if (st) st.innerHTML = `<span style="color:var(--secondary);font-weight:600;">✓ ${COVERED_PINS[pin].city}</span>`;
+      return;
+    }
+    try {
+      const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`);
+      const data = await res.json();
+      if (Array.isArray(data) && data[0]?.Status === 'Success' && data[0]?.PostOffice?.length) {
+        const po = data[0].PostOffice[0];
+        const city = po.District || po.Block || po.Name;
+        document.getElementById('locCityIn').value = city;
+        if (st) st.innerHTML = `<span style="color:var(--secondary);font-weight:600;">✓ ${city}, ${po.State}</span>`;
+        return;
+      }
+    } catch (e) {}
+    if (st) st.textContent = 'Enter your city name manually';
+  }
+
+  async function saveLocation() {
+    const pin = (document.getElementById('locPinIn')?.value || '').replace(/\D/g, '').slice(0, 6);
+    if (!/^[1-9][0-9]{5}$/.test(pin)) {
+      alert('Please enter a valid 6-digit Indian PIN code.');
+      return;
+    }
+    await lookupPinCity(pin);
+    const city = (document.getElementById('locCityIn')?.value || '').trim() || 'India';
+    state.location = { city, pin };
     saveState();
-    openLocationPage();
+    openLocationPage(`✅ Location updated to ${city} (PIN ${pin})`);
   }
 
   function openAuthPage() {
@@ -999,7 +1048,7 @@
     openPurchaseFlow, submitVehicleOrder, openTestDrivePage, submitTestDrive, openQuotationPage, submitQuotation,
     openSparePartsPage, renderSpareCatalog, openSpareDetail, checkPartCompat, addToCart, openCartPage, updateCartQty, checkoutCart,
     openServiceBookingPage, submitDoorstepService, toggleCompare, openComparePage, toggleWishlist,
-    openLocationPage, saveLocation, openAuthPage, handleAuth, openDashboard, createTicket, logout,
+    openLocationPage, lookupPinCity, saveLocation, openAuthPage, handleAuth, openDashboard, createTicket, logout,
     runFinder, resetFinder, openEmiCalculator, calcEmi, handleGlobalSearch, openInfoPage
   };
 
