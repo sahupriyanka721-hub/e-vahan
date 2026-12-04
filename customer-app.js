@@ -852,47 +852,68 @@
     let svcList = [];
     try { svcList = JSON.parse(localStorage.getItem(SHARED_BOOKINGS_KEY) || '[]'); } catch (e) {}
     const tabs = [
-      ['overview', 'Overview'], ['profile', 'My Profile'], ['addresses', 'My Addresses'],
-      ['orders', 'Vehicle Orders'], ['testdrives', 'Test Drives'], ['quotations', 'Quotations'],
-      ['spareOrders', 'Spare Orders'], ['services', 'Service Bookings'], ['wishlist', 'Wishlist'],
-      ['notifications', 'Notifications'], ['tickets', 'Support Tickets']
+      ['overview', 'Overview', 'fa-th-large'],
+      ['profile', 'My Profile', 'fa-user'],
+      ['addresses', 'My Addresses', 'fa-map-marker-alt'],
+      ['orders', 'Vehicle Orders', 'fa-motorcycle'],
+      ['testdrives', 'Test Drives', 'fa-calendar-check'],
+      ['quotations', 'Quotations', 'fa-file-invoice'],
+      ['spareOrders', 'Spare Orders', 'fa-cogs'],
+      ['services', 'Service Bookings', 'fa-tools'],
+      ['wishlist', 'Wishlist', 'fa-heart'],
+      ['notifications', 'Notifications', 'fa-bell'],
+      ['tickets', 'Support Tickets', 'fa-headset']
     ];
     let content = '';
     if (tab === 'overview') {
-      content = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;">
-        <div class="dash-kpi"><strong>${state.vehicleOrders.length}</strong><span>Vehicle Orders</span></div>
-        <div class="dash-kpi"><strong>${state.testDrives.length}</strong><span>Test Drives</span></div>
-        <div class="dash-kpi"><strong>${state.quotations.length}</strong><span>Quotations</span></div>
-        <div class="dash-kpi"><strong>${state.spareOrders.length}</strong><span>Spare Orders</span></div>
-        <div class="dash-kpi"><strong>${svcList.length}</strong><span>Service Bookings</span></div>
-        <div class="dash-kpi"><strong>${state.wishlist.length}</strong><span>Wishlist EVs</span></div>
+      content = `<h3 style="margin-bottom:14px;color:var(--primary);">Welcome, ${state.user?.name || 'Customer'}</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;">
+        <div class="dash-kpi" style="cursor:pointer;" onclick="CustomerApp.openDashboard('orders')"><strong>${state.vehicleOrders.length}</strong><span>Vehicle Orders</span></div>
+        <div class="dash-kpi" style="cursor:pointer;" onclick="CustomerApp.openDashboard('testdrives')"><strong>${state.testDrives.length}</strong><span>Test Drives</span></div>
+        <div class="dash-kpi" style="cursor:pointer;" onclick="CustomerApp.openDashboard('quotations')"><strong>${state.quotations.length}</strong><span>Quotations</span></div>
+        <div class="dash-kpi" style="cursor:pointer;" onclick="CustomerApp.openDashboard('spareOrders')"><strong>${state.spareOrders.length}</strong><span>Spare Orders</span></div>
+        <div class="dash-kpi" style="cursor:pointer;" onclick="CustomerApp.openDashboard('services')"><strong>${svcList.length}</strong><span>Service Bookings</span></div>
+        <div class="dash-kpi" style="cursor:pointer;" onclick="CustomerApp.openDashboard('wishlist')"><strong>${state.wishlist.length}</strong><span>Wishlist EVs</span></div>
       </div>`;
+    } else if (tab === 'profile') {
+      content = `<h3 style="margin-bottom:12px;color:var(--primary);">My Profile</h3>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Name</label><input id="dpName" class="form-input" value="${state.user?.name || 'Guest Customer'}"/></div>
+          <div class="form-group"><label class="form-label">Email / Mobile</label><input id="dpEmail" class="form-input" value="${state.user?.email || ''}" placeholder="email or mobile"/></div>
+        </div>
+        <button class="btn-primary-sm" onclick="state.user={...(state.user||{}),name:document.getElementById('dpName').value,email:document.getElementById('dpEmail').value};localStorage.setItem('${CUST_STATE_KEY}',JSON.stringify(state));CustomerApp.openDashboard('profile')">Save Profile</button>`;
+    } else if (tab === 'addresses') {
+      content = `<h3 style="margin-bottom:12px;color:var(--primary);">My Addresses</h3>` +
+        state.addresses.map(a => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;"><div><strong>${a.label} — ${a.name}</strong><div style="font-size:.76rem;color:var(--muted);">${a.line}, ${a.city} - ${a.pin}</div></div><span>${a.phone}</span></div>`).join('');
     } else if (tab === 'orders') {
-      content = state.vehicleOrders.map(o => `<div class="dash-row"><strong>${o.id} — ${o.vehicleName}</strong><span>${o.status} • ${o.paymentStatus}</span></div>`).join('') || 'No vehicle orders yet.';
+      content = `<h3 style="margin-bottom:12px;color:var(--primary);">Vehicle Orders</h3>` + (state.vehicleOrders.map(o => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;"><strong>${o.id} — ${o.vehicleName}</strong><span>${o.status} • ${o.paymentStatus}</span></div>`).join('') || 'No vehicle orders yet.');
     } else if (tab === 'testdrives') {
-      content = state.testDrives.map(t => `<div class="dash-row"><strong>${t.id} — ${t.vehicle}</strong><span>${t.date} ${t.slot} • ${t.status}</span></div>`).join('') || 'No test drive bookings yet.';
+      content = `<h3 style="margin-bottom:12px;color:var(--primary);">Test Drives</h3>` + (state.testDrives.map(t => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;"><strong>${t.id} — ${t.vehicle}</strong><span>${t.date} ${t.slot} • ${t.status}</span></div>`).join('') || 'No test drive bookings yet.');
     } else if (tab === 'quotations') {
-      content = state.quotations.map(q => `<div class="dash-row"><strong>${q.id} — ${q.vehicle} (×${q.qty})</strong><span>${q.status}</span></div>`).join('') || 'No quotation requests yet.';
+      content = `<h3 style="margin-bottom:12px;color:var(--primary);">Quotations</h3>` + (state.quotations.map(q => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;"><strong>${q.id} — ${q.vehicle} (×${q.qty})</strong><span>${q.status}</span></div>`).join('') || 'No quotation requests yet.');
     } else if (tab === 'spareOrders') {
-      content = state.spareOrders.map(s => `<div class="dash-row"><strong>${s.id}</strong><span>₹${s.total.toLocaleString('en-IN')} • ${s.status}</span></div>`).join('') || 'No spare parts orders yet.';
+      content = `<h3 style="margin-bottom:12px;color:var(--primary);">Spare Orders</h3>` + (state.spareOrders.map(s => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;"><strong>${s.id}</strong><span>₹${s.total.toLocaleString('en-IN')} • ${s.status}</span></div>`).join('') || 'No spare parts orders yet.');
     } else if (tab === 'services') {
-      content = svcList.map(b => `<div class="dash-row"><strong>${b.id} — ${b.serviceName}</strong><span>${b.preferredDate} • ${b.status}</span></div>`).join('') || 'No service bookings yet.';
+      content = `<h3 style="margin-bottom:12px;color:var(--primary);">Service Bookings</h3>` + (svcList.map(b => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;"><strong>${b.id} — ${b.serviceName}</strong><span>${b.preferredDate} • ${b.status}</span></div>`).join('') || 'No service bookings yet.');
     } else if (tab === 'wishlist') {
-      content = state.wishlist.map(id => { const v = VEHICLES.find(x => x.id === id); return v ? `<div class="dash-row"><strong>${v.name}</strong><button class="btn-outline-sm" onclick="CustomerApp.openVehicleDetail('${v.id}')">View</button></div>` : ''; }).join('') || 'Wishlist is empty.';
+      content = `<h3 style="margin-bottom:12px;color:var(--primary);">Wishlist</h3>` + (state.wishlist.map(id => { const v = VEHICLES.find(x => x.id === id); return v ? `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;"><strong>${v.name}</strong><button class="btn-outline-sm" onclick="CustomerApp.openVehicleDetail('${v.id}')">View</button></div>` : ''; }).join('') || 'Wishlist is empty.');
+    } else if (tab === 'notifications') {
+      content = `<h3 style="margin-bottom:12px;color:var(--primary);">Notifications</h3>` + state.notifications.map(n => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;"><div><strong>${n.title}</strong><div style="font-size:.76rem;color:var(--muted);">${n.msg}</div></div><span style="font-size:.74rem;color:var(--muted);">${n.time}</span></div>`).join('');
     } else if (tab === 'tickets') {
-      content = `<button class="btn-primary-sm" style="margin-bottom:12px;" onclick="CustomerApp.createTicket()">+ New Support Ticket</button>` + (state.tickets.map(t => `<div class="dash-row"><strong>${t.id} — ${t.subject}</strong><span>${t.status}</span></div>`).join('') || 'No support tickets.');
-    } else {
-      content = `<div class="dash-row"><strong>${state.user?.name || 'Guest Customer'}</strong><span>PIN: ${state.location.pin} (${state.location.city})</span></div>`;
+      content = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h3 style="color:var(--primary);">Support Tickets</h3><button class="btn-primary-sm" onclick="CustomerApp.createTicket()">+ New Support Ticket</button></div>` + (state.tickets.map(t => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;"><strong>${t.id} — ${t.subject}</strong><span>${t.status}</span></div>`).join('') || 'No support tickets.');
     }
 
     const html = `
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
-        ${tabs.map(([k, l]) => `<button class="${tab === k ? 'btn-primary-sm' : 'btn-outline-sm'}" onclick="CustomerApp.openDashboard('${k}')">${l}</button>`).join('')}
-        ${state.user ? `<button class="btn-outline-sm" style="color:#dc2626;" onclick="CustomerApp.logout()">Logout</button>` : ''}
+      <div class="cd-layout">
+        <aside class="cd-sidebar">
+          <div class="cd-side-title">Customer Dashboard</div>
+          ${tabs.map(([k, l, ic]) => `<button class="cd-nav-btn ${tab === k ? 'active' : ''}" onclick="CustomerApp.openDashboard('${k}')"><i class="fas ${ic}" style="width:16px;"></i><span>${l}</span></button>`).join('')}
+          <button class="cd-nav-btn" style="color:#fca5a5;margin-top:6px;border-top:1px solid rgba(255,255,255,0.12);padding-top:11px;" onclick="CustomerApp.logout()"><i class="fas fa-sign-out-alt" style="width:16px;"></i><span>Logout</span></button>
+        </aside>
+        <div class="cd-main">${content}</div>
       </div>
-      <div>${content}</div>
     `;
-    openFullView('Customer Dashboard', `Account / ${tab}`, html, '1040px');
+    openFullView('Customer Dashboard', `Account / ${tab}`, html, '1140px');
   }
 
   function createTicket() {
