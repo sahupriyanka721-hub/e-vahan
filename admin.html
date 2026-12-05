@@ -227,14 +227,7 @@ tbody tr:last-child td{border-bottom:none;}
   </div>
 </div>
 
-<!-- DETAIL / EDIT / PAYOUT / TICKET MODAL -->
-<div class="modal-overlay" id="adminModal">
-  <div class="modal">
-    <div class="modal-head"><span id="amTitle">Details</span><button class="act-btn" onclick="closeModal()">✕</button></div>
-    <div class="modal-body" id="amBody"></div>
-    <div class="modal-foot" id="amFoot"></div>
-  </div>
-</div>
+<!-- DETAIL / EDIT / TICKET VIEWS RENDER FULL-WINDOW IN #adminMainContent (NO POPUPS) -->
 
 <script>
 const ADMIN_MOBILE = '8319955741';
@@ -493,19 +486,53 @@ function renderCurrentView(){
   if(currentView==='tickets') renderTableView('Ticket Support Helpdesk','tickets',[['id','Ticket ID'],['raisedBy','Raised By'],['subject','Subject & Category'],['priority','Priority'],['agent','Agent'],['status','Status']],['Open','In Progress','Resolved','Closed'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.raisedBy}<br/><span class="badge b-gray">${r.role}</span></td><td><strong>${r.subject}</strong><br/><small>${r.category}</small></td><td>${statusBadge(r.priority)}</td><td>${r.agent}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openTicketModal('${r.id}')">View / Reply</button> <button class="act-btn" onclick="approveItem('tickets','${r.id}','Resolved')">Resolve</button> <button class="act-btn" onclick="deleteItem('tickets','${r.id}')">Delete</button></td></tr>`);
 }
 
-// ── CRUD & ACTION HELPERS ──
+// ── FULL-WINDOW DETAIL / EDIT / CREATE / TICKET VIEWS (NO POPUPS OR PROMPTS) ──
+function renderFullPageWrapper(title, bodyHtml){
+  document.getElementById('topbarTitle').textContent = title;
+  document.getElementById('adminMainContent').innerHTML = `
+    <div class="card-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px;">
+        <h3 style="font-family:'Manrope',sans-serif;font-size:1.15rem;">${title}</h3>
+        <button class="btn-sm btn-outline" onclick="renderCurrentView()"><i class="fas fa-arrow-left"></i> Back to List</button>
+      </div>
+      ${bodyHtml}
+    </div>
+  `;
+}
+
 function viewRecord(key, id){
   const r = DB[key].find(x=>x.id===id); if(!r) return;
-  document.getElementById('amTitle').textContent = `Record Details — ${id}`;
-  document.getElementById('amBody').innerHTML = Object.entries(r).map(([k,v])=>`<div style="padding:7px 0;border-bottom:1px solid var(--border);font-size:.84rem;"><strong>${k}:</strong> ${typeof v==='object'?JSON.stringify(v):v}</div>`).join('');
-  document.getElementById('amFoot').innerHTML = `<button class="btn-sm btn-primary" onclick="closeModal()">Close</button>`;
-  document.getElementById('adminModal').classList.add('open');
+  const rows = Object.entries(r).map(([k,v])=>`
+    <div style="display:grid;grid-template-columns:180px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:.86rem;">
+      <strong style="text-transform:capitalize;color:var(--muted);">${k}</strong>
+      <div>${typeof v==='object'?JSON.stringify(v):v}</div>
+    </div>
+  `).join('');
+  renderFullPageWrapper(`Record Details — ${id}`, `${rows}<div style="margin-top:18px;display:flex;gap:8px;"><button class="btn-sm btn-primary" onclick="renderCurrentView()">Back to List</button></div>`);
 }
+
 function editItem(key, id, field){
   const r = DB[key].find(x=>x.id===id); if(!r) return;
-  const v = prompt(`Edit ${field}:`, r[field]);
-  if(v !== null && v.trim()){ r[field] = v.trim(); renderCurrentView(); showToast('Record updated'); }
+  renderFullPageWrapper(`Edit Record — ${id}`, `
+    <form onsubmit="event.preventDefault();saveEditItem('${key}','${id}','${field}')">
+      <div style="margin-bottom:14px;">
+        <label style="font-size:.8rem;font-weight:700;display:block;margin-bottom:6px;text-transform:capitalize;">${field}</label>
+        <input id="fullEditVal" class="form-input" style="width:100%;max-width:460px;" value="${String(r[field]||'').replace(/"/g,'&quot;')}" required/>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="submit" class="btn-sm btn-primary">Save Changes</button>
+        <button type="button" class="btn-sm btn-outline" onclick="renderCurrentView()">Cancel</button>
+      </div>
+    </form>
+  `);
 }
+function saveEditItem(key, id, field){
+  const r = DB[key].find(x=>x.id===id);
+  const v = document.getElementById('fullEditVal').value.trim();
+  if(r && v){ r[field] = v; showToast('Record updated'); }
+  renderCurrentView();
+}
+
 function approveItem(key, id, st){
   const r = DB[key].find(x=>x.id===id); if(!r) return;
   r.status = st; renderCurrentView(); showToast(`${id} marked ${st}`);
@@ -521,31 +548,57 @@ function toggleField(key, id, field, a, b){
   const r = DB[key].find(x=>x.id===id); if(r){ r[field] = r[field]===a ? b : a; renderCurrentView(); }
 }
 function deleteItem(key, id){
-  if(confirm(`Delete record ${id}?`)){ DB[key] = DB[key].filter(x=>x.id!==id); renderCurrentView(); showToast(`${id} deleted`); }
+  DB[key] = DB[key].filter(x=>x.id!==id);
+  renderCurrentView();
+  showToast(`${id} removed`);
 }
 function releasePayout(key, id){
   const r = DB[key].find(x=>x.id===id); if(!r) return;
   r.status = 'Paid'; r.txn = 'UTR' + Math.floor(10000000 + Math.random()*89999999);
   renderCurrentView(); showToast(`Payout ${id} released (${r.txn})`);
 }
+
 function addPrimaryCat(){
-  const name = prompt('Primary Category Name:'); if(!name) return;
-  DB.primaryCats.push({ id:'PC-'+(DB.primaryCats.length+1), name, icon:'⚡', order:DB.primaryCats.length+1, status:'Active' });
-  renderCurrentView();
+  renderFullPageWrapper('Add Primary Service Category', `
+    <form onsubmit="event.preventDefault();DB.primaryCats.push({id:'PC-'+(DB.primaryCats.length+1),name:document.getElementById('pcName').value.trim(),icon:document.getElementById('pcIcon').value||'⚡',order:Number(document.getElementById('pcOrder').value)||1,status:'Active'});renderCurrentView();showToast('Primary Category added');">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px;">
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Category Name *</label><input id="pcName" class="form-input" style="width:100%;" required/></div>
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Icon</label><input id="pcIcon" class="form-input" style="width:100%;" value="⚡"/></div>
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Display Order</label><input id="pcOrder" type="number" class="form-input" style="width:100%;" value="${DB.primaryCats.length+1}"/></div>
+      </div>
+      <button type="submit" class="btn-sm btn-primary">Save Primary Category</button>
+    </form>
+  `);
 }
 function addCategory(){
-  const name = prompt('Category Name:'); if(!name) return;
-  const p = DB.primaryCats[0]?.name || 'Two-Wheeler EV Service';
-  DB.categories.push({ id:'CAT-'+(DB.categories.length+1), primaryName:p, name, image:'🔧', desc:'EV service category', status:'Active' });
-  renderCurrentView();
+  renderFullPageWrapper('Add Service Category', `
+    <form onsubmit="event.preventDefault();DB.categories.push({id:'CAT-'+(DB.categories.length+1),primaryName:document.getElementById('catPri').value,name:document.getElementById('catName').value.trim(),image:'🔧',desc:document.getElementById('catDesc').value.trim(),status:'Active'});renderCurrentView();showToast('Category added');">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Parent Primary Category *</label><select id="catPri" class="form-select" style="width:100%;">${DB.primaryCats.map(p=>`<option>${p.name}</option>`).join('')}</select></div>
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Category Name *</label><input id="catName" class="form-input" style="width:100%;" required/></div>
+      </div>
+      <div style="margin-bottom:14px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Description</label><input id="catDesc" class="form-input" style="width:100%;" value="EV service category"/></div>
+      <button type="submit" class="btn-sm btn-primary">Save Category</button>
+    </form>
+  `);
 }
 function addSubCategory(){
-  const name = prompt('Sub Category Name:'); if(!name) return;
-  const p = DB.primaryCats[0]?.name || 'Two-Wheeler EV Service';
-  const c = DB.categories[0]?.name || 'Periodic & General Maintenance';
-  DB.subCategories.push({ id:'SC-'+(DB.subCategories.length+1), primaryName:p, categoryName:c, name, price:599, time:'60 mins', status:'Active' });
-  renderCurrentView();
+  renderFullPageWrapper('Add Service Sub Category', `
+    <form onsubmit="event.preventDefault();DB.subCategories.push({id:'SC-'+(DB.subCategories.length+1),primaryName:document.getElementById('scPri').value,categoryName:document.getElementById('scCat').value,name:document.getElementById('scName').value.trim(),price:Number(document.getElementById('scPrice').value)||599,time:document.getElementById('scTime').value||'60 mins',status:'Active'});renderCurrentView();showToast('Sub Category added');">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Primary Category *</label><select id="scPri" class="form-select" style="width:100%;">${DB.primaryCats.map(p=>`<option>${p.name}</option>`).join('')}</select></div>
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Category *</label><select id="scCat" class="form-select" style="width:100%;">${DB.categories.map(c=>`<option>${c.name}</option>`).join('')}</select></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px;">
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Sub Category Name *</label><input id="scName" class="form-input" style="width:100%;" required/></div>
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Base Price (₹)</label><input id="scPrice" type="number" class="form-input" style="width:100%;" value="599"/></div>
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Estimated Time</label><input id="scTime" class="form-input" style="width:100%;" value="60 mins"/></div>
+      </div>
+      <button type="submit" class="btn-sm btn-primary">Save Sub Category</button>
+    </form>
+  `);
 }
+
 function exportSvcCSV(){
   const rows = [['ID','Customer','Vehicle','Service','Invoice','Rating','Status'], ...DB.serviceHistory.map(r=>[r.id,r.customer,r.vehicle,r.service,r.invoice,r.rating,r.status])];
   const a = document.createElement('a');
@@ -554,14 +607,18 @@ function exportSvcCSV(){
 }
 function openTicketModal(id){
   const t = DB.tickets.find(x=>x.id===id); if(!t) return;
-  document.getElementById('amTitle').textContent = `${t.id} — ${t.subject}`;
-  document.getElementById('amBody').innerHTML = `
-    <div style="margin-bottom:10px;">${t.thread.map(m=>`<div style="padding:8px;background:var(--bg);border-radius:8px;margin-bottom:6px;font-size:.82rem;"><strong>${m.from}:</strong> ${m.text}</div>`).join('')}</div>
-    <div style="margin-bottom:8px;"><label style="font-size:.76rem;font-weight:700;">Reply to ${t.raisedBy}</label><textarea id="tktRep" class="form-textarea" style="width:100%;"></textarea></div>
-    <div><label style="font-size:.76rem;font-weight:700;">Internal Note</label><input id="tktNote" class="form-input" style="width:100%;" value="${t.notes||''}"/></div>
-  `;
-  document.getElementById('amFoot').innerHTML = `<button class="btn-sm btn-outline" onclick="closeModal()">Close</button><button class="btn-sm btn-primary" onclick="sendTktReply('${t.id}')">Send Reply &amp; Save</button>`;
-  document.getElementById('adminModal').classList.add('open');
+  renderFullPageWrapper(`Ticket ${t.id} — ${t.subject}`, `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+      ${statusBadge(t.status)} ${statusBadge(t.priority)} <span class="badge b-gray">${t.role}</span> <span class="badge b-blue">Agent: ${t.agent}</span>
+    </div>
+    <div style="margin-bottom:14px;">${t.thread.map(m=>`<div style="padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:9px;margin-bottom:8px;font-size:.84rem;"><strong>${m.from}:</strong> ${m.text}</div>`).join('')}</div>
+    <div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Reply to ${t.raisedBy}</label><textarea id="tktRep" class="form-textarea" style="width:100%;min-height:80px;"></textarea></div>
+    <div style="margin-bottom:14px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Internal Admin Note</label><input id="tktNote" class="form-input" style="width:100%;" value="${t.notes||''}"/></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-sm btn-primary" onclick="sendTktReply('${t.id}')">Send Reply &amp; Save</button>
+      <button class="btn-sm btn-outline" onclick="renderCurrentView()">Back to Tickets</button>
+    </div>
+  `);
 }
 function sendTktReply(id){
   const t = DB.tickets.find(x=>x.id===id);
@@ -569,9 +626,8 @@ function sendTktReply(id){
   if(txt) t.thread.push({from:'Admin Support', text:txt});
   t.notes = document.getElementById('tktNote').value;
   t.status = 'In Progress';
-  closeModal(); renderCurrentView(); showToast('Reply sent');
+  renderCurrentView(); showToast('Reply sent');
 }
-function closeModal(){ document.getElementById('adminModal').classList.remove('open'); }
 function showToast(msg){
   const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
   document.body.appendChild(el); setTimeout(()=>el.remove(), 3000);
