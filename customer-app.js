@@ -904,12 +904,13 @@
     openLocationPage(`✅ Location updated to ${city} (PIN ${pin})`);
   }
 
-  function openAuthPage() {
+  function openAuthPage(notice = '') {
     if (state.user) { openDashboard('overview'); return; }
     const html = `
+      ${notice ? `<div style="background:#fef9c3;border:1px solid #fde047;color:#854d0e;padding:9px 12px;border-radius:9px;font-size:.8rem;font-weight:600;margin-bottom:12px;">${notice}</div>` : ''}
       <form onsubmit="CustomerApp.handleAuth(event)">
         <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Full Name (For Sign Up)</label><input id="caName" class="form-input" placeholder="Your name"/></div>
-        <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Email or Mobile *</label><input id="caId" class="form-input" required placeholder="ananya@gmail.com or 98..."/></div>
+        <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Email or Mobile *</label><input id="caId" class="form-input" required placeholder="Enter email or mobile"/></div>
         <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Password *</label><input id="caPass" type="password" class="form-input" required placeholder="Password"/></div>
         <label style="display:flex;gap:8px;font-size:.78rem;margin-bottom:12px;"><input type="checkbox" required checked/> I consent to transactional order & booking updates (Marketing opt-in is separate).</label>
         <button type="submit" class="btn-primary-sm" style="width:100%;justify-content:center;padding:11px;">Sign In / Create Account</button>
@@ -932,11 +933,18 @@
     } else {
       state.user = { name, email: id };
     }
+    const targetTab = state.pendingDashboardTab || 'overview';
+    delete state.pendingDashboardTab;
     saveState();
-    openDashboard('overview');
+    openDashboard(targetTab);
   }
 
   function openDashboard(tab = 'overview') {
+    if (!state.user) {
+      state.pendingDashboardTab = tab;
+      openAuthPage('Please sign in to access your Customer Dashboard.');
+      return;
+    }
     let svcList = [];
     try { svcList = JSON.parse(localStorage.getItem(SHARED_BOOKINGS_KEY) || '[]'); } catch (e) {}
     const tabs = [
