@@ -130,16 +130,15 @@ tbody tr:last-child td{border-bottom:none;}
     <div style="text-align:center;margin-bottom:18px;">
       <img src="logo.jpg" alt="E-VAHAN" style="width:48px;height:48px;border-radius:10px;border:1px solid #e2e8f0;margin-bottom:8px;"/>
       <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;color:#14532D;">E-VAHAN Admin Panel</h2>
-      <p style="font-size:.8rem;color:#647067;margin-top:3px;">Authorized Mobile + OTP Sign In</p>
     </div>
     <form onsubmit="handleAdminLogin(event)">
       <div style="margin-bottom:12px;">
         <label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Registered Admin Mobile Number *</label>
         <div style="display:flex;gap:8px;">
-          <input id="adminLoginMobile" type="tel" class="form-input" style="flex:1;background:white;color:#17211B;" value="" placeholder="Enter registered mobile number" autocomplete="off" required/>
+          <input id="adminLoginMobile" type="tel" class="form-input" style="flex:1;background:white;color:#17211B;" value="" placeholder="Enter mobile number" autocomplete="off" required/>
           <button type="button" class="btn-sm btn-green" onclick="sendAdminOtp()">Send OTP</button>
         </div>
-        <div id="adminOtpHint" style="font-size:.73rem;color:#647067;margin-top:4px;">Enter authorized mobile number and click Send OTP.</div>
+        <div id="adminOtpHint" style="font-size:.73rem;color:#647067;margin-top:4px;"></div>
       </div>
       <div style="margin-bottom:14px;">
         <label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">6-Digit OTP *</label>
@@ -325,7 +324,7 @@ function sendAdminOtp(){
   generatedOtp = String(Math.floor(100000 + Math.random()*900000));
   document.getElementById('adminOtpCode').textContent = generatedOtp;
   document.getElementById('adminOtpBox').classList.remove('hidden');
-  document.getElementById('adminOtpHint').textContent = 'OTP displayed below — click Auto-Fill OTP or enter manually.';
+  document.getElementById('adminOtpHint').textContent = '';
 }
 function autoFillAdminOtp(){
   if(generatedOtp) document.getElementById('adminLoginOtp').value = generatedOtp;
