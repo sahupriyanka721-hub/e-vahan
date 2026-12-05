@@ -34,59 +34,23 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
   display:flex;flex-direction:column;justify-content:space-between;position:fixed;left:0;top:0;bottom:0;
   z-index:220;transition:width .25s ease,transform .25s ease;overflow:hidden;
 }
-.sidebar.collapsed{width:var(--sidebar-collapsed);}
-.sidebar-workspace-head{display:flex;align-items:center;justify-content:space-between;padding:6px 12px 6px;margin-bottom:2px;}
-.sidebar-workspace-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#94a3b8;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;white-space:nowrap;}
-.sidebar-toggle{width:26px;height:26px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;color:#64748b;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
-.sidebar-toggle:hover{background:#f0fdf4;color:#14532D;border-color:#bbf7d0;}
-.sidebar-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 14px 12px;display:flex;flex-direction:column;gap:3px;}
-.sidebar-nav::-webkit-scrollbar{width:4px;}
-.sidebar-nav::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px;}
-.nav-section-label{font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;padding:10px 12px 3px;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;}
-.nav-item{display:flex;flex-direction:column;gap:2px;}
-.nav-link{
-  display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;
-  color:#334155;font-size:12px;font-weight:600;
-  transition:all .16s;cursor:pointer;white-space:nowrap;border:none;background:transparent;width:100%;text-align:left;
-}
-.nav-link:hover{color:#14532D;background:#f0fdf4;}
-.nav-link.active{color:#ffffff;background:#16A34A;font-weight:700;box-shadow:0 1px 3px rgba(22,163,74,0.22);}
-.nav-link i{width:16px;text-align:center;font-size:13px;flex-shrink:0;color:#16A34A;transition:color .16s;}
-.nav-link.active i{color:#B7F34A;}
-.nav-link-text{flex:1;overflow:hidden;text-overflow:ellipsis;}
-.nav-badge{background:#dcfce7;color:#14532D;font-size:10px;font-weight:800;padding:1px 7px;border-radius:9999px;}
-.nav-badge.red{background:#ef4444;color:#ffffff;}
-.nav-link.active .nav-badge{background:rgba(255,255,255,0.22);color:#ffffff;}
-.nav-link .caret{margin-left:auto;font-size:11px;color:#94a3b8;transition:transform .2s,color .16s;width:auto;}
-.nav-link:hover .caret{color:#475569;}
-.nav-link.active .caret{color:#ffffff;}
-.nav-link.open .caret{transform:rotate(180deg);}
-.nav-sub{max-height:0;overflow:hidden;transition:max-height .28s ease;background:transparent;margin-left:16px;padding-left:14px;border-left:2px solid #bbf7d0;display:flex;flex-direction:column;gap:2px;}
-.nav-sub.open{max-height:520px;padding-top:4px;padding-bottom:4px;}
-.nav-sub-link{
-  display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;
-  color:#475569;font-size:11px;font-weight:500;
-  transition:all .15s;cursor:pointer;white-space:nowrap;border:none;background:transparent;width:100%;text-align:left;
-}
-.nav-sub-link:hover{color:#14532D;background:#f0fdf4;}
-.nav-sub-link.active{color:#ffffff;background:#16A34A;font-weight:700;box-shadow:0 1px 2px rgba(22,163,74,0.18);}
-.nav-sub-link::before{content:'';width:6px;height:6px;border-radius:50%;background:#cbd5e1;flex-shrink:0;transition:all .15s;}
-.nav-sub-link.active::before{background:#B7F34A;transform:scale(1.25);}
-.sidebar.collapsed .nav-link-text,.sidebar.collapsed .nav-badge,.sidebar.collapsed .caret,
-.sidebar.collapsed .nav-sub,.sidebar.collapsed .nav-section-label,.sidebar.collapsed .sidebar-workspace-label,.sidebar.collapsed .vmp-meta,.sidebar.collapsed .signout-text{display:none;}
-.sidebar.collapsed .sidebar-nav{padding:12px 10px;}
-.sidebar.collapsed .nav-link{justify-content:center;padding:10px;}
-.sidebar-footer{padding:12px 14px;border-top:1px solid #f1f5f9;background:#ffffff;display:flex;flex-direction:column;gap:8px;}
-.vendor-mini-profile{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid #f1f5f9;}
-.vmp-avatar{width:30px;height:30px;border-radius:50%;background:#16A34A;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#ffffff;flex-shrink:0;}
-.vmp-name{font-size:11px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.vmp-role{font-size:10px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.sidebar-signout-btn{width:100%;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;border:none;background:transparent;color:#e11d48;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;}
-.sidebar-signout-btn:hover{background:#fff1f2;}
+/* TOP NAVIGATION BAR (REPLACED SIDEBAR) */
+.admin-navbar{display:flex;align-items:center;gap:4px;padding:0 22px;background:#ffffff;border-bottom:1px solid var(--border);overflow:visible;flex-wrap:wrap;}
+.anav-item{position:relative;}
+.anav-btn{display:flex;align-items:center;gap:7px;padding:11px 12px;border:none;background:transparent;color:#334155;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .16s;}
+.anav-btn:hover,.anav-btn.active{color:var(--primary);border-bottom-color:var(--primary-mid);background:#f0fdf4;}
+.anav-btn i{color:var(--primary-mid);font-size:13px;}
+.anav-badge{background:#dcfce7;color:var(--primary);font-size:10px;font-weight:800;padding:1px 6px;border-radius:9999px;}
+.anav-badge.red{background:#ef4444;color:#ffffff;}
+.anav-drop{position:absolute;top:100%;left:0;min-width:235px;background:white;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);padding:6px;opacity:0;visibility:hidden;transform:translateY(6px);transition:all .16s ease;z-index:260;}
+.anav-item:hover .anav-drop{opacity:1;visibility:visible;transform:translateY(0);}
+.anav-drop button{display:flex;align-items:center;gap:8px;width:100%;padding:8px 11px;border:none;background:none;border-radius:8px;font-size:12px;font-weight:500;color:var(--text);cursor:pointer;text-align:left;}
+.anav-drop button:hover,.anav-drop button.active{background:#f0fdf4;color:var(--primary);font-weight:700;}
+.admin-mob-drawer{display:none;background:white;border-bottom:1px solid var(--border);padding:12px 18px;flex-direction:column;gap:6px;}
+.admin-mob-drawer.open{display:flex;}
 
 /* MAIN & TOPBAR */
-.main-area{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;transition:margin-left .25s ease;min-width:0;}
-.main-area.sidebar-collapsed-main{margin-left:var(--sidebar-collapsed);}
+.main-area{margin-left:0;width:100%;flex:1;display:flex;flex-direction:column;min-width:0;}
 .topbar{position:sticky;top:0;z-index:120;display:flex;align-items:center;gap:12px;padding:0 22px;height:var(--topbar);background:white;border-bottom:1px solid var(--border);box-shadow:var(--shadow);}
 .mobile-menu-btn{display:none;background:none;border:1px solid var(--border);border-radius:8px;width:36px;height:36px;align-items:center;justify-content:center;cursor:pointer;}
 .topbar-title{font-family:'Manrope',sans-serif;font-size:1.05rem;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -210,9 +174,7 @@ tbody td{padding:11px 13px;font-size:.81rem;vertical-align:middle;}
 
 @media(max-width:1024px){
   html,body{overflow-x:hidden;}
-  .sidebar{transform:translateX(-100%);width:var(--sidebar-w)!important;}
-  .sidebar.mobile-open{transform:translateX(0);box-shadow:0 0 40px rgba(0,0,0,0.35);}
-  .main-area{margin-left:0!important;}
+  .admin-navbar{display:none;}
   .mobile-menu-btn{display:flex;}
   .charts-row,.section-row{grid-template-columns:1fr;}
   .form-row,.form-row.cols-3{grid-template-columns:1fr;}
@@ -289,109 +251,14 @@ tbody td{padding:11px 13px;font-size:.81rem;vertical-align:middle;}
 <!-- ═══════════════════════════════════════════════════ -->
 <div class="app-shell hidden" id="adminAppShell">
 
-  <!-- SIDEBAR -->
-  <aside class="sidebar" id="sidebar">
-    <nav class="sidebar-nav">
-      <div class="sidebar-workspace-head">
-        <span class="sidebar-workspace-label">Workspace</span>
-        <button class="sidebar-toggle" onclick="toggleSidebar()" title="Collapse Sidebar"><i class="fas fa-bars"></i></button>
-      </div>
-      <button class="nav-link active" data-page="dashboard" onclick="showPage('dashboard',this)"><i class="fas fa-th-large"></i><span class="nav-link-text">Dashboard</span></button>
-
-      <div class="nav-section-label">Central Dispatch</div>
-      <div class="nav-item" data-perm="requests">
-        <button class="nav-link" onclick="toggleSub(this)"><i class="fas fa-inbox"></i><span class="nav-link-text">Central Requests</span><span class="nav-badge red" id="sbUnassignedCount">0</span><i class="fas fa-chevron-down caret"></i></button>
-        <div class="nav-sub">
-          <button class="nav-sub-link" onclick="showPage('requests',this)">Customer Requests Inbox</button>
-          <button class="nav-sub-link" onclick="showPage('assignment',this)">Request Assignment</button>
-          <button class="nav-sub-link" onclick="showPage('quotations',this)">Quotation Management</button>
-          <button class="nav-sub-link" onclick="showPage('testdrives',this)">Test Drive Management</button>
-        </div>
-      </div>
-
-      <div class="nav-section-label">Partners & Approvals</div>
-      <div class="nav-item" data-perm="vendors">
-        <button class="nav-link" onclick="toggleSub(this)"><i class="fas fa-store"></i><span class="nav-link-text">Vendor Management</span><i class="fas fa-chevron-down caret"></i></button>
-        <div class="nav-sub">
-          <button class="nav-sub-link" onclick="showPage('vehicle-vendors',this)">Vehicle Vendor Management</button>
-          <button class="nav-sub-link" onclick="showPage('spare-vendors',this)">Spare Parts Vendor Management</button>
-          <button class="nav-sub-link" onclick="showPage('service-partners',this)">Service Partner Management</button>
-        </div>
-      </div>
-
-      <div class="nav-item" data-perm="products">
-        <button class="nav-link" onclick="toggleSub(this)"><i class="fas fa-check-double"></i><span class="nav-link-text">Product Approval</span><span class="nav-badge" id="sbPendingProdCount">0</span><i class="fas fa-chevron-down caret"></i></button>
-        <div class="nav-sub">
-          <button class="nav-sub-link" onclick="showPage('vehicle-approvals',this)">Vehicle Management</button>
-          <button class="nav-sub-link" onclick="showPage('spare-approvals',this)">Spare Parts Management</button>
-          <button class="nav-sub-link" onclick="showPage('categories',this)">Categories Management</button>
-        </div>
-      </div>
-
-      <div class="nav-section-label">Orders & Services</div>
-      <div class="nav-item" data-perm="orders">
-        <button class="nav-link" onclick="toggleSub(this)"><i class="fas fa-shopping-cart"></i><span class="nav-link-text">Orders & Bookings</span><i class="fas fa-chevron-down caret"></i></button>
-        <div class="nav-sub">
-          <button class="nav-sub-link" onclick="showPage('vehicle-orders',this)">Vehicle Orders</button>
-          <button class="nav-sub-link" onclick="showPage('spare-orders',this)">Spare Parts Orders</button>
-          <button class="nav-sub-link" onclick="showPage('service-bookings',this)">Service Booking Management</button>
-        </div>
-      </div>
-
-      <div class="nav-section-label">Customers & Moderation</div>
-      <div class="nav-item" data-perm="customers">
-        <button class="nav-link" onclick="toggleSub(this)"><i class="fas fa-users"></i><span class="nav-link-text">Customer & Support</span><i class="fas fa-chevron-down caret"></i></button>
-        <div class="nav-sub">
-          <button class="nav-sub-link" onclick="showPage('customers',this)">Customer Management</button>
-          <button class="nav-sub-link" onclick="showPage('complaints',this)">Complaints and Disputes</button>
-          <button class="nav-sub-link" onclick="showPage('reviews',this)">Reviews and Ratings</button>
-          <button class="nav-sub-link" onclick="showPage('tickets',this)">Support Tickets</button>
-        </div>
-      </div>
-
-      <div class="nav-section-label">Finance</div>
-      <div class="nav-item" data-perm="finance">
-        <button class="nav-link" onclick="toggleSub(this)"><i class="fas fa-rupee-sign"></i><span class="nav-link-text">Finance & Offers</span><i class="fas fa-chevron-down caret"></i></button>
-        <div class="nav-sub">
-          <button class="nav-sub-link" onclick="showPage('payments',this)">Payment Management</button>
-          <button class="nav-sub-link" onclick="showPage('commissions',this)">Commission Management</button>
-          <button class="nav-sub-link" onclick="showPage('settlements',this)">Settlement Management</button>
-          <button class="nav-sub-link" onclick="showPage('coupons',this)">Offers and Coupons</button>
-        </div>
-      </div>
-
-      <div class="nav-section-label">Platform Control</div>
-      <div class="nav-item" data-perm="platform">
-        <button class="nav-link" onclick="toggleSub(this)"><i class="fas fa-cogs"></i><span class="nav-link-text">System & Governance</span><i class="fas fa-chevron-down caret"></i></button>
-        <div class="nav-sub">
-          <button class="nav-sub-link" onclick="showPage('locations',this)">Location and PIN Code</button>
-          <button class="nav-sub-link" onclick="showPage('reports',this)">Reports and Analytics</button>
-          <button class="nav-sub-link" onclick="showPage('notifications',this)">Notifications</button>
-          <button class="nav-sub-link" onclick="showPage('cms',this)">CMS / Website Content</button>
-          <button class="nav-sub-link" onclick="showPage('admin-users',this)">Admin Users & Permissions</button>
-          <button class="nav-sub-link" onclick="showPage('settings',this)">System Settings</button>
-          <button class="nav-sub-link" onclick="showPage('audit-logs',this)">Audit Logs</button>
-        </div>
-      </div>
-
-    </nav>
-
-    <div class="sidebar-footer">
-      <div class="vendor-mini-profile">
-        <div class="vmp-avatar">SA</div>
-        <div class="vmp-meta">
-          <div class="vmp-name" id="sbAdminName">Priyanka S. (Super Admin)</div>
-          <div class="vmp-role" id="sbAdminRole">Full Control • 2FA Active</div>
-        </div>
-      </div>
-      <button class="sidebar-signout-btn" onclick="logoutAdmin()"><i class="fas fa-sign-out-alt"></i><span class="signout-text">Sign Out</span></button>
-    </div>
-  </aside>
-
-  <!-- MAIN AREA -->
+  <!-- MAIN AREA (NO SIDEBAR — TOP DROPDOWN NAVIGATION) -->
   <div class="main-area" id="mainArea">
     <header class="topbar">
-      <button class="mobile-menu-btn" onclick="toggleMobileSidebar()"><i class="fas fa-bars"></i></button>
+      <button class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Toggle Menu"><i class="fas fa-bars"></i></button>
+      <div style="display:flex;align-items:center;gap:9px;margin-right:8px;">
+        <img src="logo.jpg" alt="E-VAHAN" style="width:34px;height:34px;border-radius:8px;object-fit:contain;border:1px solid var(--border);"/>
+        <strong style="font-family:'Manrope',sans-serif;font-size:1rem;color:var(--primary);">E-<span style="color:var(--primary-mid);">VAHAN</span> Admin</strong>
+      </div>
       <div class="topbar-title" id="topbarTitle">Central Admin Dashboard</div>
 
       <div class="search-bar">
@@ -433,6 +300,89 @@ tbody td{padding:11px 13px;font-size:.81rem;vertical-align:middle;}
         </div>
       </div>
     </header>
+
+    <!-- TOP DROPDOWN NAVBAR -->
+    <nav class="admin-navbar" id="adminTopNav">
+      <div class="anav-item">
+        <button class="anav-btn active" onclick="showPage('dashboard',this)"><i class="fas fa-th-large"></i> Dashboard</button>
+      </div>
+      <div class="anav-item" data-perm="requests">
+        <button class="anav-btn" onclick="showPage('requests',this)"><i class="fas fa-inbox"></i> Central Requests <span class="anav-badge red" id="sbUnassignedCount">0</span> <i class="fas fa-chevron-down" style="font-size:10px;"></i></button>
+        <div class="anav-drop">
+          <button onclick="showPage('requests',this)">Customer Requests Inbox</button>
+          <button onclick="showPage('assignment',this)">Request Assignment</button>
+          <button onclick="showPage('quotations',this)">Quotation Management</button>
+          <button onclick="showPage('testdrives',this)">Test Drive Management</button>
+        </div>
+      </div>
+      <div class="anav-item" data-perm="vendors">
+        <button class="anav-btn" onclick="showPage('vehicle-vendors',this)"><i class="fas fa-store"></i> Vendors & Partners <i class="fas fa-chevron-down" style="font-size:10px;"></i></button>
+        <div class="anav-drop">
+          <button onclick="showPage('vehicle-vendors',this)">Vehicle Vendor Management</button>
+          <button onclick="showPage('spare-vendors',this)">Spare Parts Vendor Management</button>
+          <button onclick="showPage('service-partners',this)">Service Partner Management</button>
+        </div>
+      </div>
+      <div class="anav-item" data-perm="products">
+        <button class="anav-btn" onclick="showPage('vehicle-approvals',this)"><i class="fas fa-check-double"></i> Product Approvals <span class="anav-badge" id="sbPendingProdCount">0</span> <i class="fas fa-chevron-down" style="font-size:10px;"></i></button>
+        <div class="anav-drop">
+          <button onclick="showPage('vehicle-approvals',this)">Vehicle Management</button>
+          <button onclick="showPage('spare-approvals',this)">Spare Parts Management</button>
+          <button onclick="showPage('categories',this)">Categories Management</button>
+        </div>
+      </div>
+      <div class="anav-item" data-perm="orders">
+        <button class="anav-btn" onclick="showPage('vehicle-orders',this)"><i class="fas fa-shopping-cart"></i> Orders & Bookings <i class="fas fa-chevron-down" style="font-size:10px;"></i></button>
+        <div class="anav-drop">
+          <button onclick="showPage('vehicle-orders',this)">Vehicle Orders</button>
+          <button onclick="showPage('spare-orders',this)">Spare Parts Orders</button>
+          <button onclick="showPage('service-bookings',this)">Service Booking Management</button>
+        </div>
+      </div>
+      <div class="anav-item" data-perm="customers">
+        <button class="anav-btn" onclick="showPage('customers',this)"><i class="fas fa-users"></i> Customers & Support <i class="fas fa-chevron-down" style="font-size:10px;"></i></button>
+        <div class="anav-drop">
+          <button onclick="showPage('customers',this)">Customer Management</button>
+          <button onclick="showPage('complaints',this)">Complaints and Disputes</button>
+          <button onclick="showPage('reviews',this)">Reviews and Ratings</button>
+          <button onclick="showPage('tickets',this)">Support Tickets</button>
+        </div>
+      </div>
+      <div class="anav-item" data-perm="finance">
+        <button class="anav-btn" onclick="showPage('payments',this)"><i class="fas fa-rupee-sign"></i> Finance & Offers <i class="fas fa-chevron-down" style="font-size:10px;"></i></button>
+        <div class="anav-drop">
+          <button onclick="showPage('payments',this)">Payment Management</button>
+          <button onclick="showPage('commissions',this)">Commission Management</button>
+          <button onclick="showPage('settlements',this)">Settlement Management</button>
+          <button onclick="showPage('coupons',this)">Offers and Coupons</button>
+        </div>
+      </div>
+      <div class="anav-item" data-perm="platform">
+        <button class="anav-btn" onclick="showPage('locations',this)"><i class="fas fa-cogs"></i> System & Governance <i class="fas fa-chevron-down" style="font-size:10px;"></i></button>
+        <div class="anav-drop">
+          <button onclick="showPage('locations',this)">Location and PIN Code</button>
+          <button onclick="showPage('reports',this)">Reports and Analytics</button>
+          <button onclick="showPage('notifications',this)">Notifications</button>
+          <button onclick="showPage('cms',this)">CMS / Website Content</button>
+          <button onclick="showPage('admin-users',this)">Admin Users & Permissions</button>
+          <button onclick="showPage('settings',this)">System Settings</button>
+          <button onclick="showPage('audit-logs',this)">Audit Logs</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="admin-mob-drawer" id="adminMobDrawer">
+      <button class="btn-outline-sm" onclick="showPage('dashboard',this)">Dashboard</button>
+      <button class="btn-outline-sm" onclick="showPage('requests',this)">Customer Requests Inbox</button>
+      <button class="btn-outline-sm" onclick="showPage('assignment',this)">Request Assignment</button>
+      <button class="btn-outline-sm" onclick="showPage('vehicle-vendors',this)">Vehicle Vendors</button>
+      <button class="btn-outline-sm" onclick="showPage('spare-vendors',this)">Spare Parts Vendors</button>
+      <button class="btn-outline-sm" onclick="showPage('service-partners',this)">Service Partners</button>
+      <button class="btn-outline-sm" onclick="showPage('vehicle-approvals',this)">Vehicle Approvals</button>
+      <button class="btn-outline-sm" onclick="showPage('spare-approvals',this)">Spare Parts Approvals</button>
+      <button class="btn-outline-sm" onclick="showPage('payments',this)">Payments & Settlements</button>
+      <button class="btn-outline-sm" onclick="showPage('audit-logs',this)">Audit Logs</button>
+    </div>
 
     <main class="content">
 
@@ -1082,9 +1032,8 @@ function applyAdminRole(role, silent){
   state.currentRole = role;
   document.getElementById('activeRoleSelect').value = role;
   document.getElementById('tpAdminLabel').textContent = role;
-  document.getElementById('sbAdminName').textContent = role;
   const allowed = ROLE_PERMS[role] || [];
-  document.querySelectorAll('.nav-item[data-perm]').forEach(el=>{
+  document.querySelectorAll('.anav-item[data-perm]').forEach(el=>{
     el.classList.toggle('hidden', !allowed.includes(el.getAttribute('data-perm')));
   });
   saveAdminState();
@@ -1095,32 +1044,20 @@ function showPage(id, btn){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   const pg = document.getElementById('page-'+id);
   if(pg) pg.classList.add('active');
-  document.querySelectorAll('.nav-link,.nav-sub-link').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.anav-btn,.anav-drop button').forEach(x=>x.classList.remove('active'));
   if(btn){
     btn.classList.add('active');
-    const parentItem = btn.closest('.nav-item');
+    const parentItem = btn.closest('.anav-item');
     if(parentItem){
-      const parentLink = parentItem.querySelector(':scope > .nav-link');
-      if(parentLink) parentLink.classList.add('active');
+      const parentBtn = parentItem.querySelector(':scope > .anav-btn');
+      if(parentBtn) parentBtn.classList.add('active');
     }
   }
   document.getElementById('topbarTitle').textContent = btn ? btn.textContent.trim().replace(/\d+$/,'') : id.replace(/-/g,' ').toUpperCase();
-  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('adminMobDrawer')?.classList.remove('open');
   window.scrollTo(0,0);
 }
-function toggleSub(btn){
-  const wasOpen = btn.classList.contains('open');
-  document.querySelectorAll('.sidebar-nav .nav-link.open').forEach(el => {
-    if(el !== btn){
-      el.classList.remove('open');
-      if(el.nextElementSibling) el.nextElementSibling.classList.remove('open');
-    }
-  });
-  btn.classList.toggle('open', !wasOpen);
-  btn.nextElementSibling.classList.toggle('open', !wasOpen);
-}
-function toggleSidebar(){ document.getElementById('sidebar').classList.toggle('collapsed'); document.getElementById('mainArea').classList.toggle('sidebar-collapsed-main'); }
-function toggleMobileSidebar(){ document.getElementById('sidebar').classList.toggle('mobile-open'); }
+function toggleMobileSidebar(){ document.getElementById('adminMobDrawer')?.classList.toggle('open'); }
 
 function renderAll(){
   renderDashboard();
