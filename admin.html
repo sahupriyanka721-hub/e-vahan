@@ -3,1641 +3,587 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Admin Panel | E-VAHAN Marketplace Control Center</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<title>Admin Panel | E-VAHAN Marketplace &amp; Service Control</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
 <style>
 :root{
-  --primary:#14532D;--primary-mid:#16A34A;--accent:#B7F34A;--accent-dark:#84cc16;
-  --bg:#F8FAF8;--white:#FFFFFF;--text:#17211B;--text-mid:#5A6B60;--border:#E3E9E4;
+  --primary:#14532D;--primary-mid:#16A34A;--accent:#B7F34A;
+  --bg:#F8FAF8;--card:#FFFFFF;--text:#17211B;--muted:#647067;--border:#E3E9E4;
   --danger:#dc2626;--warning:#d97706;--info:#0284c7;--purple:#7c3aed;
-  --shadow:0 2px 12px rgba(20,83,45,0.07);--shadow-lg:0 8px 32px rgba(20,83,45,0.12);
-  --sidebar-w:256px;--sidebar-collapsed:70px;--topbar:64px;--radius:12px;
+  --shadow:0 2px 12px rgba(20,83,45,0.06);--shadow-lg:0 10px 32px rgba(20,83,45,0.12);
+  --sidebar-w:270px;--sidebar-c:70px;--topbar:64px;
+}
+body.dark{
+  --bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--border:#334155;
+  --shadow:0 2px 12px rgba(0,0,0,0.3);--shadow-lg:0 10px 32px rgba(0,0,0,0.45);
 }
 *{margin:0;padding:0;box-sizing:border-box;}
-html{scroll-behavior:smooth;}
-body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
 .hidden{display:none!important;}
 
-/* ══ ADMIN LOGIN SHELL ══ */
-.auth-shell{min-height:100vh;background:linear-gradient(135deg,#0f3d21 0%,#14532D 50%,#17211B 100%);display:flex;align-items:center;justify-content:center;padding:24px;}
-.auth-card{background:white;border-radius:18px;max-width:460px;width:100%;padding:34px;box-shadow:0 24px 64px rgba(0,0,0,0.35);}
-.auth-security-note{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 12px;font-size:.77rem;color:var(--primary);margin-bottom:16px;display:flex;gap:8px;align-items:flex-start;}
+/* AUTH SCREEN */
+.auth-shell{min-height:100vh;background:linear-gradient(135deg,#0f3d21,#14532D 55%,#0f172a);display:flex;align-items:center;justify-content:center;padding:24px;}
+.auth-card{background:#ffffff;color:#17211B;border-radius:18px;max-width:440px;width:100%;padding:32px;box-shadow:0 24px 64px rgba(0,0,0,0.35);}
 
-/* ══ APP SHELL ══ */
+/* LAYOUT */
 .app-shell{display:flex;min-height:100vh;width:100%;}
-
-/* SIDEBAR (Interior Designer Clean White Style) */
-.sidebar{
-  width:var(--sidebar-w);min-height:100vh;background:#ffffff;
-  border-right:1px solid #dcfce7;box-shadow:0 1px 3px rgba(0,0,0,0.04);
-  display:flex;flex-direction:column;justify-content:space-between;position:fixed;left:0;top:0;bottom:0;
-  z-index:220;transition:width .25s ease,transform .25s ease;overflow:hidden;
-}
-/* TOP NAVIGATION BAR (REPLACED SIDEBAR) */
-.admin-navbar{display:flex;align-items:center;gap:4px;padding:0 22px;background:#ffffff;border-bottom:1px solid var(--border);overflow:visible;flex-wrap:wrap;}
-.anav-item{position:relative;}
-.anav-btn{display:flex;align-items:center;gap:7px;padding:11px 12px;border:none;background:transparent;color:#334155;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .16s;}
-.anav-btn:hover,.anav-btn.active{color:var(--primary);border-bottom-color:var(--primary-mid);background:#f0fdf4;}
-.anav-btn i{color:var(--primary-mid);font-size:13px;}
-.anav-badge{background:#dcfce7;color:var(--primary);font-size:10px;font-weight:800;padding:1px 6px;border-radius:9999px;}
-.anav-badge.red{background:#ef4444;color:#ffffff;}
-.anav-drop{position:absolute;top:100%;left:0;min-width:235px;background:white;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);padding:6px;opacity:0;visibility:hidden;transform:translateY(6px);transition:all .16s ease;z-index:260;}
-.anav-item:hover .anav-drop{opacity:1;visibility:visible;transform:translateY(0);}
-.anav-drop button{display:flex;align-items:center;gap:8px;width:100%;padding:8px 11px;border:none;background:none;border-radius:8px;font-size:12px;font-weight:500;color:var(--text);cursor:pointer;text-align:left;}
-.anav-drop button:hover,.anav-drop button.active{background:#f0fdf4;color:var(--primary);font-weight:700;}
-.admin-mob-drawer{display:none;background:white;border-bottom:1px solid var(--border);padding:12px 18px;flex-direction:column;gap:6px;}
-.admin-mob-drawer.open{display:flex;}
+.sidebar{width:var(--sidebar-w);background:var(--card);border-right:1px solid var(--border);position:fixed;left:0;top:0;bottom:0;z-index:220;display:flex;flex-direction:column;transition:width .25s ease,transform .25s ease;}
+.sidebar.collapsed{width:var(--sidebar-c);}
+.sb-brand{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border);height:var(--topbar);}
+.sb-brand img{width:34px;height:34px;border-radius:8px;object-fit:contain;border:1px solid var(--border);background:white;flex-shrink:0;}
+.sb-title{font-family:'Manrope',sans-serif;font-weight:800;font-size:1rem;color:var(--primary);white-space:nowrap;}
+body.dark .sb-title{color:#B7F34A;}
+.sb-collapse-btn{margin-left:auto;width:28px;height:28px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sb-nav{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:4px;}
+.sb-item{display:flex;flex-direction:column;}
+.sb-link{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:none;background:transparent;color:var(--text);font-size:13px;font-weight:600;cursor:pointer;width:100%;text-align:left;white-space:nowrap;transition:all .15s;}
+.sb-link:hover{background:#f0fdf4;color:#14532D;}
+body.dark .sb-link:hover{background:#334155;color:#B7F34A;}
+.sb-link.active{background:#16A34A;color:#ffffff;}
+.sb-link i{width:18px;text-align:center;color:#16A34A;flex-shrink:0;}
+.sb-link.active i{color:#B7F34A;}
+.sb-caret{margin-left:auto;font-size:11px;transition:transform .2s;}
+.sb-link.open .sb-caret{transform:rotate(180deg);}
+.sb-sub{max-height:0;overflow:hidden;transition:max-height .28s ease;margin-left:16px;padding-left:12px;border-left:2px solid #bbf7d0;display:flex;flex-direction:column;gap:2px;}
+.sb-sub.open{max-height:400px;padding-top:4px;padding-bottom:4px;}
+.sb-sub-btn{padding:7px 10px;border-radius:8px;border:none;background:transparent;color:var(--muted);font-size:12px;font-weight:500;cursor:pointer;text-align:left;white-space:nowrap;}
+.sb-sub-btn:hover{color:var(--primary);background:#f0fdf4;}
+body.dark .sb-sub-btn:hover{color:#B7F34A;background:#334155;}
+.sb-sub-btn.active{background:#16A34A;color:white;font-weight:700;}
+.sidebar.collapsed .sb-text,.sidebar.collapsed .sb-caret,.sidebar.collapsed .sb-sub,.sidebar.collapsed .sb-title{display:none;}
+.sidebar.collapsed .sb-link{justify-content:center;}
+.sb-foot{padding:12px;border-top:1px solid var(--border);}
 
 /* MAIN & TOPBAR */
-.main-area{margin-left:0;width:100%;flex:1;display:flex;flex-direction:column;min-width:0;}
-.topbar{position:sticky;top:0;z-index:120;display:flex;align-items:center;gap:12px;padding:0 22px;height:var(--topbar);background:white;border-bottom:1px solid var(--border);box-shadow:var(--shadow);}
-.mobile-menu-btn{display:none;background:none;border:1px solid var(--border);border-radius:8px;width:36px;height:36px;align-items:center;justify-content:center;cursor:pointer;}
-.topbar-title{font-family:'Manrope',sans-serif;font-size:1.05rem;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.search-bar{display:flex;align-items:center;gap:8px;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;padding:6px 12px;width:240px;}
-.search-bar input{border:none;background:none;outline:none;font-size:.82rem;width:100%;}
-.role-switcher{display:flex;align-items:center;gap:6px;background:#f0fdf4;border:1px solid rgba(22,163,74,0.28);padding:5px 10px;border-radius:8px;font-size:.75rem;font-weight:700;color:var(--primary);}
-.role-switcher select{border:none;background:transparent;color:var(--primary);font-weight:700;font-size:.75rem;outline:none;cursor:pointer;}
-.topbar-actions{display:flex;align-items:center;gap:8px;}
-.topbar-icon-btn{width:37px;height:37px;border-radius:9px;border:1.5px solid var(--border);background:white;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;color:var(--text-mid);}
-.notif-dot{position:absolute;top:5px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--danger);border:2px solid white;}
-.topbar-dropdown-wrap{position:relative;}
-.topbar-profile{display:flex;align-items:center;gap:8px;cursor:pointer;padding:5px 10px;border-radius:9px;border:1.5px solid var(--border);background:white;}
-.tp-avatar{width:28px;height:28px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-size:.74rem;font-weight:800;}
-.topbar-menu{position:absolute;top:calc(100% + 6px);right:0;min-width:220px;background:white;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);padding:6px;display:none;z-index:260;}
-.topbar-dropdown-wrap.open .topbar-menu{display:block;}
-.topbar-menu button,.topbar-menu a{display:flex;align-items:center;gap:9px;width:100%;padding:9px 12px;border:none;background:none;border-radius:8px;font-size:.81rem;color:var(--text);cursor:pointer;text-decoration:none;text-align:left;}
-.topbar-menu button:hover,.topbar-menu a:hover{background:var(--bg);color:var(--primary);}
+.main-area{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-width:0;transition:margin-left .25s ease;}
+.main-area.expanded{margin-left:var(--sidebar-c);}
+.topbar{position:sticky;top:0;z-index:120;height:var(--topbar);background:var(--card);border-bottom:1px solid var(--border);padding:0 22px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);}
+.mob-menu-btn{display:none;width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;align-items:center;justify-content:center;}
+.topbar-title{font-family:'Manrope',sans-serif;font-weight:800;font-size:1.05rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:6px 12px;width:240px;}
+.search-box input{border:none;background:transparent;color:var(--text);outline:none;font-size:.82rem;width:100%;}
+.icon-btn{width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;}
+.notif-dot{position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--danger);}
 
 /* CONTENT & CARDS */
 .content{padding:22px;flex:1;}
-.page{display:none;}
-.page.active{display:block;}
-.page-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px;}
-.page-sub{font-size:.82rem;color:var(--text-mid);margin-top:3px;}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:14px;margin-bottom:22px;}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:var(--shadow);cursor:pointer;}
+.kpi-val{font-size:1.5rem;font-weight:800;margin:8px 0 2px;}
+.kpi-lbl{font-size:.76rem;color:var(--muted);font-weight:600;}
+.charts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px;}
+.card-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;box-shadow:var(--shadow);margin-bottom:18px;}
+.bars-wrap{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:12px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end;}
+.bar{width:100%;max-width:30px;background:#16A34A;border-radius:5px 5px 0 0;min-height:4px;}
+.bar-lbl{font-size:.68rem;color:var(--muted);}
 
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:13px;margin-bottom:20px;}
-.stat-card{background:white;border-radius:var(--radius);padding:16px;border:1px solid var(--border);cursor:pointer;transition:all .18s;}
-.stat-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px);}
-.stat-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
-.stat-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.95rem;}
-.stat-value{font-size:1.38rem;font-weight:800;color:var(--text);}
-.stat-label{font-size:.74rem;color:var(--text-mid);font-weight:500;margin-top:2px;}
+/* TABLE TOOLBAR + TABLE */
+.toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;}
+.toolbar-left{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.form-input,.form-select,.form-textarea{padding:8px 11px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:.82rem;outline:none;}
+.form-input:focus,.form-select:focus{border-color:#16A34A;}
+.table-scroll{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:var(--card);}
+table{width:100%;border-collapse:collapse;min-width:780px;}
+thead th{padding:10px 12px;text-align:left;font-size:.72rem;font-weight:700;text-transform:uppercase;color:var(--muted);background:var(--bg);border-bottom:1px solid var(--border);cursor:pointer;}
+tbody td{padding:11px 12px;font-size:.81rem;border-bottom:1px solid var(--border);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+.pagination{display:flex;justify-content:space-between;align-items:center;padding:12px 4px 0;font-size:.8rem;color:var(--muted);}
 
-.charts-row,.section-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
-.chart-card,.section-card,.table-wrap,.form-wrap{background:white;border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;margin-bottom:20px;}
-.chart-card{padding:18px;margin-bottom:0;}
-.chart-title{font-size:.88rem;font-weight:700;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;}
-.chart-bars{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:10px;}
-.chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;}
-.chart-bar{width:100%;max-width:34px;border-radius:5px 5px 0 0;background:var(--primary-mid);min-height:4px;}
-.chart-bar-label{font-size:.65rem;color:var(--text-mid);}
-.section-card-header{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid var(--border);}
-.section-card-title{font-size:.88rem;font-weight:700;}
-.link-btn{font-size:.77rem;color:var(--primary-mid);font-weight:600;cursor:pointer;background:none;border:none;}
-
-/* TABLES & BUTTONS */
-.table-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px;}
-.table-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
-.table-search{display:flex;align-items:center;gap:7px;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;padding:6px 11px;}
-.table-search input{border:none;background:none;outline:none;font-size:.81rem;width:170px;}
-.filter-tabs{display:flex;border-bottom:1px solid var(--border);overflow-x:auto;}
-.ftab{padding:10px 15px;font-size:.79rem;font-weight:600;color:var(--text-mid);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;white-space:nowrap;}
-.ftab.active,.ftab:hover{color:var(--primary);border-bottom-color:var(--primary);}
-.table-scroll{overflow-x:auto;}
-table{width:100%;border-collapse:collapse;min-width:740px;}
-thead th{padding:10px 13px;text-align:left;font-size:.71rem;font-weight:700;color:var(--text-mid);text-transform:uppercase;letter-spacing:.4px;background:var(--bg);border-bottom:1px solid var(--border);}
-tbody tr{border-bottom:1px solid var(--border);}
-tbody tr:last-child{border-bottom:none;}
-tbody tr:hover{background:#fafcfa;}
-tbody td{padding:11px 13px;font-size:.81rem;vertical-align:middle;}
-.td-actions{display:flex;gap:5px;flex-wrap:wrap;}
-
-.btn-sm{padding:7px 13px;border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:6px;transition:all .16s;}
-.btn-primary-sm{background:var(--primary);color:white;}
-.btn-primary-sm:hover{background:var(--primary-mid);}
-.btn-outline-sm{background:white;color:var(--text);border:1.5px solid var(--border);}
-.btn-outline-sm:hover{border-color:var(--primary-mid);color:var(--primary);}
-.btn-green-sm{background:#f0fdf4;color:var(--primary-mid);border:1px solid rgba(22,163,74,0.28);}
-.btn-green-sm:hover{background:var(--primary-mid);color:white;}
-.btn-danger-sm{background:#fef2f2;color:var(--danger);border:1px solid #fecaca;}
-.btn-danger-sm:hover{background:var(--danger);color:white;}
-.action-btn{padding:5px 9px;border-radius:6px;font-size:.73rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:white;color:var(--text);}
-.action-btn:hover{border-color:var(--primary-mid);color:var(--primary);}
-
-/* BADGES */
-.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:50px;font-size:.7rem;font-weight:700;white-space:nowrap;}
-.badge-green{background:#dcfce7;color:#15803d;}
-.badge-blue{background:#dbeafe;color:#1d4ed8;}
-.badge-yellow{background:#fef9c3;color:#a16207;}
-.badge-red{background:#fee2e2;color:#b91c1c;}
-.badge-gray{background:#f3f4f6;color:#4b5563;}
-.badge-purple{background:#ede9fe;color:#6d28d9;}
-.badge-orange{background:#fff7ed;color:#c2410c;}
-
-/* FORMS */
-.form-section-header{padding:13px 18px;background:var(--bg);border-bottom:1px solid var(--border);font-size:.86rem;font-weight:700;color:var(--primary);display:flex;align-items:center;justify-content:space-between;}
-.form-body{padding:18px;}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
-.form-row.cols-3{grid-template-columns:1fr 1fr 1fr;}
-.form-row.full{grid-template-columns:1fr;}
-.form-group{display:flex;flex-direction:column;gap:5px;}
-.form-label{font-size:.78rem;font-weight:600;color:var(--text);}
-.form-label span.req{color:var(--danger);}
-.form-input,.form-select,.form-textarea{padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);font-size:.83rem;color:var(--text);font-family:'Inter',sans-serif;background:white;outline:none;width:100%;}
-.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--primary-mid);}
-.form-textarea{resize:vertical;min-height:76px;}
-.form-hint{font-size:.71rem;color:var(--text-mid);}
-.rule-banner{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px 14px;font-size:.8rem;color:var(--primary);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
-.settings-row{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid var(--border);gap:14px;}
-.settings-row:last-child{border-bottom:none;}
-.toggle-switch{position:relative;width:42px;height:23px;display:inline-block;flex-shrink:0;}
-.toggle-switch input{opacity:0;width:0;height:0;}
-.toggle-slider{position:absolute;inset:0;background:#cbd5e1;border-radius:50px;cursor:pointer;transition:.25s;}
-.toggle-slider::before{content:'';position:absolute;width:17px;height:17px;border-radius:50%;background:white;left:3px;top:3px;transition:.25s;}
-.toggle-switch input:checked + .toggle-slider{background:var(--primary-mid);}
-.toggle-switch input:checked + .toggle-slider::before{transform:translateX(19px);}
+/* BUTTONS & BADGES */
+.btn-sm{padding:7px 12px;border-radius:8px;border:none;font-size:.78rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary{background:#14532D;color:white;}
+.btn-primary:hover{background:#16A34A;}
+.btn-outline{background:var(--card);color:var(--text);border:1px solid var(--border);}
+.btn-green{background:#dcfce7;color:#14532D;}
+.btn-red{background:#fee2e2;color:#b91c1c;}
+.act-btn{padding:4px 8px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.72rem;font-weight:600;cursor:pointer;}
+.badge{display:inline-flex;padding:3px 9px;border-radius:50px;font-size:.7rem;font-weight:700;white-space:nowrap;}
+.b-green{background:#dcfce7;color:#15803d;}.b-yellow{background:#fef9c3;color:#a16207;}
+.b-blue{background:#dbeafe;color:#1d4ed8;}.b-red{background:#fee2e2;color:#b91c1c;}.b-gray{background:#e2e8f0;color:#475569;}
 
 /* MODAL & TOAST */
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.48);z-index:500;display:none;align-items:center;justify-content:center;padding:16px;}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:500;display:none;align-items:center;justify-content:center;padding:16px;}
 .modal-overlay.open{display:flex;}
-.modal{background:white;border-radius:16px;width:100%;max-width:740px;max-height:92vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,0.25);}
-.modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:white;z-index:5;}
-.modal-title{font-size:1rem;font-weight:800;}
-.modal-close{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--border);background:white;cursor:pointer;}
+.modal{background:var(--card);color:var(--text);border-radius:16px;width:100%;max-width:640px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);}
+.modal-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:800;}
 .modal-body{padding:18px 20px;}
-.modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;background:var(--bg);}
-.toast-container{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
-.toast{display:flex;align-items:center;gap:10px;padding:12px 16px;background:white;border-radius:11px;border-left:4px solid var(--primary-mid);box-shadow:0 8px 24px rgba(0,0,0,0.14);min-width:270px;}
-.toast.error{border-left-color:var(--danger);}
-.toast.warning{border-left-color:var(--warning);}
+.modal-foot{padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;}
+.toast{position:fixed;bottom:20px;right:20px;z-index:9999;background:#14532D;color:white;padding:11px 16px;border-radius:10px;font-size:.82rem;font-weight:600;box-shadow:var(--shadow-lg);}
 
 @media(max-width:1024px){
-  html,body{overflow-x:hidden;}
-  .admin-navbar{display:none;}
-  .mobile-menu-btn{display:flex;}
-  .charts-row,.section-row{grid-template-columns:1fr;}
-  .form-row,.form-row.cols-3{grid-template-columns:1fr;}
-  .search-bar,.role-switcher{display:none;}
-}
-@media(max-width:600px){
-  .stats-grid{grid-template-columns:1fr 1fr;}
-  .content{padding:14px;}
-  .topbar{padding:0 12px;}
+  .sidebar{transform:translateX(-100%);width:var(--sidebar-w)!important;}
+  .sidebar.mob-open{transform:translateX(0);box-shadow:0 0 40px rgba(0,0,0,0.35);}
+  .main-area{margin-left:0!important;}
+  .mob-menu-btn{display:flex;}
+  .charts-grid{grid-template-columns:1fr;}
+  .search-box{display:none;}
 }
 </style>
 </head>
 <body>
 
-<!-- ═══════════════════════════════════════════════════ -->
-<!-- 1. ADMIN SECURE LOGIN SHELL                         -->
-<!-- ═══════════════════════════════════════════════════ -->
+<!-- 1. ADMIN LOGIN (MOBILE 8319955741 + SCREEN OTP + AUTO-FILL) -->
 <div class="auth-shell" id="adminAuthShell">
   <div class="auth-card">
-    <div style="text-align:center;margin-bottom:20px;">
-      <img src="logo.jpg" alt="E-VAHAN" style="width:52px;height:52px;border-radius:12px;border:1px solid var(--border);margin-bottom:10px;"/>
-      <h2 style="font-family:'Manrope',sans-serif;font-size:1.35rem;font-weight:800;color:var(--primary);">E-VAHAN Admin Control Center</h2>
-      <p style="font-size:.82rem;color:var(--text-mid);margin-top:4px;">Restricted Platform Administration — Authorized Personnel Only</p>
+    <div style="text-align:center;margin-bottom:18px;">
+      <img src="logo.jpg" alt="E-VAHAN" style="width:48px;height:48px;border-radius:10px;border:1px solid #e2e8f0;margin-bottom:8px;"/>
+      <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;color:#14532D;">E-VAHAN Admin Panel</h2>
+      <p style="font-size:.8rem;color:#647067;margin-top:3px;">Authorized Mobile + OTP Sign In</p>
     </div>
-
-    <div class="auth-security-note">
-      <i class="fas fa-shield-alt" style="margin-top:2px;"></i>
-      <div>Public Admin registration is disabled. Accounts are provisioned strictly by <strong>Super Admin</strong> with RBAC & 2FA enforcement.</div>
-    </div>
-
     <form onsubmit="handleAdminLogin(event)">
-      <div class="form-group" style="margin-bottom:12px;">
-        <label class="form-label">Admin Role (RBAC Session)</label>
-        <select id="loginAdminRole" class="form-select">
-          <option value="Super Admin">Super Admin (Full Platform Control)</option>
-          <option value="Operations Admin">Operations Admin (Requests, Orders, Assignments)</option>
-          <option value="Vendor Management Admin">Vendor Management Admin</option>
-          <option value="Product Approval Admin">Product Approval Admin</option>
-          <option value="Service Management Admin">Service Management Admin</option>
-          <option value="Customer Support Admin">Customer Support Admin</option>
-          <option value="Finance Admin">Finance Admin (Payments, Commissions, Settlements)</option>
-          <option value="Content Management Admin">Content Management Admin</option>
-        </select>
-      </div>
-      <div class="form-group" style="margin-bottom:12px;">
-        <label class="form-label">Registered Admin Mobile Number <span class="req">*</span></label>
+      <div style="margin-bottom:12px;">
+        <label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Registered Admin Mobile Number *</label>
         <div style="display:flex;gap:8px;">
-          <input id="adminLoginMobile" type="tel" class="form-input" value="" placeholder="Enter registered mobile number" autocomplete="off" required/>
-          <button type="button" class="btn-sm btn-green-sm" style="white-space:nowrap;" onclick="sendAdminOtp()">Send OTP</button>
+          <input id="adminLoginMobile" type="tel" class="form-input" style="flex:1;background:white;color:#17211B;" value="" placeholder="Enter registered mobile number" autocomplete="off" required/>
+          <button type="button" class="btn-sm btn-green" onclick="sendAdminOtp()">Send OTP</button>
         </div>
-        <span class="form-hint" id="adminOtpHint">Enter your authorized mobile number and click "Send OTP".</span>
+        <div id="adminOtpHint" style="font-size:.73rem;color:#647067;margin-top:4px;">Enter authorized mobile number and click Send OTP.</div>
       </div>
-      <div class="form-group" style="margin-bottom:14px;">
-        <label class="form-label">6-Digit OTP <span class="req">*</span></label>
-        <input id="adminLoginOtp" type="text" maxlength="6" class="form-input" placeholder="Enter 6-digit OTP" required/>
-        <div id="adminOtpAutoFillBox" class="hidden" style="margin-top:8px;padding:10px 12px;border-radius:9px;background:#f0fdf4;border:1px solid #bbf7d0;display:flex;align-items:center;justify-content:space-between;gap:10px;">
-          <span style="font-size:.82rem;color:var(--primary);">OTP: <strong id="adminOtpDisplayCode" style="letter-spacing:2px;font-size:.95rem;"></strong></span>
-          <button type="button" class="btn-sm btn-green-sm" onclick="autoFillAdminOtp()"><i class="fas fa-magic"></i> Auto-Fill OTP</button>
+      <div style="margin-bottom:14px;">
+        <label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">6-Digit OTP *</label>
+        <input id="adminLoginOtp" type="text" maxlength="6" class="form-input" style="width:100%;background:white;color:#17211B;" placeholder="Enter 6-digit OTP" required/>
+        <div id="adminOtpBox" class="hidden" style="margin-top:8px;padding:9px 12px;border-radius:8px;background:#f0fdf4;border:1px solid #bbf7d0;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:.82rem;color:#14532D;">OTP: <strong id="adminOtpCode" style="letter-spacing:2px;"></strong></span>
+          <button type="button" class="btn-sm btn-green" onclick="autoFillAdminOtp()">Auto-Fill OTP</button>
         </div>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:.8rem;">
-        <label style="display:flex;align-items:center;gap:6px;"><input id="adminRememberSession" type="checkbox"/> Remember Session</label>
-        <a href="#" onclick="sendAdminOtp();return false;" style="color:var(--primary-mid);font-weight:600;text-decoration:none;">Resend OTP</a>
-      </div>
-      <button type="submit" class="btn-sm btn-primary-sm" style="width:100%;justify-content:center;padding:12px;font-size:.9rem;">
-        <i class="fas fa-mobile-alt"></i> Verify OTP & Login
-      </button>
+      <label style="display:flex;align-items:center;gap:6px;font-size:.78rem;margin-bottom:14px;"><input id="adminRememberSession" type="checkbox"/> Remember Session</label>
+      <button type="submit" class="btn-sm btn-primary" style="width:100%;justify-content:center;padding:11px;">Verify OTP &amp; Login</button>
     </form>
   </div>
 </div>
 
-<!-- ═══════════════════════════════════════════════════ -->
-<!-- 2. MAIN ADMIN DASHBOARD SHELL                       -->
-<!-- ═══════════════════════════════════════════════════ -->
+<!-- 2. ADMIN DASHBOARD WITH COLLAPSIBLE NESTED DROPDOWN SIDEBAR -->
 <div class="app-shell hidden" id="adminAppShell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand">
+      <img src="logo.jpg" alt="E-VAHAN"/>
+      <span class="sb-title">E-VAHAN Admin</span>
+      <button class="sb-collapse-btn" onclick="toggleSidebar()" title="Collapse Sidebar"><i class="fas fa-bars"></i></button>
+    </div>
+    <nav class="sb-nav">
+      <button class="sb-link active" data-view="dashboard" onclick="openView('dashboard',this)"><i class="fas fa-th-large"></i><span class="sb-text">Dashboard Overview</span></button>
 
-  <!-- MAIN AREA (NO SIDEBAR — TOP DROPDOWN NAVIGATION) -->
+      <!-- 1. SPARE VENDOR -->
+      <div class="sb-item">
+        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-cogs"></i><span class="sb-text">Spare Vendor</span><i class="fas fa-chevron-down sb-caret"></i></button>
+        <div class="sb-sub">
+          <button class="sb-sub-btn" data-view="spare-onboarding" onclick="openView('spare-onboarding',this)">Spare Vendor Onboarding</button>
+          <button class="sb-sub-btn" data-view="spare-list" onclick="openView('spare-list',this)">Spare Vendor List</button>
+          <button class="sb-sub-btn" data-view="spare-payout" onclick="openView('spare-payout',this)">Spare Vendor Payout</button>
+          <button class="sb-sub-btn" data-view="spare-product" onclick="openView('spare-product',this)">Spare Vendor Product</button>
+          <button class="sb-sub-btn" data-view="spare-history" onclick="openView('spare-history',this)">Spare Vendor History</button>
+        </div>
+      </div>
+
+      <!-- 2. MARKETPLACE MANAGEMENT -->
+      <div class="sb-item">
+        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-store"></i><span class="sb-text">Marketplace Management</span><i class="fas fa-chevron-down sb-caret"></i></button>
+        <div class="sb-sub">
+          <button class="sb-sub-btn" data-view="veh-onboarding" onclick="openView('veh-onboarding',this)">Vehicle Vendor Onboarding</button>
+          <button class="sb-sub-btn" data-view="veh-list" onclick="openView('veh-list',this)">Vehicle Vendor List</button>
+          <button class="sb-sub-btn" data-view="veh-product" onclick="openView('veh-product',this)">Vehicle Vendor Product</button>
+          <button class="sb-sub-btn" data-view="veh-payout" onclick="openView('veh-payout',this)">Vehicle Vendor Payout</button>
+          <button class="sb-sub-btn" data-view="veh-history" onclick="openView('veh-history',this)">Vehicle Vendor History</button>
+        </div>
+      </div>
+
+      <!-- 3. SERVICE MANAGEMENT -->
+      <div class="sb-item">
+        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-tools"></i><span class="sb-text">Service Management</span><i class="fas fa-chevron-down sb-caret"></i></button>
+        <div class="sb-sub">
+          <button class="sb-sub-btn" data-view="svc-primary" onclick="openView('svc-primary',this)">Primary Category</button>
+          <button class="sb-sub-btn" data-view="svc-category" onclick="openView('svc-category',this)">Category</button>
+          <button class="sb-sub-btn" data-view="svc-subcategory" onclick="openView('svc-subcategory',this)">Sub Category</button>
+          <button class="sb-sub-btn" data-view="svc-request" onclick="openView('svc-request',this)">Service Request</button>
+          <button class="sb-sub-btn" data-view="svc-history" onclick="openView('svc-history',this)">Service History</button>
+        </div>
+      </div>
+
+      <!-- 4. TICKET SUPPORT -->
+      <button class="sb-link" data-view="tickets" onclick="openView('tickets',this)"><i class="fas fa-headset"></i><span class="sb-text">Ticket Support</span></button>
+    </nav>
+    <div class="sb-foot">
+      <button class="sb-link" style="color:#dc2626;" onclick="logoutAdmin()"><i class="fas fa-sign-out-alt" style="color:#dc2626;"></i><span class="sb-text">Logout</span></button>
+    </div>
+  </aside>
+
   <div class="main-area" id="mainArea">
     <header class="topbar">
-      <button class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Toggle Menu"><i class="fas fa-bars"></i></button>
-      <div style="display:flex;align-items:center;gap:9px;margin-right:8px;">
-        <img src="logo.jpg" alt="E-VAHAN" style="width:34px;height:34px;border-radius:8px;object-fit:contain;border:1px solid var(--border);"/>
-        <strong style="font-family:'Manrope',sans-serif;font-size:1rem;color:var(--primary);">E-<span style="color:var(--primary-mid);">VAHAN</span> Admin</strong>
+      <button class="mob-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('mob-open')"><i class="fas fa-bars"></i></button>
+      <div class="topbar-title" id="topbarTitle">Dashboard Overview</div>
+      <div class="search-box">
+        <i class="fas fa-search" style="color:var(--muted);font-size:.8rem;"></i>
+        <input id="globalSearchIn" placeholder="Global search..." oninput="handleGlobalSearch(this.value)"/>
       </div>
-      <div class="topbar-title" id="topbarTitle">Central Admin Dashboard</div>
-
-      <div class="search-bar">
-        <i class="fas fa-search" style="color:var(--text-mid);font-size:.82rem;"></i>
-        <input id="globalAdminSearch" placeholder="Search requests, vendors, products..." oninput="if(this.value.trim()){showPage('requests',null);document.getElementById('reqSearch').value=this.value;renderRequestsPage();}"/>
-      </div>
-
-      <div class="role-switcher" title="Test Role-Based Access Control across Admin Roles">
-        <i class="fas fa-user-shield"></i>
-        <select id="activeRoleSelect" onchange="applyAdminRole(this.value)">
-          <option value="Super Admin">Super Admin</option>
-          <option value="Operations Admin">Operations Admin</option>
-          <option value="Vendor Management Admin">Vendor Management Admin</option>
-          <option value="Product Approval Admin">Product Approval Admin</option>
-          <option value="Service Management Admin">Service Management Admin</option>
-          <option value="Customer Support Admin">Customer Support Admin</option>
-          <option value="Finance Admin">Finance Admin</option>
-          <option value="Content Management Admin">Content Management Admin</option>
-        </select>
-      </div>
-
-      <div class="topbar-actions">
-        <button class="topbar-icon-btn" onclick="showPage('audit-logs',null)" title="Audit Logs"><i class="fas fa-history"></i></button>
-        <button class="topbar-icon-btn" onclick="showPage('notifications',null)" title="Notifications"><i class="fas fa-bell"></i><span class="notif-dot"></span></button>
-        <div class="topbar-dropdown-wrap" id="adminProfileMenuWrap">
-          <div class="topbar-profile" onclick="document.getElementById('adminProfileMenuWrap').classList.toggle('open')">
-            <div class="tp-avatar">AD</div>
-            <span style="font-size:.8rem;font-weight:700;" id="tpAdminLabel">Super Admin</span>
-            <i class="fas fa-chevron-down" style="font-size:.65rem;"></i>
-          </div>
-          <div class="topbar-menu">
-            <a href="index.html"><i class="fas fa-globe"></i> Customer Storefront</a>
-            <a href="vendor.html"><i class="fas fa-handshake"></i> Vendor Registration Portal</a>
-            <a href="spare-vendor.html"><i class="fas fa-cogs"></i> Spare Parts Vendor Panel</a>
-            <a href="service-partner.html"><i class="fas fa-tools"></i> Service Partner Panel</a>
-            <button onclick="resetAdminDemo()" style="color:var(--warning);"><i class="fas fa-undo"></i> Reset Sample Data</button>
-            <button onclick="logoutAdmin()" style="color:var(--danger);"><i class="fas fa-sign-out-alt"></i> Logout / Login Screen</button>
-          </div>
-        </div>
-      </div>
+      <button class="icon-btn" onclick="toggleTheme()" title="Light / Dark Mode"><i class="fas fa-moon" id="themeIcon"></i></button>
+      <button class="icon-btn" onclick="openView('tickets',null)" title="Notifications"><i class="fas fa-bell"></i><span class="notif-dot"></span></button>
+      <button class="btn-sm btn-outline" onclick="logoutAdmin()"><i class="fas fa-user-shield"></i> Admin • Logout</button>
     </header>
 
-    <!-- TOP DROPDOWN NAVBAR -->
-    <nav class="admin-navbar" id="adminTopNav">
-      <div class="anav-item">
-        <button class="anav-btn active" onclick="showPage('dashboard',this)"><i class="fas fa-th-large"></i> Dashboard</button>
-      </div>
-      <div class="anav-item" data-perm="requests">
-        <button class="anav-btn" onclick="showPage('requests',this)"><i class="fas fa-inbox"></i> Central Requests <span class="anav-badge red" id="sbUnassignedCount">0</span> <i class="fas fa-chevron-down" style="font-size:10px;"></i></button>
-        <div class="anav-drop">
-          <button onclick="showPage('requests',this)">Customer Requests Inbox</button>
-          <button onclick="showPage('assignment',this)">Request Assignment</button>
-          <button onclick="showPage('quotations',this)">Quotation Management</button>
-          <button onclick="showPage('testdrives',this)">Test Drive Management</button>
-        </div>
-      </div>
-      <div class="anav-item" data-perm="vendors">
-        <button class="anav-btn" onclick="showPage('vehicle-vendors',this)"><i class="fas fa-store"></i> Vendors & Partners <i class="fas fa-chevron-down" style="font-size:10px;"></i></button>
-        <div class="anav-drop">
-          <button onclick="showPage('vehicle-vendors',this)">Vehicle Vendor Management</button>
-          <button onclick="showPage('spare-vendors',this)">Spare Parts Vendor Management</button>
-          <button onclick="showPage('service-partners',this)">Service Partner Management</button>
-        </div>
-      </div>
-      <div class="anav-item" data-perm="products">
-        <button class="anav-btn" onclick="showPage('vehicle-approvals',this)"><i class="fas fa-check-double"></i> Product Approvals <span class="anav-badge" id="sbPendingProdCount">0</span> <i class="fas fa-chevron-down" style="font-size:10px;"></i></button>
-        <div class="anav-drop">
-          <button onclick="showPage('vehicle-approvals',this)">Vehicle Management</button>
-          <button onclick="showPage('spare-approvals',this)">Spare Parts Management</button>
-          <button onclick="showPage('categories',this)">Categories Management</button>
-        </div>
-      </div>
-      <div class="anav-item" data-perm="orders">
-        <button class="anav-btn" onclick="showPage('vehicle-orders',this)"><i class="fas fa-shopping-cart"></i> Orders & Bookings <i class="fas fa-chevron-down" style="font-size:10px;"></i></button>
-        <div class="anav-drop">
-          <button onclick="showPage('vehicle-orders',this)">Vehicle Orders</button>
-          <button onclick="showPage('spare-orders',this)">Spare Parts Orders</button>
-          <button onclick="showPage('service-bookings',this)">Service Booking Management</button>
-        </div>
-      </div>
-      <div class="anav-item" data-perm="customers">
-        <button class="anav-btn" onclick="showPage('customers',this)"><i class="fas fa-users"></i> Customers & Support <i class="fas fa-chevron-down" style="font-size:10px;"></i></button>
-        <div class="anav-drop">
-          <button onclick="showPage('customers',this)">Customer Management</button>
-          <button onclick="showPage('complaints',this)">Complaints and Disputes</button>
-          <button onclick="showPage('reviews',this)">Reviews and Ratings</button>
-          <button onclick="showPage('tickets',this)">Support Tickets</button>
-        </div>
-      </div>
-      <div class="anav-item" data-perm="finance">
-        <button class="anav-btn" onclick="showPage('payments',this)"><i class="fas fa-rupee-sign"></i> Finance & Offers <i class="fas fa-chevron-down" style="font-size:10px;"></i></button>
-        <div class="anav-drop">
-          <button onclick="showPage('payments',this)">Payment Management</button>
-          <button onclick="showPage('commissions',this)">Commission Management</button>
-          <button onclick="showPage('settlements',this)">Settlement Management</button>
-          <button onclick="showPage('coupons',this)">Offers and Coupons</button>
-        </div>
-      </div>
-      <div class="anav-item" data-perm="platform">
-        <button class="anav-btn" onclick="showPage('locations',this)"><i class="fas fa-cogs"></i> System & Governance <i class="fas fa-chevron-down" style="font-size:10px;"></i></button>
-        <div class="anav-drop">
-          <button onclick="showPage('locations',this)">Location and PIN Code</button>
-          <button onclick="showPage('reports',this)">Reports and Analytics</button>
-          <button onclick="showPage('notifications',this)">Notifications</button>
-          <button onclick="showPage('cms',this)">CMS / Website Content</button>
-          <button onclick="showPage('admin-users',this)">Admin Users & Permissions</button>
-          <button onclick="showPage('settings',this)">System Settings</button>
-          <button onclick="showPage('audit-logs',this)">Audit Logs</button>
-        </div>
-      </div>
-    </nav>
-
-    <div class="admin-mob-drawer" id="adminMobDrawer">
-      <button class="btn-outline-sm" onclick="showPage('dashboard',this)">Dashboard</button>
-      <button class="btn-outline-sm" onclick="showPage('requests',this)">Customer Requests Inbox</button>
-      <button class="btn-outline-sm" onclick="showPage('assignment',this)">Request Assignment</button>
-      <button class="btn-outline-sm" onclick="showPage('vehicle-vendors',this)">Vehicle Vendors</button>
-      <button class="btn-outline-sm" onclick="showPage('spare-vendors',this)">Spare Parts Vendors</button>
-      <button class="btn-outline-sm" onclick="showPage('service-partners',this)">Service Partners</button>
-      <button class="btn-outline-sm" onclick="showPage('vehicle-approvals',this)">Vehicle Approvals</button>
-      <button class="btn-outline-sm" onclick="showPage('spare-approvals',this)">Spare Parts Approvals</button>
-      <button class="btn-outline-sm" onclick="showPage('payments',this)">Payments & Settlements</button>
-      <button class="btn-outline-sm" onclick="showPage('audit-logs',this)">Audit Logs</button>
-    </div>
-
-    <main class="content">
-
-      <!-- ══ PAGE: DASHBOARD ══ -->
-      <section class="page active" id="page-dashboard">
-        <div class="page-header">
-          <div>
-            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">E-VAHAN Platform Control Dashboard</h2>
-            <p class="page-sub">Centralized governance: all customer requests arrive here first; all vehicle & spare products require Admin approval before public listing.</p>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn-sm btn-outline-sm" onclick="simulateIncomingRequest()"><i class="fas fa-plus"></i> Simulate Customer Request</button>
-            <button class="btn-sm btn-primary-sm" onclick="showPage('assignment',null)"><i class="fas fa-share-square"></i> Assign Unassigned Requests</button>
-          </div>
-        </div>
-
-        <div class="rule-banner">
-          <div><strong><i class="fas fa-shield-alt"></i> Default Assignment Policy:</strong> Manual Admin Review → Assignment (Auto-Assignment is <strong>OFF</strong> unless enabled by Super Admin in System Settings)</div>
-          <span class="badge badge-green" id="autoAssignBadge">Auto-Assignment: OFF (Manual Control)</span>
-        </div>
-
-        <div class="stats-grid" id="adminStatsGrid"></div>
-
-        <div class="charts-row">
-          <div class="chart-card">
-            <div class="chart-title"><span>Monthly Platform Revenue (₹)</span><span class="badge badge-green">Live</span></div>
-            <div class="chart-bars" id="adminRevChart"></div>
-          </div>
-          <div class="chart-card">
-            <div class="chart-title"><span>Product Approvals & Request Distribution</span></div>
-            <div id="adminDistSummary"></div>
-          </div>
-        </div>
-
-        <div class="section-row">
-          <div class="section-card">
-            <div class="section-card-header"><span class="section-card-title">Unassigned Customer Requests (Action Needed)</span><button class="link-btn" onclick="showPage('requests',null)">Open Inbox →</button></div>
-            <div id="dashUnassignedReqs" style="padding:14px 18px;"></div>
-          </div>
-          <div class="section-card">
-            <div class="section-card-header"><span class="section-card-title">Pending Product & Vendor Approvals</span><button class="link-btn" onclick="showPage('vehicle-approvals',null)">Review Queue →</button></div>
-            <div id="dashPendingApprovals" style="padding:14px 18px;"></div>
-          </div>
-        </div>
-
-        <div class="section-row">
-          <div class="section-card">
-            <div class="section-card-header"><span class="section-card-title">Recent Audit Activity</span><button class="link-btn" onclick="showPage('audit-logs',null)">Full Audit Trail →</button></div>
-            <div id="dashAuditPreview" style="padding:14px 18px;"></div>
-          </div>
-          <div class="section-card">
-            <div class="section-card-header"><span class="section-card-title">Recent Complaints & Settlements</span><button class="link-btn" onclick="showPage('settlements',null)">Settlements →</button></div>
-            <div id="dashOpsPreview" style="padding:14px 18px;"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ══ PAGE: CENTRAL REQUEST INBOX ══ -->
-      <section class="page" id="page-requests">
-        <div class="page-header">
-          <div>
-            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Central Customer Request Inbox</h2>
-            <p class="page-sub">Every enquiry, quotation, test drive, purchase, service booking, and complaint enters here before assignment.</p>
-          </div>
-          <button class="btn-sm btn-outline-sm" onclick="simulateIncomingRequest()"><i class="fas fa-plus"></i> Simulate Request</button>
-        </div>
-
-        <div class="table-wrap">
-          <div class="table-header">
-            <div class="table-search"><i class="fas fa-search"></i><input id="reqSearch" placeholder="Search ID, customer, PIN..." oninput="renderRequestsPage()"/></div>
-            <div class="table-actions">
-              <select id="reqTypeFilter" class="form-select" style="width:auto;" onchange="renderRequestsPage()">
-                <option value="all">All 10 Request Types</option>
-                <option>Vehicle Enquiry</option><option>Vehicle Quotation Request</option>
-                <option>Test Drive Request</option><option>Vehicle Purchase Request</option>
-                <option>Spare Parts Enquiry</option><option>Spare Parts Purchase Request</option>
-                <option>Service Booking Request</option><option>Repair Request</option>
-                <option>General Customer Enquiry</option><option>Complaint / Support Request</option>
-              </select>
-              <select id="reqStatusFilter" class="form-select" style="width:auto;" onchange="renderRequestsPage()">
-                <option value="all">All Statuses</option>
-                <option value="UNASSIGNED">Unassigned Only</option>
-                <option>New</option><option>Under Review</option><option>Ready for Assignment</option>
-                <option>Assigned</option><option>Accepted by Vendor</option><option>Rejected by Vendor</option>
-                <option>Reassignment Required</option><option>In Progress</option><option>Completed</option><option>Closed</option>
-              </select>
-            </div>
-          </div>
-          <div class="table-scroll">
-            <table>
-              <thead><tr><th>Request ID & Type</th><th>Customer & PIN</th><th>Vehicle / Product / Service</th><th>Priority</th><th>Assigned Vendor / Partner</th><th>Status</th><th>Actions</th></tr></thead>
-              <tbody id="requestsTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ══ PAGE: REQUEST ASSIGNMENT ══ -->
-      <section class="page" id="page-assignment">
-        <div class="page-header">
-          <div>
-            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Central Request Assignment & Reassignment</h2>
-            <p class="page-sub">Match requests against approved vendors/partners by category, PIN coverage, availability, and active status.</p>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <div class="table-header"><span style="font-weight:700;">Queue Requiring Assignment or Reassignment</span></div>
-          <div class="table-scroll">
-            <table>
-              <thead><tr><th>Request ID</th><th>Type & Vehicle/Service</th><th>Customer PIN</th><th>Suggested Eligible Match</th><th>Current Status</th><th>Action</th></tr></thead>
-              <tbody id="assignmentQueueBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ══ PAGE: QUOTATIONS & TEST DRIVES ══ -->
-      <section class="page" id="page-quotations">
-        <div class="page-header"><h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Quotation Management</h2></div>
-        <div class="table-wrap"><div class="table-scroll"><table>
-          <thead><tr><th>Quotation ID</th><th>Customer</th><th>Vehicle / Service</th><th>Assigned Vendors</th><th>Quoted Amount</th><th>Validity</th><th>Status</th><th>Action</th></tr></thead>
-          <tbody id="quotationsTableBody"></tbody>
-        </table></div></div>
-      </section>
-
-      <section class="page" id="page-testdrives">
-        <div class="page-header"><h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Test Drive Management</h2></div>
-        <div class="table-wrap"><div class="table-scroll"><table>
-          <thead><tr><th>Test Drive ID</th><th>Customer & Location</th><th>Vehicle</th><th>Preferred Slot</th><th>Assigned Vehicle Vendor</th><th>Status</th><th>Action</th></tr></thead>
-          <tbody id="testDrivesTableBody"></tbody>
-        </table></div></div>
-      </section>
-
-      <!-- ══ PAGE: VEHICLE VENDORS, SPARE VENDORS, SERVICE PARTNERS ══ -->
-      <section class="page" id="page-vehicle-vendors">
-        <div class="page-header"><h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Vehicle Vendor Management</h2></div>
-        <div class="table-wrap"><div class="table-scroll"><table>
-          <thead><tr><th>Vendor ID & Business</th><th>Owner & Contact</th><th>City / PINs</th><th>Products / Orders / Sales</th><th>Approval Status</th><th>Actions</th></tr></thead>
-          <tbody id="vehicleVendorsBody"></tbody>
-        </table></div></div>
-      </section>
-
-      <section class="page" id="page-spare-vendors">
-        <div class="page-header"><h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Spare Parts Vendor Management</h2></div>
-        <div class="table-wrap"><div class="table-scroll"><table>
-          <thead><tr><th>Vendor ID & Business</th><th>Owner & Contact</th><th>City</th><th>Products (Pending/Approved)</th><th>Orders & Sales</th><th>Approval Status</th><th>Actions</th></tr></thead>
-          <tbody id="spareVendorsBody"></tbody>
-        </table></div></div>
-      </section>
-
-      <section class="page" id="page-service-partners">
-        <div class="page-header"><h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Service Partner Management</h2></div>
-        <div class="table-wrap"><div class="table-scroll"><table>
-          <thead><tr><th>Partner ID & Workshop</th><th>Coverage PINs & Modes</th><th>Technicians & Rating</th><th>Bookings</th><th>Approval Status</th><th>Actions</th></tr></thead>
-          <tbody id="servicePartnersBody"></tbody>
-        </table></div></div>
-      </section>
-
-      <!-- ══ PAGE: VEHICLE & SPARE PRODUCT APPROVALS ══ -->
-      <section class="page" id="page-vehicle-approvals">
-        <div class="page-header">
-          <div>
-            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Vehicle Product Approval System</h2>
-            <p class="page-sub">Mandatory gate: Vehicle products remain hidden from customers until Approval = Approved, Status = Active, and Vendor = Approved.</p>
-          </div>
-        </div>
-        <div class="table-wrap"><div class="table-scroll"><table>
-          <thead><tr><th>Product ID & Model</th><th>Vendor</th><th>Specs (Range / Speed / Battery)</th><th>Price (Ex-Showroom)</th><th>Approval Status</th><th>Customer Visibility</th><th>Actions</th></tr></thead>
-          <tbody id="vehicleApprovalsBody"></tbody>
-        </table></div></div>
-      </section>
-
-      <section class="page" id="page-spare-approvals">
-        <div class="page-header">
-          <div>
-            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Spare Parts Product Approval System</h2>
-            <p class="page-sub">Verify SKU, vehicle compatibility claims, GST, MRP, and warranty before publishing to customers or service partners.</p>
-          </div>
-        </div>
-        <div class="table-wrap"><div class="table-scroll"><table>
-          <thead><tr><th>SKU & Part Name</th><th>Vendor</th><th>Category & Compatibility</th><th>MRP / Selling / Stock</th><th>Approval Status</th><th>Customer Visibility</th><th>Actions</th></tr></thead>
-          <tbody id="spareApprovalsBody"></tbody>
-        </table></div></div>
-      </section>
-
-      <!-- ══ PAGE: CATEGORIES ══ -->
-      <section class="page" id="page-categories">
-        <div class="page-header">
-          <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Dynamic Product & Service Categories</h2>
-          <button class="btn-sm btn-primary-sm" onclick="openAddCategoryModal()"><i class="fas fa-plus"></i> Add Category</button>
-        </div>
-        <div class="table-wrap"><div class="table-scroll"><table>
-          <thead><tr><th>Category Name</th><th>Group</th><th>Reapproval Policy</th><th>Status</th><th>Action</th></tr></thead>
-          <tbody id="categoriesBody"></tbody>
-        </table></div></div>
-      </section>
-
-      <!-- ══ PAGE: VEHICLE ORDERS, SPARE ORDERS, SERVICE BOOKINGS ══ -->
-      <section class="page" id="page-vehicle-orders">
-        <div class="page-header"><h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Vehicle Order Management</h2></div>
-        <div class="table-wrap"><div class="table-scroll"><table>
-          <thead><tr><th>Order ID</th><th>Customer</th><th>Vehicle & Variant</th><th>Assigned Vendor</th><th>Amount & Payment</th><th>Order Status</th><th>Action</th></tr></thead>
-          <tbody id="vehicleOrdersBody"></tbody>
-        </table></div></div>
-      </section>
-
-      <section class="page" id="page-spare-orders">
-        <div class="page-header"><h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Spare Parts Order Management</h2></div>
-        <div class="table-wrap"><div class="table-scroll"><table>
-          <thead><tr><th>Order ID</th><th>Customer</th><th>Spare Part & Qty</th><th>Assigned Vendor</th><th>Total & Payment</th><th>Order Status</th><th>Action</th></tr></thead>
-          <tbody id="spareOrdersBody"></tbody>
-        </table></div></div>
-      </section>
-
-      <section class="page" id="page-service-bookings">
-        <div class="page-header"><h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Service Booking Management</h2></div>
-        <div class="table-wrap"><div class="table-scroll"><table>
-          <thead><tr><th>Booking ID</th><th>Customer & PIN</th><th>Vehicle & Service</th><th>Mode & Slot</th><th>Assigned Service Partner</th><th>Status</th><th>Action</th></tr></thead>
-          <tbody id="serviceBookingsBody"></tbody>
-        </table></div></div>
-      </section>
-
-      <!-- ══ PAGE: CUSTOMERS, COMPLAINTS, REVIEWS, TICKETS ══ -->
-      <section class="page" id="page-customers">
-        <div class="page-header"><h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Customer Management</h2></div>
-        <div class="table-wrap"><div class="table-scroll"><table>
-          <thead><tr><th>Customer ID & Name</th><th>Mobile & Email</th><th>City / PIN</th><th>Orders / Requests / Bookings</th><th>Account Status</th><th>Action</th></tr></thead>
-          <tbody id="customersBody"></tbody>
-        </table></div></div>
-      </section>
-
-      <section class="page" id="page-complaints">
-        <div class="page-header"><h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Complaints & Dispute Management</h2></div>
-        <div class="table-wrap"><div class="table-scroll"><table>
-          <thead><tr><th>Complaint ID</th><th>Raised By & Category</th><th>Related Ref</th><th>Description</th><th>Assigned Support Admin</th><th>Status</th><th>Action</th></tr></thead>
-          <tbody id="complaintsBody"></tbody>
-        </table></div></div>
-      </section>
-
-      <section class="page" id="page-reviews">
-        <div class="page-header"><h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Reviews & Ratings Moderation</h2></div>
-        <div class="table-wrap"><div class="table-scroll"><table>
-          <thead><tr><th>Review ID</th><th>Customer</th><th>Target (Vendor / Partner / Product)</th><th>Rating & Review</th><th>Moderation Status</th><th>Actions</th></tr></thead>
-          <tbody id="reviewsBody"></tbody>
-        </table></div></div>
-      </section>
-
-      <section class="page" id="page-tickets">
-        <div class="page-header"><h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Partner & Customer Support Tickets</h2></div>
-        <div class="table-wrap"><div class="table-scroll"><table>
-          <thead><tr><th>Ticket ID</th><th>Requester</th><th>Category & Subject</th><th>Status</th><th>Action</th></tr></thead>
-          <tbody id="ticketsBody"></tbody>
-        </table></div></div>
-      </section>
-
-      <!-- ══ PAGE: PAYMENTS, COMMISSIONS, SETTLEMENTS, COUPONS ══ -->
-      <section class="page" id="page-payments">
-        <div class="page-header"><h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Central Payment Management</h2></div>
-        <div class="table-wrap"><div class="table-scroll"><table>
-          <thead><tr><th>Txn ID & Date</th><th>Ref & Type</th><th>Customer → Partner</th><th>Gross / Tax / Commission / Net</th><th>Gateway & Method</th><th>Status</th></tr></thead>
-          <tbody id="paymentsBody"></tbody>
-        </table></div></div>
-      </section>
-
-      <section class="page" id="page-commissions">
-        <div class="page-header">
-          <div>
-            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Commission Configuration</h2>
-            <p class="page-sub">Future rate changes do not retroactively alter historical commission records.</p>
-          </div>
-          <button class="btn-sm btn-primary-sm" onclick="saveCommissions()">Save Commission Rules</button>
-        </div>
-        <div class="form-wrap"><div class="form-body">
-          <div class="form-row cols-3">
-            <div class="form-group"><label class="form-label">Vehicle Sales Commission (%)</label><input id="comVehicle" type="number" class="form-input" value="4.5"/></div>
-            <div class="form-group"><label class="form-label">Spare Parts Commission (%)</label><input id="comParts" type="number" class="form-input" value="10"/></div>
-            <div class="form-group"><label class="form-label">Service Booking Commission (%)</label><input id="comService" type="number" class="form-input" value="12"/></div>
-          </div>
-        </div></div>
-      </section>
-
-      <section class="page" id="page-settlements">
-        <div class="page-header"><h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Settlement Management</h2></div>
-        <div class="table-wrap"><div class="table-scroll"><table>
-          <thead><tr><th>Settlement ID</th><th>Partner / Vendor</th><th>Bank Details</th><th>Payable Amount</th><th>UTR / Reference</th><th>Status</th><th>Actions</th></tr></thead>
-          <tbody id="settlementsBody"></tbody>
-        </table></div></div>
-      </section>
-
-      <section class="page" id="page-coupons">
-        <div class="page-header">
-          <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Offers & Coupons</h2>
-          <button class="btn-sm btn-primary-sm" onclick="openCouponModal()"><i class="fas fa-plus"></i> Create Coupon</button>
-        </div>
-        <div class="table-wrap"><div class="table-scroll"><table>
-          <thead><tr><th>Code</th><th>Scope</th><th>Discount</th><th>Min Order / Max</th><th>Usage</th><th>Status</th><th>Action</th></tr></thead>
-          <tbody id="couponsBody"></tbody>
-        </table></div></div>
-      </section>
-
-      <!-- ══ PAGE: LOCATIONS, REPORTS, NOTIFICATIONS, CMS, ADMIN USERS, SETTINGS, AUDIT LOGS ══ -->
-      <section class="page" id="page-locations">
-        <div class="page-header">
-          <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Location & PIN Code Coverage Management</h2>
-          <button class="btn-sm btn-primary-sm" onclick="openAddPinModal()"><i class="fas fa-plus"></i> Add PIN Code</button>
-        </div>
-        <div class="table-wrap"><div class="table-scroll"><table>
-          <thead><tr><th>PIN Code</th><th>City / Area / State</th><th>Delivery Available</th><th>Home Service Available</th><th>Active Partners</th><th>Status</th></tr></thead>
-          <tbody id="locationsBody"></tbody>
-        </table></div></div>
-      </section>
-
-      <section class="page" id="page-reports">
-        <div class="page-header">
-          <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Platform Reports & Analytics</h2>
-          <button class="btn-sm btn-primary-sm" onclick="exportAdminCSV()"><i class="fas fa-file-csv"></i> Export Platform CSV</button>
-        </div>
-        <div class="stats-grid" id="reportsSummaryGrid"></div>
-      </section>
-
-      <section class="page" id="page-notifications">
-        <div class="page-header"><h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Broadcast & Targeted Notifications</h2></div>
-        <div class="form-wrap">
-          <div class="form-section-header"><span>Send Platform Notification</span></div>
-          <div class="form-body">
-            <div class="form-row">
-              <div class="form-group"><label class="form-label">Target Audience</label><select id="notifAudience" class="form-select"><option>All Customers</option><option>Vehicle Vendors</option><option>Spare Parts Vendors</option><option>Service Partners</option><option>All Admin Users</option></select></div>
-              <div class="form-group"><label class="form-label">Channels</label><select id="notifChannel" class="form-select"><option>In-App + Email</option><option>In-App + SMS</option><option>WhatsApp (Config-Gated)</option></select></div>
-            </div>
-            <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Announcement Message</label><textarea id="notifMsg" class="form-textarea" placeholder="Write announcement or operational alert..."></textarea></div>
-            <button class="btn-sm btn-primary-sm" onclick="sendPlatformNotif()">Send Notification</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="page" id="page-cms">
-        <div class="page-header">
-          <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">CMS / Website Content Management</h2>
-          <button class="btn-sm btn-primary-sm" onclick="saveCMS()">Publish CMS Changes</button>
-        </div>
-        <div class="form-wrap"><div class="form-body">
-          <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Homepage Hero Headline</label><input id="cmsHero" class="form-input" value="Drive The Electric Future Today"/></div>
-          <div class="form-group" style="margin-bottom:12px;"><label class="form-label">SEO Meta Description</label><input id="cmsSeo" class="form-input" value="India's trusted EV marketplace for electric scooters, autos, genuine spare parts, and doorstep EV servicing."/></div>
-          <div class="form-group"><label class="form-label">Platform Service & Return Policy Summary</label><textarea id="cmsPolicy" class="form-textarea">All EV spare parts carry vendor warranty and 7-day return eligibility. Doorstep EV servicing estimates require explicit customer approval prior to additional paid work.</textarea></div>
-        </div></div>
-      </section>
-
-      <section class="page" id="page-admin-users">
-        <div class="page-header">
-          <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Admin Users & Granular Permissions</h2>
-          <button class="btn-sm btn-primary-sm" onclick="openAddAdminModal()"><i class="fas fa-user-plus"></i> Create Admin User</button>
-        </div>
-        <div class="table-wrap"><div class="table-scroll"><table>
-          <thead><tr><th>Admin Name & Email</th><th>Assigned Role</th><th>Permissions Scope</th><th>2FA</th><th>Status</th><th>Action</th></tr></thead>
-          <tbody id="adminUsersBody"></tbody>
-        </table></div></div>
-      </section>
-
-      <section class="page" id="page-settings">
-        <div class="page-header"><h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">System Settings & Business Rules</h2></div>
-        <div class="table-wrap">
-          <div class="form-section-header"><span>Mandatory Platform Governance Controls</span></div>
-          <div class="settings-row"><div><strong>Enable Automatic Request Assignment</strong><div class="form-hint">Disabled by default (Rule 2): Only Super Admin may enable auto-routing.</div></div><label class="toggle-switch"><input type="checkbox" id="sysAutoAssign" onchange="toggleAutoAssign(this.checked)"/><span class="toggle-slider"></span></label></div>
-          <div class="settings-row"><div><strong>Require Admin Reapproval on Approved Product Edits</strong><div class="form-hint">Price, spec, image, or warranty edits go through review before updating live Customer Panel.</div></div><label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-slider"></span></label></div>
-          <div class="settings-row"><div><strong>Payment Gateway Webhook Verification (Integration-Ready)</strong><div class="form-hint">Orders cannot be marked Paid without verified gateway callback.</div></div><span class="badge badge-yellow">Integration-Ready Config</span></div>
-        </div>
-      </section>
-
-      <section class="page" id="page-audit-logs">
-        <div class="page-header">
-          <div>
-            <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;">Immutable Audit Logs</h2>
-            <p class="page-sub">Complete platform trail — protected against editing or deletion.</p>
-          </div>
-        </div>
-        <div class="table-wrap"><div class="table-scroll"><table>
-          <thead><tr><th>Timestamp</th><th>Admin & Role</th><th>Module</th><th>Action</th><th>Record ID</th><th>Details</th></tr></thead>
-          <tbody id="auditLogsBody"></tbody>
-        </table></div></div>
-      </section>
-
-    </main>
+    <main class="content" id="adminMainContent"></main>
   </div>
 </div>
 
-<!-- GENERIC ACTION / ASSIGNMENT / INSPECTION MODAL -->
+<!-- DETAIL / EDIT / PAYOUT / TICKET MODAL -->
 <div class="modal-overlay" id="adminModal">
   <div class="modal">
-    <div class="modal-header"><span class="modal-title" id="amTitle">Details</span><button class="modal-close" onclick="closeModal('adminModal')">✕</button></div>
+    <div class="modal-head"><span id="amTitle">Details</span><button class="act-btn" onclick="closeModal()">✕</button></div>
     <div class="modal-body" id="amBody"></div>
-    <div class="modal-footer" id="amFooter"></div>
+    <div class="modal-foot" id="amFoot"></div>
   </div>
 </div>
 
-<div class="toast-container" id="toastContainer"></div>
-
 <script>
-const ADMIN_STORAGE_KEY = 'evahan_admin_v1';
-const SHARED_BOOKINGS_KEY = 'evahan_shared_service_bookings';
+const ADMIN_MOBILE = '8319955741';
+let generatedOtp = '';
+let currentView = 'dashboard';
+let tblSearch = '';
+let tblFilter = 'All';
+let tblSortKey = '';
+let tblSortDir = 1;
+let tblPage = 1;
+const PAGE_SIZE = 6;
 
-const ROLE_PERMS = {
-  'Super Admin': ['requests','vendors','products','orders','customers','finance','platform'],
-  'Operations Admin': ['requests','orders','customers'],
-  'Vendor Management Admin': ['vendors'],
-  'Product Approval Admin': ['products'],
-  'Service Management Admin': ['requests','vendors','orders'],
-  'Customer Support Admin': ['customers','requests'],
-  'Finance Admin': ['finance','orders'],
-  'Content Management Admin': ['platform']
-};
-
-const DEFAULT_ADMIN_STATE = {
-  autoAssignEnabled: false,
-  currentRole: 'Super Admin',
-  commissions: { vehicle: 4.5, parts: 10, service: 12 },
-  requests: [
-    { id:'REQ-9001', type:'Vehicle Enquiry', customer:'Riya Deshmukh', phone:'+91 98220 11223', email:'riya@gmail.com', city:'Pune', pin:'411004', vehicleType:'Electric Scooter', brand:'Ather', model:'450X Gen 3', details:'Looking for on-road price and home test drive availability in Kothrud.', priority:'High', status:'New', assignedTo:'', assignedType:'', notes:'', history:[{ts:'2026-12-03 10:12', actor:'Customer Panel', action:'Request received in Central Inbox'}] },
-    { id:'REQ-9002', type:'Vehicle Quotation Request', customer:'Manoj Kulkarni', phone:'+91 97654 22110', email:'manoj@fleet.in', city:'Pune', pin:'411001', vehicleType:'Electric Auto', brand:'Mahindra', model:'Treo Zor Cargo', details:'Fleet quote needed for 3 cargo electric autos with subsidy breakup.', priority:'High', status:'Ready for Assignment', assignedTo:'', assignedType:'', notes:'Verified corporate GST buyer', history:[{ts:'2026-12-03 09:40', actor:'Customer Panel', action:'Quotation request submitted'}] },
-    { id:'REQ-9003', type:'Service Booking Request', customer:'Ananya Joshi', phone:'+91 98901 22411', email:'ananya@gmail.com', city:'Pune', pin:'411004', vehicleType:'Electric Scooter', brand:'Ather', model:'450X Gen 3', details:'General Electric Scooter Servicing (Home Service, 10:00 AM - 11:30 AM)', priority:'Normal', status:'Assigned', assignedTo:'VoltCare EV Service Hub', assignedType:'Service Partner', notes:'Matched PIN 411004 + Home Service', history:[{ts:'2026-12-02 18:10', actor:'Customer Panel', action:'Booking placed'},{ts:'2026-12-02 18:18', actor:'Super Admin', action:'Assigned to VoltCare EV Service Hub'}] },
-    { id:'REQ-9004', type:'Spare Parts Purchase Request', customer:'Vivek Shinde', phone:'+91 98112 77889', email:'vivek@gmail.com', city:'Mumbai', pin:'400001', vehicleType:'Electric Scooter', brand:'Ola Electric', model:'S1 Pro', details:'60V 30Ah LiFePO4 Battery Pack', priority:'Normal', status:'Accepted by Vendor', assignedTo:'SpeedParts Pvt. Ltd.', assignedType:'Spare Parts Vendor', notes:'Stock confirmed', history:[{ts:'2026-12-02 14:00', actor:'Operations Admin', action:'Assigned to SpeedParts Pvt. Ltd.'}] }
-  ],
-  vehicleVendors: [
-    { id:'VV-101', business:'GreenWheel EV Dealership', owner:'Sandeep Patil', phone:'+91 98230 55110', email:'sales@greenwheelev.in', city:'Pune', pins:'411001, 411004, 411038', products:6, orders:24, sales:2840000, rating:4.8, status:'Approved', active:true },
-    { id:'VV-102', business:'Metro E-Auto Motors', owner:'Farhan Khan', phone:'+91 98190 44221', email:'info@metroeauto.in', city:'Mumbai', pins:'400001, 400002', products:3, orders:0, sales:0, rating:0, status:'Pending Verification', active:false }
+const DB = {
+  spareOnboarding: [
+    { id:'SO-101', vendor:'SpeedParts Pvt. Ltd.', owner:'Arjun Mehta', city:'Pune', docs:'GST + PAN + Bank Verified', date:'2026-12-01', status:'Approved', remarks:'All KYC documents verified' },
+    { id:'SO-102', vendor:'VoltGrid Components', owner:'Karan Verma', city:'Bhopal', docs:'GST + Shop Act Uploaded', date:'2026-12-04', status:'Pending', remarks:'Awaiting bank cheque verification' },
+    { id:'SO-103', vendor:'AutoSpark EV Spares', owner:'Neha Joshi', city:'Indore', docs:'PAN + Udyam Uploaded', date:'2026-12-03', status:'Under Review', remarks:'Reviewing GSTIN' },
+    { id:'SO-104', vendor:'FakeParts Co.', owner:'Demo Reject', city:'Delhi', docs:'Incomplete KYC', date:'2026-11-28', status:'Rejected', remarks:'Missing GST & address proof' }
   ],
   spareVendors: [
-    { id:'SV-201', business:'SpeedParts Pvt. Ltd.', owner:'Arjun Mehta', phone:'+91 98201 33445', email:'orders@speedparts.in', city:'Pune', approvedProds:12, pendingProds:2, rejectedProds:1, orders:84, sales:642000, status:'Approved', active:true },
-    { id:'SV-202', business:'ElectroSpare India', owner:'Nitin Verma', phone:'+91 98110 88221', email:'nitin@electrospare.in', city:'Delhi', approvedProds:5, pendingProds:1, rejectedProds:0, orders:29, sales:198000, status:'Approved', active:true }
+    { id:'SV-201', store:'SpeedParts Pvt. Ltd.', owner:'Arjun Mehta', phone:'+91 98201 33445', city:'Pune', rating:4.8, status:'Active' },
+    { id:'SV-202', store:'ElectroSpare India', owner:'Nitin Verma', phone:'+91 98110 88221', city:'Delhi', rating:4.6, status:'Active' },
+    { id:'SV-203', store:'Metro Battery Hub', owner:'Rakesh Jain', phone:'+91 98930 11220', city:'Bhopal', rating:4.2, status:'Blocked' }
   ],
-  servicePartners: [
-    { id:'SP-1001', business:'VoltCare EV Service Hub', owner:'Vikram Deshmukh', pins:'411001, 411002, 411004, 411005, 411038', modes:'Home • Workshop • Emergency', techs:3, rating:4.8, bookings:41, status:'Approved', active:true },
-    { id:'SP-1002', business:'SparkFix Doorstep EV', owner:'Harish Nair', pins:'400001, 400050', modes:'Home • Pickup', techs:2, rating:0, bookings:0, status:'Under Review', active:false }
-  ],
-  vehicleProducts: [
-    { id:'VP-501', name:'Ather 450X Apex Edition', vendor:'GreenWheel EV Dealership', category:'Electric Scooter', specs:'157 km Range • 90 km/h • 3.7 kWh', price:189000, status:'Pending Approval', active:true, history:['Submitted on 2026-12-03'] },
-    { id:'VP-502', name:'Mahindra Treo Zor Cargo', vendor:'GreenWheel EV Dealership', category:'Electric Auto', specs:'125 km Range • 55 km/h • 7.37 kWh', price:315000, status:'Approved', active:true, history:['Approved by Product Admin on 2026-11-28'] },
-    { id:'VP-503', name:'Metro City Passenger E-Auto', vendor:'Metro E-Auto Motors', category:'Electric Auto', specs:'110 km Range • 50 km/h • 6.8 kWh', price:275000, status:'Pending Approval', active:true, history:['Submitted on 2026-12-02 (Vendor pending approval)'] }
+  sparePayouts: [
+    { id:'SP-PAY-01', vendor:'SpeedParts Pvt. Ltd.', earnings:48000, commission:4800, payable:43200, status:'Pending', txn:'-' },
+    { id:'SP-PAY-02', vendor:'ElectroSpare India', earnings:25000, commission:2500, payable:22500, status:'Paid', txn:'UTR99281726' },
+    { id:'SP-PAY-03', vendor:'Metro Battery Hub', earnings:12000, commission:1200, payable:10800, status:'Processing', txn:'PROC-8812' }
   ],
   spareProducts: [
-    { id:'SPP-701', sku:'SP-BAT-60V30', name:'60V 30Ah LiFePO4 Smart BMS Pack', vendor:'SpeedParts Pvt. Ltd.', category:'Battery', compat:'Ola S1, Ampere, Universal 60V', mrp:21000, price:18500, stock:18, status:'Approved', active:true },
-    { id:'SPP-702', sku:'SP-CTRL-72V', name:'72V 100A Sine-Wave Vector Controller', vendor:'SpeedParts Pvt. Ltd.', category:'Controller', compat:'Claimed: Universal 72V Autos (Verify Connectors)', mrp:6800, price:5900, stock:14, status:'Pending Approval', active:true }
+    { id:'SPP-01', name:'60V 30Ah LiFePO4 Battery', sku:'EV-BAT-60V30', tag:'OEM', category:'Batteries', price:18500, stock:18, approval:'Approved', enabled:true },
+    { id:'SPP-02', name:'72V 100A Sine-Wave Controller', sku:'EV-CTRL-72V', tag:'Aftermarket', category:'Controllers', price:5900, stock:9, approval:'Pending', enabled:true },
+    { id:'SPP-03', name:'Ceramic EV Disc Brake Pad', sku:'EV-BRK-01', tag:'OEM', category:'Brakes', price:450, stock:64, approval:'Approved', enabled:true }
+  ],
+  spareHistory: [
+    { id:'SH-901', date:'2026-12-04', vendor:'SpeedParts Pvt. Ltd.', type:'Order #SO-882', details:'Dispatched 60V Battery', status:'Completed' },
+    { id:'SH-902', date:'2026-12-02', vendor:'ElectroSpare India', type:'Payout #SP-PAY-02', details:'Released ₹22,500 (UTR99281726)', status:'Paid' }
+  ],
+  vehOnboarding: [
+    { id:'VO-201', dealer:'GreenWheel EV Dealership', owner:'Sandeep Patil', city:'Pune', docs:'Dealership License + GST', date:'2026-11-28', status:'Approved', remarks:'Verified showroom' },
+    { id:'VO-202', dealer:'Metro E-Auto Motors', owner:'Farhan Khan', city:'Mumbai', docs:'Trade Cert Uploaded', date:'2026-12-04', status:'Pending', remarks:'Check showroom photos' }
+  ],
+  vehVendors: [
+    { id:'VV-101', dealer:'GreenWheel EV Dealership', city:'Pune', inventory:14, verified:'Verified', status:'Active' },
+    { id:'VV-102', dealer:'Central EV Hub', city:'Bhopal', inventory:8, verified:'Verified', status:'Active' },
+    { id:'VV-103', dealer:'City Wheels EV', city:'Indore', inventory:3, verified:'Pending', status:'Suspended' }
+  ],
+  vehProducts: [
+    { id:'VP-501', make:'Ather', model:'450X Apex', year:2026, fuel:'Electric (Lithium)', mileage:'157 km/chg', price:189000, vendor:'GreenWheel EV Dealership', approval:'Pending', featured:false },
+    { id:'VP-502', make:'Mahindra', model:'Treo Zor Cargo', year:2026, fuel:'Electric (7.37 kWh)', mileage:'125 km/chg', price:315000, vendor:'GreenWheel EV Dealership', approval:'Approved', featured:true },
+    { id:'VP-503', make:'Ola Electric', model:'S1 Pro Gen 2', year:2026, fuel:'Electric (4 kWh)', mileage:'195 km/chg', price:147499, vendor:'Central EV Hub', approval:'Approved', featured:true }
+  ],
+  vehPayouts: [
+    { id:'VP-PAY-01', vendor:'GreenWheel EV Dealership', earnings:315000, commission:14175, payable:300825, status:'Pending', txn:'-' },
+    { id:'VP-PAY-02', vendor:'Central EV Hub', earnings:147499, commission:6637, payable:140862, status:'Paid', txn:'UTR55441122' }
+  ],
+  vehHistory: [
+    { id:'VH-301', date:'2026-12-03', vendor:'GreenWheel EV Dealership', type:'Listing VP-502', details:'Mahindra Treo Zor Cargo Approved', status:'Approved' },
+    { id:'VH-302', date:'2026-12-01', vendor:'Central EV Hub', type:'Payout VP-PAY-02', details:'Paid ₹1,40,862', status:'Paid' }
+  ],
+  primaryCats: [
+    { id:'PC-1', name:'Two-Wheeler EV Service', icon:'🛵', order:1, status:'Active' },
+    { id:'PC-2', name:'Three-Wheeler EV Auto Service', icon:'🛺', order:2, status:'Active' }
   ],
   categories: [
-    { id:'CAT-1', name:'Electric Scooter', group:'Vehicle', reapproval:'Price / Specs / Images', active:true },
-    { id:'CAT-2', name:'Electric Auto', group:'Vehicle', reapproval:'All Major Edits', active:true },
-    { id:'CAT-3', name:'Battery & BMS', group:'Spare Parts', reapproval:'Compatibility & Warranty Mandatory', active:true },
-    { id:'CAT-4', name:'Motors & Controllers', group:'Spare Parts', reapproval:'Specs & Compatibility Mandatory', active:true }
+    { id:'CAT-1', primaryId:'PC-1', primaryName:'Two-Wheeler EV Service', name:'Periodic & General Maintenance', image:'🔧', desc:'Full EV scooter inspection & tuning', status:'Active' },
+    { id:'CAT-2', primaryId:'PC-1', primaryName:'Two-Wheeler EV Service', name:'Battery & BMS Care', image:'🔋', desc:'Cell balancing & thermal diagnostics', status:'Active' },
+    { id:'CAT-3', primaryId:'PC-2', primaryName:'Three-Wheeler EV Auto Service', name:'Drivetrain & Motor Repair', image:'⚙️', desc:'BLDC motor, controller & differential', status:'Active' }
   ],
-  vehicleOrders: [
-    { id:'VO-410', customer:'Siddharth Nair', vehicle:'Mahindra Treo Zor Cargo', vendor:'GreenWheel EV Dealership', amount:315000, payment:'Payment Confirmed', status:'Ready for Delivery' }
+  subCategories: [
+    { id:'SC-1', primaryName:'Two-Wheeler EV Service', categoryName:'Periodic & General Maintenance', name:'24-Point Doorstep EV Servicing', price:799, time:'90 mins', status:'Active' },
+    { id:'SC-2', primaryName:'Two-Wheeler EV Service', categoryName:'Battery & BMS Care', name:'Lithium BMS Health Check', price:499, time:'60 mins', status:'Active' },
+    { id:'SC-3', primaryName:'Three-Wheeler EV Auto Service', categoryName:'Drivetrain & Motor Repair', name:'BLDC Hall Sensor Calibration', price:1299, time:'150 mins', status:'Active' }
   ],
-  spareOrders: [
-    { id:'SO-882', customer:'Rahul Verma', part:'60V 30Ah LiFePO4 Battery (x1)', vendor:'SpeedParts Pvt. Ltd.', amount:18500, payment:'Payment Confirmed', status:'Shipped' }
+  serviceRequests: [
+    { id:'SR-841', customer:'Ananya Joshi', vehicle:'Ather 450X (Scooter)', service:'24-Point Doorstep EV Servicing', partner:'VoltCare EV Hub', time:'2026-12-05 10:00 AM', status:'Pending' },
+    { id:'SR-840', customer:'Rohan Patil', vehicle:'Mahindra Treo Zor (Auto)', service:'BLDC Hall Sensor Calibration', partner:'VoltCare EV Hub (Imran)', time:'2026-12-05 02:30 PM', status:'In Progress' },
+    { id:'SR-839', customer:'Sneha Kulkarni', vehicle:'Ola S1 Pro (Scooter)', service:'Lithium BMS Health Check', partner:'VoltCare EV Hub (Rajesh)', time:'2026-12-05 12:00 PM', status:'Assigned' }
   ],
-  quotations: [
-    { id:'QT-301', customer:'Manoj Kulkarni', item:'Mahindra Treo Zor Cargo (3 Units)', vendors:'GreenWheel EV Dealership', amount:'₹9,15,000', validity:'2026-12-15', status:'Sent to Customer' }
-  ],
-  testDrives: [
-    { id:'TD-204', customer:'Pooja Joshi (PIN 411004)', vehicle:'Ather 450X', slot:'2026-12-04 • 11:00 AM', vendor:'GreenWheel EV Dealership', status:'Confirmed' }
-  ],
-  customers: [
-    { id:'CUST-101', name:'Ananya Joshi', phone:'+91 98901 22411', email:'ananya@gmail.com', city:'Pune (411004)', orders:1, requests:2, bookings:1, status:'Active' },
-    { id:'CUST-102', name:'Manoj Kulkarni', phone:'+91 97654 22110', email:'manoj@fleet.in', city:'Pune (411001)', orders:0, requests:1, bookings:0, status:'Active' }
-  ],
-  complaints: [
-    { id:'CMP-501', by:'Customer (Rahul Verma)', cat:'Order Delay', ref:'SO-882', desc:'Courier dispatch delayed by 24 hours.', admin:'Customer Support Admin', status:'Under Review' }
-  ],
-  reviews: [
-    { id:'REV-71', customer:'Amit Deshpande', target:'VoltCare EV Service Hub', rating:5, text:'Rajesh arrived right on time for doorstep service!', status:'Published' },
-    { id:'REV-72', customer:'Unknown User', target:'SpeedParts Pvt. Ltd.', rating:1, text:'Spam promotional link included in comment...', status:'Flagged' }
+  serviceHistory: [
+    { id:'SR-835', customer:'Amit Deshpande', vehicle:'TVS iQube ST', service:'24-Point Doorstep EV Servicing', invoice:'₹1,651 (Paid)', rating:'5 ★ — Very punctual', status:'Completed' },
+    { id:'SR-832', customer:'Prakash Mane', vehicle:'Piaggio Ape E-City', service:'Brake Overhaul', invoice:'₹0 (Refunded)', rating:'N/A', status:'Cancelled' }
   ],
   tickets: [
-    { id:'TKT-402', by:'VoltCare EV Service Hub', cat:'Settlement Issue', subject:'Verify TDS deduction on Nov Cycle', status:'Open' }
-  ],
-  payments: [
-    { txnId:'TXN-99241', date:'2026-12-01', ref:'BK-2026-835', type:'Service Payment', party:'Amit Deshpande → VoltCare Hub', gross:1651, tax:252, comm:165, net:1453, gateway:'Razorpay (UPI)', status:'Successful' },
-    { txnId:'TXN-99210', date:'2026-11-30', ref:'VO-410', type:'Vehicle Booking', party:'Siddharth Nair → GreenWheel EV', gross:315000, tax:15750, comm:14175, net:300825, gateway:'Razorpay (NEFT)', status:'Successful' }
-  ],
-  settlements: [
-    { id:'STL-2026-12', partner:'VoltCare EV Service Hub', bank:'HDFC ••••7842', amount:4841, utr:'Pending Payout', status:'Pending' },
-    { id:'STL-2026-13', partner:'SpeedParts Pvt. Ltd.', bank:'ICICI ••••3319', amount:42800, utr:'Pending Payout', status:'Approved' }
-  ],
-  coupons: [
-    { code:'EVSERVICE15', scope:'Service Bookings', discount:'15% Off', limits:'Min ₹500 / Max ₹300', usage:'42 / 200', active:true },
-    { code:'GREENSTART', scope:'First Vehicle Booking', discount:'₹2,500 Flat', limits:'Min ₹50,000', usage:'18 / 100', active:true }
-  ],
-  locations: [
-    { pin:'411001', area:'Camp / Shivajinagar, Pune, MH', delivery:true, homeService:true, partners:3, active:true },
-    { pin:'411004', area:'Deccan / Kothrud, Pune, MH', delivery:true, homeService:true, partners:2, active:true },
-    { pin:'400001', area:'Fort, Mumbai, MH', delivery:true, homeService:false, partners:2, active:true }
-  ],
-  adminUsers: [
-    { id:'ADM-1', name:'Priyanka Sahu', email:'superadmin@evahan.in', role:'Super Admin', scope:'All Modules & Permissions', twoFa:'Enabled', active:true },
-    { id:'ADM-2', name:'Rohan Kale', email:'ops@evahan.in', role:'Operations Admin', scope:'Requests, Assignments, Orders', twoFa:'Enabled', active:true },
-    { id:'ADM-3', name:'Sneha Rao', email:'approvals@evahan.in', role:'Product Approval Admin', scope:'Vehicles, Spare Parts, Categories', twoFa:'Enabled', active:true }
-  ],
-  auditLogs: [
-    { ts:'2026-12-03 14:15', admin:'Priyanka Sahu', role:'Super Admin', module:'Request Assignment', action:'Assigned Service Booking', recordId:'REQ-9003', details:'Assigned to VoltCare EV Service Hub (PIN 411004)' },
-    { ts:'2026-12-02 17:40', admin:'Sneha Rao', role:'Product Approval Admin', module:'Vehicle Approvals', action:'Approved Vehicle Product', recordId:'VP-502', details:'Mahindra Treo Zor Cargo published to Customer Panel' }
+    { id:'TKT-402', raisedBy:'VoltCare EV Hub (Service)', role:'Service Partner', subject:'Verify TDS deduction on payout', category:'Payouts', priority:'High', agent:'Finance Admin', status:'Open', thread:[{from:'VoltCare Hub', text:'Please share TDS breakup for Nov cycle.'}], notes:'Verify Form 26AS' },
+    { id:'TKT-401', raisedBy:'SpeedParts Pvt. Ltd.', role:'Spare Vendor', subject:'SKU EV-CTRL-72V pending approval', category:'Product Approval', priority:'Medium', agent:'Product Admin', status:'In Progress', thread:[{from:'SpeedParts', text:'Uploaded connector compatibility sheet.'}], notes:'Checking 72V specs' },
+    { id:'TKT-399', raisedBy:'Rahul Verma', role:'Customer', subject:'Courier delay on Order SO-882', category:'Order Delay', priority:'Urgent', agent:'Support Admin', status:'Resolved', thread:[{from:'Rahul Verma', text:'Package delayed 24 hrs.'},{from:'Support Admin', text:'Delivered and confirmed.'}], notes:'Closed with customer' }
   ]
 };
 
-function loadAdminState(){
-  let s;
-  try { s = JSON.parse(localStorage.getItem(ADMIN_STORAGE_KEY)); } catch(e){ s = null; }
-  if(!s) s = JSON.parse(JSON.stringify(DEFAULT_ADMIN_STATE));
-  try {
-    const ext = JSON.parse(localStorage.getItem(SHARED_BOOKINGS_KEY) || '[]');
-    ext.forEach(b=>{
-      const reqId = 'REQ-' + b.id;
-      if(!s.requests.some(r=>r.id===reqId)){
-        s.requests.unshift({
-          id:reqId, type:'Service Booking Request', customer:b.customerName, phone:b.phone,
-          email:'customer@evahan.in', city:'Pune', pin:b.pin, vehicleType:b.vehicleType,
-          brand:b.brand, model:b.model, details:`${b.serviceName} (${b.serviceType}, ${b.preferredDate})`,
-          priority:'High', status:'New', assignedTo:'', assignedType:'', notes:'Synced from Customer Panel',
-          history:[{ts:b.bookingDate, actor:'Customer Panel', action:'Booking placed'}]
-        });
-      }
-    });
-  } catch(e){}
-  return s;
+// ── AUTH (MOBILE 8319955741 + SCREEN OTP + AUTO-FILL) ──
+function sendAdminOtp(){
+  const m = document.getElementById('adminLoginMobile').value.replace(/\D/g,'').slice(-10);
+  if(m !== ADMIN_MOBILE){ showToast('Unauthorized mobile number'); return; }
+  generatedOtp = String(Math.floor(100000 + Math.random()*900000));
+  document.getElementById('adminOtpCode').textContent = generatedOtp;
+  document.getElementById('adminOtpBox').classList.remove('hidden');
+  document.getElementById('adminOtpHint').textContent = 'OTP displayed below — click Auto-Fill OTP or enter manually.';
 }
-function saveAdminState(){ localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(state)); }
-let state = loadAdminState();
-
-function logAudit(module, action, recordId, details){
-  state.auditLogs.unshift({
-    ts: new Date().toISOString().slice(0,16).replace('T',' '),
-    admin: state.currentRole === 'Super Admin' ? 'Priyanka Sahu' : state.currentRole,
-    role: state.currentRole,
-    module, action, recordId, details
-  });
-  saveAdminState();
-}
-
-function init(){
-  const authed = sessionStorage.getItem('evahan_admin_authed') === '1' || localStorage.getItem('evahan_admin_authed') === '1';
-  if(authed){
-    document.getElementById('adminAuthShell').classList.add('hidden');
-    document.getElementById('adminAppShell').classList.remove('hidden');
-  } else {
-    document.getElementById('adminAuthShell').classList.remove('hidden');
-    document.getElementById('adminAppShell').classList.add('hidden');
-  }
-  applyAdminRole(state.currentRole || 'Super Admin', true);
-  renderAll();
-}
-
-const AUTHORIZED_ADMIN_MOBILE = '8319955741';
-let activeAdminOtp = '';
-
-function showOtpOnScreen(otp){
-  document.getElementById('adminOtpDisplayCode').textContent = otp;
-  document.getElementById('adminOtpAutoFillBox').classList.remove('hidden');
-}
-
 function autoFillAdminOtp(){
-  if(!activeAdminOtp) return;
-  document.getElementById('adminLoginOtp').value = activeAdminOtp;
-  showToast('OTP filled into input box!','Auto-Filled','success');
+  if(generatedOtp) document.getElementById('adminLoginOtp').value = generatedOtp;
 }
-
-async function sendAdminOtp(){
-  const mobile = document.getElementById('adminLoginMobile').value.replace(/\D/g,'').slice(-10);
-  if(mobile.length !== 10){
-    showToast('Please enter a valid 10-digit Admin mobile number.','Invalid Mobile','error');
-    return;
-  }
-  const hint = document.getElementById('adminOtpHint');
-  document.getElementById('adminLoginOtp').value = '';
-  if(window.EVahanAPI && window.EVahanAPI.connected){
-    try {
-      const res = await window.EVahanAPI.request('/auth/admin/send-otp', {
-        method:'POST', body:JSON.stringify({ mobile })
-      });
-      activeAdminOtp = res.devOtp || '';
-      if(activeAdminOtp) showOtpOnScreen(activeAdminOtp);
-      hint.innerHTML = `<span style="color:var(--primary-mid);font-weight:700;">OTP generated! Click "Auto-Fill OTP" or enter it below.</span>`;
-      showToast('OTP displayed on screen','OTP Sent','success');
-      return;
-    } catch(err){
-      showToast(err.message,'OTP Error','error');
-      return;
-    }
-  }
-  if(mobile !== AUTHORIZED_ADMIN_MOBILE){
-    showToast('This mobile number is not authorized for Admin access.','Access Denied','error');
-    return;
-  }
-  activeAdminOtp = String(Math.floor(100000 + Math.random()*900000));
-  showOtpOnScreen(activeAdminOtp);
-  hint.innerHTML = `<span style="color:var(--primary-mid);font-weight:700;">OTP generated! Click "Auto-Fill OTP" or enter it below.</span>`;
-  showToast('OTP displayed on screen','OTP Ready','success');
-}
-
-async function handleAdminLogin(e){
+function handleAdminLogin(e){
   e.preventDefault();
-  const mobile = document.getElementById('adminLoginMobile').value.replace(/\D/g,'').slice(-10);
+  const m = document.getElementById('adminLoginMobile').value.replace(/\D/g,'').slice(-10);
   const otp = document.getElementById('adminLoginOtp').value.trim();
-  const role = document.getElementById('loginAdminRole').value;
-  if(mobile.length !== 10 || otp.length !== 6){
-    showToast('Enter valid 10-digit mobile number and 6-digit OTP.','Validation','error');
-    return;
+  if(m !== ADMIN_MOBILE || !generatedOtp || otp !== generatedOtp){
+    showToast('Enter authorized mobile & valid OTP'); return;
   }
-  if(window.EVahanAPI && window.EVahanAPI.connected){
-    try {
-      const res = await window.EVahanAPI.request('/auth/admin/verify-otp', {
-        method:'POST', body:JSON.stringify({ mobile, otp })
-      });
-      if(res.token){
-        window.EVahanAPI.token = res.token;
-        localStorage.setItem('evahan_jwt', res.token);
-      }
-    } catch(err){
-      showToast(err.message,'OTP Verification Failed','error');
-      return;
-    }
-  } else if(!activeAdminOtp || otp !== activeAdminOtp){
-    showToast('Invalid or expired OTP. Click "Send OTP" first.','Invalid OTP','error');
-    return;
-  }
-  sessionStorage.setItem('evahan_admin_authed', '1');
-  if(document.getElementById('adminRememberSession')?.checked){
-    localStorage.setItem('evahan_admin_authed', '1');
-  }
+  sessionStorage.setItem('evahan_admin_authed','1');
+  if(document.getElementById('adminRememberSession').checked) localStorage.setItem('evahan_admin_authed','1');
   document.getElementById('adminAuthShell').classList.add('hidden');
   document.getElementById('adminAppShell').classList.remove('hidden');
-  applyAdminRole(role);
-  logAudit('Authentication', 'Admin Mobile+OTP Login', 'SESSION', `Mobile ending ${mobile.slice(-4)} as ${role}`);
-  renderAll();
-  showToast(`Signed in via Mobile + OTP as ${role}`,'Authenticated','success');
+  openView('dashboard');
 }
 function logoutAdmin(){
   sessionStorage.removeItem('evahan_admin_authed');
   localStorage.removeItem('evahan_admin_authed');
-  localStorage.removeItem('evahan_jwt');
-  activeAdminOtp = '';
+  generatedOtp = '';
   document.getElementById('adminLoginOtp').value = '';
-  document.getElementById('adminOtpAutoFillBox').classList.add('hidden');
-  logAudit('Authentication', 'Admin Logout', 'SESSION', 'Session ended');
+  document.getElementById('adminOtpBox').classList.add('hidden');
   document.getElementById('adminAppShell').classList.add('hidden');
   document.getElementById('adminAuthShell').classList.remove('hidden');
 }
 
-function applyAdminRole(role, silent){
-  state.currentRole = role;
-  document.getElementById('activeRoleSelect').value = role;
-  document.getElementById('tpAdminLabel').textContent = role;
-  const allowed = ROLE_PERMS[role] || [];
-  document.querySelectorAll('.anav-item[data-perm]').forEach(el=>{
-    el.classList.toggle('hidden', !allowed.includes(el.getAttribute('data-perm')));
-  });
-  saveAdminState();
-  if(!silent) showToast(`RBAC switched to ${role}`,'Role Permissions Applied','info');
+// ── SIDEBAR & THEME ──
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('collapsed');
+  document.getElementById('mainArea').classList.toggle('expanded');
+}
+function toggleSub(btn){
+  const was = btn.classList.contains('open');
+  document.querySelectorAll('.sb-link.open').forEach(b=>{ if(b!==btn){b.classList.remove('open'); b.nextElementSibling?.classList.remove('open');} });
+  btn.classList.toggle('open', !was);
+  btn.nextElementSibling.classList.toggle('open', !was);
+}
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  document.getElementById('themeIcon').className = document.body.classList.contains('dark') ? 'fas fa-sun' : 'fas fa-moon';
 }
 
-function showPage(id, btn){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  const pg = document.getElementById('page-'+id);
-  if(pg) pg.classList.add('active');
-  document.querySelectorAll('.anav-btn,.anav-drop button').forEach(x=>x.classList.remove('active'));
+// ── VIEW ROUTER ──
+function openView(view, btn){
+  currentView = view; tblSearch = ''; tblFilter = 'All'; tblPage = 1; tblSortKey = '';
+  document.querySelectorAll('.sb-link,.sb-sub-btn').forEach(x=>x.classList.remove('active'));
   if(btn){
     btn.classList.add('active');
-    const parentItem = btn.closest('.anav-item');
-    if(parentItem){
-      const parentBtn = parentItem.querySelector(':scope > .anav-btn');
-      if(parentBtn) parentBtn.classList.add('active');
-    }
+    const p = btn.closest('.sb-item')?.querySelector('.sb-link');
+    if(p) p.classList.add('active');
   }
-  document.getElementById('topbarTitle').textContent = btn ? btn.textContent.trim().replace(/\d+$/,'') : id.replace(/-/g,' ').toUpperCase();
-  document.getElementById('adminMobDrawer')?.classList.remove('open');
-  window.scrollTo(0,0);
+  document.getElementById('sidebar').classList.remove('mob-open');
+  renderCurrentView();
 }
-function toggleMobileSidebar(){ document.getElementById('adminMobDrawer')?.classList.toggle('open'); }
-
-function renderAll(){
-  renderDashboard();
-  renderRequestsPage();
-  renderAssignmentQueue();
-  renderVendorsAndPartners();
-  renderApprovals();
-  renderOrdersAndBookings();
-  renderCustomersAndSupport();
-  renderFinance();
-  renderPlatformControl();
+function handleGlobalSearch(v){
+  tblSearch = v; tblPage = 1;
+  if(currentView === 'dashboard') openView('service-requests', null);
+  else renderCurrentView();
 }
 
-function badge(text, cls){ return `<span class="badge ${cls}">${text}</span>`; }
-function statusCls(s){
-  if(['Approved','Active','Completed','Closed','Successful','Paid','Published','Confirmed','Resolved'].includes(s)) return 'badge-green';
-  if(['Assigned','Accepted by Vendor','Shipped','Ready for Delivery','Sent to Customer'].includes(s)) return 'badge-blue';
-  if(['Pending Approval','Pending Verification','Under Review','Pending','Open','New','Ready for Assignment'].includes(s)) return 'badge-yellow';
-  if(['Rejected','Suspended','Deactivated','Flagged','Reassignment Required','Cancelled'].includes(s)) return 'badge-red';
-  return 'badge-gray';
+function statusBadge(s){
+  if(['Approved','Active','Paid','Completed','Resolved','Closed'].includes(s)) return `<span class="badge b-green">${s}</span>`;
+  if(['Pending','Under Review','Processing','In Progress'].includes(s)) return `<span class="badge b-yellow">${s}</span>`;
+  if(['Assigned','Open'].includes(s)) return `<span class="badge b-blue">${s}</span>`;
+  return `<span class="badge b-red">${s}</span>`;
 }
 
-// ── DASHBOARD ──
-function renderDashboard(){
-  const unassigned = state.requests.filter(r=>!r.assignedTo).length;
-  const pendVV = state.vehicleVendors.filter(v=>v.status!=='Approved').length;
-  const pendSV = state.spareVendors.filter(v=>v.status!=='Approved').length;
-  const pendSP = state.servicePartners.filter(v=>v.status!=='Approved').length;
-  const pendVP = state.vehicleProducts.filter(p=>p.status!=='Approved').length;
-  const pendSPP = state.spareProducts.filter(p=>p.status!=='Approved').length;
-  const rev = state.payments.reduce((a,p)=>a+p.gross,0);
-  const comm = state.payments.reduce((a,p)=>a+p.comm,0);
-  const pendStl = state.settlements.filter(s=>s.status!=='Paid').reduce((a,s)=>a+s.amount,0);
+// ── REUSABLE TABLE BUILDER (SEARCH, FILTER, SORT, PAGINATION, ACTIONS) ──
+function renderTableView(title, dataKey, columns, filterOptions, rowBuilder, extraHeaderBtn = ''){
+  document.getElementById('topbarTitle').textContent = title;
+  let rows = [...DB[dataKey]];
+  if(tblFilter !== 'All') rows = rows.filter(r => Object.values(r).some(v => String(v) === tblFilter));
+  if(tblSearch.trim()){
+    const q = tblSearch.toLowerCase();
+    rows = rows.filter(r => JSON.stringify(r).toLowerCase().includes(q));
+  }
+  if(tblSortKey){
+    rows.sort((a,b) => String(a[tblSortKey]||'').localeCompare(String(b[tblSortKey]||'')) * tblSortDir);
+  }
+  const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  if(tblPage > totalPages) tblPage = totalPages;
+  const pageRows = rows.slice((tblPage - 1) * PAGE_SIZE, tblPage * PAGE_SIZE);
 
-  document.getElementById('sbUnassignedCount').textContent = unassigned;
-  document.getElementById('sbPendingProdCount').textContent = pendVP + pendSPP;
-  document.getElementById('sysAutoAssign').checked = state.autoAssignEnabled;
-  document.getElementById('autoAssignBadge').textContent = state.autoAssignEnabled ? 'Auto-Assignment: ON' : 'Auto-Assignment: OFF (Manual Control)';
-
-  const kpis = [
-    { l:'Total Customers', v:state.customers.length + 124, ic:'fa-users', bg:'#dcfce7', c:'#14532D', p:'customers' },
-    { l:'Unassigned Requests', v:unassigned, ic:'fa-inbox', bg:'#fee2e2', c:'#dc2626', p:'assignment' },
-    { l:'Total Requests', v:state.requests.length, ic:'fa-layer-group', bg:'#dbeafe', c:'#1d4ed8', p:'requests' },
-    { l:'Vehicle Vendors (Pending)', v:`${state.vehicleVendors.length} (${pendVV})`, ic:'fa-motorcycle', bg:'#fef9c3', c:'#a16207', p:'vehicle-vendors' },
-    { l:'Spare Vendors (Pending)', v:`${state.spareVendors.length} (${pendSV})`, ic:'fa-wrench', bg:'#e0f2fe', c:'#0369a1', p:'spare-vendors' },
-    { l:'Service Partners (Pending)', v:`${state.servicePartners.length} (${pendSP})`, ic:'fa-tools', bg:'#ede9fe', c:'#6d28d9', p:'service-partners' },
-    { l:'Pending Vehicle Approvals', v:pendVP, ic:'fa-check-circle', bg:'#fff7ed', c:'#c2410c', p:'vehicle-approvals' },
-    { l:'Pending Spare Approvals', v:pendSPP, ic:'fa-cogs', bg:'#fef9c3', c:'#a16207', p:'spare-approvals' },
-    { l:'Platform Revenue', v:'₹'+rev.toLocaleString('en-IN'), ic:'fa-indian-rupee-sign', bg:'#dcfce7', c:'#15803d', p:'payments' },
-    { l:'Platform Commission', v:'₹'+comm.toLocaleString('en-IN'), ic:'fa-percent', bg:'#ecfccb', c:'#3f6212', p:'commissions' },
-    { l:'Pending Settlements', v:'₹'+pendStl.toLocaleString('en-IN'), ic:'fa-wallet', bg:'#fee2e2', c:'#b91c1c', p:'settlements' }
-  ];
-
-  document.getElementById('adminStatsGrid').innerHTML = kpis.map(k=>`
-    <div class="stat-card" onclick="showPage('${k.p}',null)">
-      <div class="stat-card-top"><div class="stat-icon" style="background:${k.bg};color:${k.c};"><i class="fas ${k.ic}"></i></div></div>
-      <div class="stat-value">${k.v}</div>
-      <div class="stat-label">${k.l}</div>
-    </div>
-  `).join('');
-
-  const mVals = [180000,245000,290000,310000,342000,rev+120000];
-  const mLabels = ['Jul','Aug','Sep','Oct','Nov','Dec'];
-  const maxV = Math.max(...mVals,1);
-  document.getElementById('adminRevChart').innerHTML = mVals.map((v,i)=>`
-    <div class="chart-bar-wrap"><div class="chart-bar" style="height:${(v/maxV)*100}%;" title="₹${v.toLocaleString('en-IN')}"></div><span class="chart-bar-label">${mLabels[i]}</span></div>
-  `).join('');
-
-  document.getElementById('adminDistSummary').innerHTML = [
-    { l:'Approved Vehicle Products', v:state.vehicleProducts.filter(p=>p.status==='Approved').length },
-    { l:'Pending Vehicle Products (Hidden from Customers)', v:pendVP },
-    { l:'Approved Spare Parts', v:state.spareProducts.filter(p=>p.status==='Approved').length },
-    { l:'Pending Spare Parts (Hidden from Customers)', v:pendSPP },
-    { l:'Assigned Customer Requests', v:state.requests.filter(r=>r.assignedTo).length }
-  ].map(x=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:.82rem;"><span>${x.l}</span><strong>${x.v}</strong></div>`).join('');
-
-  document.getElementById('dashUnassignedReqs').innerHTML = state.requests.filter(r=>!r.assignedTo).slice(0,4).map(r=>`
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
-      <div><strong style="font-size:.82rem;">${r.id} • ${r.type}</strong><div class="form-hint">${r.customer} (PIN ${r.pin}) — ${r.brand} ${r.model}</div></div>
-      <button class="btn-sm btn-primary-sm" onclick="openAssignRequestModal('${r.id}')">Assign</button>
-    </div>
-  `).join('') || '<div class="form-hint">All customer requests are currently assigned!</div>';
-
-  const pendList = [
-    ...state.vehicleProducts.filter(p=>p.status!=='Approved').map(p=>({id:p.id, name:p.name, type:'Vehicle Product', go:"showPage('vehicle-approvals',null)"})),
-    ...state.spareProducts.filter(p=>p.status!=='Approved').map(p=>({id:p.id, name:p.name, type:'Spare Part', go:"showPage('spare-approvals',null)"})),
-    ...state.vehicleVendors.filter(v=>v.status!=='Approved').map(v=>({id:v.id, name:v.business, type:'Vehicle Vendor', go:"showPage('vehicle-vendors',null)"})),
-    ...state.servicePartners.filter(v=>v.status!=='Approved').map(v=>({id:v.id, name:v.business, type:'Service Partner', go:"showPage('service-partners',null)"}))
-  ];
-  document.getElementById('dashPendingApprovals').innerHTML = pendList.slice(0,4).map(x=>`
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
-      <div><strong style="font-size:.82rem;">${x.name}</strong><div class="form-hint">${x.id} • ${x.type}</div></div>
-      <button class="action-btn" onclick="${x.go}">Review</button>
-    </div>
-  `).join('') || '<div class="form-hint">No pending approvals.</div>';
-
-  document.getElementById('dashAuditPreview').innerHTML = state.auditLogs.slice(0,4).map(a=>`
-    <div style="padding:7px 0;border-bottom:1px solid var(--border);font-size:.8rem;">
-      <strong>${a.action}</strong> (${a.recordId}) <div class="form-hint">${a.ts} • ${a.admin} (${a.role})</div>
-    </div>
-  `).join('');
-
-  document.getElementById('dashOpsPreview').innerHTML = state.settlements.map(s=>`
-    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:.81rem;">
-      <div><strong>${s.partner}</strong><div class="form-hint">${s.id} • ${s.bank}</div></div>
-      <div style="text-align:right;"><strong>₹${s.amount.toLocaleString('en-IN')}</strong><div>${badge(s.status, statusCls(s.status))}</div></div>
-    </div>
-  `).join('');
-}
-
-// ── CENTRAL REQUESTS & ASSIGNMENT ──
-function renderRequestsPage(){
-  const q = (document.getElementById('reqSearch')?.value||'').toLowerCase();
-  const tf = document.getElementById('reqTypeFilter')?.value||'all';
-  const sf = document.getElementById('reqStatusFilter')?.value||'all';
-  const rows = state.requests.filter(r=>{
-    if(tf!=='all' && r.type!==tf) return false;
-    if(sf==='UNASSIGNED' && r.assignedTo) return false;
-    else if(sf!=='all' && sf!=='UNASSIGNED' && r.status!==sf) return false;
-    if(q && !(`${r.id} ${r.customer} ${r.pin} ${r.brand} ${r.model} ${r.type}`.toLowerCase().includes(q))) return false;
-    return true;
-  });
-  document.getElementById('requestsTableBody').innerHTML = rows.map(r=>`
-    <tr>
-      <td><strong>${r.id}</strong><div class="form-hint">${r.type}</div></td>
-      <td><strong>${r.customer}</strong><div class="form-hint">${r.phone} • PIN ${r.pin}</div></td>
-      <td><strong>${r.brand} ${r.model}</strong><div class="form-hint">${r.details}</div></td>
-      <td>${badge(r.priority, r.priority==='High'?'badge-red':'badge-gray')}</td>
-      <td>${r.assignedTo ? `<strong>${r.assignedTo}</strong><div class="form-hint">${r.assignedType}</div>` : badge('Unassigned','badge-yellow')}</td>
-      <td>${badge(r.status, statusCls(r.status))}</td>
-      <td class="td-actions">
-        <button class="action-btn" onclick="openAssignRequestModal('${r.id}')">${r.assignedTo?'Reassign / View':'Assign Vendor'}</button>
-      </td>
-    </tr>
-  `).join('');
-}
-
-function renderAssignmentQueue(){
-  const q = state.requests.filter(r=>!r.assignedTo || r.status==='Reassignment Required' || r.status==='Rejected by Vendor');
-  document.getElementById('assignmentQueueBody').innerHTML = q.map(r=>`
-    <tr>
-      <td><strong>${r.id}</strong></td>
-      <td>${r.type} — ${r.brand} ${r.model}</td>
-      <td>${r.pin} (${r.city})</td>
-      <td><span class="badge badge-green">${suggestMatch(r)}</span></td>
-      <td>${badge(r.status, statusCls(r.status))}</td>
-      <td><button class="btn-sm btn-primary-sm" onclick="openAssignRequestModal('${r.id}')">Review & Assign</button></td>
-    </tr>
-  `).join('') || '<tr><td colspan="6" style="text-align:center;padding:24px;">All requests are assigned!</td></tr>';
-}
-
-function suggestMatch(r){
-  if(r.type.includes('Service') || r.type.includes('Repair')) return 'VoltCare EV Service Hub (Approved • PIN Match)';
-  if(r.type.includes('Spare')) return 'SpeedParts Pvt. Ltd. (Approved)';
-  return 'GreenWheel EV Dealership (Approved)';
-}
-
-function openAssignRequestModal(reqId){
-  const r = state.requests.find(x=>x.id===reqId);
-  const candidates = [
-    ...state.vehicleVendors.filter(v=>v.status==='Approved'&&v.active).map(v=>({name:v.business, type:'Vehicle Vendor'})),
-    ...state.spareVendors.filter(v=>v.status==='Approved'&&v.active).map(v=>({name:v.business, type:'Spare Parts Vendor'})),
-    ...state.servicePartners.filter(v=>v.status==='Approved'&&v.active).map(v=>({name:v.business, type:'Service Partner'}))
-  ];
-  document.getElementById('amTitle').textContent = `Review & Assign Request ${r.id}`;
-  document.getElementById('amBody').innerHTML = `
-    <div class="form-row">
-      <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);font-size:.82rem;">
-        <strong>Customer:</strong> ${r.customer} (${r.phone})<br/>
-        <strong>Location:</strong> ${r.city} • PIN ${r.pin}<br/>
-        <strong>Type:</strong> ${r.type}
+  document.getElementById('adminMainContent').innerHTML = `
+    <div class="card-box">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input class="form-input" placeholder="Search..." value="${tblSearch}" oninput="tblSearch=this.value;tblPage=1;renderCurrentView()"/>
+          <select class="form-select" onchange="tblFilter=this.value;tblPage=1;renderCurrentView()">
+            <option value="All">All Statuses</option>
+            ${filterOptions.map(o => `<option ${tblFilter===o?'selected':''}>${o}</option>`).join('')}
+          </select>
+        </div>
+        <div>${extraHeaderBtn}</div>
       </div>
-      <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);font-size:.82rem;">
-        <strong>Vehicle/Item:</strong> ${r.brand} ${r.model}<br/>
-        <strong>Details:</strong> ${r.details}<br/>
-        <strong>Current Assignee:</strong> ${r.assignedTo || 'None'}
+      <div class="table-scroll">
+        <table>
+          <thead><tr>${columns.map(([k,l])=>`<th onclick="tblSortKey='${k}';tblSortDir*=-1;renderCurrentView()">${l} ⇅</th>`).join('')}<th>Actions</th></tr></thead>
+          <tbody>${pageRows.length ? pageRows.map(rowBuilder).join('') : `<tr><td colspan="${columns.length+1}" style="text-align:center;padding:28px;">No records found</td></tr>`}</tbody>
+        </table>
       </div>
-    </div>
-    <div class="form-row">
-      <div class="form-group"><label class="form-label">Select Approved & Active Vendor / Partner</label>
-        <select id="assignTargetSel" class="form-select">
-          ${candidates.map(c=>`<option value="${c.name}|${c.type}">${c.name} (${c.type})</option>`).join('')}
-        </select>
+      <div class="pagination">
+        <span>Showing ${pageRows.length} of ${rows.length} records (Page ${tblPage}/${totalPages})</span>
+        <div style="display:flex;gap:6px;">
+          <button class="act-btn" ${tblPage<=1?'disabled':''} onclick="tblPage--;renderCurrentView()">Prev</button>
+          <button class="act-btn" ${tblPage>=totalPages?'disabled':''} onclick="tblPage++;renderCurrentView()">Next</button>
+        </div>
       </div>
-      <div class="form-group"><label class="form-label">Priority</label>
-        <select id="assignPrioSel" class="form-select"><option ${r.priority==='High'?'selected':''}>High</option><option ${r.priority==='Normal'?'selected':''}>Normal</option></select>
-      </div>
-    </div>
-    <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Assignment / Reassignment Reason & Internal Notes</label>
-      <input id="assignNotes" class="form-input" value="${r.notes||''}" placeholder="e.g. PIN code & category verified"/>
-    </div>
-    <strong style="font-size:.8rem;">Assignment History</strong>
-    <div style="margin-top:6px;max-height:110px;overflow-y:auto;">
-      ${r.history.map(h=>`<div class="form-hint">• ${h.ts} — <strong>${h.actor}:</strong> ${h.action}</div>`).join('')}
     </div>
   `;
-  document.getElementById('amFooter').innerHTML = `
-    <button class="btn-sm btn-outline-sm" onclick="closeModal('adminModal')">Cancel</button>
-    <button class="btn-sm btn-primary-sm" onclick="confirmRequestAssignment('${r.id}')">Confirm Assignment</button>
-  `;
-  openModal('adminModal');
 }
 
-function confirmRequestAssignment(reqId){
-  const r = state.requests.find(x=>x.id===reqId);
-  const [name, type] = document.getElementById('assignTargetSel').value.split('|');
-  r.assignedTo = name;
-  r.assignedType = type;
-  r.priority = document.getElementById('assignPrioSel').value;
-  r.notes = document.getElementById('assignNotes').value;
-  r.status = 'Assigned';
-  r.history.push({ ts:new Date().toISOString().slice(0,16).replace('T',' '), actor:state.currentRole, action:`Assigned to ${name} (${type})` });
-  logAudit('Central Assignment', 'Assigned Request', r.id, `Assigned to ${name}`);
-  closeModal('adminModal'); renderAll();
-  showToast(`${r.id} assigned to ${name}!`,'Assigned','success');
+function renderCurrentView(){
+  if(currentView === 'dashboard'){
+    document.getElementById('topbarTitle').textContent = 'Dashboard Overview';
+    const pendPay = DB.sparePayouts.filter(x=>x.status==='Pending').reduce((a,b)=>a+b.payable,0) + DB.vehPayouts.filter(x=>x.status==='Pending').reduce((a,b)=>a+b.payable,0);
+    const activeSvc = DB.serviceRequests.filter(x=>['Pending','Assigned','In Progress'].includes(x.status)).length;
+    const openTkt = DB.tickets.filter(x=>x.status==='Open' || x.status==='In Progress').length;
+    document.getElementById('adminMainContent').innerHTML = `
+      <div class="kpi-grid">
+        <div class="kpi-card" onclick="openView('spare-list',null)"><i class="fas fa-cogs" style="color:#16A34A;"></i><div class="kpi-val">${DB.spareVendors.length}</div><div class="kpi-lbl">Total Spare Vendors</div></div>
+        <div class="kpi-card" onclick="openView('veh-list',null)"><i class="fas fa-store" style="color:#14532D;"></i><div class="kpi-val">${DB.vehVendors.length}</div><div class="kpi-lbl">Total Vehicle Vendors</div></div>
+        <div class="kpi-card" onclick="openView('svc-request',null)"><i class="fas fa-tools" style="color:#0284c7;"></i><div class="kpi-val">${activeSvc}</div><div class="kpi-lbl">Active Service Requests</div></div>
+        <div class="kpi-card" onclick="openView('spare-payout',null)"><i class="fas fa-rupee-sign" style="color:#d97706;"></i><div class="kpi-val">₹${pendPay.toLocaleString('en-IN')}</div><div class="kpi-lbl">Pending Payouts</div></div>
+        <div class="kpi-card" onclick="openView('tickets',null)"><i class="fas fa-headset" style="color:#dc2626;"></i><div class="kpi-val">${openTkt}</div><div class="kpi-lbl">Open Support Tickets</div></div>
+      </div>
+      <div class="charts-grid">
+        <div class="card-box"><strong>Monthly Revenue (₹)</strong><div class="bars-wrap">${[140,185,220,260,310,380].map((v,i)=>`<div class="bar-col"><div class="bar" style="height:${v/4}px"></div><span class="bar-lbl">${['Jul','Aug','Sep','Oct','Nov','Dec'][i]}</span></div>`).join('')}</div></div>
+        <div class="card-box"><strong>Vendor Onboarding Trends</strong><div class="bars-wrap">${[4,6,8,7,11,14].map((v,i)=>`<div class="bar-col"><div class="bar" style="height:${v*7}px;background:#14532D"></div><span class="bar-lbl">${['Jul','Aug','Sep','Oct','Nov','Dec'][i]}</span></div>`).join('')}</div></div>
+        <div class="card-box"><strong>Service Request Volume</strong><div class="bars-wrap">${[22,28,35,31,42,50].map((v,i)=>`<div class="bar-col"><div class="bar" style="height:${v*2}px;background:#0284c7"></div><span class="bar-lbl">${['Jul','Aug','Sep','Oct','Nov','Dec'][i]}</span></div>`).join('')}</div></div>
+      </div>`;
+    return;
+  }
+
+  // 1. SPARE VENDOR
+  if(currentView==='spare-onboarding') renderTableView('Spare Vendor Onboarding','spareOnboarding',[['id','ID'],['vendor','Vendor & Owner'],['city','City'],['docs','KYC / Docs'],['status','Status']],['Pending','Under Review','Approved','Rejected'],r=>`<tr><td><strong>${r.id}</strong></td><td><strong>${r.vendor}</strong><br/><small>${r.owner}</small></td><td>${r.city}</td><td>${r.docs}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('spareOnboarding','${r.id}')">View</button> <button class="act-btn" onclick="approveItem('spareOnboarding','${r.id}','Approved')">Approve</button> <button class="act-btn" onclick="approveItem('spareOnboarding','${r.id}','Rejected')">Reject</button> <button class="act-btn" onclick="deleteItem('spareOnboarding','${r.id}')">Delete</button></td></tr>`);
+  if(currentView==='spare-list') renderTableView('Spare Vendor List','spareVendors',[['id','ID'],['store','Store & Owner'],['phone','Contact'],['city','City'],['rating','Rating'],['status','Status']],['Active','Blocked'],r=>`<tr><td>${r.id}</td><td><strong>${r.store}</strong><br/><small>${r.owner}</small></td><td>${r.phone}</td><td>${r.city}</td><td>${r.rating} ★</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('spareVendors','${r.id}')">View</button> <button class="act-btn" onclick="editItem('spareVendors','${r.id}','store')">Edit</button> <button class="act-btn" onclick="toggleField('spareVendors','${r.id}','status','Active','Blocked')">${r.status==='Active'?'Block':'Activate'}</button> <button class="act-btn" onclick="deleteItem('spareVendors','${r.id}')">Delete</button></td></tr>`);
+  if(currentView==='spare-payout') renderTableView('Spare Vendor Payout','sparePayouts',[['id','Payout ID'],['vendor','Vendor'],['earnings','Earnings'],['commission','Commission'],['payable','Payable'],['status','Status']],['Pending','Processing','Paid','Failed'],r=>`<tr><td>${r.id}</td><td><strong>${r.vendor}</strong></td><td>₹${r.earnings.toLocaleString('en-IN')}</td><td>-₹${r.commission.toLocaleString('en-IN')}</td><td><strong>₹${r.payable.toLocaleString('en-IN')}</strong></td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('sparePayouts','${r.id}')">Receipt</button> ${r.status!=='Paid'?`<button class="btn-sm btn-green" onclick="releasePayout('sparePayouts','${r.id}')">Release Payout</button>`:''} <button class="act-btn" onclick="deleteItem('sparePayouts','${r.id}')">Delete</button></td></tr>`);
+  if(currentView==='spare-product') renderTableView('Spare Vendor Product','spareProducts',[['sku','SKU'],['name','Part Name'],['tag','Type'],['category','Category'],['price','Price & Stock'],['approval','Approval']],['Approved','Pending','Rejected'],r=>`<tr><td>${r.sku}</td><td><strong>${r.name}</strong></td><td><span class="badge b-gray">${r.tag}</span></td><td>${r.category}</td><td>₹${r.price.toLocaleString('en-IN')} (${r.stock})</td><td>${statusBadge(r.approval)}</td><td><button class="act-btn" onclick="viewRecord('spareProducts','${r.id}')">View</button> <button class="act-btn" onclick="editItem('spareProducts','${r.id}','name')">Edit</button> <button class="act-btn" onclick="setApproval('spareProducts','${r.id}','Approved')">Approve</button> <button class="act-btn" onclick="setApproval('spareProducts','${r.id}','Rejected')">Reject</button> <button class="act-btn" onclick="deleteItem('spareProducts','${r.id}')">Delete</button></td></tr>`);
+  if(currentView==='spare-history') renderTableView('Spare Vendor History','spareHistory',[['id','Log ID'],['date','Date'],['vendor','Vendor'],['type','Activity'],['details','Details'],['status','Status']],['Completed','Paid'],r=>`<tr><td>${r.id}</td><td>${r.date}</td><td><strong>${r.vendor}</strong></td><td>${r.type}</td><td>${r.details}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('spareHistory','${r.id}')">View</button> <button class="act-btn" onclick="deleteItem('spareHistory','${r.id}')">Delete</button></td></tr>`);
+
+  // 2. MARKETPLACE MANAGEMENT
+  if(currentView==='veh-onboarding') renderTableView('Vehicle Vendor Onboarding','vehOnboarding',[['id','ID'],['dealer','Dealership'],['city','City'],['docs','License/KYC'],['status','Status']],['Pending','Approved','Rejected'],r=>`<tr><td>${r.id}</td><td><strong>${r.dealer}</strong><br/><small>${r.owner}</small></td><td>${r.city}</td><td>${r.docs}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('vehOnboarding','${r.id}')">View</button> <button class="act-btn" onclick="approveItem('vehOnboarding','${r.id}','Approved')">Approve</button> <button class="act-btn" onclick="approveItem('vehOnboarding','${r.id}','Rejected')">Reject</button> <button class="act-btn" onclick="deleteItem('vehOnboarding','${r.id}')">Delete</button></td></tr>`);
+  if(currentView==='veh-list') renderTableView('Vehicle Vendor List','vehVendors',[['id','ID'],['dealer','Dealership'],['city','City'],['inventory','Inventory'],['verified','Badge'],['status','Status']],['Active','Suspended'],r=>`<tr><td>${r.id}</td><td><strong>${r.dealer}</strong></td><td>${r.city}</td><td>${r.inventory}</td><td><span class="badge b-blue">${r.verified}</span></td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('vehVendors','${r.id}')">View</button> <button class="act-btn" onclick="editItem('vehVendors','${r.id}','dealer')">Edit</button> <button class="act-btn" onclick="toggleField('vehVendors','${r.id}','status','Active','Suspended')">${r.status==='Active'?'Suspend':'Activate'}</button> <button class="act-btn" onclick="deleteItem('vehVendors','${r.id}')">Delete</button></td></tr>`);
+  if(currentView==='veh-product') renderTableView('Vehicle Vendor Product','vehProducts',[['id','ID'],['make','Make & Model'],['fuel','Fuel / Mileage'],['price','Price'],['vendor','Vendor'],['approval','Approval']],['Approved','Pending','Rejected'],r=>`<tr><td>${r.id}</td><td><strong>${r.make} ${r.model}</strong> (${r.year})</td><td>${r.fuel} • ${r.mileage}</td><td>₹${r.price.toLocaleString('en-IN')}</td><td>${r.vendor}</td><td>${statusBadge(r.approval)}</td><td><button class="act-btn" onclick="viewRecord('vehProducts','${r.id}')">View</button> <button class="act-btn" onclick="rFeatured('${r.id}')">${r.featured?'★ Featured':'☆ Feature'}</button> <button class="act-btn" onclick="setApproval('vehProducts','${r.id}','Approved')">Approve</button> <button class="act-btn" onclick="setApproval('vehProducts','${r.id}','Rejected')">Reject</button> <button class="act-btn" onclick="deleteItem('vehProducts','${r.id}')">Delete</button></td></tr>`);
+  if(currentView==='veh-payout') renderTableView('Vehicle Vendor Payout','vehPayouts',[['id','Payout ID'],['vendor','Dealership'],['earnings','Earnings'],['commission','Commission'],['payable','Payable'],['status','Status']],['Pending','Paid'],r=>`<tr><td>${r.id}</td><td><strong>${r.vendor}</strong></td><td>₹${r.earnings.toLocaleString('en-IN')}</td><td>-₹${r.commission.toLocaleString('en-IN')}</td><td><strong>₹${r.payable.toLocaleString('en-IN')}</strong></td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('vehPayouts','${r.id}')">Receipt</button> ${r.status!=='Paid'?`<button class="btn-sm btn-green" onclick="releasePayout('vehPayouts','${r.id}')">Release Payout</button>`:''} <button class="act-btn" onclick="deleteItem('vehPayouts','${r.id}')">Delete</button></td></tr>`);
+  if(currentView==='veh-history') renderTableView('Vehicle Vendor History','vehHistory',[['id','Log ID'],['date','Date'],['vendor','Vendor'],['type','Activity'],['details','Details'],['status','Status']],['Approved','Paid'],r=>`<tr><td>${r.id}</td><td>${r.date}</td><td><strong>${r.vendor}</strong></td><td>${r.type}</td><td>${r.details}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('vehHistory','${r.id}')">View</button> <button class="act-btn" onclick="deleteItem('vehHistory','${r.id}')">Delete</button></td></tr>`);
+
+  // 3. SERVICE MANAGEMENT
+  if(currentView==='svc-primary') renderTableView('Primary Service Categories','primaryCats',[['id','ID'],['icon','Icon'],['name','Primary Category'],['order','Order'],['status','Status']],['Active','Inactive'],r=>`<tr><td>${r.id}</td><td style="font-size:1.2rem">${r.icon}</td><td><strong>${r.name}</strong></td><td>${r.order}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="editItem('primaryCats','${r.id}','name')">Edit</button> <button class="act-btn" onclick="toggleField('primaryCats','${r.id}','status','Active','Inactive')">Toggle</button> <button class="act-btn" onclick="deleteItem('primaryCats','${r.id}')">Delete</button></td></tr>`,`<button class="btn-sm btn-primary" onclick="addPrimaryCat()">+ Add Primary Category</button>`);
+  if(currentView==='svc-category') renderTableView('Service Categories','categories',[['id','ID'],['primaryName','Primary Category'],['name','Category Name'],['desc','Description'],['status','Status']],['Active','Inactive'],r=>`<tr><td>${r.id}</td><td>${r.primaryName}</td><td><strong>${r.image} ${r.name}</strong></td><td>${r.desc}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="editItem('categories','${r.id}','name')">Edit</button> <button class="act-btn" onclick="toggleField('categories','${r.id}','status','Active','Inactive')">Toggle</button> <button class="act-btn" onclick="deleteItem('categories','${r.id}')">Delete</button></td></tr>`,`<button class="btn-sm btn-primary" onclick="addCategory()">+ Add Category</button>`);
+  if(currentView==='svc-subcategory') renderTableView('Service Sub Categories','subCategories',[['id','ID'],['primaryName','Primary'],['categoryName','Category'],['name','Sub Category'],['price','Base Price & Time'],['status','Status']],['Active','Inactive'],r=>`<tr><td>${r.id}</td><td>${r.primaryName}</td><td>${r.categoryName}</td><td><strong>${r.name}</strong></td><td>₹${r.price} • ${r.time}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="editItem('subCategories','${r.id}','name')">Edit</button> <button class="act-btn" onclick="toggleField('subCategories','${r.id}','status','Active','Inactive')">Toggle</button> <button class="act-btn" onclick="deleteItem('subCategories','${r.id}')">Delete</button></td></tr>`,`<button class="btn-sm btn-primary" onclick="addSubCategory()">+ Add Sub Category</button>`);
+  if(currentView==='svc-request') renderTableView('Live Service Requests','serviceRequests',[['id','Req ID'],['customer','Customer'],['vehicle','Vehicle'],['service','Service'],['partner','Assigned Partner'],['time','Scheduled'],['status','Status']],['Pending','Assigned','In Progress','Completed','Cancelled'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.customer}</td><td>${r.vehicle}</td><td>${r.service}</td><td>${r.partner}</td><td>${r.time}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('serviceRequests','${r.id}')">View</button> <button class="act-btn" onclick="editItem('serviceRequests','${r.id}','partner')">Assign</button> <button class="act-btn" onclick="approveItem('serviceRequests','${r.id}','Completed')">Complete</button> <button class="act-btn" onclick="deleteItem('serviceRequests','${r.id}')">Delete</button></td></tr>`);
+  if(currentView==='svc-history') renderTableView('Service History','serviceHistory',[['id','Req ID'],['customer','Customer'],['vehicle','Vehicle'],['service','Service'],['invoice','Invoice'],['rating','Rating'],['status','Status']],['Completed','Cancelled'],r=>`<tr><td>${r.id}</td><td>${r.customer}</td><td>${r.vehicle}</td><td>${r.service}</td><td>${r.invoice}</td><td>${r.rating}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('serviceHistory','${r.id}')">View</button> <button class="act-btn" onclick="deleteItem('serviceHistory','${r.id}')">Delete</button></td></tr>`,`<button class="btn-sm btn-outline" onclick="exportSvcCSV()">Export CSV</button> <button class="btn-sm btn-outline" onclick="window.print()">Print PDF</button>`);
+
+  // 4. TICKET SUPPORT
+  if(currentView==='tickets') renderTableView('Ticket Support Helpdesk','tickets',[['id','Ticket ID'],['raisedBy','Raised By'],['subject','Subject & Category'],['priority','Priority'],['agent','Agent'],['status','Status']],['Open','In Progress','Resolved','Closed'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.raisedBy}<br/><span class="badge b-gray">${r.role}</span></td><td><strong>${r.subject}</strong><br/><small>${r.category}</small></td><td>${statusBadge(r.priority)}</td><td>${r.agent}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openTicketModal('${r.id}')">View / Reply</button> <button class="act-btn" onclick="approveItem('tickets','${r.id}','Resolved')">Resolve</button> <button class="act-btn" onclick="deleteItem('tickets','${r.id}')">Delete</button></td></tr>`);
 }
 
-function simulateIncomingRequest(){
-  const id = 'REQ-' + Math.floor(9100 + Math.random()*800);
-  state.requests.unshift({
-    id, type:'Vehicle Purchase Request', customer:'Kiran Sawant', phone:'+91 98225 99100',
-    email:'kiran@ev.in', city:'Pune', pin:'411001', vehicleType:'Electric Scooter',
-    brand:'Ather', model:'450X', details:'Ready to book immediately after Admin assigns local dealer.',
-    priority:'High', status:'New', assignedTo:'', assignedType:'', notes:'',
-    history:[{ts:new Date().toISOString().slice(0,16).replace('T',' '), actor:'Customer Panel', action:'Submitted to Central Inbox'}]
-  });
-  saveAdminState(); renderAll();
-  showToast(`New request ${id} received in Central Inbox!`,'New Request','success');
+// ── CRUD & ACTION HELPERS ──
+function viewRecord(key, id){
+  const r = DB[key].find(x=>x.id===id); if(!r) return;
+  document.getElementById('amTitle').textContent = `Record Details — ${id}`;
+  document.getElementById('amBody').innerHTML = Object.entries(r).map(([k,v])=>`<div style="padding:7px 0;border-bottom:1px solid var(--border);font-size:.84rem;"><strong>${k}:</strong> ${typeof v==='object'?JSON.stringify(v):v}</div>`).join('');
+  document.getElementById('amFoot').innerHTML = `<button class="btn-sm btn-primary" onclick="closeModal()">Close</button>`;
+  document.getElementById('adminModal').classList.add('open');
 }
-
-// ── VENDORS & SERVICE PARTNERS ──
-function renderVendorsAndPartners(){
-  document.getElementById('vehicleVendorsBody').innerHTML = state.vehicleVendors.map(v=>`
-    <tr>
-      <td><strong>${v.business}</strong><div class="form-hint">${v.id}</div></td>
-      <td>${v.owner}<div class="form-hint">${v.phone} • ${v.email}</div></td>
-      <td>${v.city}<div class="form-hint">PINs: ${v.pins}</div></td>
-      <td>${v.products} products • ${v.orders} orders<div class="form-hint">₹${v.sales.toLocaleString('en-IN')}</div></td>
-      <td>${badge(v.status, statusCls(v.status))}</td>
-      <td class="td-actions">
-        ${v.status!=='Approved'?`<button class="btn-sm btn-green-sm" onclick="updateEntityStatus('vehicleVendors','${v.id}','Approved',true)">Approve</button>`:`<button class="btn-sm btn-danger-sm" onclick="updateEntityStatus('vehicleVendors','${v.id}','Suspended',false)">Suspend</button>`}
-      </td>
-    </tr>
-  `).join('');
-
-  document.getElementById('spareVendorsBody').innerHTML = state.spareVendors.map(v=>`
-    <tr>
-      <td><strong>${v.business}</strong><div class="form-hint">${v.id}</div></td>
-      <td>${v.owner}<div class="form-hint">${v.phone} • ${v.email}</div></td>
-      <td>${v.city}</td>
-      <td>${v.approvedProds} Approved / ${v.pendingProds} Pending</td>
-      <td>${v.orders} orders (₹${v.sales.toLocaleString('en-IN')})</td>
-      <td>${badge(v.status, statusCls(v.status))}</td>
-      <td class="td-actions">
-        ${v.status!=='Approved'?`<button class="btn-sm btn-green-sm" onclick="updateEntityStatus('spareVendors','${v.id}','Approved',true)">Approve</button>`:`<button class="btn-sm btn-danger-sm" onclick="updateEntityStatus('spareVendors','${v.id}','Suspended',false)">Suspend</button>`}
-      </td>
-    </tr>
-  `).join('');
-
-  document.getElementById('servicePartnersBody').innerHTML = state.servicePartners.map(v=>`
-    <tr>
-      <td><strong>${v.business}</strong><div class="form-hint">${v.id} • ${v.owner}</div></td>
-      <td>PINs: ${v.pins}<div class="form-hint">${v.modes}</div></td>
-      <td>${v.techs} Technicians • ${v.rating} ★</td>
-      <td>${v.bookings} bookings</td>
-      <td>${badge(v.status, statusCls(v.status))}</td>
-      <td class="td-actions">
-        ${v.status!=='Approved'?`<button class="btn-sm btn-green-sm" onclick="updateEntityStatus('servicePartners','${v.id}','Approved',true)">Approve</button>`:`<button class="btn-sm btn-danger-sm" onclick="updateEntityStatus('servicePartners','${v.id}','Suspended',false)">Suspend</button>`}
-      </td>
-    </tr>
-  `).join('');
+function editItem(key, id, field){
+  const r = DB[key].find(x=>x.id===id); if(!r) return;
+  const v = prompt(`Edit ${field}:`, r[field]);
+  if(v !== null && v.trim()){ r[field] = v.trim(); renderCurrentView(); showToast('Record updated'); }
 }
-
-function updateEntityStatus(listKey, id, newStatus, active){
-  const item = state[listKey].find(x=>x.id===id);
-  item.status = newStatus; item.active = active;
-  logAudit(listKey, `${newStatus} Account`, id, `${item.business} status set to ${newStatus}`);
-  renderAll();
-  showToast(`${item.business} → ${newStatus}`,'Status Updated','success');
+function approveItem(key, id, st){
+  const r = DB[key].find(x=>x.id===id); if(!r) return;
+  r.status = st; renderCurrentView(); showToast(`${id} marked ${st}`);
 }
-
-// ── PRODUCT APPROVALS (VEHICLES & SPARE PARTS) ──
-function renderApprovals(){
-  document.getElementById('vehicleApprovalsBody').innerHTML = state.vehicleProducts.map(p=>{
-    const vis = p.status==='Approved' && p.active;
-    return `<tr>
-      <td><strong>${p.name}</strong><div class="form-hint">${p.id} • ${p.category}</div></td>
-      <td>${p.vendor}</td>
-      <td>${p.specs}</td>
-      <td><strong>₹${p.price.toLocaleString('en-IN')}</strong></td>
-      <td>${badge(p.status, statusCls(p.status))}</td>
-      <td>${vis ? badge('Live in Customer Panel','badge-green') : badge('Hidden (Approval Required)','badge-gray')}</td>
-      <td class="td-actions">
-        <button class="btn-sm btn-green-sm" onclick="approveProduct('vehicleProducts','${p.id}','Approved')">Approve</button>
-        <button class="btn-sm btn-danger-sm" onclick="approveProduct('vehicleProducts','${p.id}','Rejected')">Reject</button>
-      </td>
-    </tr>`;
-  }).join('');
-
-  document.getElementById('spareApprovalsBody').innerHTML = state.spareProducts.map(p=>{
-    const vis = p.status==='Approved' && p.active;
-    return `<tr>
-      <td><strong>${p.name}</strong><div class="form-hint">${p.sku} • ${p.id}</div></td>
-      <td>${p.vendor}</td>
-      <td>${p.category}<div class="form-hint">${p.compat}</div></td>
-      <td>₹${p.price.toLocaleString('en-IN')} (MRP ₹${p.mrp.toLocaleString('en-IN')})<div class="form-hint">Stock: ${p.stock}</div></td>
-      <td>${badge(p.status, statusCls(p.status))}</td>
-      <td>${vis ? badge('Visible','badge-green') : badge('Hidden','badge-gray')}</td>
-      <td class="td-actions">
-        <button class="btn-sm btn-green-sm" onclick="approveProduct('spareProducts','${p.id}','Approved')">Approve</button>
-        <button class="btn-sm btn-danger-sm" onclick="approveProduct('spareProducts','${p.id}','Changes Required')">Request Changes</button>
-      </td>
-    </tr>`;
-  }).join('');
-
-  document.getElementById('categoriesBody').innerHTML = state.categories.map(c=>`
-    <tr>
-      <td><strong>${c.name}</strong></td><td>${c.group}</td><td>${c.reapproval}</td>
-      <td>${badge(c.active?'Active':'Inactive', c.active?'badge-green':'badge-gray')}</td>
-      <td><button class="action-btn" onclick="cToggle('${c.id}')">${c.active?'Deactivate':'Activate'}</button></td>
-    </tr>
-  `).join('');
+function setApproval(key, id, st){
+  const r = DB[key].find(x=>x.id===id); if(!r) return;
+  r.approval = st; renderCurrentView(); showToast(`${id} ${st}`);
 }
-
-function approveProduct(listKey, id, status){
-  const p = state[listKey].find(x=>x.id===id);
-  p.status = status;
-  logAudit('Product Approval', `${status} Product`, id, `${p.name} marked ${status}`);
-  renderAll();
-  showToast(`${p.name} → ${status}`,'Product Updated','success');
+function rFeatured(id){
+  const r = DB.vehProducts.find(x=>x.id===id); if(r){ r.featured = !r.featured; renderCurrentView(); }
 }
-function cToggle(id){
-  const c = state.categories.find(x=>x.id===id); c.active=!c.active;
-  logAudit('Categories', 'Toggled Category', id, `${c.name} active=${c.active}`);
-  renderApprovals();
+function toggleField(key, id, field, a, b){
+  const r = DB[key].find(x=>x.id===id); if(r){ r[field] = r[field]===a ? b : a; renderCurrentView(); }
 }
-
-// ── ORDERS, TEST DRIVES, QUOTATIONS, SERVICE BOOKINGS ──
-function renderOrdersAndBookings(){
-  document.getElementById('vehicleOrdersBody').innerHTML = state.vehicleOrders.map(o=>`
-    <tr><td><strong>${o.id}</strong></td><td>${o.customer}</td><td>${o.vehicle}</td><td>${o.vendor}</td><td>₹${o.amount.toLocaleString('en-IN')} (${o.payment})</td><td>${badge(o.status,statusCls(o.status))}</td><td><button class="action-btn" onclick="showToast('Order ${o.id} tracked','Order Info','info')">Manage</button></td></tr>
-  `).join('');
-  document.getElementById('spareOrdersBody').innerHTML = state.spareOrders.map(o=>`
-    <tr><td><strong>${o.id}</strong></td><td>${o.customer}</td><td>${o.part}</td><td>${o.vendor}</td><td>₹${o.amount.toLocaleString('en-IN')} (${o.payment})</td><td>${badge(o.status,statusCls(o.status))}</td><td><button class="action-btn" onclick="showToast('Order ${o.id} tracked','Order Info','info')">Manage</button></td></tr>
-  `).join('');
-  document.getElementById('quotationsTableBody').innerHTML = state.quotations.map(q=>`
-    <tr><td><strong>${q.id}</strong></td><td>${q.customer}</td><td>${q.item}</td><td>${q.vendors}</td><td>${q.amount}</td><td>${q.validity}</td><td>${badge(q.status,statusCls(q.status))}</td><td><button class="action-btn" onclick="showToast('Quotation ${q.id} sent','Quotation','success')">Compare</button></td></tr>
-  `).join('');
-  document.getElementById('testDrivesTableBody').innerHTML = state.testDrives.map(t=>`
-    <tr><td><strong>${t.id}</strong></td><td>${t.customer}</td><td>${t.vehicle}</td><td>${t.slot}</td><td>${t.vendor}</td><td>${badge(t.status,statusCls(t.status))}</td><td><button class="action-btn" onclick="showToast('Test drive ${t.id} updated','Test Drive','info')">Manage</button></td></tr>
-  `).join('');
-  const svcReqs = state.requests.filter(r=>r.type.includes('Service'));
-  document.getElementById('serviceBookingsBody').innerHTML = svcReqs.map(r=>`
-    <tr><td><strong>${r.id}</strong></td><td>${r.customer} (PIN ${r.pin})</td><td>${r.brand} ${r.model}</td><td>${r.details}</td><td>${r.assignedTo||'Unassigned'}</td><td>${badge(r.status,statusCls(r.status))}</td><td><button class="action-btn" onclick="openAssignRequestModal('${r.id}')">Assign / Track</button></td></tr>
-  `).join('');
+function deleteItem(key, id){
+  if(confirm(`Delete record ${id}?`)){ DB[key] = DB[key].filter(x=>x.id!==id); renderCurrentView(); showToast(`${id} deleted`); }
 }
-
-// ── CUSTOMERS, COMPLAINTS, REVIEWS, TICKETS ──
-function renderCustomersAndSupport(){
-  document.getElementById('customersBody').innerHTML = state.customers.map(c=>`
-    <tr>
-      <td><strong>${c.name}</strong><div class="form-hint">${c.id}</div></td>
-      <td>${c.phone}<div class="form-hint">${c.email}</div></td>
-      <td>${c.city}</td>
-      <td>${c.orders} Orders • ${c.requests} Requests • ${c.bookings} Services</td>
-      <td>${badge(c.status,statusCls(c.status))}</td>
-      <td><button class="action-btn" onclick="toggleCustStatus('${c.id}')">${c.status==='Active'?'Block':'Activate'}</button></td>
-    </tr>
-  `).join('');
-
-  document.getElementById('complaintsBody').innerHTML = state.complaints.map(c=>`
-    <tr>
-      <td><strong>${c.id}</strong></td><td>${c.by}<div class="form-hint">${c.cat}</div></td><td>${c.ref}</td><td>${c.desc}</td><td>${c.admin}</td>
-      <td>${badge(c.status,statusCls(c.status))}</td>
-      <td><button class="btn-sm btn-green-sm" onclick="resolveComplaint('${c.id}')">Resolve</button></td>
-    </tr>
-  `).join('');
-
-  document.getElementById('reviewsBody').innerHTML = state.reviews.map(r=>`
-    <tr>
-      <td><strong>${r.id}</strong></td><td>${r.customer}</td><td>${r.target}</td><td>${'★'.repeat(r.rating)} — ${r.text}</td>
-      <td>${badge(r.status,statusCls(r.status))}</td>
-      <td class="td-actions">
-        <button class="action-btn" onclick="moderateReview('${r.id}','Published')">Publish</button>
-        <button class="action-btn" onclick="moderateReview('${r.id}','Hidden')">Hide</button>
-      </td>
-    </tr>
-  `).join('');
-
-  document.getElementById('ticketsBody').innerHTML = state.tickets.map(t=>`
-    <tr><td><strong>${t.id}</strong></td><td>${t.by}</td><td>${t.cat} — ${t.subject}</td><td>${badge(t.status,statusCls(t.status))}</td><td><button class="btn-sm btn-green-sm" onclick="t.status='Resolved';renderCustomersAndSupport();">Mark Resolved</button></td></tr>
-  `).join('');
+function releasePayout(key, id){
+  const r = DB[key].find(x=>x.id===id); if(!r) return;
+  r.status = 'Paid'; r.txn = 'UTR' + Math.floor(10000000 + Math.random()*89999999);
+  renderCurrentView(); showToast(`Payout ${id} released (${r.txn})`);
 }
-
-function toggleCustStatus(id){
-  const c = state.customers.find(x=>x.id===id);
-  c.status = c.status==='Active' ? 'Blocked' : 'Active';
-  logAudit('Customers', 'Changed Customer Status', id, `Status → ${c.status}`);
-  renderAll();
+function addPrimaryCat(){
+  const name = prompt('Primary Category Name:'); if(!name) return;
+  DB.primaryCats.push({ id:'PC-'+(DB.primaryCats.length+1), name, icon:'⚡', order:DB.primaryCats.length+1, status:'Active' });
+  renderCurrentView();
 }
-function resolveComplaint(id){
-  const c = state.complaints.find(x=>x.id===id); c.status='Resolved';
-  logAudit('Complaints', 'Resolved Complaint', id, 'Marked Resolved');
-  renderAll(); showToast(`Complaint ${id} resolved`,'Resolved','success');
+function addCategory(){
+  const name = prompt('Category Name:'); if(!name) return;
+  const p = DB.primaryCats[0]?.name || 'Two-Wheeler EV Service';
+  DB.categories.push({ id:'CAT-'+(DB.categories.length+1), primaryName:p, name, image:'🔧', desc:'EV service category', status:'Active' });
+  renderCurrentView();
 }
-function moderateReview(id, st){
-  const r = state.reviews.find(x=>x.id===id); r.status=st;
-  logAudit('Reviews', `Moderated Review (${st})`, id, `Status set to ${st}`);
-  renderCustomersAndSupport();
+function addSubCategory(){
+  const name = prompt('Sub Category Name:'); if(!name) return;
+  const p = DB.primaryCats[0]?.name || 'Two-Wheeler EV Service';
+  const c = DB.categories[0]?.name || 'Periodic & General Maintenance';
+  DB.subCategories.push({ id:'SC-'+(DB.subCategories.length+1), primaryName:p, categoryName:c, name, price:599, time:'60 mins', status:'Active' });
+  renderCurrentView();
 }
-
-// ── FINANCE ──
-function renderFinance(){
-  document.getElementById('comVehicle').value = state.commissions.vehicle;
-  document.getElementById('comParts').value = state.commissions.parts;
-  document.getElementById('comService').value = state.commissions.service;
-
-  document.getElementById('paymentsBody').innerHTML = state.payments.map(p=>`
-    <tr>
-      <td><strong>${p.txnId}</strong><div class="form-hint">${p.date}</div></td>
-      <td>${p.ref}<div class="form-hint">${p.type}</div></td>
-      <td>${p.party}</td>
-      <td>₹${p.gross.toLocaleString('en-IN')} | Tax ₹${p.tax} | Comm ₹${p.comm} | <strong>Net ₹${p.net.toLocaleString('en-IN')}</strong></td>
-      <td>${p.gateway}</td>
-      <td>${badge(p.status,statusCls(p.status))}</td>
-    </tr>
-  `).join('');
-
-  document.getElementById('settlementsBody').innerHTML = state.settlements.map(s=>`
-    <tr>
-      <td><strong>${s.id}</strong></td><td>${s.partner}</td><td>${s.bank}</td>
-      <td><strong>₹${s.amount.toLocaleString('en-IN')}</strong></td><td>${s.utr}</td>
-      <td>${badge(s.status,statusCls(s.status))}</td>
-      <td class="td-actions">
-        ${s.status!=='Paid'?`<button class="btn-sm btn-green-sm" onclick="markSettlementPaid('${s.id}')">Approve & Mark Paid</button>`:'Completed'}
-      </td>
-    </tr>
-  `).join('');
-
-  document.getElementById('couponsBody').innerHTML = state.coupons.map(c=>`
-    <tr>
-      <td><strong>${c.code}</strong></td><td>${c.scope}</td><td>${c.discount}</td><td>${c.limits}</td><td>${c.usage}</td>
-      <td>${badge(c.active?'Active':'Inactive', c.active?'badge-green':'badge-gray')}</td>
-      <td><button class="action-btn" onclick="cCouponToggle('${c.code}')">${c.active?'Disable':'Enable'}</button></td>
-    </tr>
-  `).join('');
-}
-
-function saveCommissions(){
-  state.commissions = {
-    vehicle:Number(document.getElementById('comVehicle').value)||0,
-    parts:Number(document.getElementById('comParts').value)||0,
-    service:Number(document.getElementById('comService').value)||0
-  };
-  logAudit('Commission', 'Updated Commission Rates', 'GLOBAL', `Vehicle ${state.commissions.vehicle}%, Parts ${state.commissions.parts}%, Service ${state.commissions.service}%`);
-  renderPlatformControl(); showToast('Commission rules updated for future transactions!','Saved','success');
-}
-function markSettlementPaid(id){
-  const s = state.settlements.find(x=>x.id===id);
-  s.status = 'Paid'; s.utr = 'UTR' + Math.floor(41100000000 + Math.random()*89999999);
-  logAudit('Settlements', 'Marked Settlement Paid', id, `${s.partner} ₹${s.amount} (${s.utr})`);
-  renderAll(); showToast(`Settlement ${id} marked Paid (${s.utr})`,'Settled','success');
-}
-function cCouponToggle(code){
-  const c = state.coupons.find(x=>x.code===code); c.active=!c.active;
-  saveAdminState(); renderFinance();
-}
-
-// ── PLATFORM CONTROL ──
-function renderPlatformControl(){
-  document.getElementById('locationsBody').innerHTML = state.locations.map(l=>`
-    <tr>
-      <td><strong>${l.pin}</strong></td><td>${l.area}</td>
-      <td>${l.delivery?'✅ Yes':'❌ No'}</td><td>${l.homeService?'✅ Yes':'❌ No'}</td>
-      <td>${l.partners} Partners</td>
-      <td>${badge(l.active?'Active':'Inactive', l.active?'badge-green':'badge-gray')}</td>
-    </tr>
-  `).join('');
-
-  document.getElementById('adminUsersBody').innerHTML = state.adminUsers.map(u=>`
-    <tr>
-      <td><strong>${u.name}</strong><div class="form-hint">${u.email}</div></td>
-      <td>${badge(u.role,'badge-blue')}</td><td>${u.scope}</td><td>${u.twoFa}</td>
-      <td>${badge(u.active?'Active':'Inactive', u.active?'badge-green':'badge-gray')}</td>
-      <td><button class="action-btn" onclick="showToast('Role permissions audited for ${u.name}','Permissions','info')">Manage</button></td>
-    </tr>
-  `).join('');
-
-  document.getElementById('auditLogsBody').innerHTML = state.auditLogs.map(a=>`
-    <tr>
-      <td>${a.ts}</td><td><strong>${a.admin}</strong><div class="form-hint">${a.role}</div></td>
-      <td>${a.module}</td><td><strong>${a.action}</strong></td><td>${a.recordId}</td><td class="form-hint">${a.details}</td>
-    </tr>
-  `).join('');
-
-  document.getElementById('reportsSummaryGrid').innerHTML = [
-    { l:'Gross Platform Sales', v:'₹'+state.payments.reduce((a,p)=>a+p.gross,0).toLocaleString('en-IN') },
-    { l:'Earned Commission', v:'₹'+state.payments.reduce((a,p)=>a+p.comm,0).toLocaleString('en-IN') },
-    { l:'Request Assignment Rate', v: Math.round((state.requests.filter(r=>r.assignedTo).length/Math.max(1,state.requests.length))*100)+'%' },
-    { l:'Audit Trail Events', v:state.auditLogs.length }
-  ].map(x=>`<div class="stat-card"><div class="stat-value">${x.v}</div><div class="stat-label">${x.l}</div></div>`).join('');
-}
-
-function toggleAutoAssign(checked){
-  state.autoAssignEnabled = checked;
-  logAudit('System Settings', 'Toggled Auto-Assignment', 'POLICY', `Auto-Assignment set to ${checked}`);
-  renderDashboard(); renderPlatformControl();
-}
-function sendPlatformNotif(){
-  const aud = document.getElementById('notifAudience').value;
-  const msg = document.getElementById('notifMsg').value.trim();
-  if(!msg){ showToast('Enter a notification message','Required','error'); return; }
-  logAudit('Notifications', 'Sent Broadcast', aud, msg);
-  document.getElementById('notifMsg').value='';
-  renderPlatformControl(); showToast(`Notification sent to ${aud}`,'Sent','success');
-}
-function saveCMS(){
-  logAudit('CMS', 'Published Website Content', 'CMS', document.getElementById('cmsHero').value);
-  renderPlatformControl(); showToast('CMS content published!','CMS Updated','success');
-}
-function exportAdminCSV(){
-  const rows = [['Request ID','Type','Customer','PIN','Vehicle/Item','Assigned To','Status']];
-  state.requests.forEach(r=>rows.push([r.id,r.type,r.customer,r.pin,`${r.brand} ${r.model}`,r.assignedTo||'Unassigned',r.status]));
-  const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+function exportSvcCSV(){
+  const rows = [['ID','Customer','Vehicle','Service','Invoice','Rating','Status'], ...DB.serviceHistory.map(r=>[r.id,r.customer,r.vehicle,r.service,r.invoice,r.rating,r.status])];
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-  a.download = `evahan-admin-report-${new Date().toISOString().slice(0,10)}.csv`;
-  a.click();
-  showToast('Platform CSV report downloaded!','Exported','success');
+  a.href = URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));
+  a.download = 'evahan-service-history.csv'; a.click();
+}
+function openTicketModal(id){
+  const t = DB.tickets.find(x=>x.id===id); if(!t) return;
+  document.getElementById('amTitle').textContent = `${t.id} — ${t.subject}`;
+  document.getElementById('amBody').innerHTML = `
+    <div style="margin-bottom:10px;">${t.thread.map(m=>`<div style="padding:8px;background:var(--bg);border-radius:8px;margin-bottom:6px;font-size:.82rem;"><strong>${m.from}:</strong> ${m.text}</div>`).join('')}</div>
+    <div style="margin-bottom:8px;"><label style="font-size:.76rem;font-weight:700;">Reply to ${t.raisedBy}</label><textarea id="tktRep" class="form-textarea" style="width:100%;"></textarea></div>
+    <div><label style="font-size:.76rem;font-weight:700;">Internal Note</label><input id="tktNote" class="form-input" style="width:100%;" value="${t.notes||''}"/></div>
+  `;
+  document.getElementById('amFoot').innerHTML = `<button class="btn-sm btn-outline" onclick="closeModal()">Close</button><button class="btn-sm btn-primary" onclick="sendTktReply('${t.id}')">Send Reply &amp; Save</button>`;
+  document.getElementById('adminModal').classList.add('open');
+}
+function sendTktReply(id){
+  const t = DB.tickets.find(x=>x.id===id);
+  const txt = document.getElementById('tktRep').value.trim();
+  if(txt) t.thread.push({from:'Admin Support', text:txt});
+  t.notes = document.getElementById('tktNote').value;
+  t.status = 'In Progress';
+  closeModal(); renderCurrentView(); showToast('Reply sent');
+}
+function closeModal(){ document.getElementById('adminModal').classList.remove('open'); }
+function showToast(msg){
+  const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
+  document.body.appendChild(el); setTimeout(()=>el.remove(), 3000);
 }
 
-function openAddCategoryModal(){
-  const name = prompt('Enter new Category Name (e.g. EV Chargers):');
-  if(!name) return;
-  state.categories.push({id:'CAT-'+(state.categories.length+1), name, group:'Spare Parts', reapproval:'Specs & Warranty', active:true});
-  logAudit('Categories', 'Added Category', name, 'Dynamic category created');
-  renderApprovals(); renderPlatformControl();
-}
-function openCouponModal(){
-  const code = prompt('Enter new Coupon Code (e.g. EVFEST20):');
-  if(!code) return;
-  state.coupons.unshift({code:code.toUpperCase(), scope:'All Orders', discount:'10% Off', limits:'Min ₹1,000', usage:'0 / 100', active:true});
-  logAudit('Coupons', 'Created Coupon', code.toUpperCase(), '10% Off');
-  renderFinance(); renderPlatformControl();
-}
-function openAddPinModal(){
-  const pin = prompt('Enter 6-digit PIN Code to add:');
-  if(!pin) return;
-  state.locations.unshift({pin, area:'New Coverage Zone', delivery:true, homeService:true, partners:1, active:true});
-  logAudit('Locations', 'Added PIN Code', pin, 'Enabled delivery & home service');
-  renderPlatformControl();
-}
-function openAddAdminModal(){
-  if(state.currentRole !== 'Super Admin'){ showToast('Only Super Admin can create Admin users!','RBAC Blocked','error'); return; }
-  const name = prompt('Enter New Admin Name:');
-  if(!name) return;
-  state.adminUsers.push({id:'ADM-'+(state.adminUsers.length+1), name, email:name.toLowerCase().replace(/\s+/g,'')+'@evahan.in', role:'Operations Admin', scope:'Requests & Orders', twoFa:'Enabled', active:true});
-  logAudit('Admin Users', 'Provisioned Admin User', name, 'Role: Operations Admin');
-  renderPlatformControl();
-}
-
-function resetAdminDemo(){
-  if(confirm('Reset Admin Panel to clean sample records?')){
-    localStorage.removeItem(ADMIN_STORAGE_KEY);
-    state = loadAdminState();
-    renderAll();
+(function init(){
+  if(sessionStorage.getItem('evahan_admin_authed')==='1' || localStorage.getItem('evahan_admin_authed')==='1'){
+    document.getElementById('adminAuthShell').classList.add('hidden');
+    document.getElementById('adminAppShell').classList.remove('hidden');
   }
-}
-
-function openModal(id){ document.getElementById(id).classList.add('open'); }
-function closeModal(id){ document.getElementById(id).classList.remove('open'); }
-function showToast(msg,title,type){
-  const t = document.createElement('div');
-  t.className = 'toast' + (type==='error'?' error':type==='warning'?' warning':'');
-  t.innerHTML = `<i class="fas fa-${type==='error'?'times-circle':type==='warning'?'exclamation-triangle':'check-circle'}" style="color:${type==='error'?'var(--danger)':type==='warning'?'var(--warning)':'var(--primary-mid)'}"></i><div><strong style="font-size:.82rem;">${title}</strong><div style="font-size:.75rem;color:var(--text-mid);">${msg}</div></div>`;
-  document.getElementById('toastContainer').appendChild(t);
-  setTimeout(()=>t.remove(), 4000);
-}
-
-init();
+  openView('dashboard');
+})();
 </script>
 <script src="api-client.js"></script>
 </body>
