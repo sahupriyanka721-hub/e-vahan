@@ -386,19 +386,7 @@ footer a:hover,footer button.f-link:hover{color:var(--accent);}
   </div>
 </section>
 
-<!-- E. FEATURED ELECTRIC VEHICLES -->
-<section id="featuredSection" style="background:white;">
-  <div class="section-head">
-    <div><div class="sec-tag">Verified Catalog (Demo Data)</div><h2 class="sec-title">Featured Electric Vehicles</h2><p class="sec-sub">Compare range, battery, charging time, warranty and request quotes or test drives.</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn-outline-sm" onclick="CustomerApp.openComparePage()">Compare Selected EVs</button>
-      <button class="btn-primary-sm" onclick="CustomerApp.openVehicleListing('All')">View All Vehicles</button>
-    </div>
-  </div>
-  <div class="ev-grid" id="featuredVehiclesGrid"></div>
-</section>
-
-<!-- F. FIND THE RIGHT EV -->
+<!-- E. FIND THE RIGHT EV (ABOVE FEATURED VEHICLES) -->
 <section>
   <div style="background:white;border:1px solid var(--border);border-radius:18px;padding:28px;box-shadow:var(--shadow);">
     <div class="sec-tag">Interactive Vehicle Finder</div>
@@ -418,6 +406,18 @@ footer a:hover,footer button.f-link:hover{color:var(--accent);}
       <button class="btn-outline-sm" onclick="CustomerApp.resetFinder()">Reset</button>
     </div>
   </div>
+</section>
+
+<!-- F. FEATURED ELECTRIC VEHICLES -->
+<section id="featuredSection" style="background:white;">
+  <div class="section-head">
+    <div><div class="sec-tag">Verified Catalog (Demo Data)</div><h2 class="sec-title">Featured Electric Vehicles</h2><p class="sec-sub">Compare range, battery, charging time, warranty and request quotes or test drives.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn-outline-sm" onclick="CustomerApp.openComparePage()">Compare Selected EVs</button>
+      <button class="btn-primary-sm" onclick="CustomerApp.openVehicleListing('All')">View All Vehicles</button>
+    </div>
+  </div>
+  <div class="ev-grid" id="featuredVehiclesGrid"></div>
 </section>
 
 <!-- G. WHY CHOOSE US -->
