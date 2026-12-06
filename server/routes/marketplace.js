@@ -4,6 +4,8 @@ const User = require('../models/User');
 const CustomerRequest = require('../models/CustomerRequest');
 const ServiceBooking = require('../models/ServiceBooking');
 const ServiceCatalogue = require('../models/ServiceCatalogue');
+const { SupportTicket } = require('../models/CategoryAndTicket');
+const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -140,6 +142,45 @@ router.post('/service-bookings', async (req, res) => {
     });
 
     res.status(201).json({ message: 'Service booking created', booking, centralRequest: centralReq });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Customer raises Support Ticket -> saved in MongoDB
+router.post('/tickets', async (req, res) => {
+  try {
+    const { raisedBy, role, subject, category, priority } = req.body;
+    if (!subject) return res.status(400).json({ error: 'Subject is required' });
+    const tkt = await SupportTicket.create({
+      ticketId: `TKT-${Date.now().toString().slice(-4)}`,
+      raisedBy: raisedBy || 'Customer',
+      role: role || 'Customer',
+      subject,
+      category: category || 'General',
+      priority: priority || 'Medium',
+      status: 'Open',
+      thread: [{ from: raisedBy || 'Customer', text: subject }]
+    });
+    res.status(201).json({ ticket: tkt });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Authenticated Customer's real records from MongoDB
+router.get('/my-data', requireAuth, async (req, res) => {
+  try {
+    const [requests, bookings, tickets] = await Promise.all([
+      CustomerRequest.find({
+        $or: [{ customerId: req.user._id }, { customerEmail: req.user.email }, { customerPhone: req.user.phone }]
+      }).sort({ createdAt: -1 }),
+      ServiceBooking.find({
+        $or: [{ customerId: req.user._id }, { phone: req.user.phone }]
+      }).sort({ createdAt: -1 }),
+      SupportTicket.find({ userId: req.user._id }).sort({ createdAt: -1 })
+    ]);
+    res.json({ requests, bookings, tickets });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

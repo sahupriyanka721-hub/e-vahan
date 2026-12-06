@@ -314,8 +314,8 @@ const DB = {
   ]
 };
 
-// ── AUTH (MOBILE 8319955741 -> AUTOMATIC OTP FILL) ──
-function onAdminMobileInput(val){
+// ── AUTH (MOBILE 8319955741 -> AUTOMATIC REAL API OTP FILL + MONGO SYNC) ──
+async function onAdminMobileInput(val){
   const m = String(val || '').replace(/\D/g,'').slice(0,10);
   const el = document.getElementById('adminLoginMobile');
   if(el && el.value !== m) el.value = m;
@@ -324,20 +324,23 @@ function onAdminMobileInput(val){
   const box = document.getElementById('adminOtpBox');
 
   if(m.length < 10){
-    generatedOtp = '';
-    otpIn.value = '';
-    box.classList.add('hidden');
-    hint.textContent = '';
+    generatedOtp = ''; otpIn.value = ''; box.classList.add('hidden'); hint.textContent = '';
     return;
   }
   if(m !== ADMIN_MOBILE){
-    generatedOtp = '';
-    otpIn.value = '';
-    box.classList.add('hidden');
+    generatedOtp = ''; otpIn.value = ''; box.classList.add('hidden');
     hint.innerHTML = '<span style="color:#dc2626;font-weight:600;">Unauthorized mobile number</span>';
     return;
   }
-  if(!generatedOtp){
+  if(window.EVahanAPI && window.EVahanAPI.connected){
+    try {
+      const res = await window.EVahanAPI.request('/auth/admin/send-otp', { method:'POST', body:JSON.stringify({ mobile: m }) });
+      generatedOtp = res.devOtp || '';
+    } catch(err){
+      hint.innerHTML = `<span style="color:#dc2626;">${err.message}</span>`;
+      return;
+    }
+  } else if(!generatedOtp){
     generatedOtp = String(Math.floor(100000 + Math.random()*900000));
   }
   otpIn.value = generatedOtp;
@@ -348,18 +351,79 @@ function onAdminMobileInput(val){
 function autoFillAdminOtp(){
   if(generatedOtp) document.getElementById('adminLoginOtp').value = generatedOtp;
 }
-function handleAdminLogin(e){
+async function handleAdminLogin(e){
   e.preventDefault();
   const m = document.getElementById('adminLoginMobile').value.replace(/\D/g,'').slice(-10);
   const otp = document.getElementById('adminLoginOtp').value.trim();
-  if(m !== ADMIN_MOBILE || !generatedOtp || otp !== generatedOtp){
-    showToast('Enter authorized mobile & valid OTP'); return;
+  if(m !== ADMIN_MOBILE || !otp){ showToast('Enter authorized mobile & valid OTP'); return; }
+
+  if(window.EVahanAPI && window.EVahanAPI.connected){
+    try {
+      const res = await window.EVahanAPI.request('/auth/admin/verify-otp', { method:'POST', body:JSON.stringify({ mobile: m, otp }) });
+      if(res.token){
+        window.EVahanAPI.token = res.token;
+        localStorage.setItem('evahan_jwt', res.token);
+      }
+    } catch(err){
+      showToast(err.message); return;
+    }
+  } else if(!generatedOtp || otp !== generatedOtp){
+    showToast('Invalid OTP'); return;
   }
+
   sessionStorage.setItem('evahan_admin_authed','1');
   if(document.getElementById('adminRememberSession').checked) localStorage.setItem('evahan_admin_authed','1');
   document.getElementById('adminAuthShell').classList.add('hidden');
   document.getElementById('adminAppShell').classList.remove('hidden');
+  await syncAdminFromBackend();
   openView('dashboard');
+}
+
+async function syncAdminFromBackend(){
+  if(!window.EVahanAPI || !window.EVahanAPI.token) return;
+  try {
+    const data = await window.EVahanAPI.request('/admin/dashboard');
+    if(Array.isArray(data.vendors) && data.vendors.length){
+      const spV = data.vendors.filter(v=>v.role==='spare_vendor');
+      const vhV = data.vendors.filter(v=>v.role==='vehicle_vendor');
+      if(spV.length){
+        DB.spareOnboarding = spV.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), vendor:v.businessInfo?.businessName||v.name, owner:v.name, city:v.businessInfo?.city||'India', docs:'KYC Stored', date:(v.createdAt||'').slice(0,10), status:v.approvalStatus, remarks:v.rejectionReason||'' }));
+        DB.spareVendors = spV.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), store:v.businessInfo?.businessName||v.name, owner:v.name, phone:v.phone, city:v.businessInfo?.city||'India', rating:4.8, status:v.isActive?'Active':'Blocked' }));
+      }
+      if(vhV.length){
+        DB.vehOnboarding = vhV.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), dealer:v.businessInfo?.businessName||v.name, owner:v.name, city:v.businessInfo?.city||'India', docs:'License Stored', date:(v.createdAt||'').slice(0,10), status:v.approvalStatus, remarks:v.rejectionReason||'' }));
+        DB.vehVendors = vhV.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), dealer:v.businessInfo?.businessName||v.name, city:v.businessInfo?.city||'India', inventory:6, verified:v.approvalStatus==='Approved'?'Verified':'Pending', status:v.isActive?'Active':'Suspended' }));
+      }
+    }
+    if(Array.isArray(data.products) && data.products.length){
+      const spP = data.products.filter(p=>p.productType==='spare_part');
+      const vhP = data.products.filter(p=>p.productType==='vehicle');
+      if(spP.length) DB.spareProducts = spP.map(p=>({ _id:p._id, id:p.productCode, name:p.name, sku:p.sku||p.productCode, tag:'OEM', category:p.category, price:p.sellingPrice, stock:p.stock, approval:p.approvalStatus==='Pending Approval'?'Pending':p.approvalStatus, enabled:p.isActive }));
+      if(vhP.length) DB.vehProducts = vhP.map(p=>({ _id:p._id, id:p.productCode, make:p.brand||p.name, model:p.model||'', year:2026, fuel:'Electric', mileage:'130+ km', price:p.sellingPrice, vendor:p.vendorName, approval:p.approvalStatus==='Pending Approval'?'Pending':p.approvalStatus, featured:true }));
+    }
+    if(Array.isArray(data.bookings) && data.bookings.length){
+      DB.serviceRequests = data.bookings.filter(b=>!['Service Completed','Closed','Cancelled'].includes(b.status)).map(b=>({ _id:b._id, id:b.bookingId, customer:b.customerName, vehicle:`${b.brand||''} ${b.model||''}`, service:b.serviceName, partner:b.partnerName||'Unassigned', time:`${b.preferredDate} ${b.timeSlot}`, status:b.status==='New Request'?'Pending':b.status }));
+      const done = data.bookings.filter(b=>['Service Completed','Closed','Cancelled'].includes(b.status));
+      if(done.length) DB.serviceHistory = done.map(b=>({ _id:b._id, id:b.bookingId, customer:b.customerName, vehicle:`${b.brand||''} ${b.model||''}`, service:b.serviceName, invoice:`₹${b.estimate?.total||0}`, rating:'Verified', status:b.status }));
+    }
+    if(Array.isArray(data.settlements) && data.settlements.length){
+      DB.sparePayouts = data.settlements.map(s=>({ _id:s._id, id:s.settlementId, vendor:s.partnerName, earnings:s.amount, commission:0, payable:s.amount, status:s.status, txn:s.utrReference||'-' }));
+    }
+    if(Array.isArray(data.categories) && data.categories.length){
+      const pri = data.categories.filter(c=>c.level==='primary');
+      const cat = data.categories.filter(c=>c.level==='category');
+      const sub = data.categories.filter(c=>c.level==='subcategory');
+      if(pri.length) DB.primaryCats = pri.map(c=>({ _id:c._id, id:c._id.slice(-6), name:c.name, icon:c.icon, order:c.displayOrder, status:c.status }));
+      if(cat.length) DB.categories = cat.map(c=>({ _id:c._id, id:c._id.slice(-6), primaryName:c.parentPrimary, name:c.name, image:c.icon, desc:c.description, status:c.status }));
+      if(sub.length) DB.subCategories = sub.map(c=>({ _id:c._id, id:c._id.slice(-6), primaryName:c.parentPrimary, categoryName:c.parentCategory, name:c.name, price:c.basePrice, time:c.estimatedTime, status:c.status }));
+    }
+    if(Array.isArray(data.tickets) && data.tickets.length){
+      DB.tickets = data.tickets.map(t=>({ _id:t._id, id:t.ticketId, raisedBy:t.raisedBy, role:t.role, subject:t.subject, category:t.category, priority:t.priority, agent:t.assignedAgent, status:t.status, thread:t.thread||[], notes:t.internalNotes||'' }));
+    }
+    renderCurrentView();
+  } catch(err){
+    console.warn('MongoDB Admin sync:', err.message);
+  }
 }
 function logoutAdmin(){
   sessionStorage.removeItem('evahan_admin_authed');
@@ -551,28 +615,52 @@ function saveEditItem(key, id, field){
   renderCurrentView();
 }
 
-function approveItem(key, id, st){
+async function approveItem(key, id, st){
   const r = DB[key].find(x=>x.id===id); if(!r) return;
-  r.status = st; renderCurrentView(); showToast(`${id} marked ${st}`);
+  r.status = st;
+  if(window.EVahanAPI?.token && r._id){
+    if(key==='spareOnboarding' || key==='vehOnboarding'){
+      await window.EVahanAPI.request(`/admin/vendors/${r._id}/status`, { method:'PATCH', body:JSON.stringify({ approvalStatus: st, isActive: st==='Approved' }) }).catch(()=>{});
+    } else if(key==='serviceRequests'){
+      await window.EVahanAPI.request(`/admin/service-bookings/${r._id}`, { method:'PATCH', body:JSON.stringify({ status: st==='Completed'?'Service Completed':st }) }).catch(()=>{});
+    } else if(key==='tickets'){
+      await window.EVahanAPI.request(`/admin/tickets/${r._id}`, { method:'PATCH', body:JSON.stringify({ status: st }) }).catch(()=>{});
+    }
+  }
+  renderCurrentView(); showToast(`${id} marked ${st}`);
 }
-function setApproval(key, id, st){
+async function setApproval(key, id, st){
   const r = DB[key].find(x=>x.id===id); if(!r) return;
-  r.approval = st; renderCurrentView(); showToast(`${id} ${st}`);
+  r.approval = st;
+  if(window.EVahanAPI?.token && r._id){
+    await window.EVahanAPI.request(`/admin/products/${r._id}/approval`, { method:'PATCH', body:JSON.stringify({ approvalStatus: st }) }).catch(()=>{});
+  }
+  renderCurrentView(); showToast(`${id} ${st}`);
 }
 function rFeatured(id){
   const r = DB.vehProducts.find(x=>x.id===id); if(r){ r.featured = !r.featured; renderCurrentView(); }
 }
-function toggleField(key, id, field, a, b){
-  const r = DB[key].find(x=>x.id===id); if(r){ r[field] = r[field]===a ? b : a; renderCurrentView(); }
+async function toggleField(key, id, field, a, b){
+  const r = DB[key].find(x=>x.id===id);
+  if(r){
+    r[field] = r[field]===a ? b : a;
+    if(window.EVahanAPI?.token && r._id && (key==='spareVendors'||key==='vehVendors')){
+      await window.EVahanAPI.request(`/admin/vendors/${r._id}/status`, { method:'PATCH', body:JSON.stringify({ isActive: r[field]===a }) }).catch(()=>{});
+    }
+    renderCurrentView();
+  }
 }
 function deleteItem(key, id){
   DB[key] = DB[key].filter(x=>x.id!==id);
   renderCurrentView();
   showToast(`${id} removed`);
 }
-function releasePayout(key, id){
+async function releasePayout(key, id){
   const r = DB[key].find(x=>x.id===id); if(!r) return;
   r.status = 'Paid'; r.txn = 'UTR' + Math.floor(10000000 + Math.random()*89999999);
+  if(window.EVahanAPI?.token){
+    await window.EVahanAPI.request(`/admin/settlements/${r.id}/pay`, { method:'PATCH', body:JSON.stringify({ utrReference: r.txn }) }).catch(()=>{});
+  }
   renderCurrentView(); showToast(`Payout ${id} released (${r.txn})`);
 }
 
@@ -655,6 +743,7 @@ function showToast(msg){
   if(sessionStorage.getItem('evahan_admin_authed')==='1' || localStorage.getItem('evahan_admin_authed')==='1'){
     document.getElementById('adminAuthShell').classList.add('hidden');
     document.getElementById('adminAppShell').classList.remove('hidden');
+    setTimeout(syncAdminFromBackend, 400);
   }
   openView('dashboard');
 })();

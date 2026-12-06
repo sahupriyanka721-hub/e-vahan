@@ -1015,8 +1015,15 @@
   function createTicket() {
     const sub = prompt('Enter Support Ticket Subject:');
     if (!sub) return;
-    state.tickets.unshift({ id: 'CTK-' + Math.floor(100 + Math.random() * 899), subject: sub, status: 'Open' });
+    const tkt = { id: 'CTK-' + Math.floor(100 + Math.random() * 899), subject: sub, status: 'Open' };
+    state.tickets.unshift(tkt);
     saveState();
+    if (window.EVahanAPI?.connected) {
+      window.EVahanAPI.request('/marketplace/tickets', {
+        method: 'POST',
+        body: JSON.stringify({ raisedBy: state.user?.name || 'Customer', role: 'Customer', subject: sub })
+      }).catch(() => {});
+    }
     openDashboard('tickets');
   }
 
@@ -1099,10 +1106,44 @@
     runFinder, resetFinder, openEmiCalculator, calcEmi, handleGlobalSearch, openInfoPage
   };
 
+  async function syncCustomerFromMongo() {
+    if (!window.EVahanAPI) return;
+    try {
+      const data = await window.EVahanAPI.request('/marketplace/products');
+      if (Array.isArray(data.products) && data.products.length) {
+        data.products.forEach(p => {
+          if (p.productType === 'vehicle' && !VEHICLES.some(v => v.name === p.name)) {
+            VEHICLES.unshift({
+              id: p.productCode || p._id, name: p.name, brand: p.brand || 'EV Brand',
+              category: p.category || 'Electric Scooter', usage: 'Personal',
+              price: p.sellingPrice, exShowroom: p.sellingPrice, onRoadEst: Math.round(p.sellingPrice * 1.1),
+              rangeKm: 130, rangeNote: 'Verified Catalog', batteryKwh: 3.5, chargingHrs: '4-5 hrs',
+              topSpeed: 85, motorPower: 'BLDC / PMSM', capacity: '2 Riders', warranty: p.warranty || '3 Years',
+              chargingType: 'Standard EV Charger', colors: ['Standard'], availability: p.stock > 0 ? 'In Stock' : 'Out of Stock',
+              popular: 95, icon: p.category?.includes('Auto') ? '🛺' : '🛵',
+              variants: [{ name: 'Standard', price: p.sellingPrice, range: 130 }]
+            });
+          } else if (p.productType === 'spare_part' && !SPARE_PARTS.some(s => s.sku === p.sku)) {
+            SPARE_PARTS.unshift({
+              id: p.productCode || p._id, sku: p.sku || p.productCode, name: p.name,
+              category: p.category || 'Batteries', brand: p.brand || 'Verified',
+              price: p.sellingPrice, mrp: p.mrp || p.sellingPrice, stock: p.stock || 10,
+              warranty: p.warranty || '12 Months', returns: '7-Day Replacement', vendor: p.vendorName,
+              compatibleModels: p.compatibility || ['Universal EV'], specs: p.description || 'Verified Catalog Part', icon: '🔧'
+            });
+          }
+        });
+        renderFeaturedVehicles();
+        renderSparePartsPreview();
+      }
+    } catch (e) {}
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     renderFeaturedVehicles();
     renderSparePartsPreview();
     updateHeaderBadges();
+    setTimeout(syncCustomerFromMongo, 500);
     const q = new URLSearchParams(window.location.search);
     if (q.get('action') === 'compare') openComparePage();
     if (q.get('action') === 'emi') openEmiCalculator();
