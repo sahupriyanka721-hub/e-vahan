@@ -118,9 +118,7 @@
     cart: [],
     wishlist: ['EV-SC-01'],
     compare: ['EV-SC-01', 'EV-SC-02'],
-    addresses: [
-      { id: 'ADDR-1', label: 'Home', name: 'Ananya Joshi', phone: '+91 98901 22411', line: 'Flat 402, Green Park Residency, Law College Road', city: 'Pune', state: 'Maharashtra', pin: '411004' }
-    ],
+    addresses: [],
     vehicleOrders: [],
     spareOrders: [],
     testDrives: [],
@@ -139,7 +137,13 @@
   function loadState() {
     try {
       const raw = JSON.parse(localStorage.getItem(CUST_STATE_KEY));
-      if (raw) return { ...JSON.parse(JSON.stringify(DEFAULT_CUST_STATE)), ...raw };
+      if (raw) {
+        const merged = { ...JSON.parse(JSON.stringify(DEFAULT_CUST_STATE)), ...raw };
+        if (Array.isArray(merged.addresses)) {
+          merged.addresses = merged.addresses.filter(a => !(a.id === 'ADDR-1' && a.name === 'Ananya Joshi'));
+        }
+        return merged;
+      }
     } catch (e) {}
     return JSON.parse(JSON.stringify(DEFAULT_CUST_STATE));
   }
@@ -1032,7 +1036,23 @@
         <button class="btn-primary-sm" onclick="state.user={...(state.user||{}),name:document.getElementById('dpName').value,email:document.getElementById('dpEmail').value};localStorage.setItem('${CUST_STATE_KEY}',JSON.stringify(state));CustomerApp.openDashboard('profile')">Save Profile</button>`;
     } else if (tab === 'addresses') {
       content = `<h3 style="margin-bottom:12px;color:var(--primary);">My Addresses</h3>` +
-        state.addresses.map(a => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;"><div><strong>${a.label} — ${a.name}</strong><div style="font-size:.76rem;color:var(--muted);">${a.line}, ${a.city} - ${a.pin}</div></div><span>${a.phone}</span></div>`).join('');
+        (state.addresses.map((a, idx) => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;"><div><strong>${a.label} — ${a.name}</strong><div style="font-size:.76rem;color:var(--muted);">${a.line}, ${a.city} - ${a.pin}</div></div><div style="display:flex;align-items:center;gap:10px;"><span>${a.phone}</span><button class="btn-outline-sm" onclick="CustomerApp.deleteAddress(${idx})">Remove</button></div></div>`).join('') || '<div style="margin-bottom:14px;color:var(--muted);font-size:.86rem;">No saved addresses yet. Add your delivery address below.</div>') +
+        `<form onsubmit="CustomerApp.addAddress(event)" style="margin-top:14px;background:white;padding:14px;border-radius:10px;border:1px solid var(--border);">
+          <div style="font-weight:700;font-size:.86rem;margin-bottom:10px;color:var(--primary);">Add New Address</div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Label *</label><input id="adLabel" class="form-input" value="Home" required/></div>
+            <div class="form-group"><label class="form-label">Full Name *</label><input id="adName" class="form-input" value="${state.user?.name || ''}" required/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Phone *</label><input id="adPhone" class="form-input" value="${state.user?.phone || ''}" required/></div>
+            <div class="form-group"><label class="form-label">PIN Code *</label><input id="adPin" class="form-input" maxlength="6" required/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">City *</label><input id="adCity" class="form-input" required/></div>
+            <div class="form-group"><label class="form-label">Street / House / Area *</label><input id="adLine" class="form-input" required/></div>
+          </div>
+          <button type="submit" class="btn-primary-sm">Save Address</button>
+        </form>`;
     } else if (tab === 'orders') {
       content = `<h3 style="margin-bottom:12px;color:var(--primary);">Vehicle Orders</h3>` + (state.vehicleOrders.map(o => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;"><strong>${o.id} — ${o.vehicleName}</strong><span>${o.status} • ${o.paymentStatus}</span></div>`).join('') || 'No vehicle orders yet.');
     } else if (tab === 'testdrives') {
@@ -1077,6 +1097,27 @@
       }).catch(() => {});
     }
     openDashboard('tickets');
+  }
+
+  function addAddress(e) {
+    e.preventDefault();
+    state.addresses.push({
+      id: 'ADDR-' + Date.now(),
+      label: document.getElementById('adLabel').value.trim(),
+      name: document.getElementById('adName').value.trim(),
+      phone: document.getElementById('adPhone').value.trim(),
+      pin: document.getElementById('adPin').value.trim(),
+      city: document.getElementById('adCity').value.trim(),
+      line: document.getElementById('adLine').value.trim()
+    });
+    saveState();
+    openDashboard('addresses');
+  }
+
+  function deleteAddress(idx) {
+    state.addresses.splice(idx, 1);
+    saveState();
+    openDashboard('addresses');
   }
 
   function logout() { state.user = null; saveState(); closeFullView(); }
@@ -1154,7 +1195,7 @@
     openPurchaseFlow, submitVehicleOrder, openTestDrivePage, submitTestDrive, openQuotationPage, submitQuotation,
     openSparePartsPage, renderSpareCatalog, openSpareDetail, checkPartCompat, addToCart, openCartPage, updateCartQty, checkoutCart,
     openServiceBookingPage, submitDoorstepService, toggleCompare, openComparePage, toggleWishlist,
-    openLocationPage, lookupPinCity, lookupCityPin, saveLocation, openAuthPage, handleAuth, handleSignup, openDashboard, createTicket, logout,
+    openLocationPage, lookupPinCity, lookupCityPin, saveLocation, openAuthPage, handleAuth, handleSignup, openDashboard, addAddress, deleteAddress, createTicket, logout,
     runFinder, resetFinder, openEmiCalculator, calcEmi, handleGlobalSearch, openInfoPage
   };
 
