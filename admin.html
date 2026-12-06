@@ -198,7 +198,18 @@ tbody tr:last-child td{border-bottom:none;}
         </div>
       </div>
 
-      <!-- 4. TICKET SUPPORT -->
+      <!-- 4. CUSTOMER MANAGEMENT -->
+      <div class="sb-item">
+        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-users"></i><span class="sb-text">Customer</span><i class="fas fa-chevron-down sb-caret"></i></button>
+        <div class="sb-sub">
+          <button class="sb-sub-btn" data-view="cust-list" onclick="openView('cust-list',this)">Customer List</button>
+          <button class="sb-sub-btn" data-view="cust-orders" onclick="openView('cust-orders',this)">Customer Orders</button>
+          <button class="sb-sub-btn" data-view="cust-requests" onclick="openView('cust-requests',this)">Test Drive &amp; Quotations</button>
+          <button class="sb-sub-btn" data-view="cust-history" onclick="openView('cust-history',this)">Customer History</button>
+        </div>
+      </div>
+
+      <!-- 5. TICKET SUPPORT -->
       <button class="sb-link" data-view="tickets" onclick="openView('tickets',this)"><i class="fas fa-headset"></i><span class="sb-text">Ticket Support</span></button>
     </nav>
     <div class="sb-foot">
@@ -306,6 +317,23 @@ const DB = {
   serviceHistory: [
     { id:'SR-835', customer:'Amit Deshpande', vehicle:'TVS iQube ST', service:'24-Point Doorstep EV Servicing', invoice:'₹1,651 (Paid)', rating:'5 ★ — Very punctual', status:'Completed' },
     { id:'SR-832', customer:'Prakash Mane', vehicle:'Piaggio Ape E-City', service:'Brake Overhaul', invoice:'₹0 (Refunded)', rating:'N/A', status:'Cancelled' }
+  ],
+  customers: [
+    { id:'CUST-101', name:'Rohan Patil', phone:'+91 98230 11420', email:'rohan.patil@gmail.com', city:'Pune', orders:3, status:'Active' },
+    { id:'CUST-102', name:'Sneha Kulkarni', phone:'+91 97654 22190', email:'sneha.k@gmail.com', city:'Mumbai', orders:1, status:'Active' },
+    { id:'CUST-103', name:'Amit Deshpande', phone:'+91 98901 77612', email:'amit.d@gmail.com', city:'Bengaluru', orders:2, status:'Blocked' }
+  ],
+  custOrders: [
+    { id:'ORD-401', customer:'Rohan Patil', item:'Ather 450X Apex', type:'Vehicle', amount:189000, date:'2026-12-05', status:'Confirmed' },
+    { id:'ORD-402', customer:'Sneha Kulkarni', item:'60V 30Ah LiFePO4 Battery', type:'Spare Part', amount:18500, date:'2026-12-04', status:'Delivered' }
+  ],
+  custRequests: [
+    { id:'CRQ-301', customer:'Rohan Patil', vehicle:'Ola S1 Pro Gen 2', type:'Test Drive', pin:'411004', status:'Pending' },
+    { id:'CRQ-302', customer:'Amit Deshpande', vehicle:'Mahindra Treo Zor Cargo', type:'Quotation', pin:'560001', status:'Assigned' }
+  ],
+  custHistory: [
+    { id:'CH-201', date:'2026-12-05', customer:'Rohan Patil', activity:'Vehicle Booking #ORD-401', details:'Booked Ather 450X Apex (₹1,89,000)', status:'Completed' },
+    { id:'CH-202', date:'2026-12-04', customer:'Sneha Kulkarni', activity:'Spare Order #ORD-402', details:'Delivered 60V 30Ah Battery', status:'Completed' }
   ],
   tickets: [
     { id:'TKT-402', raisedBy:'VoltCare EV Hub (Service)', role:'Service Partner', subject:'Verify TDS deduction on payout', category:'Payouts', priority:'High', agent:'Finance Admin', status:'Open', thread:[{from:'VoltCare Hub', text:'Please share TDS breakup for Nov cycle.'}], notes:'Verify Form 26AS' },
@@ -416,6 +444,9 @@ async function syncAdminFromBackend(){
       if(pri.length) DB.primaryCats = pri.map(c=>({ _id:c._id, id:c._id.slice(-6), name:c.name, icon:c.icon, order:c.displayOrder, status:c.status }));
       if(cat.length) DB.categories = cat.map(c=>({ _id:c._id, id:c._id.slice(-6), primaryName:c.parentPrimary, name:c.name, image:c.icon, desc:c.description, status:c.status }));
       if(sub.length) DB.subCategories = sub.map(c=>({ _id:c._id, id:c._id.slice(-6), primaryName:c.parentPrimary, categoryName:c.parentCategory, name:c.name, price:c.basePrice, time:c.estimatedTime, status:c.status }));
+    }
+    if(Array.isArray(data.requests) && data.requests.length){
+      DB.custRequests = data.requests.map(r=>({ _id:r._id, id:r.requestId||r._id.slice(-6), customer:r.customerName, vehicle:`${r.brand||''} ${r.model||''}`.trim()||r.details, type:r.type, pin:r.pin||'-', status:r.status||'Pending' }));
     }
     if(Array.isArray(data.tickets) && data.tickets.length){
       DB.tickets = data.tickets.map(t=>({ _id:t._id, id:t.ticketId, raisedBy:t.raisedBy, role:t.role, subject:t.subject, category:t.category, priority:t.priority, agent:t.assignedAgent, status:t.status, thread:t.thread||[], notes:t.internalNotes||'' }));
@@ -564,7 +595,13 @@ function renderCurrentView(){
   if(currentView==='svc-request') renderTableView('Live Service Requests','serviceRequests',[['id','Req ID'],['customer','Customer'],['vehicle','Vehicle'],['service','Service'],['partner','Assigned Partner'],['time','Scheduled'],['status','Status']],['Pending','Assigned','In Progress','Completed','Cancelled'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.customer}</td><td>${r.vehicle}</td><td>${r.service}</td><td>${r.partner}</td><td>${r.time}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('serviceRequests','${r.id}')">View</button> <button class="act-btn" onclick="editItem('serviceRequests','${r.id}','partner')">Assign</button> <button class="act-btn" onclick="approveItem('serviceRequests','${r.id}','Completed')">Complete</button> <button class="act-btn" onclick="deleteItem('serviceRequests','${r.id}')">Delete</button></td></tr>`);
   if(currentView==='svc-history') renderTableView('Service History','serviceHistory',[['id','Req ID'],['customer','Customer'],['vehicle','Vehicle'],['service','Service'],['invoice','Invoice'],['rating','Rating'],['status','Status']],['Completed','Cancelled'],r=>`<tr><td>${r.id}</td><td>${r.customer}</td><td>${r.vehicle}</td><td>${r.service}</td><td>${r.invoice}</td><td>${r.rating}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('serviceHistory','${r.id}')">View</button> <button class="act-btn" onclick="deleteItem('serviceHistory','${r.id}')">Delete</button></td></tr>`,`<button class="btn-sm btn-outline" onclick="exportSvcCSV()">Export CSV</button> <button class="btn-sm btn-outline" onclick="window.print()">Print PDF</button>`);
 
-  // 4. TICKET SUPPORT
+  // 4. CUSTOMER MANAGEMENT
+  if(currentView==='cust-list') renderTableView('Customer List','customers',[['id','ID'],['name','Customer Name'],['phone','Contact'],['city','City'],['orders','Orders'],['status','Status']],['Active','Blocked'],r=>`<tr><td><strong>${r.id}</strong></td><td><strong>${r.name}</strong><br/><small>${r.email}</small></td><td>${r.phone}</td><td>${r.city}</td><td>${r.orders}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('customers','${r.id}')">View</button> <button class="act-btn" onclick="editItem('customers','${r.id}','name')">Edit</button> <button class="act-btn" onclick="toggleField('customers','${r.id}','status','Active','Blocked')">${r.status==='Active'?'Block':'Activate'}</button> <button class="act-btn" onclick="deleteItem('customers','${r.id}')">Delete</button></td></tr>`);
+  if(currentView==='cust-orders') renderTableView('Customer Orders','custOrders',[['id','Order ID'],['customer','Customer'],['item','Item'],['type','Type'],['amount','Amount'],['status','Status']],['Confirmed','Processing','Delivered','Cancelled'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.customer}</td><td><strong>${r.item}</strong><br/><small>${r.date}</small></td><td><span class="badge b-gray">${r.type}</span></td><td>₹${Number(r.amount||0).toLocaleString('en-IN')}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('custOrders','${r.id}')">View</button> <button class="act-btn" onclick="approveItem('custOrders','${r.id}','Delivered')">Deliver</button> <button class="act-btn" onclick="deleteItem('custOrders','${r.id}')">Delete</button></td></tr>`);
+  if(currentView==='cust-requests') renderTableView('Test Drive & Quotations','custRequests',[['id','Req ID'],['customer','Customer'],['vehicle','Vehicle'],['type','Type'],['pin','PIN'],['status','Status']],['Pending','Assigned','Completed','Cancelled'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.customer}</td><td>${r.vehicle}</td><td><span class="badge b-blue">${r.type}</span></td><td>${r.pin}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('custRequests','${r.id}')">View</button> <button class="act-btn" onclick="approveItem('custRequests','${r.id}','Assigned')">Assign</button> <button class="act-btn" onclick="approveItem('custRequests','${r.id}','Completed')">Complete</button> <button class="act-btn" onclick="deleteItem('custRequests','${r.id}')">Delete</button></td></tr>`);
+  if(currentView==='cust-history') renderTableView('Customer History','custHistory',[['id','Log ID'],['date','Date'],['customer','Customer'],['activity','Activity'],['details','Details'],['status','Status']],['Completed','Cancelled'],r=>`<tr><td>${r.id}</td><td>${r.date}</td><td><strong>${r.customer}</strong></td><td>${r.activity}</td><td>${r.details}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('custHistory','${r.id}')">View</button> <button class="act-btn" onclick="deleteItem('custHistory','${r.id}')">Delete</button></td></tr>`);
+
+  // 5. TICKET SUPPORT
   if(currentView==='tickets') renderTableView('Ticket Support Helpdesk','tickets',[['id','Ticket ID'],['raisedBy','Raised By'],['subject','Subject & Category'],['priority','Priority'],['agent','Agent'],['status','Status']],['Open','In Progress','Resolved','Closed'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.raisedBy}<br/><span class="badge b-gray">${r.role}</span></td><td><strong>${r.subject}</strong><br/><small>${r.category}</small></td><td>${statusBadge(r.priority)}</td><td>${r.agent}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openTicketModal('${r.id}')">View / Reply</button> <button class="act-btn" onclick="approveItem('tickets','${r.id}','Resolved')">Resolve</button> <button class="act-btn" onclick="deleteItem('tickets','${r.id}')">Delete</button></td></tr>`);
 }
 
