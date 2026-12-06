@@ -32,6 +32,11 @@
       --shadow:    0 4px 24px rgba(13,46,114,0.08);
       --shadow-lg: 0 12px 48px rgba(13,46,114,0.15);
       --radius:    16px;
+      --primary:   #14532D;
+      --secondary: #16A34A;
+      --accent:    #B7F34A;
+      --muted:     #5b7a9d;
+      --text:      #0a1f3c;
     }
     * { margin:0; padding:0; box-sizing:border-box; }
     html { scroll-behavior:smooth; }
@@ -473,6 +478,33 @@
       .charging-info{padding:28px 20px;}
       .charging-stats{grid-template-columns:1fr 1fr;}
     }
+
+    /* ── CUSTOMER DASHBOARD & FULL-WINDOW VIEW ── */
+    .btn-primary-sm{padding:9px 16px;border-radius:9px;border:none;background:var(--primary);color:white;font-size:.82rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;}
+    .btn-primary-sm:hover{background:var(--secondary);}
+    .btn-outline-sm{padding:8px 14px;border-radius:9px;border:1.5px solid var(--border);background:white;color:var(--text);font-size:.8rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;}
+    .btn-outline-sm:hover{border-color:var(--secondary);color:var(--primary);}
+    .btn-soft-sm{padding:7px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--primary);font-size:.75rem;font-weight:700;cursor:pointer;}
+    .btn-soft-sm:hover{background:#dcfce7;}
+    .badge-green{background:#dcfce7;color:var(--primary);padding:3px 9px;border-radius:50px;font-size:.7rem;font-weight:700;}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+    .form-row.cols-3{grid-template-columns:1fr 1fr 1fr;}
+    .form-group{display:flex;flex-direction:column;gap:5px;}
+    .form-label{font-size:.78rem;font-weight:600;}
+    .form-input,.form-select,.form-textarea{padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);font-size:.83rem;background:white;outline:none;width:100%;}
+    .form-input:focus,.form-select:focus{border-color:var(--secondary);}
+    .dash-kpi{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;}
+    .dash-kpi strong{display:block;font-size:1.4rem;color:var(--primary);}
+    .dash-kpi span{font-size:.76rem;color:var(--muted);}
+    .dash-row{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--border);font-size:.84rem;gap:10px;}
+    .cd-layout{display:grid;grid-template-columns:240px 1fr;gap:20px;align-items:start;}
+    .cd-sidebar{background:var(--primary);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px;}
+    .cd-side-title{color:rgba(255,255,255,0.65);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.7px;padding:6px 10px 4px;}
+    .cd-nav-btn{width:100%;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;border:none;background:transparent;color:rgba(255,255,255,0.84);font-size:.82rem;font-weight:600;cursor:pointer;text-align:left;transition:all .16s;}
+    .cd-nav-btn:hover{background:rgba(255,255,255,0.1);color:white;}
+    .cd-nav-btn.active{background:rgba(183,243,74,0.18);color:var(--accent);border-left:3px solid var(--accent);}
+    .cd-main{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:20px;min-height:360px;}
+    @media(max-width:768px){.cd-layout{grid-template-columns:1fr;}.form-row,.form-row.cols-3{grid-template-columns:1fr;}}
   </style>
 </head>
 <body>
@@ -534,7 +566,13 @@
     </li>
   </ul>
   <div class="nav-cta">
-    <a href="#" class="btn-outline" onclick="openCustomerAuthModal();return false;">Sign In</a>
+    <div id="hdrGuestActions" style="display:flex;gap:8px;align-items:center;">
+      <a href="#" class="btn-outline" onclick="CustomerApp.openAuthPage('','login');return false;">Sign In</a>
+      <a href="#" class="btn-outline" onclick="CustomerApp.openAuthPage('','signup');return false;">Create Account</a>
+    </div>
+    <div id="hdrUserActions" style="display:none;gap:8px;align-items:center;">
+      <a href="#" class="btn-outline" onclick="CustomerApp.openDashboard('overview');return false;"><i class="fas fa-user-check"></i> <span id="hdrAuthLabel">Dashboard</span></a>
+    </div>
     <a href="vendor.html" class="btn-primary">Become a Partner</a>
   </div>
   <button class="hamburger" onclick="toggleIndexMobileNav()" aria-label="Toggle Menu">
@@ -550,6 +588,14 @@
   <a href="vendor.html"><i class="fas fa-handshake"></i> Become a Partner</a>
   <a href="spare-vendor.html"><i class="fas fa-wrench"></i> Spare Parts Dashboard</a>
   <a href="service-partner.html"><i class="fas fa-user-cog"></i> Service Partner Panel</a>
+  <div id="mobGuestActions">
+    <a href="#" onclick="toggleIndexMobileNav();CustomerApp.openAuthPage('','login');return false;"><i class="fas fa-sign-in-alt"></i> Sign In</a>
+    <a href="#" onclick="toggleIndexMobileNav();CustomerApp.openAuthPage('','signup');return false;"><i class="fas fa-user-plus"></i> Create Account</a>
+  </div>
+  <div id="mobUserActions" style="display:none;">
+    <a href="#" onclick="toggleIndexMobileNav();CustomerApp.openDashboard('overview');return false;"><i class="fas fa-user-check"></i> Customer Dashboard</a>
+    <a href="#" onclick="toggleIndexMobileNav();CustomerApp.logout();return false;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </div>
 </div>
 
 <!-- ════════════ HERO ════════════ -->
@@ -1446,6 +1492,24 @@
     document.getElementById('mobileNavDrawer').classList.toggle('open');
   }
 </script>
+<div id="custFullView" style="position:fixed;inset:0;background:var(--bg);z-index:9995;display:none;flex-direction:column;overflow-y:auto;">
+  <div style="position:sticky;top:0;z-index:10;background:white;border-bottom:1px solid var(--border);padding:0 5%;height:68px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow);">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <img src="logo.jpg" alt="E-VAHAN" style="height:36px;width:36px;border-radius:8px;object-fit:contain;"/>
+      <div>
+        <strong style="color:var(--primary);font-family:'Poppins',sans-serif;">E-VAHAN</strong>
+        <div id="custFullViewCrumb" style="font-size:.72rem;color:var(--muted);">Home</div>
+      </div>
+    </div>
+    <button onclick="CustomerApp.closeFullView()" class="btn-outline-sm"><i class="fas fa-arrow-left"></i> Back to Home</button>
+  </div>
+  <div id="custFullViewCard" style="max-width:1040px;width:92%;margin:28px auto 56px;background:white;border-radius:18px;border:1px solid var(--border);padding:28px;box-shadow:var(--shadow-lg);">
+    <h2 id="custFullViewTitle" style="font-family:'Poppins',sans-serif;color:var(--primary);font-size:1.4rem;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">Details</h2>
+    <div id="custFullViewBody"></div>
+  </div>
+</div>
+
 <script src="api-client.js"></script>
+<script src="customer-app.js"></script>
 </body>
 </html>
