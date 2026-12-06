@@ -1083,15 +1083,30 @@
   }
 
   function createTicket() {
-    const sub = prompt('Enter Support Ticket Subject:');
+    openFullView('New Support Ticket', 'Account / Support Tickets', `
+      <form onsubmit="CustomerApp.submitTicketForm(event)">
+        <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Subject *</label><input id="ctSubj" class="form-input" required placeholder="Describe your issue briefly"/></div>
+        <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Category</label><select id="ctCat" class="form-select"><option>Vehicle Enquiry</option><option>Order Delay</option><option>Service Issue</option><option>Payment / Refund</option><option>Other</option></select></div>
+        <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Details</label><textarea id="ctDesc" class="form-textarea" rows="3" placeholder="Provide additional details..."></textarea></div>
+        <div style="display:flex;gap:8px;">
+          <button type="submit" class="btn-primary-sm">Submit Ticket</button>
+          <button type="button" class="btn-outline-sm" onclick="CustomerApp.openDashboard('tickets')">Cancel</button>
+        </div>
+      </form>
+    `, '640px');
+  }
+
+  function submitTicketForm(e) {
+    e.preventDefault();
+    const sub = document.getElementById('ctSubj').value.trim();
     if (!sub) return;
-    const tkt = { id: 'CTK-' + Math.floor(100 + Math.random() * 899), subject: sub, status: 'Open' };
+    const tkt = { id: 'CTK-' + Math.floor(100 + Math.random() * 899), subject: sub, category: document.getElementById('ctCat').value, status: 'Open' };
     state.tickets.unshift(tkt);
     saveState();
     if (window.EVahanAPI?.connected) {
       window.EVahanAPI.request('/marketplace/tickets', {
         method: 'POST',
-        body: JSON.stringify({ raisedBy: state.user?.name || 'Customer', role: 'Customer', subject: sub })
+        body: JSON.stringify({ raisedBy: state.user?.name || 'Customer', role: 'Customer', subject: sub, category: tkt.category })
       }).catch(() => {});
     }
     openDashboard('tickets');
@@ -1193,7 +1208,7 @@
     openPurchaseFlow, submitVehicleOrder, openTestDrivePage, submitTestDrive, openQuotationPage, submitQuotation,
     openSparePartsPage, renderSpareCatalog, openSpareDetail, checkPartCompat, addToCart, openCartPage, updateCartQty, checkoutCart,
     openServiceBookingPage, submitDoorstepService, toggleCompare, openComparePage, toggleWishlist,
-    openLocationPage, lookupPinCity, lookupCityPin, saveLocation, openAuthPage, handleAuth, handleSignup, openDashboard, addAddress, deleteAddress, createTicket, logout,
+    openLocationPage, lookupPinCity, lookupCityPin, saveLocation, openAuthPage, handleAuth, handleSignup, openDashboard, addAddress, deleteAddress, createTicket, submitTicketForm, logout,
     runFinder, resetFinder, openEmiCalculator, calcEmi, handleGlobalSearch, openInfoPage
   };
 
