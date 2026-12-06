@@ -202,6 +202,7 @@ tbody tr:last-child td{border-bottom:none;}
       <div class="sb-item">
         <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-users"></i><span class="sb-text">Customer</span><i class="fas fa-chevron-down sb-caret"></i></button>
         <div class="sb-sub">
+          <button class="sb-sub-btn" data-view="cust-add" onclick="openView('cust-add',this)">Add Customer</button>
           <button class="sb-sub-btn" data-view="cust-list" onclick="openView('cust-list',this)">Customer List</button>
           <button class="sb-sub-btn" data-view="cust-orders" onclick="openView('cust-orders',this)">Customer Orders</button>
           <button class="sb-sub-btn" data-view="cust-requests" onclick="openView('cust-requests',this)">Test Drive &amp; Quotations</button>
@@ -340,7 +341,20 @@ async function syncAdminFromBackend(){
   try {
     const data = await window.EVahanAPI.request('/admin/dashboard');
     if(Array.isArray(data.customers)){
-      DB.customers = data.customers.map(c=>({ _id:c._id, id:c.code||c._id.slice(-6), name:c.name, phone:c.phone||'-', email:c.email||'-', city:c.businessInfo?.city||'India', orders:0, status:c.isActive!==false?'Active':'Blocked' }));
+      DB.customers = data.customers.map(c=>({
+        _id:c._id,
+        id:c.code||c._id.slice(-6).toUpperCase(),
+        name:c.name,
+        phone:c.phone||'-',
+        email:c.email||'-',
+        city:c.businessInfo?.city||'India',
+        address:c.businessInfo?.address||c.businessInfo?.city||'-',
+        vehicleMake:c.businessInfo?.vehicleMake||'-',
+        vehicleModel:c.businessInfo?.vehicleModel||'-',
+        vehicleRegNo:c.businessInfo?.vehicleRegNo||'-',
+        orders:0,
+        status:c.isActive!==false?'Active':'Blocked'
+      }));
     }
     if(Array.isArray(data.vendors)){
       const spV = data.vendors.filter(v=>v.role==='spare_vendor');
@@ -530,7 +544,11 @@ function renderCurrentView(){
   if(currentView==='svc-history') renderTableView('Service History','serviceHistory',[['id','Req ID'],['customer','Customer'],['vehicle','Vehicle'],['service','Service'],['invoice','Invoice'],['rating','Rating'],['status','Status']],['Completed','Cancelled'],r=>`<tr><td>${r.id}</td><td>${r.customer}</td><td>${r.vehicle}</td><td>${r.service}</td><td>${r.invoice}</td><td>${r.rating}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('serviceHistory','${r.id}')">View</button> <button class="act-btn" onclick="deleteItem('serviceHistory','${r.id}')">Delete</button></td></tr>`,`<button class="btn-sm btn-outline" onclick="exportSvcCSV()">Export CSV</button> <button class="btn-sm btn-outline" onclick="window.print()">Print PDF</button>`);
 
   // 4. CUSTOMER MANAGEMENT
-  if(currentView==='cust-list') renderTableView('Customer List','customers',[['id','ID'],['name','Customer Name'],['phone','Contact'],['city','City'],['orders','Orders'],['status','Status']],['Active','Blocked'],r=>`<tr><td><strong>${r.id}</strong></td><td><strong>${r.name}</strong><br/><small>${r.email}</small></td><td>${r.phone}</td><td>${r.city}</td><td>${r.orders}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('customers','${r.id}')">View</button> <button class="act-btn" onclick="editItem('customers','${r.id}','name')">Edit</button> <button class="act-btn" onclick="toggleField('customers','${r.id}','status','Active','Blocked')">${r.status==='Active'?'Block':'Activate'}</button> <button class="act-btn" onclick="deleteItem('customers','${r.id}')">Delete</button></td></tr>`);
+  if(currentView==='cust-add'){ renderAddCustomerForm(); return; }
+  if(currentView==='cust-list') renderTableView('Customer List','customers',[['id','Customer ID'],['name','Name'],['phone','Contact'],['orders','Orders / Services'],['status','Status']],['Active','Blocked','Inactive'],r=>{
+    const totalOrders = DB.custOrders.filter(o=>o.customer===r.name).length + DB.serviceRequests.filter(s=>s.customer===r.name).length + DB.serviceHistory.filter(s=>s.customer===r.name).length;
+    return `<tr><td><strong>${r.id}</strong></td><td><strong>${r.name}</strong><br/><small>${r.email}</small></td><td>${r.phone}<br/><small>${r.city||'-'}</small></td><td>${totalOrders || r.orders || 0}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewCustomerProfile('${r.id}')">View</button> <button class="act-btn" onclick="editCustomerFull('${r.id}')">Edit</button> <button class="act-btn" onclick="toggleField('customers','${r.id}','status','Active','Blocked')">${r.status==='Active'?'Block':'Activate'}</button> <button class="act-btn" onclick="deleteItem('customers','${r.id}')">Delete</button></td></tr>`;
+  },`<button class="btn-sm btn-primary" onclick="renderAddCustomerForm()">+ Add Customer</button>`);
   if(currentView==='cust-orders') renderTableView('Customer Orders','custOrders',[['id','Order ID'],['customer','Customer'],['item','Item'],['type','Type'],['amount','Amount'],['status','Status']],['Confirmed','Processing','Delivered','Cancelled'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.customer}</td><td><strong>${r.item}</strong><br/><small>${r.date}</small></td><td><span class="badge b-gray">${r.type}</span></td><td>₹${Number(r.amount||0).toLocaleString('en-IN')}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('custOrders','${r.id}')">View</button> <button class="act-btn" onclick="approveItem('custOrders','${r.id}','Delivered')">Deliver</button> <button class="act-btn" onclick="deleteItem('custOrders','${r.id}')">Delete</button></td></tr>`);
   if(currentView==='cust-requests') renderTableView('Test Drive & Quotations','custRequests',[['id','Req ID'],['customer','Customer'],['vehicle','Vehicle'],['type','Type'],['pin','PIN'],['status','Status']],['Pending','Assigned','Completed','Cancelled'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.customer}</td><td>${r.vehicle}</td><td><span class="badge b-blue">${r.type}</span></td><td>${r.pin}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('custRequests','${r.id}')">View</button> <button class="act-btn" onclick="approveItem('custRequests','${r.id}','Assigned')">Assign</button> <button class="act-btn" onclick="approveItem('custRequests','${r.id}','Completed')">Complete</button> <button class="act-btn" onclick="deleteItem('custRequests','${r.id}')">Delete</button></td></tr>`);
   if(currentView==='cust-history') renderTableView('Customer History','custHistory',[['id','Log ID'],['date','Date'],['customer','Customer'],['activity','Activity'],['details','Details'],['status','Status']],['Completed','Cancelled'],r=>`<tr><td>${r.id}</td><td>${r.date}</td><td><strong>${r.customer}</strong></td><td>${r.activity}</td><td>${r.details}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('custHistory','${r.id}')">View</button> <button class="act-btn" onclick="deleteItem('custHistory','${r.id}')">Delete</button></td></tr>`);
@@ -586,6 +604,161 @@ function saveEditItem(key, id, field){
   renderCurrentView();
 }
 
+function renderAddCustomerForm(){
+  renderFullPageWrapper('Add Customer', `
+    <form onsubmit="event.preventDefault();saveNewCustomer()">
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Full Name *</label><input id="ncName" class="form-input" style="width:100%;" required placeholder="Enter customer full name"/></div>
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Phone Number *</label><input id="ncPhone" type="tel" class="form-input" style="width:100%;" required placeholder="10-digit mobile number"/></div>
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Email Address *</label><input id="ncEmail" type="email" class="form-input" style="width:100%;" required placeholder="customer@email.com"/></div>
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">City *</label><input id="ncCity" class="form-input" style="width:100%;" required placeholder="e.g., Pune"/></div>
+        <div style="grid-column:1/-1;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Full Address *</label><input id="ncAddress" class="form-input" style="width:100%;" required placeholder="House/Flat No., Street, Area, PIN"/></div>
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Vehicle Make *</label><input id="ncMake" class="form-input" style="width:100%;" required placeholder="e.g., Ather, Ola, Mahindra"/></div>
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Vehicle Model *</label><input id="ncModel" class="form-input" style="width:100%;" required placeholder="e.g., 450X Apex, S1 Pro"/></div>
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Registration No. *</label><input id="ncReg" class="form-input" style="width:100%;text-transform:uppercase;" required placeholder="e.g., MH12EV4501"/></div>
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Status *</label>
+          <select id="ncStatus" class="form-select" style="width:100%;">
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+            <option value="Blocked">Blocked</option>
+          </select>
+        </div>
+      </div>
+      <div id="ncErr" style="color:#dc2626;font-size:.8rem;font-weight:600;margin-bottom:10px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button type="submit" class="btn-sm btn-primary">Save Customer</button>
+        <button type="button" class="btn-sm btn-outline" onclick="openView('cust-list')">Cancel</button>
+      </div>
+    </form>
+  `);
+}
+
+async function saveNewCustomer(){
+  const name = document.getElementById('ncName').value.trim();
+  const phone = document.getElementById('ncPhone').value.replace(/\D/g,'').slice(-10);
+  const email = document.getElementById('ncEmail').value.trim();
+  const city = document.getElementById('ncCity').value.trim();
+  const address = document.getElementById('ncAddress').value.trim();
+  const vehicleMake = document.getElementById('ncMake').value.trim();
+  const vehicleModel = document.getElementById('ncModel').value.trim();
+  const vehicleRegNo = document.getElementById('ncReg').value.trim().toUpperCase();
+  const status = document.getElementById('ncStatus').value;
+  const errEl = document.getElementById('ncErr');
+
+  if(!name || !/^[6-9]\d{9}$/.test(phone)){ errEl.textContent='Please enter a valid 10-digit Indian mobile number.'; return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ errEl.textContent='Please enter a valid email address.'; return; }
+  if(!city || !address || !vehicleMake || !vehicleModel || !vehicleRegNo){ errEl.textContent='Please fill all required address and vehicle fields.'; return; }
+
+  let createdId = 'CUST-' + Math.floor(100 + Math.random()*900);
+  let mongoId = '';
+  if(window.EVahanAPI?.connected){
+    try {
+      const res = await window.EVahanAPI.register({
+        name, phone, email, password: 'Evahan@' + phone.slice(-4), role: 'customer',
+        businessInfo: { city, address, vehicleMake, vehicleModel, vehicleRegNo }
+      });
+      if(res?.user?._id){ mongoId = res.user._id; createdId = res.user.code || mongoId.slice(-6).toUpperCase(); }
+    } catch(err){
+      errEl.textContent = err.message; return;
+    }
+  }
+  DB.customers.unshift({ _id: mongoId, id: createdId, name, phone: '+91 ' + phone, email, city, address, vehicleMake, vehicleModel, vehicleRegNo, orders: 0, status });
+  showToast('Customer added successfully');
+  openView('cust-list');
+}
+
+function viewCustomerProfile(id){
+  const c = DB.customers.find(x=>x.id===id); if(!c) return;
+  const orders = DB.custOrders.filter(o=>o.customer===c.name);
+  const services = [...DB.serviceRequests, ...DB.serviceHistory].filter(s=>s.customer===c.name);
+  const tickets = DB.tickets.filter(t=>t.raisedBy===c.name || (t.raisedBy||'').includes(c.name));
+  const emptyMsg = txt => `<div style="color:var(--muted);font-size:.82rem;padding:8px 0;">${txt}</div>`;
+
+  renderFullPageWrapper(`Customer Profile — ${c.name} (${c.id})`, `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:14px;background:var(--bg);border:1px solid var(--border);border-radius:12px;margin-bottom:18px;">
+      <div>
+        <strong style="font-size:1.05rem;">${c.name}</strong> ${statusBadge(c.status)}
+        <div style="font-size:.82rem;color:var(--muted);margin-top:4px;">${c.phone} • ${c.email}</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-sm btn-primary" onclick="editCustomerFull('${c.id}')">Edit Profile</button>
+        <button class="btn-sm btn-outline" onclick="openView('cust-list')">Back to List</button>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:18px;">
+      <div class="card-box" style="margin:0;">
+        <strong style="display:block;margin-bottom:8px;color:var(--primary);"><i class="fas fa-map-marker-alt"></i> Saved Addresses</strong>
+        <div style="font-size:.85rem;">${c.address || c.city || 'No address saved'}</div>
+        <div style="font-size:.78rem;color:var(--muted);margin-top:4px;">City: ${c.city || '-'}</div>
+      </div>
+      <div class="card-box" style="margin:0;">
+        <strong style="display:block;margin-bottom:8px;color:var(--primary);"><i class="fas fa-motorcycle"></i> Registered Vehicles</strong>
+        ${(c.vehicleMake && c.vehicleMake!=='-') ? `<div style="font-size:.85rem;"><strong>${c.vehicleMake} ${c.vehicleModel||''}</strong><div style="font-size:.78rem;color:var(--muted);margin-top:4px;">Reg No: ${c.vehicleRegNo||'-'}</div></div>` : emptyMsg('No registered vehicles')}
+      </div>
+    </div>
+
+    <div class="card-box" style="margin-bottom:14px;">
+      <strong style="display:block;margin-bottom:8px;">Spare Parts &amp; Order History (${orders.length})</strong>
+      ${orders.length ? orders.map(o=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:.83rem;"><span><strong>${o.id}</strong> — ${o.item} (${o.type})</span><span>₹${Number(o.amount||0).toLocaleString('en-IN')} • ${statusBadge(o.status)}</span></div>`).join('') : emptyMsg('No spare parts or vehicle orders yet.')}
+    </div>
+
+    <div class="card-box" style="margin-bottom:14px;">
+      <strong style="display:block;margin-bottom:8px;">Service Request History (${services.length})</strong>
+      ${services.length ? services.map(s=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:.83rem;"><span><strong>${s.id}</strong> — ${s.service} (${s.vehicle})</span><span>${statusBadge(s.status)}</span></div>`).join('') : emptyMsg('No service requests yet.')}
+    </div>
+
+    <div class="card-box" style="margin:0;">
+      <strong style="display:block;margin-bottom:8px;">Support Tickets (${tickets.length})</strong>
+      ${tickets.length ? tickets.map(t=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:.83rem;"><span><strong>${t.id}</strong> — ${t.subject}</span><span>${statusBadge(t.status)}</span></div>`).join('') : emptyMsg('No support tickets raised.')}
+    </div>
+  `);
+}
+
+function editCustomerFull(id){
+  const c = DB.customers.find(x=>x.id===id); if(!c) return;
+  renderFullPageWrapper(`Edit Customer — ${c.id}`, `
+    <form onsubmit="event.preventDefault();saveCustomerFull('${c.id}')">
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Full Name *</label><input id="ecName" class="form-input" style="width:100%;" value="${c.name}" required/></div>
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Phone *</label><input id="ecPhone" class="form-input" style="width:100%;" value="${c.phone}" required/></div>
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Email *</label><input id="ecEmail" type="email" class="form-input" style="width:100%;" value="${c.email}" required/></div>
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">City *</label><input id="ecCity" class="form-input" style="width:100%;" value="${c.city||''}" required/></div>
+        <div style="grid-column:1/-1;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Address *</label><input id="ecAddress" class="form-input" style="width:100%;" value="${c.address||''}" required/></div>
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Vehicle Make</label><input id="ecMake" class="form-input" style="width:100%;" value="${c.vehicleMake||''}"/></div>
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Vehicle Model</label><input id="ecModel" class="form-input" style="width:100%;" value="${c.vehicleModel||''}"/></div>
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Registration No.</label><input id="ecReg" class="form-input" style="width:100%;" value="${c.vehicleRegNo||''}"/></div>
+        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Status</label>
+          <select id="ecStatus" class="form-select" style="width:100%;">
+            <option ${c.status==='Active'?'selected':''}>Active</option>
+            <option ${c.status==='Inactive'?'selected':''}>Inactive</option>
+            <option ${c.status==='Blocked'?'selected':''}>Blocked</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="submit" class="btn-sm btn-primary">Update Customer</button>
+        <button type="button" class="btn-sm btn-outline" onclick="openView('cust-list')">Cancel</button>
+      </div>
+    </form>
+  `);
+}
+
+function saveCustomerFull(id){
+  const c = DB.customers.find(x=>x.id===id); if(!c) return;
+  c.name = document.getElementById('ecName').value.trim();
+  c.phone = document.getElementById('ecPhone').value.trim();
+  c.email = document.getElementById('ecEmail').value.trim();
+  c.city = document.getElementById('ecCity').value.trim();
+  c.address = document.getElementById('ecAddress').value.trim();
+  c.vehicleMake = document.getElementById('ecMake').value.trim() || '-';
+  c.vehicleModel = document.getElementById('ecModel').value.trim() || '-';
+  c.vehicleRegNo = document.getElementById('ecReg').value.trim().toUpperCase() || '-';
+  c.status = document.getElementById('ecStatus').value;
+  showToast('Customer profile updated');
+  openView('cust-list');
+}
+
 async function approveItem(key, id, st){
   const r = DB[key].find(x=>x.id===id); if(!r) return;
   r.status = st;
@@ -615,7 +788,7 @@ async function toggleField(key, id, field, a, b){
   const r = DB[key].find(x=>x.id===id);
   if(r){
     r[field] = r[field]===a ? b : a;
-    if(window.EVahanAPI?.token && r._id && (key==='spareVendors'||key==='vehVendors')){
+    if(window.EVahanAPI?.token && r._id && (key==='spareVendors'||key==='vehVendors'||key==='customers')){
       await window.EVahanAPI.request(`/admin/vendors/${r._id}/status`, { method:'PATCH', body:JSON.stringify({ isActive: r[field]===a }) }).catch(()=>{});
     }
     renderCurrentView();
