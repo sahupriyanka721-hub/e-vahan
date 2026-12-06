@@ -432,7 +432,7 @@
     state.vehicleOrders.unshift(order);
     state.notifications.unshift({ id: 'CN-' + Date.now(), title: `Order ${order.id} Submitted`, msg: `${order.vehicleName} (${order.variant}) queued for Admin assignment.`, time: 'Just now', read: false });
     saveState();
-    if (window.EVahanAPI?.connected) {
+    if (window.EVahanAPI) {
       window.EVahanAPI.createCustomerRequest({
         type: 'Vehicle Purchase Request', customerName: document.getElementById('poName').value,
         customerPhone: document.getElementById('poPhone').value, pin: order.pin,
@@ -489,7 +489,7 @@
     };
     state.testDrives.unshift(td);
     saveState();
-    if (window.EVahanAPI?.connected) {
+    if (window.EVahanAPI) {
       window.EVahanAPI.createCustomerRequest({
         type: 'Test Drive Request', customerName: document.getElementById('tdName').value,
         customerPhone: document.getElementById('tdPhone').value, pin: td.pin,
@@ -533,7 +533,7 @@
     };
     state.quotations.unshift(qt);
     saveState();
-    if (window.EVahanAPI?.connected) {
+    if (window.EVahanAPI) {
       window.EVahanAPI.createCustomerRequest({
         type: 'Vehicle Quotation Request', customerName: document.getElementById('qtName').value,
         customerPhone: document.getElementById('qtPhone').value, pin: document.getElementById('qtPin').value,
@@ -763,7 +763,7 @@
     try { list = JSON.parse(localStorage.getItem(SHARED_BOOKINGS_KEY) || '[]'); } catch (err) {}
     list.unshift(bk);
     localStorage.setItem(SHARED_BOOKINGS_KEY, JSON.stringify(list));
-    if (window.EVahanAPI?.connected) window.EVahanAPI.createServiceBooking(bk).catch(() => {});
+    if (window.EVahanAPI) window.EVahanAPI.createServiceBooking(bk).catch(() => {});
     document.getElementById('custFullViewBody').innerHTML = `<div style="text-align:center;padding:28px;"><div style="font-size:3rem;">🛠️✅</div><h3>Service Request #${id} Created!</h3><p style="color:var(--muted);margin:8px 0 16px;">Status: <strong>Requested / Awaiting Partner Assignment</strong></p><button class="btn-primary-sm" onclick="CustomerApp.openDashboard('services')">Track Service Status</button></div>`;
   }
 
@@ -958,7 +958,7 @@
     const phone = document.getElementById('suPhone').value.trim();
     const email = document.getElementById('suEmail').value.trim();
     const password = document.getElementById('suPass').value;
-    if (window.EVahanAPI?.connected) {
+    if (window.EVahanAPI) {
       try {
         await window.EVahanAPI.register({ name, phone, email, password, role: 'customer' });
       } catch (err) {
@@ -977,7 +977,7 @@
     e.preventDefault();
     const id = document.getElementById('caId').value.trim();
     const name = id.includes('@') ? id.split('@')[0] : 'Customer';
-    if (window.EVahanAPI?.connected) {
+    if (window.EVahanAPI) {
       try {
         const res = await window.EVahanAPI.login(id, document.getElementById('caPass').value);
         state.user = res.user;
@@ -1103,7 +1103,7 @@
     const tkt = { id: 'CTK-' + Math.floor(100 + Math.random() * 899), subject: sub, category: document.getElementById('ctCat').value, status: 'Open' };
     state.tickets.unshift(tkt);
     saveState();
-    if (window.EVahanAPI?.connected) {
+    if (window.EVahanAPI) {
       window.EVahanAPI.request('/marketplace/tickets', {
         method: 'POST',
         body: JSON.stringify({ raisedBy: state.user?.name || 'Customer', role: 'Customer', subject: sub, category: tkt.category })

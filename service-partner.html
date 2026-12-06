@@ -2925,6 +2925,34 @@ function showToast(msg,title,type){
 }
 
 init();
+
+document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const u = JSON.parse(localStorage.getItem('evahan_user') || 'null');
+    if(u && u.role === 'service_partner' && (u.approvalStatus !== 'Approved' || !u.isActive)){
+      const main = document.querySelector('.main-content') || document.body;
+      main.innerHTML = `<div style="max-width:560px;margin:60px auto;background:white;padding:32px;border-radius:16px;border:1px solid #e2e8f0;text-align:center;">
+        <div style="font-size:2.5rem;margin-bottom:10px;">⏳</div>
+        <h2 style="color:#14532D;margin-bottom:8px;">Pending Admin Approval</h2>
+        <p style="color:#647067;font-size:.9rem;margin-bottom:16px;">Your Service Partner account status is currently <strong>${u.approvalStatus || 'Pending Verification'}</strong>. You will receive service bookings only after Admin approves your account and assigns requests to you.</p>
+        <a href="vendor.html#login-section" class="btn-sm btn-primary-sm" style="text-decoration:none;display:inline-flex;">Back to Partner Login</a>
+      </div>`;
+      return;
+    }
+    if(window.EVahanAPI && window.EVahanAPI.token && u && u.role === 'service_partner'){
+      const data = await window.EVahanAPI.request('/service-partner/dashboard').catch(()=>null);
+      if(data && Array.isArray(data.bookings) && typeof DB !== 'undefined'){
+        DB.bookings = data.bookings.map(b => ({
+          id: b.bookingId, customer: b.customerName, phone: b.phone, address: b.address, pin: b.pin,
+          vehicle: `${b.brand||''} ${b.model||''}`, regNo: b.regNo||'-', service: b.serviceName,
+          problem: b.problem||'-', date: b.preferredDate, slot: b.timeSlot, type: b.serviceType,
+          status: b.status, tech: b.technicianName || 'Unassigned'
+        }));
+        if(typeof renderAll === 'function') renderAll();
+      }
+    }
+  } catch(e){}
+});
 </script>
 <script src="api-client.js"></script>
 </body>

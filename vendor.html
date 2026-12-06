@@ -1064,7 +1064,7 @@
       </div>
       <div class="form-group">
         <label class="form-label">Password <span>*</span></label>
-        <input type="password" class="form-input" placeholder="Enter your password" value="VoltCare@2026"/>
+        <input type="password" id="loginPassInput" class="form-input" placeholder="Enter your password" value=""/>
       </div>
       <div class="login-row">
         <label class="remember"><input type="checkbox"/> Remember me</label>
@@ -1157,7 +1157,7 @@
     }
   }
 
-  function changeStep(dir){
+  async function changeStep(dir){
     if(dir === 1 && currentStep === 1 && !selectedType){
       alert('Please select a partner type to continue.');
       return;
@@ -1170,12 +1170,44 @@
         alert('Please accept all terms and agreements to submit.');
         return;
       }
+      const s2 = document.querySelectorAll('#step2 input');
+      const s3 = document.querySelectorAll('#step3 input');
+      const name = (s2[0]?.value || '').trim();
+      const phone = (s2[1]?.value || '').trim();
+      const email = (s2[2]?.value || '').trim();
+      const password = s2[4]?.value || '';
+      const businessName = (s3[0]?.value || '').trim() || name;
+      const gstNumber = (s3[1]?.value || '').trim();
+      const panNumber = (s3[2]?.value || '').trim();
+      const address = (s3[3]?.value || '').trim();
+      const city = (s3[4]?.value || '').trim();
+      const primaryPin = (s3[5]?.value || '').trim();
+      const roleMap = { vehicle: 'vehicle_vendor', parts: 'spare_vendor', service: 'service_partner' };
+      const role = roleMap[selectedType] || 'vehicle_vendor';
+
+      if(!name || !phone || !email || !password){
+        alert('Please fill Name, Mobile Number, Email, and Password in Step 2.');
+        return;
+      }
+      let appCode = 'EVN-' + Math.floor(10000+Math.random()*90000);
+      if(window.EVahanAPI){
+        try {
+          const res = await window.EVahanAPI.register({
+            name, phone, email, password, role,
+            businessInfo: { businessName, gstNumber, panNumber, address, city, primaryPin }
+          });
+          if(res?.user?.code) appCode = res.user.code;
+        } catch(err){
+          alert(err.message || 'Registration failed');
+          return;
+        }
+      }
       // Show success
       document.querySelectorAll('.step-panel').forEach(p=>p.classList.remove('active'));
       document.getElementById('step-success').classList.add('active');
       document.getElementById('wizardFooter').style.display='none';
       document.querySelectorAll('.w-step').forEach(s=>s.classList.add('done'));
-      document.getElementById('appId').textContent = 'EVN-2025-' + Math.floor(10000+Math.random()*90000);
+      document.getElementById('appId').textContent = appCode;
       return;
     }
     if(dir === 1 && currentStep < totalSteps) currentStep++;
@@ -1229,25 +1261,36 @@
     input.click();
   }
 
-  function simulateLogin(){
+  async function simulateLogin(){
     const portal = document.getElementById('loginPartnerPortal')?.value || 'vehicle';
-    const email = document.getElementById('loginEmailInput')?.value || document.querySelector('.login-form .form-input').value;
-    if(!email){
-      alert('Please enter your registered email or mobile number.');
+    const email = (document.getElementById('loginEmailInput')?.value || '').trim();
+    const pass = document.getElementById('loginPassInput')?.value || '';
+    const msgEl = document.getElementById('msgPending');
+    if(!email || !pass){
+      alert('Please enter your registered email/mobile and password.');
       return;
     }
-    if(portal === 'service'){
-      window.location.href = 'service-partner.html';
-      return;
+    if(window.EVahanAPI){
+      try {
+        const res = await window.EVahanAPI.login(email, pass);
+        const u = res.user;
+        if(!u || u.approvalStatus !== 'Approved' || !u.isActive){
+          if(msgEl){
+            msgEl.textContent = `⏳ Account Status: ${u?.approvalStatus || 'Pending Verification'}. Admin approval is required before accessing the dashboard.`;
+            msgEl.style.display = 'block';
+          }
+          return;
+        }
+        if(u.role === 'service_partner' || portal === 'service'){ window.location.href = 'service-partner.html'; return; }
+        if(u.role === 'spare_vendor' || portal === 'parts'){ window.location.href = 'spare-vendor.html'; return; }
+        alert(`✅ Approved Vehicle Vendor (${u.name}) — You can now manage approved vehicle listings.`);
+        return;
+      } catch(err){
+        if(msgEl){ msgEl.textContent = '❌ ' + err.message; msgEl.style.display = 'block'; }
+        else alert(err.message);
+        return;
+      }
     }
-    if(portal === 'parts'){
-      window.location.href = 'spare-vendor.html';
-      return;
-    }
-    document.getElementById('msgPending').style.display = 'block';
-    setTimeout(()=>{
-      document.getElementById('msgPending').style.display = 'none';
-    }, 4000);
   }
 
   // Init wizard

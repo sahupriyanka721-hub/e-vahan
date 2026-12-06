@@ -19,6 +19,7 @@
         ...options,
         headers: { ...this.headers(), ...(options.headers || {}) }
       });
+      this.connected = true;
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'API request failed');
       return data;
@@ -47,6 +48,9 @@
       if (data.token) {
         this.token = data.token;
         localStorage.setItem('evahan_jwt', data.token);
+      }
+      if (data.user) {
+        localStorage.setItem('evahan_user', JSON.stringify(data.user));
       }
       return data;
     },

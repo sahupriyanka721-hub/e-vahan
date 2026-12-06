@@ -1359,7 +1359,7 @@
       brand, model,
       details: document.getElementById('evReqDetails').value.trim() || `${brand} ${model}`
     };
-    if(window.EVahanAPI && window.EVahanAPI.connected){
+    if(window.EVahanAPI){
       try { await window.EVahanAPI.createCustomerRequest(payload); } catch(err){}
     }
     document.getElementById('custModalBody').innerHTML = `<div style="text-align:center;padding:18px 8px;"><div style="font-size:2.6rem;margin-bottom:8px;">✅</div><h4 style="color:var(--navy);margin-bottom:6px;">Request Sent to Admin Panel!</h4><p style="font-size:.84rem;color:var(--text-light);margin-bottom:14px;">Our team will assign an approved EV vendor in PIN ${payload.pin} shortly.</p><button onclick="closeCustModal()" class="btn-primary">Done</button></div>`;
@@ -1451,10 +1451,10 @@
     try { list = JSON.parse(localStorage.getItem(SHARED_BOOKINGS_KEY) || '[]'); } catch(e){}
     list.unshift(bk);
     localStorage.setItem(SHARED_BOOKINGS_KEY, JSON.stringify(list));
-    if(window.EVahanAPI && window.EVahanAPI.connected){
+    if(window.EVahanAPI){
       window.EVahanAPI.createServiceBooking(bk).catch(err => console.warn('API sync:', err.message));
     }
-    out.innerHTML = `<span style="color:#16A34A;font-weight:700;">✅ Booking ${id} confirmed! Open <a href="service-partner.html">Service Partner Panel</a> to accept & assign a technician.</span>`;
+    out.innerHTML = `<span style="color:#16A34A;font-weight:700;">✅ Booking ${id} submitted to Admin Panel for review &amp; Service Partner assignment!</span>`;
     renderCustBookings();
 
   // Support deep links from Vendor Portal dropdowns (?filter=... or ?action=...)

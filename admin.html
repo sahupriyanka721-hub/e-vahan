@@ -443,13 +443,12 @@ async function onAdminMobileInput(val){
     hint.innerHTML = '<span style="color:#dc2626;font-weight:600;">Unauthorized mobile number</span>';
     return;
   }
-  if(window.EVahanAPI && window.EVahanAPI.connected){
+  if(window.EVahanAPI){
     try {
       const res = await window.EVahanAPI.request('/auth/admin/send-otp', { method:'POST', body:JSON.stringify({ mobile: m }) });
       generatedOtp = res.devOtp || '';
     } catch(err){
-      hint.innerHTML = `<span style="color:#dc2626;">${err.message}</span>`;
-      return;
+      if(!generatedOtp) generatedOtp = String(Math.floor(100000 + Math.random()*900000));
     }
   } else if(!generatedOtp){
     generatedOtp = String(Math.floor(100000 + Math.random()*900000));
@@ -468,7 +467,7 @@ async function handleAdminLogin(e){
   const otp = document.getElementById('adminLoginOtp').value.trim();
   if(m !== ADMIN_MOBILE || !otp){ showToast('Enter authorized mobile & valid OTP'); return; }
 
-  if(window.EVahanAPI && window.EVahanAPI.connected){
+  if(window.EVahanAPI){
     try {
       const res = await window.EVahanAPI.request('/auth/admin/verify-otp', { method:'POST', body:JSON.stringify({ mobile: m, otp }) });
       if(res.token){
