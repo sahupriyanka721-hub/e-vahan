@@ -504,6 +504,7 @@
     .cd-nav-btn:hover{background:rgba(255,255,255,0.1);color:white;}
     .cd-nav-btn.active{background:rgba(183,243,74,0.18);color:var(--accent);border-left:3px solid var(--accent);}
     .cd-main{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:20px;min-height:360px;}
+    .hidden { display:none !important; }
     @media(max-width:768px){.cd-layout{grid-template-columns:1fr;}.form-row,.form-row.cols-3{grid-template-columns:1fr;}}
   </style>
 </head>
@@ -1357,16 +1358,7 @@
   }
 
   function openCustomerAuthModal(){
-    document.getElementById('custModalTitle').textContent = 'Customer Sign In';
-    document.getElementById('custModalBody').innerHTML = `
-      <form onsubmit="handleCustLogin(event)">
-        <div style="margin-bottom:10px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Email or Mobile *</label><input id="cAuthId" required placeholder="ananya@gmail.com or mobile" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"/></div>
-        <div style="margin-bottom:14px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Password *</label><input id="cAuthPass" type="password" required placeholder="Enter password" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"/></div>
-        <button type="submit" class="btn-primary" style="width:100%;padding:11px;">Sign In</button>
-        <div id="cAuthMsg" style="margin-top:10px;font-size:.8rem;"></div>
-      </form>
-    `;
-    document.getElementById('custModalOverlay').style.display='flex';
+    if(window.CustomerApp) CustomerApp.openAuthPage('','login');
   }
   async function handleCustLogin(e){
     e.preventDefault();
