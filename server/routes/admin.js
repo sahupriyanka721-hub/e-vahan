@@ -441,4 +441,91 @@ router.patch('/admin-users/:id', requireRole('Super Admin'), async (req, res) =>
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
+// Seed Realistic Sample Data into Database for Testing (Super Admin Only)
+router.post('/seed-demo', requireRole('Super Admin'), async (req, res) => {
+  try {
+    const hash = await bcrypt.hash('EVahan@2026', 10);
+    const ensureUser = async (query, doc) => (await User.findOne(query)) || User.create({ ...doc, passwordHash: hash });
+
+    const cust1 = await ensureUser({ email: 'rohan.patil@gmail.com' }, { code: 'CUST-201', name: 'Rohan Patil', email: 'rohan.patil@gmail.com', phone: '+91 98230 11420', role: 'customer', approvalStatus: 'Approved', isActive: true, businessInfo: { city: 'Pune', address: 'Kothrud, Pune - 411038' } });
+    const cust2 = await ensureUser({ email: 'sneha.k@gmail.com' }, { code: 'CUST-202', name: 'Sneha Kulkarni', email: 'sneha.k@gmail.com', phone: '+91 97654 22190', role: 'customer', approvalStatus: 'Approved', isActive: true, businessInfo: { city: 'Mumbai', address: 'Andheri West, Mumbai - 400053' } });
+    const vv = await ensureUser({ email: 'sales@greenwheelev.in' }, { code: 'VV-101', name: 'Sandeep Patil', email: 'sales@greenwheelev.in', phone: '+91 98230 55110', role: 'vehicle_vendor', approvalStatus: 'Approved', isActive: true, businessInfo: { businessName: 'GreenWheel EV Dealership', city: 'Pune', primaryPin: '411001' } });
+    const sv = await ensureUser({ email: 'orders@speedparts.in' }, { code: 'SV-201', name: 'Arjun Mehta', email: 'orders@speedparts.in', phone: '+91 98201 33445', role: 'spare_vendor', approvalStatus: 'Approved', isActive: true, businessInfo: { businessName: 'SpeedParts Pvt. Ltd.', city: 'Pune', primaryPin: '411001' } });
+    const sp = await ensureUser({ email: 'partner@voltcare-ev.in' }, { code: 'SP-1001', name: 'Vikram Deshmukh', email: 'partner@voltcare-ev.in', phone: '+91 98220 44110', role: 'service_partner', approvalStatus: 'Approved', isActive: true, businessInfo: { businessName: 'VoltCare EV Service Hub', city: 'Pune', primaryPin: '411001', homeService: true, workshopService: true } });
+
+    const safeInsert = async (Model, uniqueField, docs) => {
+      for (const d of docs) {
+        const exists = await Model.findOne({ [uniqueField]: d[uniqueField] });
+        if (!exists) await Model.create(d);
+      }
+    };
+
+    await safeInsert(Product, 'productCode', [
+      { productCode: 'VP-501', productType: 'vehicle', vendorId: vv._id, vendorName: 'GreenWheel EV Dealership', name: 'Ather 450X Apex', brand: 'Ather', model: '450X Apex', category: 'Electric Scooter', sellingPrice: 189000, stock: 8, approvalStatus: 'Pending Approval', isActive: true },
+      { productCode: 'VP-502', productType: 'vehicle', vendorId: vv._id, vendorName: 'GreenWheel EV Dealership', name: 'Mahindra Treo Zor Cargo', brand: 'Mahindra', model: 'Treo Zor', category: 'Electric Auto', sellingPrice: 315000, stock: 5, approvalStatus: 'Approved', isActive: true },
+      { productCode: 'SPP-701', productType: 'spare_part', vendorId: sv._id, vendorName: 'SpeedParts Pvt. Ltd.', sku: 'SP-BAT-60V30', name: '60V 30Ah LiFePO4 Battery', category: 'Batteries', compatibility: ['Ola S1', 'Universal 60V'], mrp: 21000, sellingPrice: 18500, stock: 18, approvalStatus: 'Approved', isActive: true },
+      { productCode: 'SPP-702', productType: 'spare_part', vendorId: sv._id, vendorName: 'SpeedParts Pvt. Ltd.', sku: 'SP-CTRL-72V', name: '72V 100A Sine-Wave Controller', category: 'Controllers', compatibility: ['Electric Auto'], mrp: 6500, sellingPrice: 5900, stock: 9, approvalStatus: 'Pending Approval', isActive: true }
+    ]);
+
+    await safeInsert(CustomerRequest, 'requestId', [
+      { requestId: 'REQ-9101', type: 'Test Drive Request', customerId: cust1._id, customerName: 'Rohan Patil', customerPhone: '+91 98230 11420', customerEmail: 'rohan.patil@gmail.com', city: 'Pune', pin: '411038', vehicleType: 'Electric Scooter', brand: 'Ather', model: '450X Apex', details: 'Weekend test drive at Kothrud', priority: 'High', status: 'New', history: [{ actor: 'Customer', action: 'Submitted Test Drive Request' }] },
+      { requestId: 'REQ-9102', type: 'Vehicle Quotation Request', customerId: cust2._id, customerName: 'Sneha Kulkarni', customerPhone: '+91 97654 22190', customerEmail: 'sneha.k@gmail.com', city: 'Mumbai', pin: '400053', vehicleType: 'Electric Auto', brand: 'Mahindra', model: 'Treo Zor', details: 'Fleet quotation for 3 cargo autos', priority: 'Normal', status: 'Assigned', assignedToId: vv._id, assignedToName: 'GreenWheel EV Dealership', assignedType: 'vehicle_vendor', history: [{ actor: 'Admin', action: 'Assigned to GreenWheel EV Dealership' }] },
+      { requestId: 'REQ-9103', type: 'Service Booking Request', customerId: cust1._id, customerName: 'Rohan Patil', customerPhone: '+91 98230 11420', city: 'Pune', pin: '411038', vehicleType: 'Electric Scooter', brand: 'Ola', model: 'S1 Pro', details: 'Doorstep 24-point servicing', priority: 'Normal', status: 'Ready for Assignment', history: [{ actor: 'Customer', action: 'Booked doorstep service' }] }
+    ]);
+
+    await safeInsert(Order, 'orderId', [
+      { orderId: 'ORD-5001', orderType: 'Vehicle', customerId: cust2._id, customerName: 'Sneha Kulkarni', customerPhone: '+91 97654 22190', vendorId: vv._id, vendorName: 'GreenWheel EV Dealership', itemName: 'Mahindra Treo Zor Cargo', variant: 'Standard', quantity: 1, grossAmount: 315000, tax: 15750, finalAmount: 330750, paymentStatus: 'Successful', deliveryAddress: 'Andheri West, Mumbai - 400053', status: 'Confirmed' },
+      { orderId: 'ORD-5002', orderType: 'Spare Part', customerId: cust1._id, customerName: 'Rohan Patil', customerPhone: '+91 98230 11420', vendorId: sv._id, vendorName: 'SpeedParts Pvt. Ltd.', itemName: '60V 30Ah LiFePO4 Battery', variant: 'OEM', quantity: 1, grossAmount: 18500, finalAmount: 18500, paymentStatus: 'Successful', deliveryAddress: 'Kothrud, Pune - 411038', status: 'Shipped' }
+    ]);
+
+    await safeInsert(ServiceBooking, 'bookingId', [
+      { bookingId: 'BK-2026-901', requestId: 'REQ-9103', customerId: cust1._id, customerName: 'Rohan Patil', phone: '+91 98230 11420', address: 'Kothrud, Pune', pin: '411038', vehicleType: 'Electric Scooter', brand: 'Ola', model: 'S1 Pro', regNo: 'MH12EV9090', serviceName: '24-Point Doorstep Servicing', serviceCategory: 'General Servicing', problem: 'Brake noise', preferredDate: '2026-12-08', timeSlot: '10:00 AM', serviceType: 'Home Service', partnerId: sp._id, partnerName: 'VoltCare EV Service Hub', status: 'Assigned' }
+    ]);
+
+    await safeInsert(PaymentTransaction, 'txnId', [
+      { txnId: 'TXN-99501', refId: 'ORD-5001', paymentType: 'Vehicle Purchase Payment', customerName: 'Sneha Kulkarni', partnerName: 'GreenWheel EV Dealership', grossAmount: 330750, taxAmount: 15750, commissionAmount: 14883, gatewayFee: 1200, netPayable: 314667, method: 'NetBanking', gateway: 'Razorpay', gatewayVerified: true, status: 'Successful' },
+      { txnId: 'TXN-99502', refId: 'ORD-5002', paymentType: 'Spare Parts Payment', customerName: 'Rohan Patil', partnerName: 'SpeedParts Pvt. Ltd.', grossAmount: 18500, taxAmount: 0, commissionAmount: 1850, gatewayFee: 370, netPayable: 16280, method: 'UPI', gateway: 'Razorpay', gatewayVerified: true, status: 'Successful' }
+    ]);
+
+    await safeInsert(Settlement, 'settlementId', [
+      { settlementId: 'STL-2026-51', partnerId: sv._id, partnerName: 'SpeedParts Pvt. Ltd.', bankMasked: 'ICICI ••••4412', amount: 16280, status: 'Pending' }
+    ]);
+
+    await safeInsert(CommissionRule, 'ruleId', [
+      { ruleId: 'COM-101', scope: 'Vehicle Sales', targetName: 'All', rateType: 'Percentage', rateValue: 4.5, effectiveDate: '2026-12-01', status: 'Active' },
+      { ruleId: 'COM-102', scope: 'Spare Parts Sales', targetName: 'All', rateType: 'Percentage', rateValue: 10, effectiveDate: '2026-12-01', status: 'Active' }
+    ]);
+
+    await safeInsert(Coupon, 'code', [
+      { code: 'EVGREEN500', category: 'Spare Parts', discountType: 'Flat', discountValue: 500, minOrderValue: 5000, usageLimit: 200, usedCount: 12, status: 'Active' }
+    ]);
+
+    await safeInsert(LocationPin, 'pin', [
+      { pin: '411001', city: 'Pune', district: 'Pune', state: 'Maharashtra', deliveryAvailable: true, homeServiceAvailable: true, assignedVendors: 'GreenWheel EV Dealership', assignedPartners: 'VoltCare EV Service Hub', status: 'Active' },
+      { pin: '411038', city: 'Pune', district: 'Pune', state: 'Maharashtra', deliveryAvailable: true, homeServiceAvailable: true, assignedVendors: 'GreenWheel EV Dealership', assignedPartners: 'VoltCare EV Service Hub', status: 'Active' }
+    ]);
+
+    await safeInsert(ReviewModeration, 'reviewId', [
+      { reviewId: 'REV-101', targetType: 'Vehicle Product', targetName: 'Mahindra Treo Zor Cargo', customerName: 'Sneha Kulkarni', rating: 5, comment: 'Excellent payload and battery backup for city delivery.', reported: false, status: 'Published' }
+    ]);
+
+    await safeInsert(Complaint, 'complaintId', [
+      { complaintId: 'CMP-101', raisedBy: 'Rohan Patil', role: 'Customer', relatedOrder: 'ORD-5002', category: 'Order Delay', description: 'Courier tracking not updated for 12 hours.', assignedAdmin: 'Customer Support Admin', priority: 'Medium', status: 'Open' }
+    ]);
+
+    await safeInsert(SupportTicket, 'ticketId', [
+      { ticketId: 'TKT-501', raisedBy: 'SpeedParts Pvt. Ltd.', role: 'Spare Vendor', subject: 'Approve 72V Controller SKU', category: 'Product Approval', priority: 'Medium', assignedAgent: 'Product Approval Admin', status: 'Open', thread: [{ from: 'SpeedParts Pvt. Ltd.', text: 'Uploaded compatibility sheet for 72V controller.' }] }
+    ]);
+
+    await safeInsert(CmsPage, 'slug', [
+      { slug: 'about-us', title: 'About E-VAHAN Mobility', section: 'General', content: 'India EV Mobility Marketplace connecting customers with verified EV dealers, spare parts suppliers, and service hubs.', seoTitle: 'About E-VAHAN', status: 'Published' }
+    ]);
+
+    await AuditLog.create({ actorId: req.user._id, actorName: req.user.name, actorRole: req.user.role, module: 'System', action: 'Loaded Sample Test Data', recordId: 'DEMO-SEED', details: 'Populated sample test records across modules' });
+    res.json({ ok: true, message: 'Sample test data loaded into database' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 module.exports = router;

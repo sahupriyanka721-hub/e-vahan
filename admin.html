@@ -778,6 +778,7 @@ function renderCurrentView(){
       : kpiGroups[currentView.replace('dash-','')];
 
     document.getElementById('adminMainContent').innerHTML = `
+      ${(DB.customers.length===0 && DB.custRequests.length===0 && DB.vehVendors.length===0) ? `<div class="card-box" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:#f0fdf4;border-color:#bbf7d0;"><div><strong style="color:#14532D;">Database is currently empty</strong><div style="font-size:.8rem;color:#647067;">Click to load realistic sample records across Customers, Vendors, Products, Orders, Requests, Settlements &amp; Tickets to test the platform.</div></div><button class="btn-sm btn-primary" onclick="loadSampleTestData()">Load Sample Test Data</button></div>` : ''}
       <div class="kpi-grid">
         ${cards.map(([v,ic,col,val,lbl])=>`<div class="kpi-card" onclick="openView('${v}',null)"><i class="fas ${ic}" style="color:${col};"></i><div class="kpi-val">${val}</div><div class="kpi-lbl">${lbl}</div></div>`).join('')}
       </div>
@@ -912,6 +913,7 @@ function renderCurrentView(){
           <input id="setSessionMins" type="number" class="form-input" style="width:120px;" value="${DB.settings.sessionTimeoutMins||60}"/>
         </div>
         <button class="btn-sm btn-primary" style="margin-top:16px;" onclick="saveSystemSettings()">Save Settings</button>
+        <button class="btn-sm btn-green" style="margin-top:16px;margin-left:8px;" onclick="loadSampleTestData()">Load Sample Test Data</button>
       </div>`;
     return;
   }
@@ -1497,6 +1499,58 @@ async function saveSystemSettings(){
     await window.EVahanAPI.request('/admin/settings', { method:'POST', body:JSON.stringify({ key:'sessionTimeoutMins', value:DB.settings.sessionTimeoutMins }) }).catch(()=>{});
   }
   showToast('System settings saved');
+}
+
+async function loadSampleTestData(){
+  if(window.EVahanAPI?.token){
+    try {
+      await window.EVahanAPI.request('/admin/seed-demo', { method:'POST' });
+      await syncAdminFromBackend();
+      showToast('Sample test data loaded into database');
+      openView('dashboard');
+      return;
+    } catch(err){ showToast(err.message); return; }
+  }
+  DB.customers = [
+    { id:'CUST-201', name:'Rohan Patil', phone:'+91 98230 11420', email:'rohan.patil@gmail.com', city:'Pune', address:'Kothrud, Pune - 411038', vehicleMake:'Ather', vehicleModel:'450X Apex', vehicleRegNo:'MH12EV4501', orders:2, status:'Active' },
+    { id:'CUST-202', name:'Sneha Kulkarni', phone:'+91 97654 22190', email:'sneha.k@gmail.com', city:'Mumbai', address:'Andheri West, Mumbai - 400053', vehicleMake:'Mahindra', vehicleModel:'Treo Zor', vehicleRegNo:'MH02EV8812', orders:1, status:'Active' }
+  ];
+  DB.vehVendors = [{ id:'VV-101', dealer:'GreenWheel EV Dealership', city:'Pune', inventory:8, verified:'Verified', status:'Active' }];
+  DB.vehOnboarding = [{ id:'VV-101', dealer:'GreenWheel EV Dealership', owner:'Sandeep Patil', city:'Pune', docs:'KYC Stored', status:'Approved' }];
+  DB.spareVendors = [{ id:'SV-201', store:'SpeedParts Pvt. Ltd.', owner:'Arjun Mehta', phone:'+91 98201 33445', city:'Pune', rating:4.8, status:'Active' }];
+  DB.spareOnboarding = [{ id:'SV-201', vendor:'SpeedParts Pvt. Ltd.', owner:'Arjun Mehta', city:'Pune', docs:'KYC Stored', status:'Approved' }];
+  DB.servicePartners = [{ id:'SP-1001', partner:'VoltCare EV Service Hub', owner:'Vikram Deshmukh', phone:'+91 98220 44110', city:'Pune', pin:'411001', approval:'Approved', status:'Active' }];
+  DB.vehProducts = [
+    { id:'VP-501', make:'Ather', model:'450X Apex', year:2026, fuel:'Electric', mileage:'157 km', price:189000, vendor:'GreenWheel EV Dealership', approval:'Pending', featured:false },
+    { id:'VP-502', make:'Mahindra', model:'Treo Zor Cargo', year:2026, fuel:'Electric', mileage:'125 km', price:315000, vendor:'GreenWheel EV Dealership', approval:'Approved', featured:true }
+  ];
+  DB.spareProducts = [
+    { id:'SPP-701', sku:'SP-BAT-60V30', name:'60V 30Ah LiFePO4 Battery', tag:'OEM', category:'Batteries', price:18500, stock:18, approval:'Approved', enabled:true },
+    { id:'SPP-702', sku:'SP-CTRL-72V', name:'72V 100A Sine-Wave Controller', tag:'Aftermarket', category:'Controllers', price:5900, stock:9, approval:'Pending', enabled:true }
+  ];
+  DB.custRequests = [
+    { id:'REQ-9101', type:'Test Drive Request', customer:'Rohan Patil', phone:'+91 98230 11420', email:'rohan.patil@gmail.com', city:'Pune', pin:'411038', vehicle:'Ather 450X Apex', priority:'High', assignedTo:'Unassigned', status:'New', date:'2026-12-06' },
+    { id:'REQ-9102', type:'Vehicle Quotation Request', customer:'Sneha Kulkarni', phone:'+91 97654 22190', email:'sneha.k@gmail.com', city:'Mumbai', pin:'400053', vehicle:'Mahindra Treo Zor', priority:'Normal', assignedTo:'GreenWheel EV Dealership', status:'Assigned', date:'2026-12-06' }
+  ];
+  DB.orders = [
+    { id:'ORD-5001', orderType:'Vehicle', customer:'Sneha Kulkarni', phone:'+91 97654 22190', vendor:'GreenWheel EV Dealership', item:'Mahindra Treo Zor Cargo', variant:'Standard', qty:1, amount:330750, paymentStatus:'Successful', status:'Confirmed', date:'2026-12-06' },
+    { id:'ORD-5002', orderType:'Spare Part', customer:'Rohan Patil', phone:'+91 98230 11420', vendor:'SpeedParts Pvt. Ltd.', item:'60V 30Ah LiFePO4 Battery', variant:'OEM', qty:1, amount:18500, paymentStatus:'Successful', status:'Shipped', date:'2026-12-06' }
+  ];
+  DB.serviceRequests = [{ id:'BK-2026-901', customer:'Rohan Patil', vehicle:'Ola S1 Pro', service:'24-Point Doorstep Servicing', partner:'VoltCare EV Service Hub', time:'2026-12-08 10:00 AM', status:'Assigned' }];
+  DB.payments = [
+    { id:'TXN-99501', type:'Vehicle Purchase Payment', customer:'Sneha Kulkarni', partner:'GreenWheel EV Dealership', gross:330750, commission:14883, net:314667, status:'Successful', date:'2026-12-06' },
+    { id:'TXN-99502', type:'Spare Parts Payment', customer:'Rohan Patil', partner:'SpeedParts Pvt. Ltd.', gross:18500, commission:1850, net:16280, status:'Successful', date:'2026-12-06' }
+  ];
+  DB.sparePayouts = [{ id:'STL-2026-51', vendor:'SpeedParts Pvt. Ltd.', earnings:18500, commission:1850, payable:16280, status:'Pending', txn:'-' }];
+  DB.commissions = [{ id:'COM-101', scope:'Vehicle Sales', target:'All', rateType:'Percentage', rateValue:4.5, effectiveDate:'2026-12-01', status:'Active' }];
+  DB.coupons = [{ id:'EVGREEN500', category:'Spare Parts', discountType:'Flat', discountValue:500, minOrder:5000, used:'12/200', endDate:'2026-12-31', status:'Active' }];
+  DB.locations = [{ id:'411038', city:'Pune', district:'Pune', state:'Maharashtra', delivery:'Yes', homeSvc:'Yes', status:'Active' }];
+  DB.reviews = [{ id:'REV-101', target:'Vehicle Product: Mahindra Treo Zor Cargo', customer:'Sneha Kulkarni', rating:5, reported:'No', status:'Published' }];
+  DB.complaints = [{ id:'CMP-101', raisedBy:'Rohan Patil', role:'Customer', category:'Order Delay', priority:'Medium', admin:'Customer Support Admin', status:'Open', description:'Tracking update delayed.' }];
+  DB.tickets = [{ id:'TKT-501', raisedBy:'SpeedParts Pvt. Ltd.', role:'Spare Vendor', subject:'Approve 72V Controller SKU', category:'Product Approval', priority:'Medium', agent:'Product Approval Admin', status:'Open', thread:[{from:'SpeedParts',text:'Uploaded compatibility sheet.'}], notes:'' }];
+  DB.cmsPages = [{ id:'about-us', title:'About E-VAHAN Mobility', section:'General', status:'Published', content:'India EV Mobility Marketplace' }];
+  showToast('Sample test data loaded');
+  openView('dashboard');
 }
 
 function showToast(msg){
