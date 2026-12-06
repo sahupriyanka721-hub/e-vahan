@@ -134,10 +134,7 @@ tbody tr:last-child td{border-bottom:none;}
     <form onsubmit="handleAdminLogin(event)">
       <div style="margin-bottom:12px;">
         <label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Registered Admin Mobile Number *</label>
-        <div style="display:flex;gap:8px;">
-          <input id="adminLoginMobile" type="tel" class="form-input" style="flex:1;background:white;color:#17211B;" value="" placeholder="Enter mobile number" autocomplete="off" required/>
-          <button type="button" class="btn-sm btn-green" onclick="sendAdminOtp()">Send OTP</button>
-        </div>
+        <input id="adminLoginMobile" type="tel" maxlength="10" class="form-input" style="width:100%;background:white;color:#17211B;" value="" placeholder="Enter mobile number" autocomplete="off" oninput="onAdminMobileInput(this.value)" required/>
         <div id="adminOtpHint" style="font-size:.73rem;color:#647067;margin-top:4px;"></div>
       </div>
       <div style="margin-bottom:14px;">
@@ -317,14 +314,36 @@ const DB = {
   ]
 };
 
-// ── AUTH (MOBILE 8319955741 + SCREEN OTP + AUTO-FILL) ──
-function sendAdminOtp(){
-  const m = document.getElementById('adminLoginMobile').value.replace(/\D/g,'').slice(-10);
-  if(m !== ADMIN_MOBILE){ showToast('Unauthorized mobile number'); return; }
-  generatedOtp = String(Math.floor(100000 + Math.random()*900000));
+// ── AUTH (MOBILE 8319955741 -> AUTOMATIC OTP FILL) ──
+function onAdminMobileInput(val){
+  const m = String(val || '').replace(/\D/g,'').slice(0,10);
+  const el = document.getElementById('adminLoginMobile');
+  if(el && el.value !== m) el.value = m;
+  const hint = document.getElementById('adminOtpHint');
+  const otpIn = document.getElementById('adminLoginOtp');
+  const box = document.getElementById('adminOtpBox');
+
+  if(m.length < 10){
+    generatedOtp = '';
+    otpIn.value = '';
+    box.classList.add('hidden');
+    hint.textContent = '';
+    return;
+  }
+  if(m !== ADMIN_MOBILE){
+    generatedOtp = '';
+    otpIn.value = '';
+    box.classList.add('hidden');
+    hint.innerHTML = '<span style="color:#dc2626;font-weight:600;">Unauthorized mobile number</span>';
+    return;
+  }
+  if(!generatedOtp){
+    generatedOtp = String(Math.floor(100000 + Math.random()*900000));
+  }
+  otpIn.value = generatedOtp;
   document.getElementById('adminOtpCode').textContent = generatedOtp;
-  document.getElementById('adminOtpBox').classList.remove('hidden');
-  document.getElementById('adminOtpHint').textContent = '';
+  box.classList.remove('hidden');
+  hint.textContent = '';
 }
 function autoFillAdminOtp(){
   if(generatedOtp) document.getElementById('adminLoginOtp').value = generatedOtp;
