@@ -192,7 +192,17 @@ tbody tr:last-child td{border-bottom:none;}
     </div>
     <nav class="sb-nav">
       <!-- 1. Dashboard -->
-      <button class="sb-link active" data-view="dashboard" onclick="openView('dashboard',this)"><i class="fas fa-th-large"></i><span class="sb-text">Dashboard</span></button>
+      <div class="sb-item">
+        <button class="sb-link active" onclick="toggleSub(this)"><i class="fas fa-th-large"></i><span class="sb-text">Dashboard</span><i class="fas fa-chevron-down sb-caret"></i></button>
+        <div class="sb-sub open">
+          <button class="sb-sub-btn active" data-view="dashboard" onclick="openView('dashboard',this)">All Statistics (25 KPIs)</button>
+          <button class="sb-sub-btn" data-view="dash-customers" onclick="openView('dash-customers',this)">Customer Statistics</button>
+          <button class="sb-sub-btn" data-view="dash-vendors" onclick="openView('dash-vendors',this)">Vendor &amp; Partner Stats</button>
+          <button class="sb-sub-btn" data-view="dash-products" onclick="openView('dash-products',this)">Product Approval Stats</button>
+          <button class="sb-sub-btn" data-view="dash-requests" onclick="openView('dash-requests',this)">Requests &amp; Orders Stats</button>
+          <button class="sb-sub-btn" data-view="dash-finance" onclick="openView('dash-finance',this)">Revenue &amp; Settlements</button>
+        </div>
+      </div>
 
       <!-- 2. Customer Management -->
       <div class="sb-item" data-roles="Super Admin,Operations Admin,Customer Support Admin">
@@ -689,28 +699,87 @@ function renderTableView(title, dataKey, columns, filterOptions, rowBuilder, ext
 }
 
 function renderCurrentView(){
-  if(currentView === 'dashboard'){
-    document.getElementById('topbarTitle').textContent = `Dashboard Overview (${currentAdminUser?.role || 'Super Admin'})`;
-    const pendPay = DB.sparePayouts.filter(x=>x.status==='Pending').reduce((a,b)=>a+b.payable,0) + DB.vehPayouts.filter(x=>x.status==='Pending').reduce((a,b)=>a+b.payable,0);
-    const activeSvc = DB.serviceRequests.filter(x=>['Pending','Assigned','In Progress'].includes(x.status)).length;
-    const openTkt = DB.tickets.filter(x=>x.status==='Open' || x.status==='In Progress').length;
-    const unassignedReq = DB.custRequests.filter(x=>['New','Under Review','Ready for Assignment','Pending','Reassignment Required'].includes(x.status)).length;
-    const pendProd = DB.vehProducts.filter(x=>x.approval!=='Approved').length + DB.spareProducts.filter(x=>x.approval!=='Approved').length;
+  if(['dashboard','dash-customers','dash-vendors','dash-products','dash-requests','dash-finance'].includes(currentView)){
+    const totalCust = DB.customers.length;
+    const activeCust = DB.customers.filter(c=>c.status==='Active').length;
+    const totalVehV = DB.vehVendors.length;
+    const pendVehV = DB.vehOnboarding.filter(v=>v.status!=='Approved' && v.status!=='Rejected').length;
+    const totalSpareV = DB.spareVendors.length;
+    const pendSpareV = DB.spareOnboarding.filter(v=>v.status!=='Approved' && v.status!=='Rejected').length;
+    const totalSvcP = DB.servicePartners.length;
+    const pendSvcP = DB.servicePartners.filter(p=>p.approval!=='Approved' && p.approval!=='Rejected').length;
+    const totalVehP = DB.vehProducts.length;
+    const pendVehP = DB.vehProducts.filter(p=>p.approval!=='Approved' && p.approval!=='Rejected').length;
+    const appVehP = DB.vehProducts.filter(p=>p.approval==='Approved').length;
+    const totalSpareP = DB.spareProducts.length;
+    const pendSpareP = DB.spareProducts.filter(p=>p.approval!=='Approved' && p.approval!=='Rejected').length;
+    const appSpareP = DB.spareProducts.filter(p=>p.approval==='Approved').length;
+    const totalReq = DB.custRequests.length;
+    const unassReq = DB.custRequests.filter(r=>['New','Under Review','Ready for Assignment','Reassignment Required'].includes(r.status) || r.assignedTo==='Unassigned').length;
+    const assReq = DB.custRequests.filter(r=>['Assigned','Accepted by Vendor'].includes(r.status)).length;
+    const pendReq = DB.custRequests.filter(r=>['Pending Information','In Progress','Customer Approval Pending','Pending'].includes(r.status)).length;
+    const compReq = DB.custRequests.filter(r=>['Completed','Closed'].includes(r.status)).length;
+    const totalVehOrd = DB.orders.filter(o=>o.orderType==='Vehicle').length;
+    const totalSpareOrd = DB.orders.filter(o=>o.orderType==='Spare Part').length;
+    const totalSvcBk = DB.serviceRequests.length + DB.serviceHistory.length;
     const totRev = DB.payments.filter(x=>x.status==='Successful').reduce((a,b)=>a+(b.gross||0),0);
     const totComm = DB.payments.filter(x=>x.status==='Successful').reduce((a,b)=>a+(b.commission||0),0);
+    const pendSettle = DB.sparePayouts.filter(x=>x.status==='Pending').reduce((a,b)=>a+b.payable,0) + DB.vehPayouts.filter(x=>x.status==='Pending').reduce((a,b)=>a+b.payable,0);
+
+    const kpiGroups = {
+      customers: [
+        ['cust-list', 'fa-users', '#16A34A', totalCust, 'Total Customers'],
+        ['cust-list', 'fa-user-check', '#14532D', activeCust, 'Active Customers']
+      ],
+      vendors: [
+        ['veh-list', 'fa-store', '#14532D', totalVehV, 'Total Vehicle Vendors'],
+        ['veh-onboarding', 'fa-user-clock', '#d97706', pendVehV, 'Pending Vehicle Vendor Approvals'],
+        ['spare-list', 'fa-cogs', '#16A34A', totalSpareV, 'Total Spare Parts Vendors'],
+        ['spare-onboarding', 'fa-clock', '#d97706', pendSpareV, 'Pending Spare Parts Vendor Approvals'],
+        ['svc-partners', 'fa-user-cog', '#0284c7', totalSvcP, 'Total Service Partners'],
+        ['svc-partners', 'fa-hourglass-half', '#d97706', pendSvcP, 'Pending Service Partner Approvals']
+      ],
+      products: [
+        ['veh-product', 'fa-motorcycle', '#14532D', totalVehP, 'Total Vehicle Products'],
+        ['veh-product', 'fa-clock', '#d97706', pendVehP, 'Pending Vehicle Product Approvals'],
+        ['veh-product', 'fa-check-circle', '#16A34A', appVehP, 'Approved Vehicle Products'],
+        ['spare-product', 'fa-wrench', '#0284c7', totalSpareP, 'Total Spare Parts Products'],
+        ['spare-product', 'fa-hourglass-half', '#d97706', pendSpareP, 'Pending Spare Parts Approvals'],
+        ['spare-product', 'fa-check-double', '#16A34A', appSpareP, 'Approved Spare Parts Products']
+      ],
+      requests: [
+        ['req-inbox', 'fa-inbox', '#14532D', totalReq, 'Total Customer Requests'],
+        ['req-assign', 'fa-exclamation-circle', '#dc2626', unassReq, 'Unassigned Requests'],
+        ['req-assign', 'fa-user-tag', '#0284c7', assReq, 'Assigned Requests'],
+        ['req-inbox', 'fa-spinner', '#d97706', pendReq, 'Pending Requests'],
+        ['req-inbox', 'fa-check', '#16A34A', compReq, 'Completed Requests'],
+        ['veh-orders', 'fa-shopping-bag', '#14532D', totalVehOrd, 'Total Vehicle Orders'],
+        ['spare-orders', 'fa-box-open', '#16A34A', totalSpareOrd, 'Total Spare Parts Orders'],
+        ['svc-request', 'fa-tools', '#0284c7', totalSvcBk, 'Total Service Bookings']
+      ],
+      finance: [
+        ['fin-payments', 'fa-rupee-sign', '#16A34A', '₹'+totRev.toLocaleString('en-IN'), 'Total Revenue'],
+        ['fin-commissions', 'fa-percentage', '#14532D', '₹'+totComm.toLocaleString('en-IN'), 'Platform Commission'],
+        ['fin-settlements', 'fa-wallet', '#d97706', '₹'+pendSettle.toLocaleString('en-IN'), 'Pending Settlements']
+      ]
+    };
+
+    const titles = {
+      'dashboard': `Dashboard Statistics (${currentAdminUser?.role || 'Super Admin'})`,
+      'dash-customers': 'Customer Statistics',
+      'dash-vendors': 'Vendor & Service Partner Statistics',
+      'dash-products': 'Product Approval Statistics',
+      'dash-requests': 'Requests, Orders & Service Statistics',
+      'dash-finance': 'Revenue, Commission & Settlements'
+    };
+    document.getElementById('topbarTitle').textContent = titles[currentView];
+    const cards = currentView==='dashboard'
+      ? [...kpiGroups.customers, ...kpiGroups.vendors, ...kpiGroups.products, ...kpiGroups.requests, ...kpiGroups.finance]
+      : kpiGroups[currentView.replace('dash-','')];
 
     document.getElementById('adminMainContent').innerHTML = `
       <div class="kpi-grid">
-        <div class="kpi-card" onclick="openView('req-inbox',null)"><i class="fas fa-inbox" style="color:#dc2626;"></i><div class="kpi-val">${DB.custRequests.length} <small style="font-size:.75rem;color:#d97706;">(${unassignedReq} unassigned)</small></div><div class="kpi-lbl">Central Customer Requests</div></div>
-        <div class="kpi-card" onclick="openView('cust-list',null)"><i class="fas fa-users" style="color:#16A34A;"></i><div class="kpi-val">${DB.customers.length}</div><div class="kpi-lbl">Total Customers</div></div>
-        <div class="kpi-card" onclick="openView('veh-list',null)"><i class="fas fa-store" style="color:#14532D;"></i><div class="kpi-val">${DB.vehVendors.length}</div><div class="kpi-lbl">Vehicle Vendors</div></div>
-        <div class="kpi-card" onclick="openView('spare-list',null)"><i class="fas fa-cogs" style="color:#16A34A;"></i><div class="kpi-val">${DB.spareVendors.length}</div><div class="kpi-lbl">Spare Parts Vendors</div></div>
-        <div class="kpi-card" onclick="openView('svc-partners',null)"><i class="fas fa-user-cog" style="color:#0284c7;"></i><div class="kpi-val">${DB.servicePartners.length}</div><div class="kpi-lbl">Service Partners</div></div>
-        <div class="kpi-card" onclick="openView('veh-product',null)"><i class="fas fa-check-double" style="color:#d97706;"></i><div class="kpi-val">${pendProd}</div><div class="kpi-lbl">Pending Product Approvals</div></div>
-        <div class="kpi-card" onclick="openView('svc-request',null)"><i class="fas fa-tools" style="color:#0284c7;"></i><div class="kpi-val">${activeSvc}</div><div class="kpi-lbl">Active Service Requests</div></div>
-        <div class="kpi-card" onclick="openView('fin-payments',null)"><i class="fas fa-rupee-sign" style="color:#16A34A;"></i><div class="kpi-val">₹${totRev.toLocaleString('en-IN')}</div><div class="kpi-lbl">Total Revenue (Comm: ₹${totComm.toLocaleString('en-IN')})</div></div>
-        <div class="kpi-card" onclick="openView('fin-settlements',null)"><i class="fas fa-wallet" style="color:#d97706;"></i><div class="kpi-val">₹${pendPay.toLocaleString('en-IN')}</div><div class="kpi-lbl">Pending Settlements</div></div>
-        <div class="kpi-card" onclick="openView('tickets',null)"><i class="fas fa-headset" style="color:#dc2626;"></i><div class="kpi-val">${openTkt}</div><div class="kpi-lbl">Open Support Tickets</div></div>
+        ${cards.map(([v,ic,col,val,lbl])=>`<div class="kpi-card" onclick="openView('${v}',null)"><i class="fas ${ic}" style="color:${col};"></i><div class="kpi-val">${val}</div><div class="kpi-lbl">${lbl}</div></div>`).join('')}
       </div>
       <div class="charts-grid">
         <div class="card-box"><strong>Monthly Revenue (₹)</strong><div class="bars-wrap">${[140,185,220,260,310,380].map((v,i)=>`<div class="bar-col"><div class="bar" style="height:${v/4}px"></div><span class="bar-lbl">${['Jul','Aug','Sep','Oct','Nov','Dec'][i]}</span></div>`).join('')}</div></div>
