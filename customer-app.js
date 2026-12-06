@@ -904,25 +904,60 @@
     openLocationPage(`✅ Location updated to ${city} (PIN ${pin})`);
   }
 
-  function openAuthPage(notice = '') {
+  function openAuthPage(notice = '', mode = 'login') {
     if (state.user) { openDashboard('overview'); return; }
+    const isSignup = mode === 'signup';
     const html = `
       ${notice ? `<div style="background:#fef9c3;border:1px solid #fde047;color:#854d0e;padding:9px 12px;border-radius:9px;font-size:.8rem;font-weight:600;margin-bottom:12px;">${notice}</div>` : ''}
-      <form onsubmit="CustomerApp.handleAuth(event)">
-        <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Full Name (For Sign Up)</label><input id="caName" class="form-input" placeholder="Your name"/></div>
-        <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Email or Mobile *</label><input id="caId" class="form-input" required placeholder="Enter email or mobile"/></div>
-        <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Password *</label><input id="caPass" type="password" class="form-input" required placeholder="Password"/></div>
-        <label style="display:flex;gap:8px;font-size:.78rem;margin-bottom:12px;"><input type="checkbox" required checked/> I consent to transactional order & booking updates (Marketing opt-in is separate).</label>
-        <button type="submit" class="btn-primary-sm" style="width:100%;justify-content:center;padding:11px;">Sign In / Create Account</button>
-      </form>
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button type="button" class="${!isSignup ? 'btn-primary-sm' : 'btn-outline-sm'}" style="flex:1;justify-content:center;" onclick="CustomerApp.openAuthPage('','login')">Sign In</button>
+        <button type="button" class="${isSignup ? 'btn-primary-sm' : 'btn-outline-sm'}" style="flex:1;justify-content:center;" onclick="CustomerApp.openAuthPage('','signup')">Create Account</button>
+      </div>
+      ${isSignup ? `
+        <form onsubmit="CustomerApp.handleSignup(event)">
+          <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Full Name *</label><input id="suName" class="form-input" required placeholder="Enter full name"/></div>
+          <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Mobile Number *</label><input id="suPhone" type="tel" class="form-input" required placeholder="10-digit mobile number"/></div>
+          <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Email Address *</label><input id="suEmail" type="email" class="form-input" required placeholder="Enter email"/></div>
+          <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Password *</label><input id="suPass" type="password" class="form-input" required placeholder="Create password"/></div>
+          <label style="display:flex;gap:8px;font-size:.77rem;margin-bottom:12px;"><input type="checkbox" required checked/> I agree to transactional order &amp; booking updates.</label>
+          <button type="submit" class="btn-primary-sm" style="width:100%;justify-content:center;padding:11px;">Create Account</button>
+        </form>
+      ` : `
+        <form onsubmit="CustomerApp.handleAuth(event)">
+          <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Email or Mobile *</label><input id="caId" class="form-input" required placeholder="Enter email or mobile"/></div>
+          <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Password *</label><input id="caPass" type="password" class="form-input" required placeholder="Enter password"/></div>
+          <button type="submit" class="btn-primary-sm" style="width:100%;justify-content:center;padding:11px;">Sign In</button>
+        </form>
+      `}
     `;
-    openFullView('Customer Account Sign In', 'Account', html, '440px');
+    openFullView(isSignup ? 'Create Customer Account' : 'Customer Sign In', 'Account', html, '440px');
+  }
+
+  async function handleSignup(e) {
+    e.preventDefault();
+    const name = document.getElementById('suName').value.trim();
+    const phone = document.getElementById('suPhone').value.trim();
+    const email = document.getElementById('suEmail').value.trim();
+    const password = document.getElementById('suPass').value;
+    if (window.EVahanAPI?.connected) {
+      try {
+        await window.EVahanAPI.register({ name, phone, email, password, role: 'customer' });
+      } catch (err) {
+        alert(err.message);
+        return;
+      }
+    }
+    state.user = { name, email, phone };
+    const targetTab = state.pendingDashboardTab || 'overview';
+    delete state.pendingDashboardTab;
+    saveState();
+    openDashboard(targetTab);
   }
 
   async function handleAuth(e) {
     e.preventDefault();
     const id = document.getElementById('caId').value.trim();
-    const name = document.getElementById('caName').value.trim() || id.split('@')[0];
+    const name = id.includes('@') ? id.split('@')[0] : 'Customer';
     if (window.EVahanAPI?.connected) {
       try {
         const res = await window.EVahanAPI.login(id, document.getElementById('caPass').value);
@@ -1102,7 +1137,7 @@
     openPurchaseFlow, submitVehicleOrder, openTestDrivePage, submitTestDrive, openQuotationPage, submitQuotation,
     openSparePartsPage, renderSpareCatalog, openSpareDetail, checkPartCompat, addToCart, openCartPage, updateCartQty, checkoutCart,
     openServiceBookingPage, submitDoorstepService, toggleCompare, openComparePage, toggleWishlist,
-    openLocationPage, lookupPinCity, lookupCityPin, saveLocation, openAuthPage, handleAuth, openDashboard, createTicket, logout,
+    openLocationPage, lookupPinCity, lookupCityPin, saveLocation, openAuthPage, handleAuth, handleSignup, openDashboard, createTicket, logout,
     runFinder, resetFinder, openEmiCalculator, calcEmi, handleGlobalSearch, openInfoPage
   };
 
