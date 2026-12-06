@@ -45,23 +45,23 @@
     /* ══════ NAVBAR ══════ */
     .navbar {
       position:fixed; top:0; left:0; right:0; z-index:200;
-      display:flex; align-items:center; justify-content:space-between;
-      padding:0 5%; height:72px;
-      background:rgba(255,255,255,0.95); backdrop-filter:blur(18px);
+      display:flex; align-items:center; justify-content:space-between; gap:16px;
+      padding:0 3.5%; height:72px;
+      background:rgba(255,255,255,0.96); backdrop-filter:blur(18px);
       border-bottom:1px solid var(--border);
       box-shadow:0 2px 16px rgba(13,46,114,0.08);
     }
-    .logo { display:flex; align-items:center; gap:10px; text-decoration:none; }
-    .logo img { height:46px; width:46px; object-fit:contain; border-radius:10px; }
-    .logo-text { font-family:'Poppins',sans-serif; font-size:1.35rem; font-weight:800; color:var(--navy); }
+    .logo { display:flex; align-items:center; gap:10px; text-decoration:none; flex-shrink:0; }
+    .logo img { height:44px; width:44px; object-fit:contain; border-radius:10px; }
+    .logo-text { font-family:'Poppins',sans-serif; font-size:1.3rem; font-weight:800; color:var(--navy); white-space:nowrap; }
     .logo-text span { color:var(--green); }
 
-    .nav-links { display:flex; align-items:center; gap:0; list-style:none; }
+    .nav-links { display:flex; align-items:center; gap:2px; list-style:none; }
     .nav-item { position:relative; }
     .nav-item>a {
-      display:flex; align-items:center; gap:5px;
-      text-decoration:none; color:var(--text-mid); font-size:0.88rem; font-weight:600;
-      padding:0 14px; height:72px; transition:color .2s;
+      display:flex; align-items:center; gap:5px; white-space:nowrap;
+      text-decoration:none; color:var(--text-mid); font-size:0.84rem; font-weight:600;
+      padding:0 11px; height:72px; transition:color .2s;
     }
     .nav-item>a:hover, .nav-item>a.active { color:var(--navy); }
     .nav-item>a i.arrow { font-size:.6rem; transition:transform .2s; }
@@ -84,21 +84,23 @@
     .dropdown a:hover { background:var(--bg); color:var(--navy); }
     .dropdown a i { width:17px; color:var(--green); font-size:.82rem; }
     .dropdown-divider { height:1px; background:var(--border); margin:5px 0; }
-    .nav-cta { display:flex; align-items:center; gap:12px; }
+    .nav-cta { display:flex; align-items:center; gap:8px; flex-shrink:0; }
 
     .btn-outline {
-      padding:8px 20px; border-radius:8px; border:2px solid var(--navy);
-      color:var(--navy); font-size:0.87rem; font-weight:700; cursor:pointer;
+      padding:7px 14px; border-radius:8px; border:1.5px solid var(--navy);
+      color:var(--navy); font-size:0.81rem; font-weight:700; cursor:pointer;
       background:transparent; transition:all .2s; text-decoration:none;
+      white-space:nowrap; display:inline-flex; align-items:center; gap:6px;
     }
     .btn-outline:hover { background:var(--navy-light); }
 
     .btn-primary {
-      padding:9px 22px; border-radius:8px; border:none;
+      padding:8px 16px; border-radius:8px; border:none;
       background:linear-gradient(135deg,var(--green),var(--green-dark));
-      color:white; font-size:0.87rem; font-weight:700; cursor:pointer;
+      color:white; font-size:0.81rem; font-weight:700; cursor:pointer;
       box-shadow:0 4px 14px rgba(47,195,47,0.35);
-      transition:all .25s; text-decoration:none; display:inline-block;
+      transition:all .25s; text-decoration:none; display:inline-flex; align-items:center; gap:6px;
+      white-space:nowrap;
     }
     .btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(47,195,47,0.45); }
 
@@ -455,7 +457,7 @@
     .sb-form-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
     .sb-form-grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:12px; }
 
-    @media(max-width:1024px){
+    @media(max-width:1120px){
       .nav-links,.nav-cta{display:none;}
       .hamburger{display:flex;}
       .hero{flex-direction:column;text-align:center;padding-top:96px;padding-bottom:40px;}
@@ -556,7 +558,7 @@
       </div>
     </li>
     <li class="nav-item">
-      <a href="vendor.html" style="color:var(--green);font-weight:700;">Become a Partner <i class="fas fa-chevron-down arrow"></i></a>
+      <a href="vendor.html" style="color:var(--green-dark);font-weight:700;">Partners <i class="fas fa-chevron-down arrow"></i></a>
       <div class="dropdown">
         <a href="vendor.html#register"><i class="fas fa-motorcycle"></i> Vehicle Vendor</a>
         <a href="spare-vendor.html"><i class="fas fa-wrench"></i> Spare Parts Vendor Dashboard</a>
