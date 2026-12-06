@@ -202,7 +202,6 @@ tbody tr:last-child td{border-bottom:none;}
       <div class="sb-item">
         <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-users"></i><span class="sb-text">Customer</span><i class="fas fa-chevron-down sb-caret"></i></button>
         <div class="sb-sub">
-          <button class="sb-sub-btn" data-view="cust-add" onclick="openView('cust-add',this)">Add Customer</button>
           <button class="sb-sub-btn" data-view="cust-list" onclick="openView('cust-list',this)">Customer List</button>
           <button class="sb-sub-btn" data-view="cust-orders" onclick="openView('cust-orders',this)">Customer Orders</button>
           <button class="sb-sub-btn" data-view="cust-requests" onclick="openView('cust-requests',this)">Test Drive &amp; Quotations</button>
@@ -544,11 +543,10 @@ function renderCurrentView(){
   if(currentView==='svc-history') renderTableView('Service History','serviceHistory',[['id','Req ID'],['customer','Customer'],['vehicle','Vehicle'],['service','Service'],['invoice','Invoice'],['rating','Rating'],['status','Status']],['Completed','Cancelled'],r=>`<tr><td>${r.id}</td><td>${r.customer}</td><td>${r.vehicle}</td><td>${r.service}</td><td>${r.invoice}</td><td>${r.rating}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('serviceHistory','${r.id}')">View</button> <button class="act-btn" onclick="deleteItem('serviceHistory','${r.id}')">Delete</button></td></tr>`,`<button class="btn-sm btn-outline" onclick="exportSvcCSV()">Export CSV</button> <button class="btn-sm btn-outline" onclick="window.print()">Print PDF</button>`);
 
   // 4. CUSTOMER MANAGEMENT
-  if(currentView==='cust-add'){ renderAddCustomerForm(); return; }
   if(currentView==='cust-list') renderTableView('Customer List','customers',[['id','Customer ID'],['name','Name'],['phone','Contact'],['orders','Orders / Services'],['status','Status']],['Active','Blocked','Inactive'],r=>{
     const totalOrders = DB.custOrders.filter(o=>o.customer===r.name).length + DB.serviceRequests.filter(s=>s.customer===r.name).length + DB.serviceHistory.filter(s=>s.customer===r.name).length;
     return `<tr><td><strong>${r.id}</strong></td><td><strong>${r.name}</strong><br/><small>${r.email}</small></td><td>${r.phone}<br/><small>${r.city||'-'}</small></td><td>${totalOrders || r.orders || 0}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewCustomerProfile('${r.id}')">View</button> <button class="act-btn" onclick="editCustomerFull('${r.id}')">Edit</button> <button class="act-btn" onclick="toggleField('customers','${r.id}','status','Active','Blocked')">${r.status==='Active'?'Block':'Activate'}</button> <button class="act-btn" onclick="deleteItem('customers','${r.id}')">Delete</button></td></tr>`;
-  },`<button class="btn-sm btn-primary" onclick="renderAddCustomerForm()">+ Add Customer</button>`);
+  });
   if(currentView==='cust-orders') renderTableView('Customer Orders','custOrders',[['id','Order ID'],['customer','Customer'],['item','Item'],['type','Type'],['amount','Amount'],['status','Status']],['Confirmed','Processing','Delivered','Cancelled'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.customer}</td><td><strong>${r.item}</strong><br/><small>${r.date}</small></td><td><span class="badge b-gray">${r.type}</span></td><td>₹${Number(r.amount||0).toLocaleString('en-IN')}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('custOrders','${r.id}')">View</button> <button class="act-btn" onclick="approveItem('custOrders','${r.id}','Delivered')">Deliver</button> <button class="act-btn" onclick="deleteItem('custOrders','${r.id}')">Delete</button></td></tr>`);
   if(currentView==='cust-requests') renderTableView('Test Drive & Quotations','custRequests',[['id','Req ID'],['customer','Customer'],['vehicle','Vehicle'],['type','Type'],['pin','PIN'],['status','Status']],['Pending','Assigned','Completed','Cancelled'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.customer}</td><td>${r.vehicle}</td><td><span class="badge b-blue">${r.type}</span></td><td>${r.pin}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('custRequests','${r.id}')">View</button> <button class="act-btn" onclick="approveItem('custRequests','${r.id}','Assigned')">Assign</button> <button class="act-btn" onclick="approveItem('custRequests','${r.id}','Completed')">Complete</button> <button class="act-btn" onclick="deleteItem('custRequests','${r.id}')">Delete</button></td></tr>`);
   if(currentView==='cust-history') renderTableView('Customer History','custHistory',[['id','Log ID'],['date','Date'],['customer','Customer'],['activity','Activity'],['details','Details'],['status','Status']],['Completed','Cancelled'],r=>`<tr><td>${r.id}</td><td>${r.date}</td><td><strong>${r.customer}</strong></td><td>${r.activity}</td><td>${r.details}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('custHistory','${r.id}')">View</button> <button class="act-btn" onclick="deleteItem('custHistory','${r.id}')">Delete</button></td></tr>`);
@@ -602,69 +600,6 @@ function saveEditItem(key, id, field){
   const v = document.getElementById('fullEditVal').value.trim();
   if(r && v){ r[field] = v; showToast('Record updated'); }
   renderCurrentView();
-}
-
-function renderAddCustomerForm(){
-  renderFullPageWrapper('Add Customer', `
-    <form onsubmit="event.preventDefault();saveNewCustomer()">
-      <div class="grid-2" style="margin-bottom:14px;">
-        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Full Name *</label><input id="ncName" class="form-input" style="width:100%;" required placeholder="Enter customer full name"/></div>
-        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Phone Number *</label><input id="ncPhone" type="tel" class="form-input" style="width:100%;" required placeholder="10-digit mobile number"/></div>
-        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Email Address *</label><input id="ncEmail" type="email" class="form-input" style="width:100%;" required placeholder="customer@email.com"/></div>
-        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">City *</label><input id="ncCity" class="form-input" style="width:100%;" required placeholder="e.g., Pune"/></div>
-        <div style="grid-column:1/-1;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Full Address *</label><input id="ncAddress" class="form-input" style="width:100%;" required placeholder="House/Flat No., Street, Area, PIN"/></div>
-        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Vehicle Make *</label><input id="ncMake" class="form-input" style="width:100%;" required placeholder="e.g., Ather, Ola, Mahindra"/></div>
-        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Vehicle Model *</label><input id="ncModel" class="form-input" style="width:100%;" required placeholder="e.g., 450X Apex, S1 Pro"/></div>
-        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Registration No. *</label><input id="ncReg" class="form-input" style="width:100%;text-transform:uppercase;" required placeholder="e.g., MH12EV4501"/></div>
-        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Status *</label>
-          <select id="ncStatus" class="form-select" style="width:100%;">
-            <option value="Active">Active</option>
-            <option value="Inactive">Inactive</option>
-            <option value="Blocked">Blocked</option>
-          </select>
-        </div>
-      </div>
-      <div id="ncErr" style="color:#dc2626;font-size:.8rem;font-weight:600;margin-bottom:10px;"></div>
-      <div style="display:flex;gap:8px;">
-        <button type="submit" class="btn-sm btn-primary">Save Customer</button>
-        <button type="button" class="btn-sm btn-outline" onclick="openView('cust-list')">Cancel</button>
-      </div>
-    </form>
-  `);
-}
-
-async function saveNewCustomer(){
-  const name = document.getElementById('ncName').value.trim();
-  const phone = document.getElementById('ncPhone').value.replace(/\D/g,'').slice(-10);
-  const email = document.getElementById('ncEmail').value.trim();
-  const city = document.getElementById('ncCity').value.trim();
-  const address = document.getElementById('ncAddress').value.trim();
-  const vehicleMake = document.getElementById('ncMake').value.trim();
-  const vehicleModel = document.getElementById('ncModel').value.trim();
-  const vehicleRegNo = document.getElementById('ncReg').value.trim().toUpperCase();
-  const status = document.getElementById('ncStatus').value;
-  const errEl = document.getElementById('ncErr');
-
-  if(!name || !/^[6-9]\d{9}$/.test(phone)){ errEl.textContent='Please enter a valid 10-digit Indian mobile number.'; return; }
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ errEl.textContent='Please enter a valid email address.'; return; }
-  if(!city || !address || !vehicleMake || !vehicleModel || !vehicleRegNo){ errEl.textContent='Please fill all required address and vehicle fields.'; return; }
-
-  let createdId = 'CUST-' + Math.floor(100 + Math.random()*900);
-  let mongoId = '';
-  if(window.EVahanAPI?.connected){
-    try {
-      const res = await window.EVahanAPI.register({
-        name, phone, email, password: 'Evahan@' + phone.slice(-4), role: 'customer',
-        businessInfo: { city, address, vehicleMake, vehicleModel, vehicleRegNo }
-      });
-      if(res?.user?._id){ mongoId = res.user._id; createdId = res.user.code || mongoId.slice(-6).toUpperCase(); }
-    } catch(err){
-      errEl.textContent = err.message; return;
-    }
-  }
-  DB.customers.unshift({ _id: mongoId, id: createdId, name, phone: '+91 ' + phone, email, city, address, vehicleMake, vehicleModel, vehicleRegNo, orders: 0, status });
-  showToast('Customer added successfully');
-  openView('cust-list');
 }
 
 function viewCustomerProfile(id){
