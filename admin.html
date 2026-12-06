@@ -1007,7 +1007,6 @@ function viewCustomerProfile(id){
         <div style="font-size:.82rem;color:var(--muted);margin-top:4px;">${c.phone} • ${c.email}</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn-sm btn-primary" onclick="editCustomerFull('${c.id}')">Edit Profile</button>
         <button class="btn-sm btn-outline" onclick="toggleField('customers','${c.id}','status','Active','Blocked')">${c.status==='Active'?'Block':'Activate'}</button>
         <button class="btn-sm btn-red" onclick="deleteItem('customers','${c.id}')">Delete</button>
         <button class="btn-sm btn-outline" onclick="openView('cust-list')">Back to List</button>
