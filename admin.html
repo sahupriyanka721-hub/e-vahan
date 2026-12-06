@@ -191,24 +191,12 @@ tbody tr:last-child td{border-bottom:none;}
       <button class="sb-collapse-btn" onclick="toggleSidebar()" title="Collapse Sidebar"><i class="fas fa-bars"></i></button>
     </div>
     <nav class="sb-nav">
-      <button class="sb-link active" data-view="dashboard" onclick="openView('dashboard',this)"><i class="fas fa-th-large"></i><span class="sb-text">Dashboard Overview</span></button>
+      <!-- 1. Dashboard -->
+      <button class="sb-link active" data-view="dashboard" onclick="openView('dashboard',this)"><i class="fas fa-th-large"></i><span class="sb-text">Dashboard</span></button>
 
-      <!-- 1. CENTRAL REQUESTS & ORDERS -->
+      <!-- 2. Customer Management -->
       <div class="sb-item" data-roles="Super Admin,Operations Admin,Customer Support Admin">
-        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-inbox"></i><span class="sb-text">Requests &amp; Orders</span><i class="fas fa-chevron-down sb-caret"></i></button>
-        <div class="sb-sub">
-          <button class="sb-sub-btn" data-view="req-inbox" onclick="openView('req-inbox',this)">Central Request Inbox</button>
-          <button class="sb-sub-btn" data-view="req-assign" onclick="openView('req-assign',this)">Request Assignment</button>
-          <button class="sb-sub-btn" data-view="veh-orders" onclick="openView('veh-orders',this)">Vehicle Orders</button>
-          <button class="sb-sub-btn" data-view="spare-orders" onclick="openView('spare-orders',this)">Spare Parts Orders</button>
-          <button class="sb-sub-btn" data-view="test-drives" onclick="openView('test-drives',this)">Test Drive Management</button>
-          <button class="sb-sub-btn" data-view="quotations" onclick="openView('quotations',this)">Quotation Management</button>
-        </div>
-      </div>
-
-      <!-- 2. CUSTOMER MANAGEMENT -->
-      <div class="sb-item" data-roles="Super Admin,Operations Admin,Customer Support Admin">
-        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-users"></i><span class="sb-text">Customer</span><i class="fas fa-chevron-down sb-caret"></i></button>
+        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-users"></i><span class="sb-text">Customer Management</span><i class="fas fa-chevron-down sb-caret"></i></button>
         <div class="sb-sub">
           <button class="sb-sub-btn" data-view="cust-list" onclick="openView('cust-list',this)">Customer List</button>
           <button class="sb-sub-btn" data-view="cust-orders" onclick="openView('cust-orders',this)">Customer Orders</button>
@@ -216,79 +204,121 @@ tbody tr:last-child td{border-bottom:none;}
         </div>
       </div>
 
-      <!-- 3. VEHICLE VENDOR & PRODUCT APPROVAL -->
-      <div class="sb-item" data-roles="Super Admin,Vendor Management Admin,Product Approval Admin,Finance Admin">
-        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-store"></i><span class="sb-text">Vehicle Vendor</span><i class="fas fa-chevron-down sb-caret"></i></button>
+      <!-- 3. Vendor Management -->
+      <button class="sb-link" data-roles="Super Admin,Vendor Management Admin,Operations Admin" data-view="all-vendors" onclick="openView('all-vendors',this)"><i class="fas fa-handshake"></i><span class="sb-text">Vendor Management</span></button>
+
+      <!-- 4. Vehicle Vendor Management -->
+      <div class="sb-item" data-roles="Super Admin,Vendor Management Admin,Finance Admin">
+        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-store"></i><span class="sb-text">Vehicle Vendor Management</span><i class="fas fa-chevron-down sb-caret"></i></button>
         <div class="sb-sub">
           <button class="sb-sub-btn" data-view="veh-onboarding" onclick="openView('veh-onboarding',this)">Vehicle Vendor Onboarding</button>
           <button class="sb-sub-btn" data-view="veh-list" onclick="openView('veh-list',this)">Vehicle Vendor List</button>
-          <button class="sb-sub-btn" data-view="veh-product" onclick="openView('veh-product',this)">Vehicle Product Approval</button>
           <button class="sb-sub-btn" data-view="veh-payout" onclick="openView('veh-payout',this)">Vehicle Vendor Payout</button>
           <button class="sb-sub-btn" data-view="veh-history" onclick="openView('veh-history',this)">Vehicle Vendor History</button>
         </div>
       </div>
 
-      <!-- 4. SPARE VENDOR & PRODUCT APPROVAL -->
-      <div class="sb-item" data-roles="Super Admin,Vendor Management Admin,Product Approval Admin,Finance Admin">
-        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-cogs"></i><span class="sb-text">Spare Vendor</span><i class="fas fa-chevron-down sb-caret"></i></button>
+      <!-- 5. Spare Parts Vendor Management -->
+      <div class="sb-item" data-roles="Super Admin,Vendor Management Admin,Finance Admin">
+        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-cogs"></i><span class="sb-text">Spare Parts Vendor Management</span><i class="fas fa-chevron-down sb-caret"></i></button>
         <div class="sb-sub">
           <button class="sb-sub-btn" data-view="spare-onboarding" onclick="openView('spare-onboarding',this)">Spare Vendor Onboarding</button>
           <button class="sb-sub-btn" data-view="spare-list" onclick="openView('spare-list',this)">Spare Vendor List</button>
-          <button class="sb-sub-btn" data-view="spare-product" onclick="openView('spare-product',this)">Spare Product Approval</button>
           <button class="sb-sub-btn" data-view="spare-payout" onclick="openView('spare-payout',this)">Spare Vendor Payout</button>
           <button class="sb-sub-btn" data-view="spare-history" onclick="openView('spare-history',this)">Spare Vendor History</button>
         </div>
       </div>
 
-      <!-- 5. SERVICE MANAGEMENT -->
-      <div class="sb-item" data-roles="Super Admin,Service Management Admin,Vendor Management Admin">
-        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-tools"></i><span class="sb-text">Service Management</span><i class="fas fa-chevron-down sb-caret"></i></button>
+      <!-- 6. Service Partner Management -->
+      <button class="sb-link" data-roles="Super Admin,Service Management Admin,Vendor Management Admin" data-view="svc-partners" onclick="openView('svc-partners',this)"><i class="fas fa-user-cog"></i><span class="sb-text">Service Partner Management</span></button>
+
+      <!-- 7. Product Approval -->
+      <button class="sb-link" data-roles="Super Admin,Product Approval Admin" data-view="all-product-approval" onclick="openView('all-product-approval',this)"><i class="fas fa-check-double"></i><span class="sb-text">Product Approval</span></button>
+
+      <!-- 8. Vehicle Management -->
+      <button class="sb-link" data-roles="Super Admin,Product Approval Admin,Operations Admin" data-view="veh-product" onclick="openView('veh-product',this)"><i class="fas fa-motorcycle"></i><span class="sb-text">Vehicle Management</span></button>
+
+      <!-- 9. Spare Parts Management -->
+      <button class="sb-link" data-roles="Super Admin,Product Approval Admin,Operations Admin" data-view="spare-product" onclick="openView('spare-product',this)"><i class="fas fa-wrench"></i><span class="sb-text">Spare Parts Management</span></button>
+
+      <!-- 10. Customer Requests -->
+      <button class="sb-link" data-roles="Super Admin,Operations Admin,Customer Support Admin" data-view="req-inbox" onclick="openView('req-inbox',this)"><i class="fas fa-inbox"></i><span class="sb-text">Customer Requests</span></button>
+
+      <!-- 11. Request Assignment -->
+      <button class="sb-link" data-roles="Super Admin,Operations Admin" data-view="req-assign" onclick="openView('req-assign',this)"><i class="fas fa-tasks"></i><span class="sb-text">Request Assignment</span></button>
+
+      <!-- 12. Quotation Management -->
+      <button class="sb-link" data-roles="Super Admin,Operations Admin" data-view="quotations" onclick="openView('quotations',this)"><i class="fas fa-file-invoice-dollar"></i><span class="sb-text">Quotation Management</span></button>
+
+      <!-- 13. Test Drive Management -->
+      <button class="sb-link" data-roles="Super Admin,Operations Admin" data-view="test-drives" onclick="openView('test-drives',this)"><i class="fas fa-calendar-check"></i><span class="sb-text">Test Drive Management</span></button>
+
+      <!-- 14. Service Booking Management -->
+      <div class="sb-item" data-roles="Super Admin,Service Management Admin,Operations Admin">
+        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-tools"></i><span class="sb-text">Service Booking Management</span><i class="fas fa-chevron-down sb-caret"></i></button>
         <div class="sb-sub">
-          <button class="sb-sub-btn" data-view="svc-partners" onclick="openView('svc-partners',this)">Service Partners</button>
-          <button class="sb-sub-btn" data-view="svc-primary" onclick="openView('svc-primary',this)">Primary Category</button>
-          <button class="sb-sub-btn" data-view="svc-category" onclick="openView('svc-category',this)">Category</button>
-          <button class="sb-sub-btn" data-view="svc-subcategory" onclick="openView('svc-subcategory',this)">Sub Category</button>
-          <button class="sb-sub-btn" data-view="svc-request" onclick="openView('svc-request',this)">Service Booking Request</button>
+          <button class="sb-sub-btn" data-view="svc-request" onclick="openView('svc-request',this)">Service Requests</button>
           <button class="sb-sub-btn" data-view="svc-history" onclick="openView('svc-history',this)">Service History</button>
         </div>
       </div>
 
-      <!-- 6. FINANCE & SETTLEMENTS -->
-      <div class="sb-item" data-roles="Super Admin,Finance Admin">
-        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-wallet"></i><span class="sb-text">Finance &amp; Offers</span><i class="fas fa-chevron-down sb-caret"></i></button>
+      <!-- 15. Spare Parts Orders -->
+      <button class="sb-link" data-roles="Super Admin,Operations Admin" data-view="spare-orders" onclick="openView('spare-orders',this)"><i class="fas fa-box-open"></i><span class="sb-text">Spare Parts Orders</span></button>
+
+      <!-- 16. Vehicle Orders -->
+      <button class="sb-link" data-roles="Super Admin,Operations Admin" data-view="veh-orders" onclick="openView('veh-orders',this)"><i class="fas fa-shopping-bag"></i><span class="sb-text">Vehicle Orders</span></button>
+
+      <!-- 17. Payment Management -->
+      <button class="sb-link" data-roles="Super Admin,Finance Admin" data-view="fin-payments" onclick="openView('fin-payments',this)"><i class="fas fa-credit-card"></i><span class="sb-text">Payment Management</span></button>
+
+      <!-- 18. Commission Management -->
+      <button class="sb-link" data-roles="Super Admin,Finance Admin" data-view="fin-commissions" onclick="openView('fin-commissions',this)"><i class="fas fa-percentage"></i><span class="sb-text">Commission Management</span></button>
+
+      <!-- 19. Settlement Management -->
+      <button class="sb-link" data-roles="Super Admin,Finance Admin" data-view="fin-settlements" onclick="openView('fin-settlements',this)"><i class="fas fa-wallet"></i><span class="sb-text">Settlement Management</span></button>
+
+      <!-- 20. Offers and Coupons -->
+      <button class="sb-link" data-roles="Super Admin,Finance Admin,Operations Admin" data-view="fin-coupons" onclick="openView('fin-coupons',this)"><i class="fas fa-tags"></i><span class="sb-text">Offers and Coupons</span></button>
+
+      <!-- 21. Categories Management -->
+      <div class="sb-item" data-roles="Super Admin,Service Management Admin,Product Approval Admin">
+        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-layer-group"></i><span class="sb-text">Categories Management</span><i class="fas fa-chevron-down sb-caret"></i></button>
         <div class="sb-sub">
-          <button class="sb-sub-btn" data-view="fin-payments" onclick="openView('fin-payments',this)">Payment Management</button>
-          <button class="sb-sub-btn" data-view="fin-commissions" onclick="openView('fin-commissions',this)">Commission Management</button>
-          <button class="sb-sub-btn" data-view="fin-settlements" onclick="openView('fin-settlements',this)">Settlement Management</button>
-          <button class="sb-sub-btn" data-view="fin-coupons" onclick="openView('fin-coupons',this)">Offers &amp; Coupons</button>
+          <button class="sb-sub-btn" data-view="svc-primary" onclick="openView('svc-primary',this)">Primary Category</button>
+          <button class="sb-sub-btn" data-view="svc-category" onclick="openView('svc-category',this)">Category</button>
+          <button class="sb-sub-btn" data-view="svc-subcategory" onclick="openView('svc-subcategory',this)">Sub Category</button>
         </div>
       </div>
 
-      <!-- 7. OPERATIONS & CONTENT -->
-      <div class="sb-item" data-roles="Super Admin,Operations Admin,Customer Support Admin,Content Management Admin">
-        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-sliders-h"></i><span class="sb-text">Operations &amp; CMS</span><i class="fas fa-chevron-down sb-caret"></i></button>
-        <div class="sb-sub">
-          <button class="sb-sub-btn" data-view="ops-locations" onclick="openView('ops-locations',this)">Location &amp; PIN Codes</button>
-          <button class="sb-sub-btn" data-view="ops-reviews" onclick="openView('ops-reviews',this)">Reviews &amp; Ratings</button>
-          <button class="sb-sub-btn" data-view="ops-complaints" onclick="openView('ops-complaints',this)">Complaints &amp; Disputes</button>
-          <button class="sb-sub-btn" data-view="ops-notifications" onclick="openView('ops-notifications',this)">Notifications</button>
-          <button class="sb-sub-btn" data-view="ops-cms" onclick="openView('ops-cms',this)">CMS / Website Content</button>
-        </div>
-      </div>
+      <!-- 22. Location and PIN Code Management -->
+      <button class="sb-link" data-roles="Super Admin,Operations Admin" data-view="ops-locations" onclick="openView('ops-locations',this)"><i class="fas fa-map-marker-alt"></i><span class="sb-text">Location and PIN Code Management</span></button>
 
-      <!-- 8. SYSTEM & SECURITY -->
-      <div class="sb-item" data-roles="Super Admin,Operations Admin,Finance Admin">
-        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-shield-alt"></i><span class="sb-text">Reports &amp; Security</span><i class="fas fa-chevron-down sb-caret"></i></button>
-        <div class="sb-sub">
-          <button class="sb-sub-btn" data-view="sys-reports" onclick="openView('sys-reports',this)">Reports &amp; Analytics</button>
-          <button class="sb-sub-btn" data-view="sys-admins" onclick="openView('sys-admins',this)">Admin Users &amp; Roles</button>
-          <button class="sb-sub-btn" data-view="sys-settings" onclick="openView('sys-settings',this)">System Settings</button>
-          <button class="sb-sub-btn" data-view="sys-audit" onclick="openView('sys-audit',this)">Audit Logs</button>
-        </div>
-      </div>
+      <!-- 23. Reviews and Ratings -->
+      <button class="sb-link" data-roles="Super Admin,Operations Admin,Customer Support Admin" data-view="ops-reviews" onclick="openView('ops-reviews',this)"><i class="fas fa-star"></i><span class="sb-text">Reviews and Ratings</span></button>
 
-      <!-- 9. TICKET SUPPORT -->
-      <button class="sb-link" data-view="tickets" onclick="openView('tickets',this)"><i class="fas fa-headset"></i><span class="sb-text">Ticket Support</span></button>
+      <!-- 24. Complaints and Disputes -->
+      <button class="sb-link" data-roles="Super Admin,Customer Support Admin,Operations Admin" data-view="ops-complaints" onclick="openView('ops-complaints',this)"><i class="fas fa-exclamation-triangle"></i><span class="sb-text">Complaints and Disputes</span></button>
+
+      <!-- 25. Reports and Analytics -->
+      <button class="sb-link" data-roles="Super Admin,Finance Admin,Operations Admin" data-view="sys-reports" onclick="openView('sys-reports',this)"><i class="fas fa-chart-bar"></i><span class="sb-text">Reports and Analytics</span></button>
+
+      <!-- 26. Notifications -->
+      <button class="sb-link" data-roles="Super Admin,Operations Admin,Customer Support Admin" data-view="ops-notifications" onclick="openView('ops-notifications',this)"><i class="fas fa-bell"></i><span class="sb-text">Notifications</span></button>
+
+      <!-- 27. CMS / Website Content -->
+      <button class="sb-link" data-roles="Super Admin,Content Management Admin" data-view="ops-cms" onclick="openView('ops-cms',this)"><i class="fas fa-file-alt"></i><span class="sb-text">CMS / Website Content</span></button>
+
+      <!-- 28. Admin Users and Permissions -->
+      <button class="sb-link" data-roles="Super Admin" data-view="sys-admins" onclick="openView('sys-admins',this)"><i class="fas fa-user-shield"></i><span class="sb-text">Admin Users and Permissions</span></button>
+
+      <!-- 29. Support Tickets -->
+      <button class="sb-link" data-roles="Super Admin,Customer Support Admin,Operations Admin" data-view="tickets" onclick="openView('tickets',this)"><i class="fas fa-headset"></i><span class="sb-text">Support Tickets</span></button>
+
+      <!-- 30. System Settings -->
+      <button class="sb-link" data-roles="Super Admin" data-view="sys-settings" onclick="openView('sys-settings',this)"><i class="fas fa-cog"></i><span class="sb-text">System Settings</span></button>
+
+      <!-- 31. Audit Logs -->
+      <button class="sb-link" data-roles="Super Admin,Finance Admin" data-view="sys-audit" onclick="openView('sys-audit',this)"><i class="fas fa-history"></i><span class="sb-text">Audit Logs</span></button>
     </nav>
     <div class="sb-foot">
       <button class="sb-link" style="color:#dc2626;" onclick="logoutAdmin()"><i class="fas fa-sign-out-alt" style="color:#dc2626;"></i><span class="sb-text">Logout</span></button>
@@ -379,7 +409,7 @@ function submitAdminForgot(){
 
 function applyAdminRbac(){
   const role = currentAdminUser?.role || 'Super Admin';
-  document.querySelectorAll('.sb-item[data-roles]').forEach(el=>{
+  document.querySelectorAll('.sb-nav [data-roles]').forEach(el=>{
     const allowed = (el.getAttribute('data-roles')||'').split(',').map(s=>s.trim());
     el.style.display = (role==='Super Admin' || allowed.includes(role)) ? '' : 'none';
   });
@@ -694,7 +724,22 @@ function renderCurrentView(){
     return;
   }
 
-  // 1. CENTRAL REQUESTS & ORDERS
+  // 1. CENTRAL REQUESTS, VENDORS & PRODUCT APPROVAL
+  if(currentView==='all-vendors'){
+    DB._allVendors = [
+      ...DB.vehVendors.map(v=>({ _id:v._id, id:v.id, name:v.dealer, type:'Vehicle Vendor', city:v.city, status:v.status })),
+      ...DB.spareVendors.map(v=>({ _id:v._id, id:v.id, name:v.store, type:'Spare Vendor', city:v.city, status:v.status })),
+      ...DB.servicePartners.map(p=>({ _id:p._id, id:p.id, name:p.partner, type:'Service Partner', city:p.city, status:p.status }))
+    ];
+    renderTableView('All Vendors & Partners','_allVendors',[['id','ID'],['name','Business Name'],['type','Role'],['city','City'],['status','Status']],['Active','Blocked','Suspended'],r=>`<tr><td><strong>${r.id}</strong></td><td><strong>${r.name}</strong></td><td><span class="badge b-blue">${r.type}</span></td><td>${r.city}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('_allVendors','${r.id}')">View</button></td></tr>`);
+  }
+  if(currentView==='all-product-approval'){
+    DB._allApprovals = [
+      ...DB.vehProducts.map(p=>({ _id:p._id, src:'vehProducts', id:p.id, name:`${p.make} ${p.model}`, type:'Vehicle', vendor:p.vendor, price:p.price, approval:p.approval })),
+      ...DB.spareProducts.map(p=>({ _id:p._id, src:'spareProducts', id:p.id, name:p.name, type:'Spare Part', vendor:p.category, price:p.price, approval:p.approval }))
+    ];
+    renderTableView('Central Product Approval Queue','_allApprovals',[['id','ID'],['name','Product'],['type','Type'],['vendor','Vendor / Cat'],['price','Price'],['approval','Approval']],['Pending','Approved','Rejected','Changes Required'],r=>`<tr><td><strong>${r.id}</strong></td><td><strong>${r.name}</strong></td><td><span class="badge b-gray">${r.type}</span></td><td>${r.vendor}</td><td>₹${Number(r.price||0).toLocaleString('en-IN')}</td><td>${statusBadge(r.approval)}</td><td><button class="act-btn" onclick="openProductReview('${r.src}','${r.id}')">Verify</button> <button class="act-btn" onclick="setApproval('${r.src}','${r.id}','Approved')">Approve</button> <button class="act-btn" onclick="setApproval('${r.src}','${r.id}','Rejected')">Reject</button></td></tr>`);
+  }
   if(currentView==='req-inbox') renderTableView('Central Customer Request Inbox','custRequests',[['id','Req ID'],['type','Request Type'],['customer','Customer & PIN'],['vehicle','Vehicle / Details'],['assignedTo','Assigned Vendor/Partner'],['priority','Priority'],['status','Status']],['New','Under Review','Ready for Assignment','Assigned','Accepted by Vendor','Rejected by Vendor','Reassignment Required','In Progress','Completed','Cancelled','Closed'],r=>`<tr><td><strong>${r.id}</strong><br/><small>${r.date||''}</small></td><td><span class="badge b-blue">${r.type}</span></td><td><strong>${r.customer}</strong><br/><small>${r.phone} • PIN ${r.pin}</small></td><td>${r.vehicle}</td><td>${r.assignedTo}</td><td>${statusBadge(r.priority)}</td><td>${statusBadge(r.status)}</td><td><button class="btn-sm btn-green" onclick="openRequestDetail('${r.id}')">Review / Assign</button></td></tr>`);
   if(currentView==='req-assign'){
     renderTableView('Central Request Assignment Queue','custRequests',[['id','Req ID'],['type','Type'],['customer','Customer & PIN'],['vehicle','Details'],['assignedTo','Assigned To'],['status','Status']],['New','Under Review','Ready for Assignment','Reassignment Required','Assigned'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.type}</td><td><strong>${r.customer}</strong><br/><small>PIN: ${r.pin}</small></td><td>${r.vehicle}</td><td>${r.assignedTo}</td><td>${statusBadge(r.status)}</td><td><button class="btn-sm btn-primary" onclick="openRequestDetail('${r.id}')">${r.assignedTo==='Unassigned'?'Assign Now':'Reassign'}</button></td></tr>`);
