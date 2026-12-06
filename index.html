@@ -1,605 +1,1451 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>E-VAHAN | Electric Vehicle Marketplace, Spare Parts &amp; Doorstep EV Service</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
-<style>
-:root{
-  --primary:#14532D;--secondary:#16A34A;--accent:#B7F34A;
-  --bg:#F8FAF8;--white:#FFFFFF;--text:#17211B;--muted:#647067;--border:#E3E9E4;
-  --shadow:0 4px 20px rgba(20,83,45,0.06);--shadow-lg:0 12px 36px rgba(20,83,45,0.12);
-}
-*{margin:0;padding:0;box-sizing:border-box;}
-html,body{scroll-behavior:smooth;overflow-x:hidden;max-width:100%;font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-VAHAN | Electric Vehicle Marketplace</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    :root {
+      /* ── Logo Colors ── */
+      --green:        #2fc32f;   /* bright logo green */
+      --green-dark:   #1e9e1e;
+      --green-mid:    #25a825;
+      --green-light:  #eafbea;
+      --green-soft:   #d4f5d4;
 
-/* A. ANNOUNCEMENT BAR */
-.announce-bar{background:var(--primary);color:white;font-size:.78rem;font-weight:600;padding:8px 5%;display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;text-align:center;}
-.announce-bar span strong{color:var(--accent);}
+      --navy:         #0d2e72;   /* deep navy from logo */
+      --navy-mid:     #1a4096;
+      --navy-light:   #e6ecf8;
+      --navy-soft:    #cdd8f0;
 
-/* GLOBAL HEADER & DROPDOWNS */
-.site-header{position:sticky;top:0;z-index:200;background:rgba(255,255,255,0.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);box-shadow:var(--shadow);}
-.header-top{display:flex;align-items:center;gap:14px;padding:10px 5%;justify-content:space-between;}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0;}
-.brand img{width:40px;height:40px;border-radius:10px;object-fit:contain;border:1px solid var(--border);background:white;padding:2px;}
-.brand-txt{font-family:'Manrope',sans-serif;font-size:1.25rem;font-weight:800;color:var(--primary);}
-.brand-txt span{color:var(--secondary);}
-.loc-btn{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.78rem;font-weight:600;cursor:pointer;white-space:nowrap;}
-.loc-btn:hover{border-color:var(--secondary);}
-.global-search{position:relative;flex:1;max-width:340px;}
-.global-search input{width:100%;padding:8px 12px 8px 34px;border-radius:9px;border:1.5px solid var(--border);background:var(--bg);font-size:.82rem;outline:none;}
-.global-search input:focus{border-color:var(--secondary);background:white;}
-.global-search i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.82rem;}
-.gs-dropdown{position:absolute;top:calc(100% + 4px);left:0;right:0;background:white;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-lg);display:none;z-index:300;overflow:hidden;}
-.gs-item{padding:10px 12px;font-size:.81rem;cursor:pointer;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;}
-.gs-item:hover{background:var(--bg);}
-.hdr-actions{display:flex;align-items:center;gap:8px;}
-.icon-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:9px;border:1px solid var(--border);background:white;color:var(--text);font-size:.79rem;font-weight:600;cursor:pointer;}
-.icon-pill:hover{border-color:var(--secondary);color:var(--primary);}
-.count-dot{background:var(--primary);color:var(--accent);padding:1px 6px;border-radius:50px;font-size:.7rem;font-weight:800;}
+      /* ── Neutrals ── */
+      --white:        #ffffff;
+      --bg:           #f4f9f4;   /* very light green tint */
+      --bg2:          #eef4fb;   /* very light blue tint */
+      --text-dark:    #0a1f3c;
+      --text-mid:     #1e3a5f;
+      --text-light:   #5b7a9d;
+      --border:       #d6e4f0;
 
-/* NAV BAR WITH DROPDOWN SUBMENUS */
-.nav-bar{display:flex;align-items:center;justify-content:space-between;padding:0 5%;border-top:1px solid var(--border);background:white;}
-.nav-links{display:flex;align-items:center;list-style:none;gap:4px;}
-.nav-item{position:relative;}
-.nav-item>a,.nav-item>button{display:flex;align-items:center;gap:6px;padding:11px 13px;font-size:.83rem;font-weight:600;color:var(--text);text-decoration:none;background:none;border:none;cursor:pointer;white-space:nowrap;}
-.nav-item:hover>a,.nav-item:hover>button{color:var(--secondary);}
-.dropdown{position:absolute;top:100%;left:0;min-width:235px;background:white;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);padding:8px;opacity:0;visibility:hidden;transform:translateY(6px);transition:all .18s ease;z-index:260;}
-.nav-item:hover .dropdown{opacity:1;visibility:visible;transform:translateY(0);}
-.dropdown a,.dropdown button{display:flex;align-items:center;gap:9px;width:100%;padding:9px 11px;border-radius:8px;border:none;background:none;color:var(--text);font-size:.81rem;font-weight:500;text-decoration:none;cursor:pointer;text-align:left;}
-.dropdown a:hover,.dropdown button:hover{background:var(--bg);color:var(--primary);}
-.dropdown i{width:16px;color:var(--secondary);}
-.dropdown-div{height:1px;background:var(--border);margin:5px 0;}
-.hamburger{display:none;background:none;border:1px solid var(--border);border-radius:8px;width:36px;height:36px;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;color:var(--primary);}
-.mobile-drawer{display:none;position:fixed;top:62px;left:0;right:0;bottom:0;background:white;z-index:250;overflow-y:auto;padding:16px 5% 32px;flex-direction:column;gap:8px;}
-.mobile-drawer.open{display:flex;}
-.mob-group-btn{width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg);font-weight:700;font-size:.88rem;display:flex;justify-content:space-between;align-items:center;cursor:pointer;color:var(--primary);}
-.mob-sub{display:none;flex-direction:column;gap:4px;padding:6px 10px;}
-.mob-sub.open{display:flex;}
-.mob-sub a,.mob-sub button{padding:8px 10px;border:none;background:none;text-align:left;font-size:.84rem;color:var(--text);text-decoration:none;border-radius:7px;cursor:pointer;}
-.mob-sub a:hover,.mob-sub button:hover{background:var(--bg);}
+      --shadow:    0 4px 24px rgba(13,46,114,0.08);
+      --shadow-lg: 0 12px 48px rgba(13,46,114,0.15);
+      --radius:    16px;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text-dark); }
 
-/* BUTTONS & COMMONS */
-section{padding:64px 5%;}
-.section-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:28px;}
-.sec-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:50px;background:#f0fdf4;border:1px solid #bbf7d0;color:var(--primary);font-size:.73rem;font-weight:700;text-transform:uppercase;margin-bottom:8px;}
-.sec-title{font-family:'Manrope',sans-serif;font-size:1.85rem;font-weight:800;color:var(--text);}
-.sec-sub{font-size:.92rem;color:var(--muted);margin-top:4px;max-width:560px;}
-.btn-primary-sm{padding:9px 16px;border-radius:9px;border:none;background:var(--primary);color:white;font-size:.82rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;}
-.btn-primary-sm:hover{background:var(--secondary);}
-.btn-outline-sm{padding:8px 14px;border-radius:9px;border:1.5px solid var(--border);background:white;color:var(--text);font-size:.8rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;}
-.btn-outline-sm:hover{border-color:var(--secondary);color:var(--primary);}
-.btn-soft-sm{padding:7px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--primary);font-size:.75rem;font-weight:700;cursor:pointer;}
-.btn-soft-sm:hover{background:#dcfce7;}
-.badge-green{background:#dcfce7;color:var(--primary);padding:3px 9px;border-radius:50px;font-size:.7rem;font-weight:700;}
+    /* ══════ NAVBAR ══════ */
+    .navbar {
+      position:fixed; top:0; left:0; right:0; z-index:200;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0 5%; height:72px;
+      background:rgba(255,255,255,0.95); backdrop-filter:blur(18px);
+      border-bottom:1px solid var(--border);
+      box-shadow:0 2px 16px rgba(13,46,114,0.08);
+    }
+    .logo { display:flex; align-items:center; gap:10px; text-decoration:none; }
+    .logo img { height:46px; width:46px; object-fit:contain; border-radius:10px; }
+    .logo-text { font-family:'Poppins',sans-serif; font-size:1.35rem; font-weight:800; color:var(--navy); }
+    .logo-text span { color:var(--green); }
 
-/* B. HERO SECTION + VERTICAL SLIDER */
-.hero{background:linear-gradient(135deg,#f0fdf4 0%,#ffffff 60%,#f8faf8 100%);padding:48px 5% 60px;border-bottom:1px solid var(--border);}
-.hero-inner{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;}
-.hero h1{font-family:'Manrope',sans-serif;font-size:2.9rem;font-weight:800;line-height:1.12;color:var(--primary);margin-bottom:14px;}
-.hero p{font-size:1.02rem;color:var(--muted);line-height:1.65;margin-bottom:24px;max-width:540px;}
-.hero-ctas{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px;}
-.btn-hero{padding:12px 22px;border-radius:10px;border:none;background:var(--primary);color:white;font-weight:700;font-size:.9rem;cursor:pointer;}
-.btn-hero:hover{background:var(--secondary);}
-.btn-hero-accent{padding:12px 22px;border-radius:10px;border:none;background:var(--accent);color:var(--primary);font-weight:800;font-size:.9rem;cursor:pointer;}
-.btn-hero-out{padding:11px 20px;border-radius:10px;border:1.5px solid var(--primary);background:white;color:var(--primary);font-weight:700;font-size:.9rem;cursor:pointer;}
-.hero-slider-wrap{max-width:380px;width:100%;margin:0 auto;background:white;padding:10px;border-radius:24px;border:1px solid var(--border);box-shadow:var(--shadow-lg);}
-.hero-slides{position:relative;height:460px;border-radius:18px;overflow:hidden;background:#0f3d21;}
-.hero-slide{position:absolute;inset:0;opacity:0;transform:translateY(16px);transition:all .6s ease;pointer-events:none;}
-.hero-slide.active{opacity:1;transform:translateY(0);pointer-events:auto;}
-.hero-slide img{width:100%;height:100%;object-fit:cover;}
-.hero-slide-overlay{position:absolute;inset:auto 0 0 0;padding:24px 18px 18px;background:linear-gradient(to top,rgba(20,83,45,0.92),transparent);color:white;}
-.slider-btn{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,0.9);color:var(--primary);cursor:pointer;z-index:5;}
-.slider-dots{display:flex;justify-content:center;gap:6px;padding-top:10px;}
-.slider-dot{width:8px;height:8px;border-radius:50px;border:none;background:#cbd5e1;cursor:pointer;}
-.slider-dot.active{width:24px;background:var(--secondary);}
+    .nav-links { display:flex; align-items:center; gap:0; list-style:none; }
+    .nav-item { position:relative; }
+    .nav-item>a {
+      display:flex; align-items:center; gap:5px;
+      text-decoration:none; color:var(--text-mid); font-size:0.88rem; font-weight:600;
+      padding:0 14px; height:72px; transition:color .2s;
+    }
+    .nav-item>a:hover, .nav-item>a.active { color:var(--navy); }
+    .nav-item>a i.arrow { font-size:.6rem; transition:transform .2s; }
+    .nav-item:hover>a i.arrow { transform:rotate(180deg); }
+    /* Dropdown */
+    .dropdown {
+      position:absolute; top:100%; left:0; min-width:210px;
+      background:white; border:1px solid var(--border); border-radius:12px;
+      box-shadow:var(--shadow-lg); padding:8px;
+      opacity:0; visibility:hidden; transform:translateY(8px);
+      transition:all .22s ease; z-index:300;
+    }
+    .nav-item:hover .dropdown { opacity:1; visibility:visible; transform:translateY(0); }
+    .dropdown a {
+      display:flex; align-items:center; gap:10px;
+      padding:9px 12px; border-radius:8px;
+      text-decoration:none; color:var(--text); font-size:.83rem; font-weight:500;
+      transition:all .15s;
+    }
+    .dropdown a:hover { background:var(--bg); color:var(--navy); }
+    .dropdown a i { width:17px; color:var(--green); font-size:.82rem; }
+    .dropdown-divider { height:1px; background:var(--border); margin:5px 0; }
+    .nav-cta { display:flex; align-items:center; gap:12px; }
 
-/* C & D. QUICK ACTIONS + CATEGORIES */
-.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
-.quick-card{background:white;border:1px solid var(--border);border-radius:14px;padding:20px;cursor:pointer;transition:all .2s;box-shadow:var(--shadow);}
-.quick-card:hover{border-color:var(--secondary);transform:translateY(-3px);}
-.qc-icon{width:44px;height:44px;border-radius:11px;background:#f0fdf4;color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:12px;}
+    .btn-outline {
+      padding:8px 20px; border-radius:8px; border:2px solid var(--navy);
+      color:var(--navy); font-size:0.87rem; font-weight:700; cursor:pointer;
+      background:transparent; transition:all .2s; text-decoration:none;
+    }
+    .btn-outline:hover { background:var(--navy-light); }
 
-/* E. EV CARDS */
-.ev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px;}
-.ev-card{background:white;border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);transition:all .2s;}
-.ev-card:hover{box-shadow:var(--shadow-lg);border-color:var(--secondary);}
-.ev-card-img{height:165px;background:linear-gradient(135deg,#f0fdf4,#ecfdf5);display:flex;align-items:center;justify-content:center;position:relative;}
-.ev-badge{position:absolute;top:12px;left:12px;background:var(--primary);color:var(--accent);font-size:.69rem;font-weight:700;padding:4px 10px;border-radius:50px;}
-.wish-btn{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:white;cursor:pointer;font-size:1rem;color:#dc2626;}
-.ev-card-body{padding:16px;}
-.ev-brand-row{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;color:var(--muted);font-weight:600;margin-bottom:4px;}
-.ev-name{font-size:1.05rem;font-weight:800;margin-bottom:10px;}
-.ev-specs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}
-.ev-specs div{background:var(--bg);padding:7px;border-radius:8px;border:1px solid var(--border);text-align:center;}
-.ev-specs strong{display:block;font-size:.82rem;color:var(--primary);}
-.ev-specs span{font-size:.66rem;color:var(--muted);}
-.ev-meta-line{font-size:.74rem;color:var(--muted);margin-bottom:12px;}
-.ev-price-row{display:flex;justify-content:space-between;align-items:center;gap:8px;}
-.ev-price{font-size:1.15rem;font-weight:800;color:var(--primary);}
-.ev-price-sub{font-size:.69rem;color:var(--muted);}
+    .btn-primary {
+      padding:9px 22px; border-radius:8px; border:none;
+      background:linear-gradient(135deg,var(--green),var(--green-dark));
+      color:white; font-size:0.87rem; font-weight:700; cursor:pointer;
+      box-shadow:0 4px 14px rgba(47,195,47,0.35);
+      transition:all .25s; text-decoration:none; display:inline-block;
+    }
+    .btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(47,195,47,0.45); }
 
-/* FORMS */
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
-.form-row.cols-3{grid-template-columns:1fr 1fr 1fr;}
-.form-group{display:flex;flex-direction:column;gap:5px;}
-.form-label{font-size:.78rem;font-weight:600;}
-.form-input,.form-select,.form-textarea{padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);font-size:.83rem;background:white;outline:none;width:100%;}
-.form-input:focus,.form-select:focus{border-color:var(--secondary);}
+    /* ══════ HERO ══════ */
+    .hero {
+      min-height:100vh; padding:72px 5% 0;
+      display:flex; align-items:center;
+      background:linear-gradient(135deg,#eafbea 0%,#e6ecf8 55%,#f4f9f4 100%);
+      position:relative; overflow:hidden;
+    }
+    .hero::before {
+      content:''; position:absolute; top:-120px; right:-120px;
+      width:600px; height:600px; border-radius:50%;
+      background:radial-gradient(circle,rgba(47,195,47,0.10) 0%,transparent 70%);
+      pointer-events:none;
+    }
+    .hero::after {
+      content:''; position:absolute; bottom:-80px; left:-80px;
+      width:450px; height:450px; border-radius:50%;
+      background:radial-gradient(circle,rgba(13,46,114,0.07) 0%,transparent 70%);
+      pointer-events:none;
+    }
 
-/* DASHBOARD HELPERS & FULL VIEW */
-.dash-kpi{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;}
-.dash-kpi strong{display:block;font-size:1.4rem;color:var(--primary);}
-.dash-kpi span{font-size:.76rem;color:var(--muted);}
-.dash-row{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--border);font-size:.84rem;gap:10px;}
-.cd-layout{display:grid;grid-template-columns:240px 1fr;gap:20px;align-items:start;}
-.cd-sidebar{background:var(--primary);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px;}
-.cd-side-title{color:rgba(255,255,255,0.65);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.7px;padding:6px 10px 4px;}
-.cd-nav-btn{width:100%;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;border:none;background:transparent;color:rgba(255,255,255,0.84);font-size:.82rem;font-weight:600;cursor:pointer;text-align:left;transition:all .16s;}
-.cd-nav-btn:hover{background:rgba(255,255,255,0.1);color:white;}
-.cd-nav-btn.active{background:rgba(183,243,74,0.18);color:var(--accent);border-left:3px solid var(--accent);}
-.cd-main{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:20px;min-height:360px;}
-@media(max-width:768px){.cd-layout{grid-template-columns:1fr;}}
-.faq-item{background:white;border:1px solid var(--border);border-radius:12px;margin-bottom:8px;overflow:hidden;}
-.faq-q{width:100%;padding:14px 16px;background:none;border:none;text-align:left;font-weight:700;font-size:.88rem;cursor:pointer;display:flex;justify-content:space-between;}
-.faq-a{display:none;padding:0 16px 14px;font-size:.83rem;color:var(--muted);line-height:1.6;}
-.faq-item.open .faq-a{display:block;}
+    .hero-content { flex:1; max-width:560px; z-index:2; }
+    .hero-badge {
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 16px; border-radius:50px;
+      background:var(--green-soft); color:var(--green-dark);
+      font-size:0.8rem; font-weight:700; margin-bottom:24px;
+      border:1px solid var(--green);
+    }
+    .hero h1 {
+      font-family:'Poppins',sans-serif; font-size:3.4rem; font-weight:800;
+      line-height:1.1; margin-bottom:20px; color:var(--text-dark);
+    }
+    .hero h1 span { color:var(--navy); display:block; }
+    .hero h1 em { color:var(--green); font-style:normal; }
+    .hero p { font-size:1.05rem; color:var(--text-light); line-height:1.75; margin-bottom:36px; }
 
-/* FOOTER */
-footer{background:#14532D;color:rgba(255,255,255,0.82);padding:56px 5% 24px;}
-.footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1.2fr;gap:28px;margin-bottom:34px;}
-footer h4{color:white;font-size:.9rem;margin-bottom:12px;}
-footer ul{list-style:none;display:flex;flex-direction:column;gap:8px;}
-footer a,footer button.f-link{color:rgba(255,255,255,0.78);text-decoration:none;font-size:.8rem;background:none;border:none;cursor:pointer;text-align:left;padding:0;}
-footer a:hover,footer button.f-link:hover{color:var(--accent);}
+    .hero-actions { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+    .btn-hero {
+      padding:14px 32px; border-radius:12px; font-size:1rem; font-weight:700;
+      background:linear-gradient(135deg,var(--navy),var(--navy-mid));
+      color:white; border:none; cursor:pointer;
+      box-shadow:0 8px 24px rgba(13,46,114,0.30);
+      transition:all .25s; text-decoration:none;
+      display:inline-flex; align-items:center; gap:8px;
+    }
+    .btn-hero:hover { transform:translateY(-2px); box-shadow:0 12px 32px rgba(13,46,114,0.40); }
+    .btn-hero-green {
+      padding:14px 32px; border-radius:12px; font-size:1rem; font-weight:700;
+      background:linear-gradient(135deg,var(--green),var(--green-dark));
+      color:white; border:none; cursor:pointer;
+      box-shadow:0 8px 24px rgba(47,195,47,0.30);
+      transition:all .25s; text-decoration:none;
+      display:inline-flex; align-items:center; gap:8px;
+    }
+    .btn-hero-green:hover { transform:translateY(-2px); box-shadow:0 12px 32px rgba(47,195,47,0.40); }
 
-@media(max-width:1024px){
-  .nav-bar,.global-search,.hdr-actions .hide-mob{display:none;}
-  .hamburger{display:flex;}
-  .hero-inner{grid-template-columns:1fr;text-align:center;}
-  .hero-ctas{justify-content:center;}
-  .grid-4{grid-template-columns:1fr 1fr;}
-  .footer-grid{grid-template-columns:1fr 1fr;}
-  .fv-two-col{grid-template-columns:1fr!important;}
-}
-@media(max-width:600px){
-  .hero h1{font-size:2.05rem;}
-  .grid-4,.form-row,.form-row.cols-3,.footer-grid{grid-template-columns:1fr;}
-  .loc-btn{display:none;}
-}
-</style>
+    .hero-stats { display:flex; gap:36px; margin-top:48px; }
+    .stat { text-align:left; }
+    .stat-num { font-size:1.9rem; font-weight:800; color:var(--navy); line-height:1; }
+    .stat-num span { color:var(--green); }
+    .stat-label { font-size:0.78rem; color:var(--text-light); font-weight:500; margin-top:4px; }
+
+    /* Hero Visual & Vertical Attractive Slider */
+    .hero-visual { flex:1; display:flex; justify-content:center; align-items:center; z-index:2; padding:42px 0; }
+    .hero-wrap { position:relative; width:100%; max-width:390px; }
+    .hero-slider-card {
+      background:linear-gradient(145deg, rgba(255,255,255,0.98), rgba(240,253,244,0.95));
+      border-radius:28px; padding:12px;
+      box-shadow:0 24px 60px rgba(13,46,114,0.18), 0 0 0 1px rgba(47,195,47,0.22);
+      position:relative; overflow:visible;
+    }
+    .hero-slides { position:relative; width:100%; height:495px; border-radius:20px; overflow:hidden; background:#0a1f3c; }
+    .hero-slide {
+      position:absolute; inset:0; opacity:0; transform:translateY(22px) scale(1.02);
+      transition:opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1);
+      pointer-events:none;
+    }
+    .hero-slide.active { opacity:1; transform:translateY(0) scale(1); pointer-events:auto; }
+    .hero-slide img { width:100%; height:100%; object-fit:cover; object-position:center; display:block; }
+    .hero-slide-top-pill {
+      position:absolute; top:14px; left:14px; z-index:4;
+      background:rgba(10,31,60,0.72); backdrop-filter:blur(10px);
+      color:#b7f34a; border:1px solid rgba(183,243,74,0.38);
+      padding:5px 12px; border-radius:50px; font-size:0.72rem; font-weight:700;
+      display:inline-flex; align-items:center; gap:6px;
+    }
+    .hero-slide-graphic {
+      width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      padding:32px 24px; text-align:center; color:white;
+    }
+    .hero-slide-overlay {
+      position:absolute; left:0; right:0; bottom:0; padding:26px 20px 20px;
+      background:linear-gradient(to top, rgba(10,31,60,0.92) 0%, rgba(10,31,60,0.55) 60%, transparent 100%);
+      color:white; display:flex; flex-direction:column; align-items:flex-start; gap:10px;
+    }
+    .hero-slide-title { font-family:'Poppins',sans-serif; font-size:1.25rem; font-weight:800; line-height:1.22; }
+    .hero-slide-sub { font-size:0.8rem; opacity:0.9; line-height:1.45; }
+    .slider-nav-btn {
+      position:absolute; top:50%; transform:translateY(-50%); z-index:6;
+      width:36px; height:36px; border-radius:50%; border:1px solid rgba(255,255,255,0.4);
+      background:rgba(255,255,255,0.92); backdrop-filter:blur(6px); color:var(--navy); font-size:0.85rem;
+      cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,0.2);
+      display:flex; align-items:center; justify-content:center; transition:all .2s;
+    }
+    .slider-nav-btn:hover { background:var(--green); color:white; border-color:var(--green); }
+    .slider-prev { left:10px; }
+    .slider-next { right:10px; }
+    .slider-dots { display:flex; justify-content:center; gap:8px; padding:12px 0 4px; }
+    .slider-dot {
+      width:9px; height:9px; border-radius:50px; border:none;
+      background:var(--navy-soft); cursor:pointer; transition:all .25s;
+    }
+    .slider-dot.active { width:28px; background:linear-gradient(90deg,var(--green),var(--navy)); }
+    .float-card { z-index:8; backdrop-filter:blur(10px); background:rgba(255,255,255,0.94); }
+
+    /* Floating cards */
+    .float-card {
+      position:absolute; background:white; border-radius:14px; padding:11px 16px;
+      box-shadow:0 8px 28px rgba(13,46,114,0.13); border:1px solid var(--border);
+      display:flex; align-items:center; gap:10px; font-size:0.8rem; font-weight:600;
+      white-space:nowrap; animation:floatY 3s ease-in-out infinite;
+    }
+    .float-card:nth-child(2) { animation-delay:1s; }
+    .float-card:nth-child(3) { animation-delay:1.8s; }
+    .float-icon { width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; }
+    @keyframes floatY { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+    .fc1 { top:16px; left:-75px; }
+    .fc2 { bottom:60px; left:-90px; }
+    .fc3 { top:60px; right:-75px; }
+
+    /* ══════ SECTION COMMONS ══════ */
+    section { padding:80px 5%; }
+    .section-tag {
+      display:inline-flex; align-items:center; gap:7px;
+      padding:5px 16px; border-radius:50px;
+      background:var(--green-soft); color:var(--green-dark);
+      font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.5px;
+      margin-bottom:14px; border:1px solid rgba(47,195,47,0.3);
+    }
+    .section-title {
+      font-family:'Poppins',sans-serif; font-size:2.2rem; font-weight:800;
+      color:var(--text-dark); margin-bottom:12px; line-height:1.2;
+    }
+    .section-title .g { color:var(--green); }
+    .section-title .n { color:var(--navy); }
+    .section-sub { font-size:1rem; color:var(--text-light); max-width:480px; line-height:1.65; }
+
+    /* ══════ BRANDS ══════ */
+    .brands-section { background:white; padding:36px 5%; border-bottom:1px solid var(--border); }
+    .brands-label { text-align:center; font-size:0.8rem; color:var(--text-light); font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:22px; }
+    .brands-row { display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap; }
+    .brand-pill {
+      display:flex; align-items:center; gap:8px;
+      padding:9px 22px; border-radius:50px;
+      border:1.5px solid var(--border); background:var(--bg);
+      font-weight:700; font-size:0.9rem; color:var(--text-mid);
+      transition:all .2s; cursor:pointer;
+    }
+    .brand-pill:hover { border-color:var(--navy); color:var(--navy); background:var(--navy-light); }
+
+    /* ══════ LISTINGS ══════ */
+    .listings-section { background:var(--bg); }
+    .section-header { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:36px; flex-wrap:wrap; gap:16px; }
+    .filter-row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:32px; }
+    .filter-btn {
+      padding:8px 20px; border-radius:50px; border:1.5px solid var(--border);
+      background:white; color:var(--text-mid); font-size:0.85rem; font-weight:600;
+      cursor:pointer; transition:all .2s;
+    }
+    .filter-btn.active, .filter-btn:hover { border-color:var(--navy); color:var(--navy); background:var(--navy-light); }
+
+    .ev-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:24px; }
+    .ev-card {
+      background:white; border-radius:var(--radius); overflow:hidden;
+      border:1.5px solid var(--border); transition:all .3s; cursor:pointer;
+      box-shadow:var(--shadow);
+    }
+    .ev-card:hover { transform:translateY(-6px); box-shadow:var(--shadow-lg); border-color:var(--navy); }
+    .ev-card-img {
+      height:184px; display:flex; align-items:center; justify-content:center;
+      font-size:4.5rem; position:relative;
+    }
+    .badge-new {
+      position:absolute; top:12px; left:12px;
+      background:var(--green); color:white; font-size:0.7rem;
+      font-weight:700; padding:3px 10px; border-radius:50px;
+    }
+    .badge-hot {
+      position:absolute; top:12px; left:12px;
+      background:var(--navy); color:white; font-size:0.7rem;
+      font-weight:700; padding:3px 10px; border-radius:50px;
+    }
+    .wishlist-btn {
+      position:absolute; top:12px; right:12px;
+      width:32px; height:32px; border-radius:50%; background:white;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1rem; color:var(--text-light); cursor:pointer;
+      box-shadow:0 2px 8px rgba(0,0,0,0.12); transition:all .2s; border:none;
+    }
+    .wishlist-btn:hover { color:#ef4444; transform:scale(1.12); }
+    .ev-card-body { padding:18px; }
+    .ev-card-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+    .ev-brand { font-size:0.74rem; color:var(--navy-mid); font-weight:700; text-transform:uppercase; letter-spacing:.5px; }
+    .ev-rating { display:flex; align-items:center; gap:4px; font-size:0.78rem; color:#f59e0b; font-weight:700; }
+    .ev-name { font-size:1.05rem; font-weight:800; margin-bottom:12px; color:var(--text-dark); }
+    .ev-specs { display:flex; gap:8px; margin-bottom:14px; }
+    .ev-spec { flex:1; background:var(--bg); border-radius:9px; padding:7px 4px; text-align:center; border:1px solid var(--border); }
+    .ev-spec-v { font-size:0.88rem; font-weight:800; color:var(--navy); }
+    .ev-spec-k { font-size:0.65rem; color:var(--text-light); font-weight:600; }
+    .ev-card-footer { display:flex; align-items:center; justify-content:space-between; padding-top:12px; border-top:1px solid var(--border); }
+    .ev-price { font-size:1.15rem; font-weight:800; color:var(--navy); }
+    .ev-price .rupee { color:var(--green-dark); }
+    .ev-emi { font-size:0.72rem; color:var(--text-light); font-weight:500; }
+    .btn-ev {
+      padding:8px 18px; background:var(--navy-light); color:var(--navy);
+      border:1.5px solid var(--navy-soft); border-radius:9px;
+      font-size:0.82rem; font-weight:700; cursor:pointer; transition:all .2s;
+    }
+    .btn-ev:hover { background:var(--navy); color:white; }
+
+    /* ══════ WHY ══════ */
+    .why-section { background:linear-gradient(135deg,#eafbea,#e6ecf8 60%,#f4f9f4); }
+    .features-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:20px; margin-top:40px; }
+    .feature-card {
+      background:white; border-radius:var(--radius); padding:28px 24px;
+      border:1.5px solid var(--border); transition:all .3s;
+    }
+    .feature-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-lg); border-color:var(--green); }
+    .feature-icon { width:52px; height:52px; border-radius:14px; margin-bottom:16px; display:flex; align-items:center; justify-content:center; font-size:1.4rem; }
+    .feature-title { font-size:1rem; font-weight:700; margin-bottom:8px; color:var(--navy); }
+    .feature-desc { font-size:0.85rem; color:var(--text-light); line-height:1.65; }
+
+    /* ══════ HOW IT WORKS ══════ */
+    .how-section { background:white; }
+    .steps-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:32px; margin-top:48px; }
+    .step-card { text-align:center; }
+    .step-num {
+      width:58px; height:58px; border-radius:50%;
+      background:linear-gradient(135deg,var(--navy),var(--navy-mid));
+      color:white; font-size:1.3rem; font-weight:800;
+      display:flex; align-items:center; justify-content:center;
+      margin:0 auto 16px; box-shadow:0 6px 18px rgba(13,46,114,0.28);
+    }
+    .step-title { font-size:1rem; font-weight:700; margin-bottom:8px; color:var(--navy); }
+    .step-desc { font-size:0.84rem; color:var(--text-light); line-height:1.65; }
+
+    /* ══════ CHARGING ══════ */
+    .charging-section { background:var(--bg); }
+    .charging-wrap {
+      background:white; border-radius:24px; border:1.5px solid var(--border);
+      overflow:hidden; display:grid; grid-template-columns:1fr 1fr;
+      box-shadow:var(--shadow);
+    }
+    .charging-info { padding:48px; display:flex; flex-direction:column; justify-content:center; }
+    .charging-map {
+      background:linear-gradient(135deg,var(--green-light),var(--navy-light));
+      display:flex; align-items:center; justify-content:center; font-size:6rem; min-height:320px;
+    }
+    .charging-stats { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:28px; }
+    .c-stat { background:var(--bg); border-radius:12px; padding:16px; border:1px solid var(--border); }
+    .c-stat-num { font-size:1.5rem; font-weight:800; color:var(--navy); }
+    .c-stat-label { font-size:0.78rem; color:var(--text-light); font-weight:500; margin-top:2px; }
+
+    /* ══════ TESTIMONIALS ══════ */
+    .testimonials-section { background:linear-gradient(135deg,#eafbea,#f4f9f4); }
+    .testimonials-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:20px; margin-top:40px; }
+    .testi-card {
+      background:white; border-radius:var(--radius); padding:24px;
+      border:1.5px solid var(--border); box-shadow:var(--shadow); transition:all .3s;
+    }
+    .testi-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-lg); border-color:var(--green); }
+    .testi-stars { color:#f59e0b; font-size:0.9rem; margin-bottom:12px; }
+    .testi-text { font-size:0.9rem; color:var(--text-mid); line-height:1.75; margin-bottom:16px; font-style:italic; }
+    .testi-user { display:flex; align-items:center; gap:12px; }
+    .testi-avatar { width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.1rem; font-weight:800; color:white; }
+    .testi-name { font-size:0.9rem; font-weight:700; color:var(--navy); }
+    .testi-loc { font-size:0.74rem; color:var(--text-light); }
+
+    /* ══════ CTA BANNER ══════ */
+    .cta-section {
+      background:linear-gradient(135deg,var(--navy) 0%,var(--navy-mid) 50%,#1a5276 100%);
+      padding:80px 5%; text-align:center; color:white; position:relative; overflow:hidden;
+    }
+    .cta-section::before {
+      content:''; position:absolute; top:-60px; right:-60px;
+      width:400px; height:400px; border-radius:50%;
+      background:rgba(47,195,47,0.10); pointer-events:none;
+    }
+    .cta-section::after {
+      content:''; position:absolute; bottom:-80px; left:-40px;
+      width:300px; height:300px; border-radius:50%;
+      background:rgba(47,195,47,0.07); pointer-events:none;
+    }
+    .cta-section h2 { font-family:'Poppins',sans-serif; font-size:2.4rem; font-weight:800; margin-bottom:14px; }
+    .cta-section h2 span { color:var(--green); }
+    .cta-section p { font-size:1.05rem; opacity:.88; margin-bottom:36px; }
+    .cta-btns { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; }
+    .btn-green-solid {
+      padding:14px 36px; border-radius:12px;
+      background:linear-gradient(135deg,var(--green),var(--green-dark));
+      color:white; font-size:1rem; font-weight:700; border:none; cursor:pointer;
+      box-shadow:0 6px 24px rgba(47,195,47,0.4); transition:all .25s;
+    }
+    .btn-green-solid:hover { transform:translateY(-2px); box-shadow:0 10px 32px rgba(47,195,47,0.5); }
+    .btn-white-outline {
+      padding:14px 36px; border-radius:12px; background:transparent;
+      color:white; font-size:1rem; font-weight:700;
+      border:2px solid rgba(255,255,255,0.55); cursor:pointer; transition:all .25s;
+    }
+    .btn-white-outline:hover { background:rgba(255,255,255,0.1); border-color:white; }
+
+    /* ══════ FOOTER ══════ */
+    footer { background:#0a1f3c; color:#7a9cbf; padding:60px 5% 28px; }
+    .footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:40px; margin-bottom:40px; }
+    .footer-logo-wrap { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+    .footer-logo-img { height:42px; width:42px; object-fit:contain; border-radius:9px; background:white; padding:2px; }
+    .footer-logo-text { font-family:'Poppins',sans-serif; font-size:1.2rem; font-weight:800; color:white; }
+    .footer-logo-text span { color:var(--green); }
+    .footer-desc { font-size:0.84rem; line-height:1.75; max-width:220px; }
+    .footer-socials { display:flex; gap:10px; margin-top:20px; }
+    .social-icon { width:36px; height:36px; border-radius:9px; background:#1a3a5c; display:flex; align-items:center; justify-content:center; font-size:0.9rem; color:#7a9cbf; transition:all .2s; cursor:pointer; border:none; }
+    .social-icon:hover { background:var(--green); color:white; }
+    .footer-col h4 { color:white; font-size:0.9rem; font-weight:700; margin-bottom:16px; }
+    .footer-col ul { list-style:none; display:flex; flex-direction:column; gap:10px; }
+    .footer-col ul li a { color:#7a9cbf; text-decoration:none; font-size:0.84rem; transition:color .2s; }
+    .footer-col ul li a:hover { color:var(--green); }
+    .footer-bottom { border-top:1px solid #1a3a5c; padding-top:24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:0.8rem; }
+    .footer-bottom span { color:var(--green); }
+
+    /* ══════ SCROLL REVEAL ══════ */
+    .reveal { opacity:0; transform:translateY(28px); transition:all .6s ease; }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+
+    /* ══════ RESPONSIVE (MOBILE & TABLET) ══════ */
+    html, body { overflow-x:hidden; max-width:100%; }
+    .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; padding:6px; background:none; border:none; }
+    .hamburger span { width:24px; height:2.5px; background:var(--navy); border-radius:2px; transition:all .3s; }
+    .mobile-nav-drawer {
+      display:none; position:fixed; top:72px; left:0; right:0; background:white;
+      border-bottom:1px solid var(--border); box-shadow:var(--shadow-lg);
+      padding:16px 5% 22px; z-index:199; flex-direction:column; gap:10px;
+      max-height:calc(100vh - 72px); overflow-y:auto;
+    }
+    .mobile-nav-drawer.open { display:flex; }
+    .mobile-nav-drawer a {
+      padding:10px 12px; border-radius:9px; text-decoration:none; color:var(--text-dark);
+      font-weight:600; font-size:0.92rem; border:1px solid var(--border); background:var(--bg);
+      display:flex; align-items:center; gap:10px;
+    }
+    .service-booking-grid { display:grid; grid-template-columns:1.2fr 1fr; gap:24px; align-items:start; }
+    .sb-form-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+    .sb-form-grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:12px; }
+
+    @media(max-width:1024px){
+      .nav-links,.nav-cta{display:none;}
+      .hamburger{display:flex;}
+      .hero{flex-direction:column;text-align:center;padding-top:96px;padding-bottom:40px;}
+      .hero-content{max-width:100%;}
+      .hero-actions,.hero-stats{justify-content:center;}
+      .hero-visual{width:100%;padding:28px 0 10px;}
+      .hero h1{font-size:2.5rem;}
+      .fc1,.fc2,.fc3{display:none;}
+      .charging-wrap,.service-booking-grid{grid-template-columns:1fr;}
+      .footer-grid{grid-template-columns:1fr 1fr;}
+      .section-header{flex-direction:column;align-items:flex-start;}
+    }
+    @media(max-width:600px){
+      section{padding:56px 5%;}
+      .hero h1{font-size:2rem;}
+      .hero-stats{gap:20px;flex-wrap:wrap;}
+      .hero-wrap{max-width:340px;}
+      .hero-slides{height:430px;}
+      .sb-form-grid-2,.sb-form-grid-3,.footer-grid{grid-template-columns:1fr;}
+      .charging-info{padding:28px 20px;}
+      .charging-stats{grid-template-columns:1fr 1fr;}
+    }
+  </style>
 </head>
 <body>
 
-<!-- A. ANNOUNCEMENT BAR -->
-<div class="announce-bar">
-  <span>⚡ <strong>Explore Electric Mobility</strong> — Scooters, Passenger &amp; Cargo EVs</span>
-  <span>📅 Book a Test Drive</span>
-  <span>🔧 Genuine EV Spare Parts</span>
-  <span>🏠 Doorstep Service Available</span>
+<!-- ════════════ NAVBAR ════════════ -->
+<nav class="navbar">
+  <a href="#" class="logo">
+    <img src="logo.jpg" alt="E-VAHAN Logo" />
+    <span class="logo-text">E-<span>VAHAN</span></span>
+  </a>
+  <ul class="nav-links">
+    <li class="nav-item"><a href="#" class="active">Home</a></li>
+    <li class="nav-item">
+      <a href="#listings">Electric Vehicles <i class="fas fa-chevron-down arrow"></i></a>
+      <div class="dropdown">
+        <a href="#listings" onclick="filterEvAndScroll('2-Wheeler');return false;"><i class="fas fa-motorcycle"></i> Electric Scooters</a>
+        <a href="#listings" onclick="filterEvAndScroll('Electric Cars');return false;"><i class="fas fa-car"></i> Electric Cars</a>
+        <a href="#listings" onclick="filterEvAndScroll('Electric Auto');return false;"><i class="fas fa-truck"></i> Electric Autos</a>
+        <div class="dropdown-divider"></div>
+        <a href="#" onclick="openCompareModal();return false;"><i class="fas fa-tags"></i> Compare EVs</a>
+        <a href="#" onclick="openEmiModal();return false;"><i class="fas fa-calculator"></i> EMI Calculator</a>
+      </div>
+    </li>
+    <li class="nav-item">
+      <a href="#charging">Charging <i class="fas fa-chevron-down arrow"></i></a>
+      <div class="dropdown">
+        <a href="#" onclick="openChargingModal();return false;"><i class="fas fa-map-marker-alt"></i> Find Stations</a>
+        <a href="#charging"><i class="fas fa-bolt"></i> Fast Charging</a>
+        <a href="#" onclick="openChargingSlotModal();return false;"><i class="fas fa-calendar"></i> Book Slot</a>
+      </div>
+    </li>
+    <li class="nav-item">
+      <a href="#service-booking">EV Servicing <i class="fas fa-chevron-down arrow"></i></a>
+      <div class="dropdown">
+        <a href="#service-booking" onclick="selectServiceModeAndScroll('Home Service');return false;"><i class="fas fa-home"></i> Book Doorstep Service</a>
+        <a href="#service-booking" onclick="selectServiceModeAndScroll('Workshop Service');return false;"><i class="fas fa-wrench"></i> Workshop Servicing</a>
+        <a href="#" onclick="openTrackServiceModal();return false;"><i class="fas fa-clipboard-check"></i> Track Service Status</a>
+        <div class="dropdown-divider"></div>
+        <a href="service-partner.html"><i class="fas fa-user-cog"></i> Service Partner Panel</a>
+      </div>
+    </li>
+    <li class="nav-item">
+      <a href="#how">How It Works <i class="fas fa-chevron-down arrow"></i></a>
+      <div class="dropdown">
+        <a href="#listings"><i class="fas fa-search"></i> Browse & Filter</a>
+        <a href="#" onclick="openEvRequestModal('E-VAHAN','EV Test Drive','Test Drive');return false;"><i class="fas fa-car"></i> Test Drive</a>
+        <a href="#how"><i class="fas fa-truck"></i> Doorstep Delivery</a>
+      </div>
+    </li>
+    <li class="nav-item">
+      <a href="vendor.html" style="color:var(--green);font-weight:700;">Become a Partner <i class="fas fa-chevron-down arrow"></i></a>
+      <div class="dropdown">
+        <a href="vendor.html#register"><i class="fas fa-motorcycle"></i> Vehicle Vendor</a>
+        <a href="spare-vendor.html"><i class="fas fa-wrench"></i> Spare Parts Vendor Dashboard</a>
+        <a href="service-partner.html"><i class="fas fa-tools"></i> Service Partner Panel</a>
+        <div class="dropdown-divider"></div>
+        <a href="vendor.html#login-section"><i class="fas fa-sign-in-alt"></i> Partner Login</a>
+      </div>
+    </li>
+  </ul>
+  <div class="nav-cta">
+    <a href="#" class="btn-outline" onclick="openCustomerAuthModal();return false;">Sign In</a>
+    <a href="vendor.html" class="btn-primary">Become a Partner</a>
+  </div>
+  <button class="hamburger" onclick="toggleIndexMobileNav()" aria-label="Toggle Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-nav-drawer" id="mobileNavDrawer">
+  <a href="#" onclick="toggleIndexMobileNav()"><i class="fas fa-home"></i> Home</a>
+  <a href="#listings" onclick="toggleIndexMobileNav()"><i class="fas fa-car"></i> Electric Vehicles</a>
+  <a href="#charging" onclick="toggleIndexMobileNav()"><i class="fas fa-bolt"></i> Charging Network</a>
+  <a href="#service-booking" onclick="toggleIndexMobileNav()"><i class="fas fa-tools"></i> Book EV Servicing</a>
+  <a href="vendor.html"><i class="fas fa-handshake"></i> Become a Partner</a>
+  <a href="spare-vendor.html"><i class="fas fa-wrench"></i> Spare Parts Dashboard</a>
+  <a href="service-partner.html"><i class="fas fa-user-cog"></i> Service Partner Panel</a>
 </div>
 
-<!-- GLOBAL HEADER & NAVIGATION -->
-<header class="site-header">
-  <div class="header-top">
-    <a href="#" class="brand">
-      <img src="logo.jpg" alt="E-VAHAN"/>
-      <span class="brand-txt">E-<span>VAHAN</span></span>
-    </a>
-
-    <button class="loc-btn" onclick="CustomerApp.openLocationPage()">
-      <i class="fas fa-map-marker-alt" style="color:var(--secondary);"></i>
-      <span id="hdrLocationText">Pune • 411004</span>
-    </button>
-
-    <div class="global-search">
-      <i class="fas fa-search"></i>
-      <input type="text" placeholder="Search EV scooters, autos, spare parts, SKU..." oninput="CustomerApp.handleGlobalSearch(this.value)"/>
-      <div class="gs-dropdown" id="globalSearchResults"></div>
-    </div>
-
-    <div class="hdr-actions">
-      <button class="icon-pill hide-mob" onclick="CustomerApp.openDashboard('notifications')" title="Notifications"><i class="fas fa-bell"></i> <span class="count-dot" id="hdrNotifCount">1</span></button>
-      <button class="icon-pill" onclick="CustomerApp.openDashboard('wishlist')" title="Wishlist"><i class="fas fa-heart"></i> <span class="count-dot" id="hdrWishCount">1</span></button>
-      <button class="icon-pill" onclick="CustomerApp.openCartPage()" title="Cart"><i class="fas fa-shopping-cart"></i> <span class="count-dot" id="hdrCartCount">0</span></button>
-      <div id="hdrGuestActions" class="hide-mob" style="display:flex;gap:8px;align-items:center;">
-        <button class="btn-outline-sm" onclick="CustomerApp.openAuthPage('','login')"><i class="fas fa-sign-in-alt"></i> Sign In</button>
-        <button class="btn-primary-sm" onclick="CustomerApp.openAuthPage('','signup')"><i class="fas fa-user-plus"></i> Create Account</button>
-      </div>
-      <div id="hdrUserActions" class="hide-mob" style="display:none;gap:8px;align-items:center;">
-        <button class="btn-primary-sm" onclick="CustomerApp.openDashboard('overview')"><i class="fas fa-user-check"></i> <span id="hdrAuthLabel">Dashboard</span></button>
-      </div>
-      <button class="hamburger" onclick="document.getElementById('mobileDrawer').classList.toggle('open')" aria-label="Menu"><i class="fas fa-bars"></i></button>
-    </div>
-  </div>
-
-  <!-- DESKTOP DROPDOWN NAVIGATION -->
-  <nav class="nav-bar">
-    <ul class="nav-links">
-      <li class="nav-item">
-        <button onclick="CustomerApp.openVehicleListing('Electric Scooter')">Electric Scooters <i class="fas fa-chevron-down" style="font-size:.65rem;"></i></button>
-        <div class="dropdown">
-          <button onclick="CustomerApp.openVehicleListing('Electric Scooter')"><i class="fas fa-motorcycle"></i> Browse All Scooters</button>
-          <button onclick="CustomerApp.openComparePage()"><i class="fas fa-balance-scale"></i> Compare EVs</button>
-          <button onclick="CustomerApp.openEmiCalculator()"><i class="fas fa-calculator"></i> EMI Calculator</button>
-        </div>
-      </li>
-      <li class="nav-item">
-        <button onclick="CustomerApp.openVehicleListing('Electric Passenger Auto')">Electric Autos <i class="fas fa-chevron-down" style="font-size:.65rem;"></i></button>
-        <div class="dropdown">
-          <button onclick="CustomerApp.openVehicleListing('Electric Passenger Auto')"><i class="fas fa-taxi"></i> Passenger Autos</button>
-          <button onclick="CustomerApp.openVehicleListing('Electric Cargo Auto')"><i class="fas fa-truck"></i> Cargo Autos</button>
-          <button onclick="CustomerApp.openVehicleListing('Electric Loader')"><i class="fas fa-dolly"></i> Electric Loaders</button>
-        </div>
-      </li>
-      <li class="nav-item">
-        <button onclick="CustomerApp.openSparePartsPage('All')">Spare Parts <i class="fas fa-chevron-down" style="font-size:.65rem;"></i></button>
-        <div class="dropdown">
-          <button onclick="CustomerApp.openSparePartsPage('Batteries')"><i class="fas fa-battery-full"></i> Batteries</button>
-          <button onclick="CustomerApp.openSparePartsPage('Chargers')"><i class="fas fa-plug"></i> Battery Chargers</button>
-          <button onclick="CustomerApp.openSparePartsPage('Motors')"><i class="fas fa-cog"></i> Motors &amp; Controllers</button>
-          <button onclick="CustomerApp.openSparePartsPage('Brakes')"><i class="fas fa-circle-notch"></i> Brakes &amp; Tyres</button>
-          <button onclick="CustomerApp.openSparePartsPage('All')"><i class="fas fa-tools"></i> All Spare Parts &amp; Accessories</button>
-        </div>
-      </li>
-      <li class="nav-item">
-        <button onclick="CustomerApp.openTestDrivePage()">Book a Test Drive <i class="fas fa-chevron-down" style="font-size:.65rem;"></i></button>
-        <div class="dropdown">
-          <button onclick="CustomerApp.openTestDrivePage()"><i class="fas fa-calendar-check"></i> Schedule Test Drive</button>
-          <button onclick="CustomerApp.openDashboard('testdrives')"><i class="fas fa-list"></i> My Test Drive Bookings</button>
-        </div>
-      </li>
-      <li class="nav-item">
-        <button onclick="CustomerApp.openServiceBookingPage('Home Service')">Book a Service <i class="fas fa-chevron-down" style="font-size:.65rem;"></i></button>
-        <div class="dropdown">
-          <button onclick="CustomerApp.openServiceBookingPage('Home Service')"><i class="fas fa-home"></i> Doorstep Servicing</button>
-          <button onclick="CustomerApp.openServiceBookingPage('Workshop Service')"><i class="fas fa-wrench"></i> Service Centre Booking</button>
-          <button onclick="CustomerApp.openDashboard('services')"><i class="fas fa-clipboard-check"></i> Track Service Status</button>
-        </div>
-      </li>
-      <li class="nav-item">
-        <button onclick="CustomerApp.openQuotationPage()">Get a Quotation <i class="fas fa-chevron-down" style="font-size:.65rem;"></i></button>
-        <div class="dropdown">
-          <button onclick="CustomerApp.openQuotationPage()"><i class="fas fa-file-invoice"></i> Request EV Quotation</button>
-          <button onclick="CustomerApp.openDashboard('quotations')"><i class="fas fa-folder-open"></i> Track My Quotations</button>
-        </div>
-      </li>
-      <li class="nav-item">
-        <a href="vendor.html" style="color:var(--primary);">Partners <i class="fas fa-chevron-down" style="font-size:.65rem;"></i></a>
-        <div class="dropdown">
-          <a href="vendor.html"><i class="fas fa-handshake"></i> Become a Vendor</a>
-          <a href="spare-vendor.html"><i class="fas fa-cogs"></i> Spare Parts Vendor Panel</a>
-          <a href="service-partner.html"><i class="fas fa-user-cog"></i> Service Partner Panel</a>
-        </div>
-      </li>
-    </ul>
-  </nav>
-</header>
-
-<!-- MOBILE / TABLET DRAWER -->
-<div class="mobile-drawer" id="mobileDrawer">
-  <button class="mob-group-btn" onclick="this.nextElementSibling.classList.toggle('open')">Electric Scooters &amp; Autos <i class="fas fa-chevron-down"></i></button>
-  <div class="mob-sub">
-    <button onclick="CustomerApp.openVehicleListing('Electric Scooter')">Electric Scooters</button>
-    <button onclick="CustomerApp.openVehicleListing('Electric Passenger Auto')">Electric Passenger Autos</button>
-    <button onclick="CustomerApp.openVehicleListing('Electric Cargo Auto')">Electric Cargo Autos</button>
-    <button onclick="CustomerApp.openComparePage()">Compare EVs</button>
-    <button onclick="CustomerApp.openEmiCalculator()">EMI Calculator</button>
-  </div>
-  <button class="mob-group-btn" onclick="this.nextElementSibling.classList.toggle('open')">Spare Parts &amp; Services <i class="fas fa-chevron-down"></i></button>
-  <div class="mob-sub">
-    <button onclick="CustomerApp.openSparePartsPage('All')">Spare Parts Marketplace</button>
-    <button onclick="CustomerApp.openTestDrivePage()">Book a Test Drive</button>
-    <button onclick="CustomerApp.openServiceBookingPage('Home Service')">Book Doorstep Service</button>
-    <button onclick="CustomerApp.openQuotationPage()">Get a Quotation</button>
-  </div>
-  <button class="mob-group-btn" onclick="CustomerApp.openLocationPage()">Location &amp; PIN Check</button>
-  <div id="mobGuestActions">
-    <button class="mob-group-btn" onclick="CustomerApp.openAuthPage('','login')">Sign In</button>
-    <button class="mob-group-btn" onclick="CustomerApp.openAuthPage('','signup')">Create Account</button>
-  </div>
-  <div id="mobUserActions" style="display:none;">
-    <button class="mob-group-btn" onclick="CustomerApp.openDashboard('overview')">Customer Dashboard</button>
-    <button class="mob-group-btn" onclick="CustomerApp.logout()">Logout</button>
-  </div>
-</div>
-
-<!-- B. HERO SECTION -->
+<!-- ════════════ HERO ════════════ -->
 <section class="hero">
-  <div class="hero-inner">
+  <div class="hero-content reveal">
+    <div class="hero-badge">🌿 India's #1 Green EV Marketplace</div>
+    <h1>Drive The <span>Electric</span> <em>Future</em> Today</h1>
+    <p>Discover, compare, and book your dream electric vehicle from 500+ models across top brands. Zero emissions. Pure performance. Greener India.</p>
+    <div class="hero-actions">
+      <a href="#listings" class="btn-hero"><i class="fas fa-search"></i> Explore EVs</a>
+      <a href="#how" class="btn-hero-green"><i class="fas fa-bolt"></i> How It Works</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">500<span>+</span></div>
+        <div class="stat-label">EV Models</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">12<span>K+</span></div>
+        <div class="stat-label">Happy Buyers</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">48<span>+</span></div>
+        <div class="stat-label">Cities Covered</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="hero-wrap reveal">
+      <div class="float-card fc1">
+        <div class="float-icon" style="background:var(--green-soft)">🔋</div>
+        <div>
+          <div style="font-size:.85rem;font-weight:700;color:var(--navy)">Battery: 75 kWh</div>
+          <div style="font-size:.72rem;color:var(--text-light);font-weight:400">Full charge in 45 min</div>
+        </div>
+      </div>
+      <div class="float-card fc2">
+        <div class="float-icon" style="background:#fef9c3">⭐</div>
+        <div>
+          <div style="font-size:.85rem;font-weight:700;color:var(--navy)">4.9 / 5.0</div>
+          <div style="font-size:.72rem;color:var(--text-light);font-weight:400">12,400+ reviews</div>
+        </div>
+      </div>
+      <div class="float-card fc3">
+        <div class="float-icon" style="background:var(--navy-light)">🌱</div>
+        <div>
+          <div style="font-size:.85rem;font-weight:700;color:var(--navy)">Zero Emissions</div>
+          <div style="font-size:.72rem;color:var(--text-light);font-weight:400">Save planet Earth</div>
+        </div>
+      </div>
+
+      <div class="hero-slider-card">
+        <div class="hero-slides" id="heroSlides">
+          <div class="hero-slide active">
+            <span class="hero-slide-top-pill"><i class="fas fa-bolt"></i> Next-Gen EV Ecosystem</span>
+            <img src="hero-ev.jpg" alt="E-VAHAN Electric Scooter, EV Car and Fast Charger"/>
+            <div class="hero-slide-overlay">
+              <div>
+                <div class="hero-slide-title">Smart EVs &amp; Fast Charging</div>
+                <div class="hero-slide-sub">Electric Scooters, EV Cars &amp; 2,500+ Fast Charging Stations</div>
+              </div>
+              <a href="#listings" class="btn-primary" style="padding:9px 18px;font-size:.82rem;">Explore EVs →</a>
+            </div>
+          </div>
+          <div class="hero-slide">
+            <span class="hero-slide-top-pill"><i class="fas fa-award"></i> Top Rated EV</span>
+            <div class="hero-slide-graphic" style="background:linear-gradient(160deg,#0d2e72 0%,#1a4096 55%,#1e9e1e 100%);">
+              <div style="font-size:4.6rem;margin-bottom:14px;">🚗⚡</div>
+              <div style="font-family:'Poppins',sans-serif;font-size:1.45rem;font-weight:800;">Tata Nexon EV Max</div>
+              <div style="font-size:.86rem;opacity:.92;margin:8px 0 18px;line-height:1.5;">437 km Range · 75 kWh Battery<br/>Starting at ₹19.99L</div>
+              <a href="#listings" class="btn-primary" style="padding:10px 22px;">View All EVs →</a>
+            </div>
+          </div>
+          <div class="hero-slide">
+            <span class="hero-slide-top-pill"><i class="fas fa-tools"></i> Doorstep Care</span>
+            <div class="hero-slide-graphic" style="background:linear-gradient(160deg,#14532D 0%,#16A34A 60%,#0d2e72 100%);">
+              <div style="font-size:4.6rem;margin-bottom:14px;">🛠️🔋</div>
+              <div style="font-family:'Poppins',sans-serif;font-size:1.45rem;font-weight:800;">Doorstep EV Servicing</div>
+              <div style="font-size:.86rem;opacity:.92;margin:8px 0 18px;line-height:1.5;">Verified Technicians &amp; Genuine Spare Parts<br/>Available Across 48+ Cities</div>
+              <a href="#service-booking" class="btn-primary" style="padding:10px 22px;">Book Service →</a>
+            </div>
+          </div>
+          <button class="slider-nav-btn slider-prev" onclick="moveHeroSlide(-1)" aria-label="Previous slide"><i class="fas fa-chevron-left"></i></button>
+          <button class="slider-nav-btn slider-next" onclick="moveHeroSlide(1)" aria-label="Next slide"><i class="fas fa-chevron-right"></i></button>
+        </div>
+        <div class="slider-dots" id="heroSliderDots">
+          <button class="slider-dot active" onclick="goHeroSlide(0)" aria-label="Slide 1"></button>
+          <button class="slider-dot" onclick="goHeroSlide(1)" aria-label="Slide 2"></button>
+          <button class="slider-dot" onclick="goHeroSlide(2)" aria-label="Slide 3"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ BRANDS ════════════ -->
+<div class="brands-section">
+  <div class="brands-label">Trusted Brands Available on E-VAHAN</div>
+  <div class="brands-row">
+    <div class="brand-pill">🏭 Tata Motors</div>
+    <div class="brand-pill">⚡ MG Electric</div>
+    <div class="brand-pill">🚗 Hyundai EV</div>
+    <div class="brand-pill">🌿 Ola Electric</div>
+    <div class="brand-pill">⚙️ Mahindra EV</div>
+    <div class="brand-pill">🚀 BYD</div>
+  </div>
+</div>
+
+<!-- ════════════ EV LISTINGS ════════════ -->
+<section class="listings-section" id="listings">
+  <div class="section-header">
     <div>
-      <div class="sec-tag"><i class="fas fa-bolt"></i> India's Trusted EV Marketplace</div>
-      <h1>Your Electric Journey Starts Here.</h1>
-      <p>Discover electric vehicles, get personalised quotations, book test drives and enjoy convenient doorstep service—all in one place.</p>
-      <div class="hero-ctas">
-        <button class="btn-hero" onclick="CustomerApp.openVehicleListing('All')">Explore Vehicles</button>
-        <button class="btn-hero-accent" onclick="CustomerApp.openQuotationPage()">Get a Quotation</button>
-        <button class="btn-hero-out" onclick="CustomerApp.openTestDrivePage()">Book a Test Drive</button>
+      <div class="section-tag reveal"><i class="fas fa-car-side"></i> EV Collection</div>
+      <h2 class="section-title reveal">Find Your <span class="n">Perfect</span> <span class="g">EV</span></h2>
+      <p class="section-sub reveal">Browse top-rated electric vehicles across all segments and budgets.</p>
+    </div>
+    <a href="#listings" class="btn-primary reveal" onclick="filterEvGrid('All EVs')">View All EVs →</a>
+  </div>
+  <div class="filter-row reveal">
+    <button class="filter-btn active">All EVs</button>
+    <button class="filter-btn">Hatchback</button>
+    <button class="filter-btn">SUV</button>
+    <button class="filter-btn">Sedan</button>
+    <button class="filter-btn">2-Wheeler</button>
+    <button class="filter-btn">Electric Cars</button>
+    <button class="filter-btn">Electric Auto</button>
+    <button class="filter-btn">Under ₹10L</button>
+    <button class="filter-btn">₹10L – ₹25L</button>
+    <button class="filter-btn">Luxury</button>
+  </div>
+  <div class="ev-grid">
+
+    <div class="ev-card reveal">
+      <div class="ev-card-img" style="background:linear-gradient(135deg,var(--green-light),var(--green-soft));">
+        🚗<span class="badge-new">NEW</span><button class="wishlist-btn">♡</button>
+      </div>
+      <div class="ev-card-body">
+        <div class="ev-card-top"><span class="ev-brand">Tata Motors</span><span class="ev-rating">★ 4.8 (1.2K)</span></div>
+        <div class="ev-name">Nexon EV Max</div>
+        <div class="ev-specs">
+          <div class="ev-spec"><div class="ev-spec-v">437km</div><div class="ev-spec-k">Range</div></div>
+          <div class="ev-spec"><div class="ev-spec-v">75kWh</div><div class="ev-spec-k">Battery</div></div>
+          <div class="ev-spec"><div class="ev-spec-v">145km/h</div><div class="ev-spec-k">Top Speed</div></div>
+        </div>
+        <div class="ev-card-footer">
+          <div><div class="ev-price">₹<span class="rupee">19.99</span>L</div><div class="ev-emi">EMI ₹28,500/mo</div></div>
+          <button class="btn-ev">Book Now</button>
+        </div>
       </div>
     </div>
-    <div class="hero-slider-wrap">
-      <div class="hero-slides" id="heroSlides">
-        <div class="hero-slide active">
-          <img src="hero-ev.jpg" alt="Electric Scooter and Fast Charging"/>
-          <div class="hero-slide-overlay">
-            <strong style="font-size:1.1rem;">Smart EVs &amp; Doorstep Service</strong>
-            <div style="font-size:.78rem;opacity:.9;margin-top:3px;">Scooters, Passenger Autos, Cargo Loaders &amp; Genuine Parts</div>
-          </div>
-        </div>
-        <div class="hero-slide">
-          <div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;color:white;background:linear-gradient(150deg,#14532D,#16A34A);">
-            <div style="font-size:4rem;margin-bottom:10px;">🛵⚡</div>
-            <h3 style="font-size:1.35rem;margin-bottom:8px;">Personal &amp; Commercial EVs</h3>
-            <p style="font-size:.84rem;opacity:.9;margin-bottom:16px;">Compare up to 4 EVs, check range &amp; request transparent quotations.</p>
-            <button class="btn-hero-accent" onclick="CustomerApp.openComparePage()">Compare EVs</button>
-          </div>
-        </div>
-        <div class="hero-slide">
-          <div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;color:white;background:linear-gradient(150deg,#17211B,#14532D);">
-            <div style="font-size:4rem;margin-bottom:10px;">🔧🏠</div>
-            <h3 style="font-size:1.35rem;margin-bottom:8px;">Doorstep EV Servicing</h3>
-            <p style="font-size:.84rem;opacity:.9;margin-bottom:16px;">Verified technicians &amp; genuine spare parts at your PIN code.</p>
-            <button class="btn-hero-accent" onclick="CustomerApp.openServiceBookingPage('Home Service')">Book Service</button>
-          </div>
-        </div>
-        <button class="slider-btn" style="left:10px;" onclick="moveHeroSlide(-1)"><i class="fas fa-chevron-left"></i></button>
-        <button class="slider-btn" style="right:10px;" onclick="moveHeroSlide(1)"><i class="fas fa-chevron-right"></i></button>
+
+    <div class="ev-card reveal">
+      <div class="ev-card-img" style="background:linear-gradient(135deg,var(--navy-light),var(--navy-soft));">
+        🚙<span class="badge-hot">🔥 HOT</span><button class="wishlist-btn">♡</button>
       </div>
-      <div class="slider-dots" id="heroDots">
-        <button class="slider-dot active" onclick="goHeroSlide(0)"></button>
-        <button class="slider-dot" onclick="goHeroSlide(1)"></button>
-        <button class="slider-dot" onclick="goHeroSlide(2)"></button>
+      <div class="ev-card-body">
+        <div class="ev-card-top"><span class="ev-brand">MG Motor</span><span class="ev-rating">★ 4.7 (890)</span></div>
+        <div class="ev-name">MG ZS EV</div>
+        <div class="ev-specs">
+          <div class="ev-spec"><div class="ev-spec-v">461km</div><div class="ev-spec-k">Range</div></div>
+          <div class="ev-spec"><div class="ev-spec-v">72kWh</div><div class="ev-spec-k">Battery</div></div>
+          <div class="ev-spec"><div class="ev-spec-v">175km/h</div><div class="ev-spec-k">Top Speed</div></div>
+        </div>
+        <div class="ev-card-footer">
+          <div><div class="ev-price">₹<span class="rupee">22.58</span>L</div><div class="ev-emi">EMI ₹32,000/mo</div></div>
+          <button class="btn-ev">Book Now</button>
+        </div>
       </div>
     </div>
+
+    <div class="ev-card reveal">
+      <div class="ev-card-img" style="background:linear-gradient(135deg,#fef3c7,#fde68a);">
+        🏎️<button class="wishlist-btn">♡</button>
+      </div>
+      <div class="ev-card-body">
+        <div class="ev-card-top"><span class="ev-brand">Hyundai</span><span class="ev-rating">★ 4.9 (640)</span></div>
+        <div class="ev-name">Ioniq 6</div>
+        <div class="ev-specs">
+          <div class="ev-spec"><div class="ev-spec-v">614km</div><div class="ev-spec-k">Range</div></div>
+          <div class="ev-spec"><div class="ev-spec-v">77kWh</div><div class="ev-spec-k">Battery</div></div>
+          <div class="ev-spec"><div class="ev-spec-v">185km/h</div><div class="ev-spec-k">Top Speed</div></div>
+        </div>
+        <div class="ev-card-footer">
+          <div><div class="ev-price">₹<span class="rupee">44.95</span>L</div><div class="ev-emi">EMI ₹62,000/mo</div></div>
+          <button class="btn-ev">Book Now</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ev-card reveal">
+      <div class="ev-card-img" style="background:linear-gradient(135deg,var(--green-light),var(--navy-light));">
+        🛵<span class="badge-new">NEW</span><button class="wishlist-btn">♡</button>
+      </div>
+      <div class="ev-card-body">
+        <div class="ev-card-top"><span class="ev-brand">Ola Electric</span><span class="ev-rating">★ 4.6 (3.1K)</span></div>
+        <div class="ev-name">Ola S1 Pro Gen 2</div>
+        <div class="ev-specs">
+          <div class="ev-spec"><div class="ev-spec-v">195km</div><div class="ev-spec-k">Range</div></div>
+          <div class="ev-spec"><div class="ev-spec-v">4kWh</div><div class="ev-spec-k">Battery</div></div>
+          <div class="ev-spec"><div class="ev-spec-v">120km/h</div><div class="ev-spec-k">Top Speed</div></div>
+        </div>
+        <div class="ev-card-footer">
+          <div><div class="ev-price">₹<span class="rupee">1.47</span>L</div><div class="ev-emi">EMI ₹2,800/mo</div></div>
+          <button class="btn-ev">Book Now</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ev-card reveal">
+      <div class="ev-card-img" style="background:linear-gradient(135deg,#fee2e2,#fecaca);">
+        🚗<button class="wishlist-btn">♡</button>
+      </div>
+      <div class="ev-card-body">
+        <div class="ev-card-top"><span class="ev-brand">Mahindra</span><span class="ev-rating">★ 4.5 (520)</span></div>
+        <div class="ev-name">XEV 9e</div>
+        <div class="ev-specs">
+          <div class="ev-spec"><div class="ev-spec-v">656km</div><div class="ev-spec-k">Range</div></div>
+          <div class="ev-spec"><div class="ev-spec-v">79kWh</div><div class="ev-spec-k">Battery</div></div>
+          <div class="ev-spec"><div class="ev-spec-v">201km/h</div><div class="ev-spec-k">Top Speed</div></div>
+        </div>
+        <div class="ev-card-footer">
+          <div><div class="ev-price">₹<span class="rupee">21.90</span>L</div><div class="ev-emi">EMI ₹31,500/mo</div></div>
+          <button class="btn-ev">Book Now</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ev-card reveal">
+      <div class="ev-card-img" style="background:linear-gradient(135deg,var(--navy-light),var(--green-light));">
+        🚐<span class="badge-hot">🔥 HOT</span><button class="wishlist-btn">♡</button>
+      </div>
+      <div class="ev-card-body">
+        <div class="ev-card-top"><span class="ev-brand">BYD</span><span class="ev-rating">★ 4.8 (410)</span></div>
+        <div class="ev-name">BYD Seal</div>
+        <div class="ev-specs">
+          <div class="ev-spec"><div class="ev-spec-v">650km</div><div class="ev-spec-k">Range</div></div>
+          <div class="ev-spec"><div class="ev-spec-v">82kWh</div><div class="ev-spec-k">Battery</div></div>
+          <div class="ev-spec"><div class="ev-spec-v">180km/h</div><div class="ev-spec-k">Top Speed</div></div>
+        </div>
+        <div class="ev-card-footer">
+          <div><div class="ev-price">₹<span class="rupee">41.00</span>L</div><div class="ev-emi">EMI ₹57,500/mo</div></div>
+          <button class="btn-ev">Book Now</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ev-card reveal">
+      <div class="ev-card-img" style="background:linear-gradient(135deg,#ecfccb,#dcfce7);">
+        🛺<span class="badge-new">AUTO</span><button class="wishlist-btn">♡</button>
+      </div>
+      <div class="ev-card-body">
+        <div class="ev-card-top"><span class="ev-brand">Mahindra EV</span><span class="ev-rating">★ 4.7 (780)</span></div>
+        <div class="ev-name">Treo Zor Electric Auto</div>
+        <div class="ev-specs">
+          <div class="ev-spec"><div class="ev-spec-v">125km</div><div class="ev-spec-k">Range</div></div>
+          <div class="ev-spec"><div class="ev-spec-v">7.37kWh</div><div class="ev-spec-k">Battery</div></div>
+          <div class="ev-spec"><div class="ev-spec-v">55km/h</div><div class="ev-spec-k">Top Speed</div></div>
+        </div>
+        <div class="ev-card-footer">
+          <div><div class="ev-price">₹<span class="rupee">3.15</span>L</div><div class="ev-emi">EMI ₹6,400/mo</div></div>
+          <button class="btn-ev">Book Now</button>
+        </div>
+      </div>
+    </div>
+
   </div>
 </section>
 
-<!-- C. QUICK ACTION CARDS -->
-<section style="background:white;padding:42px 5%;border-bottom:1px solid var(--border);">
-  <div class="grid-4">
-    <div class="quick-card" onclick="CustomerApp.openVehicleListing('All')">
-      <div class="qc-icon"><i class="fas fa-motorcycle"></i></div>
-      <h4>Buy an Electric Vehicle</h4>
-      <p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Scooters, passenger autos &amp; commercial cargo loaders.</p>
-    </div>
-    <div class="quick-card" onclick="CustomerApp.openQuotationPage()">
-      <div class="qc-icon"><i class="fas fa-file-invoice-dollar"></i></div>
-      <h4>Get a Vehicle Quotation</h4>
-      <p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Individual or fleet quotes with clear price breakups.</p>
-    </div>
-    <div class="quick-card" onclick="CustomerApp.openSparePartsPage('All')">
-      <div class="qc-icon"><i class="fas fa-cogs"></i></div>
-      <h4>Buy Spare Parts</h4>
-      <p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Verified batteries, chargers, motors, controllers &amp; tyres.</p>
-    </div>
-    <div class="quick-card" onclick="CustomerApp.openServiceBookingPage('Home Service')">
-      <div class="qc-icon"><i class="fas fa-tools"></i></div>
-      <h4>Book Doorstep Service</h4>
-      <p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Certified EV servicing at your home or service centre.</p>
-    </div>
+<!-- ════════════ WHY E-VAHAN ════════════ -->
+<section class="why-section">
+  <div style="max-width:600px">
+    <div class="section-tag reveal"><i class="fas fa-star"></i> Why Choose Us</div>
+    <h2 class="section-title reveal">Why <span class="g">E-VAHAN</span>?</h2>
+    <p class="section-sub reveal">We make buying an electric vehicle simple, transparent, and rewarding.</p>
   </div>
-</section>
-
-<!-- D. SHOP BY CATEGORY -->
-<section>
-  <div class="section-head">
-    <div><div class="sec-tag">Shop by Category</div><h2 class="sec-title">Explore Every EV Category</h2></div>
-  </div>
-  <div class="grid-4">
-    <div class="quick-card" onclick="CustomerApp.openVehicleListing('Electric Scooter')"><strong>🛵 Electric Scooters</strong></div>
-    <div class="quick-card" onclick="CustomerApp.openVehicleListing('Electric Passenger Auto')"><strong>🛺 Electric Passenger Autos</strong></div>
-    <div class="quick-card" onclick="CustomerApp.openVehicleListing('Electric Cargo Auto')"><strong>🚚 Electric Cargo Autos</strong></div>
-    <div class="quick-card" onclick="CustomerApp.openVehicleListing('Electric Loader')"><strong>🚛 Electric Loaders</strong></div>
-    <div class="quick-card" onclick="CustomerApp.openSparePartsPage('Batteries')"><strong>🔋 Batteries</strong></div>
-    <div class="quick-card" onclick="CustomerApp.openSparePartsPage('Chargers')"><strong>🔌 Chargers</strong></div>
-    <div class="quick-card" onclick="CustomerApp.openSparePartsPage('All')"><strong>⚙️ Spare Parts</strong></div>
-    <div class="quick-card" onclick="CustomerApp.openSparePartsPage('Accessories')"><strong>🪖 Accessories</strong></div>
-  </div>
-</section>
-
-<!-- E. FIND THE RIGHT EV (ABOVE FEATURED VEHICLES) -->
-<section>
-  <div style="background:white;border:1px solid var(--border);border-radius:18px;padding:28px;box-shadow:var(--shadow);">
-    <div class="sec-tag">Interactive Vehicle Finder</div>
-    <h2 class="sec-title" style="margin-bottom:14px;">Find the Right EV</h2>
-    <div class="form-row cols-3">
-      <div class="form-group"><label class="form-label">Vehicle Category</label><select id="fndCat" class="form-select"><option value="All">All Categories</option><option>Electric Scooter</option><option>Electric Passenger Auto</option><option>Electric Cargo Auto</option><option>Electric Loader</option></select></div>
-      <div class="form-group"><label class="form-label">Usage</label><select id="fndUsage" class="form-select"><option value="All">Personal &amp; Commercial</option><option>Personal</option><option>Commercial</option></select></div>
-      <div class="form-group"><label class="form-label">Max Budget</label><select id="fndBudget" class="form-select"><option value="9999999">Any Budget</option><option value="150000">Under ₹1.5 Lakh</option><option value="300000">Under ₹3 Lakh</option><option value="400000">Under ₹4 Lakh</option></select></div>
+  <div class="features-grid">
+    <div class="feature-card reveal">
+      <div class="feature-icon" style="background:var(--green-soft)">🔋</div>
+      <div class="feature-title">Genuine Battery Health</div>
+      <div class="feature-desc">Every EV listed is battery-certified by our expert technicians. No surprises, full transparency.</div>
     </div>
-    <div class="form-row cols-3">
-      <div class="form-group"><label class="form-label">Minimum Range Needed</label><select id="fndRange" class="form-select"><option value="0">Any Range</option><option value="100">100+ km</option><option value="130">130+ km</option><option value="180">180+ km</option></select></div>
-      <div class="form-group"><label class="form-label">Charging Preference</label><select class="form-select"><option>Home 15A Socket</option><option>Fast Charger</option></select></div>
-      <div class="form-group"><label class="form-label">Finance Enquiry</label><select class="form-select"><option>Self Funded</option><option>Interested in EMI Options</option></select></div>
+    <div class="feature-card reveal">
+      <div class="feature-icon" style="background:var(--navy-light)">📊</div>
+      <div class="feature-title">Smart Comparison</div>
+      <div class="feature-desc">Compare up to 4 EVs side-by-side — specs, range, price, EMI, and more in one click.</div>
     </div>
-    <div style="display:flex;gap:10px;margin-top:6px;">
-      <button class="btn-primary-sm" onclick="CustomerApp.runFinder()">Show Matching EVs</button>
-      <button class="btn-outline-sm" onclick="CustomerApp.resetFinder()">Reset</button>
+    <div class="feature-card reveal">
+      <div class="feature-icon" style="background:#fef9c3">💰</div>
+      <div class="feature-title">Best Price Guarantee</div>
+      <div class="feature-desc">Get the best deal guaranteed. We negotiate with dealers so you don't have to.</div>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon" style="background:var(--green-light)">🏠</div>
+      <div class="feature-title">Home Test Drive</div>
+      <div class="feature-desc">Book a test drive from the comfort of your home. We bring the car to your doorstep.</div>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon" style="background:#fee2e2">🛡️</div>
+      <div class="feature-title">1-Year Warranty</div>
+      <div class="feature-desc">All listed EVs come with minimum 1-year comprehensive warranty coverage.</div>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon" style="background:var(--navy-light)">⚡</div>
+      <div class="feature-title">Charging Network</div>
+      <div class="feature-desc">Access to 2,500+ charging stations across India via the E-VAHAN app.</div>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon" style="background:#fef3c7">📄</div>
+      <div class="feature-title">Easy Finance</div>
+      <div class="feature-desc">Get pre-approved loans in 2 minutes. 10+ banking partners, low interest rates.</div>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon" style="background:var(--green-soft)">🤝</div>
+      <div class="feature-title">24/7 Support</div>
+      <div class="feature-desc">Our EV experts are available round the clock to assist you at every step.</div>
     </div>
   </div>
 </section>
 
-<!-- F. FEATURED ELECTRIC VEHICLES -->
-<section id="featuredSection" style="background:white;">
-  <div class="section-head">
-    <div><div class="sec-tag">Verified Catalog (Demo Data)</div><h2 class="sec-title">Featured Electric Vehicles</h2><p class="sec-sub">Compare range, battery, charging time, warranty and request quotes or test drives.</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn-outline-sm" onclick="CustomerApp.openComparePage()">Compare Selected EVs</button>
-      <button class="btn-primary-sm" onclick="CustomerApp.openVehicleListing('All')">View All Vehicles</button>
+<!-- ════════════ HOW IT WORKS ════════════ -->
+<section class="how-section" id="how">
+  <div style="text-align:center;max-width:540px;margin:0 auto">
+    <div class="section-tag reveal" style="justify-content:center"><i class="fas fa-route"></i> Process</div>
+    <h2 class="section-title reveal">How <span class="g">E-VAHAN</span> Works</h2>
+    <p class="section-sub reveal" style="margin:0 auto">From browsing to delivery — effortless.</p>
+  </div>
+  <div class="steps-grid">
+    <div class="step-card reveal">
+      <div class="step-num">1</div>
+      <div class="step-title">Browse & Filter</div>
+      <div class="step-desc">Search from 500+ EVs by budget, range, brand, or segment.</div>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num">2</div>
+      <div class="step-title">Compare EVs</div>
+      <div class="step-desc">Add up to 4 vehicles and compare specs side by side.</div>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num">3</div>
+      <div class="step-title">Test Drive</div>
+      <div class="step-desc">Schedule a home test drive at your convenience.</div>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num">4</div>
+      <div class="step-title">Finance & Book</div>
+      <div class="step-desc">Get instant loan approval and confirm your booking online.</div>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num">5</div>
+      <div class="step-title">Doorstep Delivery</div>
+      <div class="step-desc">Your EV is delivered to your home, fully charged and ready!</div>
     </div>
   </div>
-  <div class="ev-grid" id="featuredVehiclesGrid"></div>
 </section>
 
-<!-- G. WHY CHOOSE US -->
-<section style="background:white;">
-  <div class="section-head"><div><div class="sec-tag">Why Choose E-VAHAN</div><h2 class="sec-title">Built for Transparent EV Ownership</h2></div></div>
-  <div class="grid-4">
-    <div class="quick-card"><h4>Multiple Vehicle Options</h4><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Scooters, passenger three-wheelers, and cargo loaders.</p></div>
-    <div class="quick-card"><h4>Transparent Quotations</h4><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Clear distinction between indicative estimates and final quotes.</p></div>
-    <div class="quick-card"><h4>Convenient Test Drives</h4><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Schedule slots based on dealership &amp; city availability.</p></div>
-    <div class="quick-card"><h4>Genuine Spare Parts</h4><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Verified compatibility checker before ordering.</p></div>
-    <div class="quick-card"><h4>Doorstep Service</h4><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Covered PIN codes served by verified technicians.</p></div>
-    <div class="quick-card"><h4>Warranty Assistance</h4><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Manufacturer &amp; vendor warranty terms shown upfront.</p></div>
-    <div class="quick-card"><h4>Customer Support</h4><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Trackable support tickets for orders &amp; servicing.</p></div>
-  </div>
-</section>
-
-<!-- H. SPARE PARTS MARKETPLACE -->
-<section>
-  <div class="section-head">
-    <div><div class="sec-tag">Genuine EV Components</div><h2 class="sec-title">Spare Parts &amp; Accessories Marketplace</h2></div>
-    <button class="btn-primary-sm" onclick="CustomerApp.openSparePartsPage('All')">Browse Full Spare Parts Catalog</button>
-  </div>
-  <div class="ev-grid" id="homeSparePartsGrid"></div>
-</section>
-
-<!-- I. DOORSTEP SERVICE SECTION -->
-<section id="service-booking" style="background:white;">
-  <div style="background:var(--bg);border:1px solid var(--border);border-radius:18px;padding:28px;">
-    <div class="sec-tag">Doorstep &amp; Workshop Servicing</div>
-    <h2 class="sec-title" style="margin-bottom:8px;">Expert EV Service, At Your Doorstep.</h2>
-    <p class="sec-sub" style="margin-bottom:18px;">Service availability depends on your PIN code and active service partner coverage. Additional paid repairs require your approval after inspection.</p>
-    <button class="btn-hero" onclick="CustomerApp.openServiceBookingPage('Home Service')">Open 6-Step Doorstep Service Booking →</button>
-    <button class="btn-hero-out" style="margin-left:8px;" onclick="CustomerApp.openLocationPage()">Check PIN Coverage</button>
-  </div>
-</section>
-
-<!-- J. HOW IT WORKS -->
-<section>
-  <div class="section-head"><div><div class="sec-tag">How It Works</div><h2 class="sec-title">Five Simple Journeys</h2></div></div>
-  <div class="grid-4">
-    <div class="quick-card"><strong>1. Vehicle Purchase</strong><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Select model, variant, check PIN delivery, and submit booking.</p></div>
-    <div class="quick-card"><strong>2. Test Drive</strong><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Pick date &amp; slot; vendor confirms appointment.</p></div>
-    <div class="quick-card"><strong>3. Quotation</strong><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Request individual or fleet quote and track status.</p></div>
-    <div class="quick-card"><strong>4. Spare Parts &amp; Service</strong><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Check compatibility, order parts, or book doorstep repair.</p></div>
-  </div>
-</section>
-
-<!-- K. CUSTOMER FEEDBACK (FIRST) & FREQUENTLY ASKED QUESTIONS (BELOW) -->
-<section style="background:white;">
-  <div class="section-head"><div><div class="sec-tag">Customer Feedback (Sample Demo Data)</div><h2 class="sec-title">Customer Feedback</h2></div></div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-bottom:44px;">
-    <div class="quick-card">
-      <div style="color:#d97706;margin-bottom:8px;">★★★★★</div>
-      <p style="font-size:.84rem;color:var(--text);line-height:1.6;margin-bottom:10px;">"Seamless test drive booking and transparent quotation breakdown for our EV scooter."</p>
-      <strong style="font-size:.8rem;color:var(--primary);">Priya Sharma (Demo)</strong> <span style="font-size:.75rem;color:var(--muted);">• Mumbai</span>
+<!-- ════════════ CHARGING ════════════ -->
+<section class="charging-section" id="charging">
+  <div class="charging-wrap">
+    <div class="charging-info">
+      <div class="section-tag reveal"><i class="fas fa-bolt"></i> Charging Network</div>
+      <h2 class="section-title reveal">Never Run <span class="g">Out of Charge</span></h2>
+      <p style="color:var(--text-light);line-height:1.75;margin-bottom:24px;" class="reveal">
+        Access India's fastest-growing EV charging network. Find nearby stations, check availability, and pre-book slots — all from the E-VAHAN app.
+      </p>
+      <div class="charging-stats reveal">
+        <div class="c-stat"><div class="c-stat-num">2,500+</div><div class="c-stat-label">Charging Stations</div></div>
+        <div class="c-stat"><div class="c-stat-num">48</div><div class="c-stat-label">Cities Covered</div></div>
+        <div class="c-stat"><div class="c-stat-num">45 Min</div><div class="c-stat-label">Fast Charge (0→80%)</div></div>
+        <div class="c-stat"><div class="c-stat-num">24/7</div><div class="c-stat-label">Station Availability</div></div>
+      </div>
+      <div style="margin-top:28px" class="reveal">
+        <a href="#charging" class="btn-primary" onclick="openChargingModal();return false;">Find Nearby Stations →</a>
+      </div>
     </div>
-    <div class="quick-card">
-      <div style="color:#d97706;margin-bottom:8px;">★★★★★</div>
-      <p style="font-size:.84rem;color:var(--text);line-height:1.6;margin-bottom:10px;">"Ordered genuine disc brake pads and booked doorstep servicing — technician arrived on time."</p>
-      <strong style="font-size:.8rem;color:var(--primary);">Rahul Verma (Demo)</strong> <span style="font-size:.75rem;color:var(--muted);">• Bengaluru</span>
-    </div>
-    <div class="quick-card">
-      <div style="color:#d97706;margin-bottom:8px;">★★★★☆</div>
-      <p style="font-size:.84rem;color:var(--text);line-height:1.6;margin-bottom:10px;">"Comparison tool helped us pick between Ather 450X and Ola S1 Pro in minutes."</p>
-      <strong style="font-size:.8rem;color:var(--primary);">Anjali Patel (Demo)</strong> <span style="font-size:.75rem;color:var(--muted);">• Pune</span>
-    </div>
-  </div>
-
-  <div class="section-head"><div><div class="sec-tag">FAQs</div><h2 class="sec-title">Frequently Asked Questions</h2></div></div>
-  <div class="faq-item open"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">How do I know if a spare part fits my EV? <span>+</span></button><div class="faq-a">Use our verified Compatibility Checker on every spare part detail page before adding to cart.</div></div>
-  <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Are prices shown final on-road prices? <span>+</span></button><div class="faq-a">Ex-showroom prices and estimated on-road amounts are clearly separated. Final on-road pricing and financing depend on your city RTO and vendor confirmation.</div></div>
-  <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Do technicians perform paid repairs without asking? <span>+</span></button><div class="faq-a">No. After inspection, an itemised estimate is shared for your approval before any additional paid work begins.</div></div>
-</section>
-
-<!-- L. FINAL CTA -->
-<section style="background:var(--primary);color:white;text-align:center;">
-  <h2 style="font-family:'Manrope',sans-serif;font-size:2rem;margin-bottom:10px;">Ready to Switch to Electric?</h2>
-  <p style="opacity:.88;margin-bottom:22px;">Explore scooters, passenger &amp; cargo autos, genuine parts, and doorstep servicing.</p>
-  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-    <button class="btn-hero-accent" onclick="CustomerApp.openVehicleListing('All')">Explore Vehicles</button>
-    <button class="btn-hero-out" onclick="CustomerApp.openQuotationPage()">Request a Quotation</button>
-    <button class="btn-hero-out" onclick="CustomerApp.openServiceBookingPage('Home Service')">Book a Service</button>
+    <div class="charging-map">🗺️</div>
   </div>
 </section>
 
-<!-- FOOTER -->
-<footer>
+<!-- ════════════ CUSTOMER EV SERVICE BOOKING (INTEGRATED WITH SERVICE PARTNER PANEL) ════════════ -->
+<section id="service-booking" style="background:white;padding:80px 5%;">
+  <div style="max-width:1100px;margin:0 auto;">
+    <div style="text-align:center;max-width:640px;margin:0 auto 40px;">
+      <div class="section-tag" style="justify-content:center;"><i class="fas fa-tools"></i> Doorstep & Workshop EV Servicing</div>
+      <h2 class="section-title">Book Verified <span>EV Servicing</span></h2>
+      <p class="section-sub" style="margin:0 auto;">Select your electric scooter or electric auto, check approved Service Partners in your PIN code, and book instant doorstep or workshop maintenance.</p>
+    </div>
+
+    <div class="service-booking-grid">
+      <div style="background:var(--bg);border:1.5px solid var(--border);border-radius:18px;padding:24px;">
+        <h3 style="color:var(--navy);font-size:1.05rem;margin-bottom:16px;">Book Service Appointment</h3>
+        <div class="sb-form-grid-2">
+          <div>
+            <label style="display:block;font-size:.78rem;font-weight:700;margin-bottom:5px;">Vehicle Type</label>
+            <select id="custVehType" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);background:white;">
+              <option>Electric Scooter</option>
+              <option>Electric Auto</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:.78rem;font-weight:700;margin-bottom:5px;">Vehicle Brand & Model</label>
+            <input id="custVehModel" value="Ather 450X" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);"/>
+          </div>
+        </div>
+        <div class="sb-form-grid-2">
+          <div>
+            <label style="display:block;font-size:.78rem;font-weight:700;margin-bottom:5px;">Required Service (Approved)</label>
+            <select id="custServiceSel" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);background:white;">
+              <option value="General Electric Scooter Servicing">General Electric Scooter Servicing (₹799+)</option>
+              <option value="Electric Auto Periodic Servicing">Electric Auto Periodic Servicing (₹1,499+)</option>
+              <option value="Lithium-Ion Battery Health & BMS Check">Lithium-Ion Battery Health & BMS Check (₹499+)</option>
+              <option value="BLDC Hub Motor & Hall Sensor Repair">BLDC Hub Motor & Hall Sensor Repair (₹1,299+)</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:.78rem;font-weight:700;margin-bottom:5px;">Service PIN Code</label>
+            <input id="custPin" value="411004" placeholder="e.g. 411001, 411004" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);"/>
+          </div>
+        </div>
+        <div class="sb-form-grid-3">
+          <div>
+            <label style="display:block;font-size:.78rem;font-weight:700;margin-bottom:5px;">Service Mode</label>
+            <select id="custSvcMode" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);background:white;">
+              <option>Home Service</option>
+              <option>Workshop Service</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:.78rem;font-weight:700;margin-bottom:5px;">Preferred Date</label>
+            <input id="custDate" type="date" value="2026-12-03" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);"/>
+          </div>
+          <div>
+            <label style="display:block;font-size:.78rem;font-weight:700;margin-bottom:5px;">Time Slot</label>
+            <select id="custSlot" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);background:white;">
+              <option>10:00 AM - 11:30 AM</option>
+              <option>12:00 PM - 01:30 PM</option>
+              <option>02:30 PM - 04:00 PM</option>
+              <option>04:30 PM - 06:00 PM</option>
+            </select>
+          </div>
+        </div>
+        <div class="sb-form-grid-2">
+          <input id="custName" placeholder="Your Full Name" value="Karan Mehta" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);"/>
+          <input id="custPhone" placeholder="Mobile Number" value="+91 98220 55432" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);"/>
+        </div>
+        <input id="custAddr" placeholder="Complete Doorstep Address" value="12, Karve Road, Kothrud, Pune" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);margin-bottom:14px;"/>
+        <button onclick="submitCustomerServiceBooking()" class="btn-primary" style="width:100%;padding:12px;font-size:.95rem;">
+          <i class="fas fa-calendar-check"></i> Confirm Service Booking with VoltCare EV Hub
+        </button>
+        <div id="custBookingConfirm" style="margin-top:12px;font-size:.82rem;"></div>
+      </div>
+
+      <div style="background:white;border:1.5px solid var(--border);border-radius:18px;padding:24px;box-shadow:var(--shadow);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h4 style="color:var(--navy);font-size:1rem;">Eligible Approved Partner</h4>
+          <span style="background:var(--green-soft);color:var(--green-dark);padding:3px 10px;border-radius:50px;font-size:.72rem;font-weight:700;">4.8 ★ Verified</span>
+        </div>
+        <div style="font-weight:700;font-size:.96rem;margin-bottom:4px;">VoltCare EV Service Hub</div>
+        <p style="font-size:.8rem;color:var(--text-light);margin-bottom:12px;">6+ Years Experience • PINs: 411001, 411002, 411004, 411005, 411038 • Home & Workshop Service</p>
+        <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:12px;">
+          <strong style="font-size:.84rem;color:var(--navy);">Recent Bookings Synced with Service Partner Panel</strong>
+          <div id="custSyncedBookings" style="margin-top:8px;font-size:.8rem;color:var(--text-mid);"></div>
+        </div>
+        <a href="service-partner.html" class="btn-outline" style="display:block;text-align:center;margin-top:14px;font-size:.82rem;">Open Service Partner Panel →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ TESTIMONIALS ════════════ -->
+<section class="testimonials-section">
+  <div style="text-align:center;max-width:540px;margin:0 auto">
+    <div class="section-tag reveal" style="justify-content:center"><i class="fas fa-heart"></i> Reviews</div>
+    <h2 class="section-title reveal">What Our <span class="n">Buyers</span> Say</h2>
+    <p class="section-sub reveal" style="margin:0 auto">Real stories from real EV owners across India.</p>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★★</div>
+      <div class="testi-text">"Bought my Tata Nexon EV through E-VAHAN. The home test drive was fantastic and the whole process took just 3 days. Absolutely love the platform!"</div>
+      <div class="testi-user">
+        <div class="testi-avatar" style="background:linear-gradient(135deg,var(--green),var(--navy))">P</div>
+        <div><div class="testi-name">Priya Sharma</div><div class="testi-loc">📍 Mumbai, Maharashtra</div></div>
+      </div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★★</div>
+      <div class="testi-text">"The comparison tool helped me choose between 3 EVs in minutes. Got the best price guaranteed — saved ₹85,000 vs the dealer's quote!"</div>
+      <div class="testi-user">
+        <div class="testi-avatar" style="background:linear-gradient(135deg,var(--navy),var(--navy-mid))">R</div>
+        <div><div class="testi-name">Rahul Verma</div><div class="testi-loc">📍 Bangalore, Karnataka</div></div>
+      </div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★☆</div>
+      <div class="testi-text">"Superb charging station finder. E-VAHAN app shows real-time availability. Never felt range anxiety since I switched to EV!"</div>
+      <div class="testi-user">
+        <div class="testi-avatar" style="background:linear-gradient(135deg,var(--green-dark),var(--green))">A</div>
+        <div><div class="testi-name">Anjali Patel</div><div class="testi-loc">📍 Ahmedabad, Gujarat</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ CTA ════════════ -->
+<section class="cta-section">
+  <h2 class="reveal">Ready to Go <span>Electric?</span></h2>
+  <p class="reveal">Join 12,000+ Indians who've made the switch to a cleaner, smarter future.<br>Find your EV today — it's easier than you think!</p>
+  <div class="cta-btns reveal">
+    <button class="btn-green-solid" onclick="document.getElementById('listings').scrollIntoView({behavior:'smooth'})">🛵 Explore EVs Now</button>
+    <button class="btn-white-outline" onclick="openEvRequestModal('E-VAHAN','EV Expert Consultation','General Enquiry')">📞 Talk to an EV Expert</button>
+  </div>
+</section>
+
+<!-- ════════════ FOOTER ════════════ -->
+<footer id="contact">
   <div class="footer-grid">
     <div>
-      <strong style="font-size:1.15rem;color:white;">E-<span style="color:var(--accent);">VAHAN</span></strong>
-      <p style="font-size:.8rem;margin:10px 0 14px;line-height:1.6;">EV Mobility Marketplace (Demo Placeholder Contact: support@evahan-example.in | +91 00000 00000 | City, India).</p>
-      <div style="display:flex;gap:8px;">
-        <input id="nlEmail" placeholder="Newsletter email" style="padding:7px 10px;border-radius:7px;border:none;font-size:.78rem;width:170px;"/>
-        <button class="btn-hero-accent" style="padding:7px 12px;font-size:.78rem;" onclick="alert('Subscribed to E-VAHAN newsletter (Demo)')">Join</button>
+      <div class="footer-logo-wrap">
+        <img src="logo.jpg" alt="E-VAHAN" class="footer-logo-img" />
+        <span class="footer-logo-text">E-<span>VAHAN</span></span>
+      </div>
+      <p class="footer-desc">India's most trusted EV marketplace. Discover, compare, and drive the future today.</p>
+      <div class="footer-socials">
+        <button class="social-icon"><i class="fab fa-twitter"></i></button>
+        <button class="social-icon"><i class="fab fa-instagram"></i></button>
+        <button class="social-icon"><i class="fab fa-linkedin"></i></button>
+        <button class="social-icon"><i class="fab fa-youtube"></i></button>
+        <button class="social-icon"><i class="fab fa-facebook"></i></button>
       </div>
     </div>
-    <div>
-      <h4>Company &amp; Support</h4>
+    <div class="footer-col">
+      <h4>Vehicles</h4>
       <ul>
-        <li><button class="f-link" onclick="CustomerApp.openInfoPage('About Us','E-VAHAN connects EV buyers with verified vehicle dealers, genuine spare parts sellers, and doorstep EV service partners.')">About Us</button></li>
-        <li><button class="f-link" onclick="CustomerApp.openInfoPage('Contact Us','Placeholder Support Email: support@evahan-example.in | Phone: +91 00000 00000')">Contact Us</button></li>
-        <li><button class="f-link" onclick="CustomerApp.openDashboard('tickets')">Customer Support</button></li>
-        <li><button class="f-link" onclick="CustomerApp.openInfoPage('FAQs','Browse our FAQ section on the homepage or raise a support ticket.')">FAQs</button></li>
+        <li><a href="#">New EVs</a></li>
+        <li><a href="#">Used EVs</a></li>
+        <li><a href="#">EV Comparison</a></li>
+        <li><a href="#">EV Leasing</a></li>
+        <li><a href="#">Fleet Solutions</a></li>
       </ul>
     </div>
-    <div>
-      <h4>Policies</h4>
+    <div class="footer-col">
+      <h4>Company</h4>
       <ul>
-        <li><button class="f-link" onclick="CustomerApp.openInfoPage('Terms and Conditions','Platform terms governing vehicle enquiries, bookings, quotations, and servicing.')">Terms &amp; Conditions</button></li>
-        <li><button class="f-link" onclick="CustomerApp.openInfoPage('Privacy Policy','Customer contact details and addresses are shared only with assigned vendors/service partners as required.')">Privacy Policy</button></li>
-        <li><button class="f-link" onclick="CustomerApp.openInfoPage('Refund and Cancellation Policy','Cancellations and spare part returns follow vendor/service partner policy timelines.')">Refund &amp; Cancellation</button></li>
-        <li><button class="f-link" onclick="CustomerApp.openInfoPage('Shipping and Delivery Policy','Delivery timelines depend on vendor confirmation and PIN code serviceability.')">Shipping &amp; Delivery</button></li>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Contact Us</a></li>
       </ul>
     </div>
-    <div>
-      <h4>EV Terms</h4>
+    <div class="footer-col">
+      <h4>Support</h4>
       <ul>
-        <li><button class="f-link" onclick="CustomerApp.openInfoPage('Warranty Information','Vehicle and spare part warranties are provided as listed by verified manufacturers/vendors.')">Warranty Information</button></li>
-        <li><button class="f-link" onclick="CustomerApp.openInfoPage('Vehicle Booking Terms','Online bookings are subject to vendor stock and final on-road confirmation.')">Vehicle Booking Terms</button></li>
-        <li><button class="f-link" onclick="CustomerApp.openInfoPage('Service Policy','Doorstep repairs require customer approval of inspection estimates before paid work.')">Service Policy</button></li>
-      </ul>
-    </div>
-    <div>
-      <h4>Partner Portals</h4>
-      <ul>
-        <li><a href="vendor.html">Become a Vendor</a></li>
-        <li><a href="service-partner.html">Become a Service Partner</a></li>
-        <li><a href="spare-vendor.html">Spare Parts Vendor Panel</a></li>
+        <li><a href="#">Help Center</a></li>
+        <li><a href="#">EV Guides</a></li>
+        <li><a href="#">Charging Locator</a></li>
+        <li><a href="#">EMI Calculator</a></li>
+        <li><a href="#">Warranty Info</a></li>
       </ul>
     </div>
   </div>
-  <div style="border-top:1px solid rgba(255,255,255,0.16);padding-top:16px;font-size:.76rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-    <span>© 2026 E-VAHAN Marketplace. Demo placeholders used where business registration details are not configured.</span>
-    <span>Socials: LinkedIn • Instagram • YouTube</span>
+  <div class="footer-bottom">
+    <div>© 2025 <span>E-VAHAN</span>. All rights reserved. Made with ⚡ in India.</div>
+    <div style="display:flex;gap:20px">
+      <a href="#" style="color:#7a9cbf;text-decoration:none;font-size:.8rem">Privacy Policy</a>
+      <a href="#" style="color:#7a9cbf;text-decoration:none;font-size:.8rem">Terms of Use</a>
+      <a href="#" style="color:#7a9cbf;text-decoration:none;font-size:.8rem">Cookie Policy</a>
+    </div>
   </div>
 </footer>
 
-<!-- FULL-WINDOW VIEW (NEVER SMALL POPUPS) -->
-<div id="custFullView" style="position:fixed;inset:0;background:var(--bg);z-index:9995;display:none;flex-direction:column;overflow-y:auto;">
-  <div style="position:sticky;top:0;z-index:10;background:white;border-bottom:1px solid var(--border);padding:0 5%;height:68px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow);">
-    <div style="display:flex;align-items:center;gap:10px;">
-      <img src="logo.jpg" alt="E-VAHAN" style="height:36px;width:36px;border-radius:8px;object-fit:contain;"/>
-      <div>
-        <strong style="color:var(--primary);font-family:'Manrope',sans-serif;">E-VAHAN</strong>
-        <div id="custFullViewCrumb" style="font-size:.72rem;color:var(--muted);">Home</div>
-      </div>
+<!-- Universal Customer Modal -->
+<div id="custModalOverlay" style="position:fixed;inset:0;background:rgba(10,31,60,0.55);z-index:9995;display:none;align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)closeCustModal()">
+  <div style="background:white;border-radius:18px;max-width:480px;width:100%;padding:24px;box-shadow:0 24px 64px rgba(0,0,0,0.25);max-height:90vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h3 id="custModalTitle" style="color:var(--navy);font-size:1.1rem;font-weight:800;">EV Request</h3>
+      <button onclick="closeCustModal()" style="width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:white;cursor:pointer;font-weight:700;">✕</button>
     </div>
-    <button onclick="CustomerApp.closeFullView()" class="btn-outline-sm"><i class="fas fa-arrow-left"></i> Back to Home</button>
-  </div>
-  <div id="custFullViewCard" style="max-width:1040px;width:92%;margin:28px auto 56px;background:white;border-radius:18px;border:1px solid var(--border);padding:28px;box-shadow:var(--shadow-lg);">
-    <h2 id="custFullViewTitle" style="font-family:'Manrope',sans-serif;color:var(--primary);font-size:1.4rem;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">Details</h2>
-    <div id="custFullViewBody"></div>
+    <div id="custModalBody"></div>
   </div>
 </div>
 
 <script>
-let heroIdx = 0;
-function goHeroSlide(i) {
-  const slides = document.querySelectorAll('#heroSlides .hero-slide');
-  const dots = document.querySelectorAll('#heroDots .slider-dot');
-  if (!slides.length) return;
-  heroIdx = (i + slides.length) % slides.length;
-  slides.forEach((s, idx) => s.classList.toggle('active', idx === heroIdx));
-  dots.forEach((d, idx) => d.classList.toggle('active', idx === heroIdx));
-}
-function moveHeroSlide(d) { goHeroSlide(heroIdx + d); }
-setInterval(() => moveHeroSlide(1), 4500);
+  // Scroll reveal
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e,i) => {
+      if(e.isIntersecting) setTimeout(()=>e.target.classList.add('visible'),i*55);
+    });
+  },{threshold:0.1});
+  document.querySelectorAll('.reveal').forEach(r=>obs.observe(r));
+
+  // EV Filter buttons (real filtering)
+  const EV_TAGS = [
+    ['All EVs','SUV','Electric Cars','₹10L – ₹25L'],
+    ['All EVs','SUV','Electric Cars','₹10L – ₹25L'],
+    ['All EVs','Sedan','Electric Cars','Luxury'],
+    ['All EVs','2-Wheeler','Under ₹10L'],
+    ['All EVs','SUV','Electric Cars','₹10L – ₹25L'],
+    ['All EVs','Sedan','Electric Cars','Luxury'],
+    ['All EVs','Electric Auto','Under ₹10L']
+  ];
+  function filterEvGrid(cat){
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active', b.textContent.trim()===cat));
+    document.querySelectorAll('.ev-card').forEach((card, idx)=>{
+      const tags = EV_TAGS[idx] || ['All EVs'];
+      const match = cat==='All EVs' || tags.includes(cat);
+      card.style.display = match ? '' : 'none';
+    });
+  }
+  function filterEvAndScroll(cat){
+    filterEvGrid(cat);
+    document.getElementById('listings').scrollIntoView({behavior:'smooth'});
+  }
+  function selectServiceModeAndScroll(mode){
+    const sel = document.getElementById('custSvcMode');
+    if(sel) sel.value = mode;
+    document.getElementById('service-booking').scrollIntoView({behavior:'smooth'});
+  }
+  function openCompareModal(){
+    document.getElementById('custModalTitle').textContent = 'Compare Popular EVs Side-by-Side';
+    document.getElementById('custModalBody').innerHTML = `
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:.8rem;">
+          <thead><tr style="background:var(--bg);text-align:left;">
+            <th style="padding:8px;border-bottom:1px solid var(--border);">Spec</th>
+            <th style="padding:8px;border-bottom:1px solid var(--border);">Nexon EV Max</th>
+            <th style="padding:8px;border-bottom:1px solid var(--border);">Ola S1 Pro</th>
+            <th style="padding:8px;border-bottom:1px solid var(--border);">Treo Zor Auto</th>
+          </tr></thead>
+          <tbody>
+            <tr><td style="padding:8px;border-bottom:1px solid var(--border);"><strong>Price</strong></td><td style="padding:8px;border-bottom:1px solid var(--border);">₹19.99L</td><td style="padding:8px;border-bottom:1px solid var(--border);">₹1.47L</td><td style="padding:8px;border-bottom:1px solid var(--border);">₹3.15L</td></tr>
+            <tr><td style="padding:8px;border-bottom:1px solid var(--border);"><strong>Range</strong></td><td style="padding:8px;border-bottom:1px solid var(--border);">437 km</td><td style="padding:8px;border-bottom:1px solid var(--border);">195 km</td><td style="padding:8px;border-bottom:1px solid var(--border);">125 km</td></tr>
+            <tr><td style="padding:8px;border-bottom:1px solid var(--border);"><strong>Battery</strong></td><td style="padding:8px;border-bottom:1px solid var(--border);">75 kWh</td><td style="padding:8px;border-bottom:1px solid var(--border);">4 kWh</td><td style="padding:8px;border-bottom:1px solid var(--border);">7.37 kWh</td></tr>
+            <tr><td style="padding:8px;"><strong>Top Speed</strong></td><td style="padding:8px;">145 km/h</td><td style="padding:8px;">120 km/h</td><td style="padding:8px;">55 km/h</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <button onclick="closeCustModal()" class="btn-primary" style="width:100%;margin-top:14px;">Close Comparison</button>
+    `;
+    document.getElementById('custModalOverlay').style.display='flex';
+  }
+  function openEmiModal(){
+    document.getElementById('custModalTitle').textContent = 'EV Loan & EMI Calculator';
+    document.getElementById('custModalBody').innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:.82rem;">
+        <div><label style="font-weight:700;display:block;margin-bottom:4px;">Vehicle Price (₹)</label><input id="emiPrice" type="number" value="150000" oninput="calcEvEmi()" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"/></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div><label style="font-weight:700;display:block;margin-bottom:4px;">Down Payment (₹)</label><input id="emiDown" type="number" value="30000" oninput="calcEvEmi()" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"/></div>
+          <div><label style="font-weight:700;display:block;margin-bottom:4px;">Interest Rate (% p.a.)</label><input id="emiRate" type="number" step="0.1" value="9.5" oninput="calcEvEmi()" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"/></div>
+        </div>
+        <div><label style="font-weight:700;display:block;margin-bottom:4px;">Tenure (Months)</label><select id="emiMonths" onchange="calcEvEmi()" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"><option value="12">12 Months</option><option value="24">24 Months</option><option value="36" selected>36 Months</option><option value="48">48 Months</option><option value="60">60 Months</option></select></div>
+        <div style="background:var(--bg);padding:14px;border-radius:12px;border:1px solid var(--border);text-align:center;">
+          <div style="color:var(--text-light);font-size:.76rem;">Estimated Monthly EMI</div>
+          <div id="emiResultVal" style="font-size:1.6rem;font-weight:800;color:var(--navy);margin:4px 0;">₹3,844 / mo</div>
+          <div id="emiBreakup" style="font-size:.76rem;color:var(--text-light);">Loan Amount: ₹1,20,000</div>
+        </div>
+      </div>
+    `;
+    document.getElementById('custModalOverlay').style.display='flex';
+    calcEvEmi();
+  }
+  function calcEvEmi(){
+    const P = Math.max(0, (Number(document.getElementById('emiPrice').value)||0) - (Number(document.getElementById('emiDown').value)||0));
+    const r = ((Number(document.getElementById('emiRate').value)||9.5) / 12) / 100;
+    const n = Number(document.getElementById('emiMonths').value)||36;
+    const emi = r === 0 ? P/n : (P * r * Math.pow(1+r,n)) / (Math.pow(1+r,n)-1);
+    document.getElementById('emiResultVal').textContent = '₹' + Math.round(emi).toLocaleString('en-IN') + ' / mo';
+    document.getElementById('emiBreakup').textContent = `Loan Principal: ₹${P.toLocaleString('en-IN')} • Total Payable: ₹${Math.round(emi*n).toLocaleString('en-IN')}`;
+  }
+  function openChargingSlotModal(){
+    document.getElementById('custModalTitle').textContent = 'Book Fast Charging Slot';
+    document.getElementById('custModalBody').innerHTML = `
+      <form onsubmit="event.preventDefault();document.getElementById('custModalBody').innerHTML='<div style=text-align:center;padding:18px><div style=font-size:2.4rem>⚡✅</div><h4>Charging Slot Reserved!</h4><p style=font-size:.82rem;color:var(--text-light);margin:8px 0 14px>Your fast-charging bay is booked.</p><button onclick=closeCustModal() class=btn-primary>Done</button></div>';">
+        <div style="margin-bottom:10px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Select Station</label><select style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"><option>E-VAHAN SuperCharge Hub — Shivajinagar</option><option>GreenGrid Fast Station — Kothrud</option><option>VoltPoint Plaza — MG Road</option></select></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+          <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Date</label><input type="date" value="2026-12-04" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"/></div>
+          <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Time Slot</label><select style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"><option>10:00 AM - 10:45 AM</option><option>02:00 PM - 02:45 PM</option><option>06:00 PM - 06:45 PM</option></select></div>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;padding:11px;">Reserve Charging Slot</button>
+      </form>
+    `;
+    document.getElementById('custModalOverlay').style.display='flex';
+  }
+  function openTrackServiceModal(){
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem('evahan_shared_service_bookings') || '[]'); } catch(e){}
+    document.getElementById('custModalTitle').textContent = 'Track Your EV Service Bookings';
+    document.getElementById('custModalBody').innerHTML = list.length
+      ? list.map(b=>`<div style="padding:10px;border-radius:10px;background:var(--bg);border:1px solid var(--border);margin-bottom:8px;font-size:.82rem;"><strong>${b.id}</strong> — ${b.serviceName}<div style="color:var(--text-light);font-size:.76rem;">${b.preferredDate} • ${b.timeSlot} • Status: <strong>${b.status}</strong></div></div>`).join('')
+      : '<p style="font-size:.84rem;color:var(--text-light);">No service bookings placed yet in this browser. Book one below!</p>';
+    document.getElementById('custModalOverlay').style.display='flex';
+  }
+  document.querySelectorAll('.filter-btn').forEach(btn=>{
+    btn.addEventListener('click',()=> filterEvGrid(btn.textContent.trim()));
+  });
+
+  // Wire all "Book Now" buttons on EV cards
+  document.querySelectorAll('.ev-card .btn-ev').forEach(btn=>{
+    btn.addEventListener('click',(e)=>{
+      e.stopPropagation();
+      const card = btn.closest('.ev-card');
+      const brand = card.querySelector('.ev-brand')?.textContent.trim() || 'EV';
+      const name = card.querySelector('.ev-name')?.textContent.trim() || 'Model';
+      const price = card.querySelector('.ev-price')?.textContent.trim() || '';
+      openEvRequestModal(brand, name, price);
+    });
+  });
+
+  // Wishlist toggle
+  document.querySelectorAll('.wishlist-btn').forEach(btn=>{
+    btn.addEventListener('click',(e)=>{
+      e.stopPropagation();
+      btn.textContent = btn.textContent==='♡'?'♥':'♡';
+      btn.style.color = btn.textContent==='♥'?'#ef4444':'';
+    });
+  });
+
+  function closeCustModal(){ document.getElementById('custModalOverlay').style.display='none'; }
+
+  function openEvRequestModal(brand, model, price){
+    document.getElementById('custModalTitle').textContent = `${brand} ${model} (${price})`;
+    document.getElementById('custModalBody').innerHTML = `
+      <form onsubmit="submitCustomerEvRequest(event,'${brand}','${model}')">
+        <div style="margin-bottom:10px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Request Type</label>
+          <select id="evReqType" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);">
+            <option>Vehicle Purchase Request</option>
+            <option>Test Drive Request</option>
+            <option>Vehicle Quotation Request</option>
+            <option>Vehicle Enquiry</option>
+          </select>
+        </div>
+        <div style="margin-bottom:10px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Your Name *</label><input id="evReqName" required placeholder="Full name" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"/></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+          <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Mobile *</label><input id="evReqPhone" required placeholder="+91 98..." style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"/></div>
+          <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">PIN Code *</label><input id="evReqPin" required value="411001" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"/></div>
+        </div>
+        <div style="margin-bottom:14px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Message / Preferred Date</label><textarea id="evReqDetails" placeholder="Optional notes..." style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);min-height:66px;"></textarea></div>
+        <button type="submit" class="btn-primary" style="width:100%;padding:11px;">Submit Request to E-VAHAN</button>
+      </form>
+    `;
+    document.getElementById('custModalOverlay').style.display='flex';
+  }
+
+  async function submitCustomerEvRequest(e, brand, model){
+    e.preventDefault();
+    const payload = {
+      type: document.getElementById('evReqType').value,
+      customerName: document.getElementById('evReqName').value.trim(),
+      customerPhone: document.getElementById('evReqPhone').value.trim(),
+      pin: document.getElementById('evReqPin').value.trim(),
+      brand, model,
+      details: document.getElementById('evReqDetails').value.trim() || `${brand} ${model}`
+    };
+    if(window.EVahanAPI && window.EVahanAPI.connected){
+      try { await window.EVahanAPI.createCustomerRequest(payload); } catch(err){}
+    }
+    document.getElementById('custModalBody').innerHTML = `<div style="text-align:center;padding:18px 8px;"><div style="font-size:2.6rem;margin-bottom:8px;">✅</div><h4 style="color:var(--navy);margin-bottom:6px;">Request Sent to Admin Panel!</h4><p style="font-size:.84rem;color:var(--text-light);margin-bottom:14px;">Our team will assign an approved EV vendor in PIN ${payload.pin} shortly.</p><button onclick="closeCustModal()" class="btn-primary">Done</button></div>`;
+  }
+
+  function openCustomerAuthModal(){
+    document.getElementById('custModalTitle').textContent = 'Customer Sign In';
+    document.getElementById('custModalBody').innerHTML = `
+      <form onsubmit="handleCustLogin(event)">
+        <div style="margin-bottom:10px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Email or Mobile *</label><input id="cAuthId" required placeholder="ananya@gmail.com or mobile" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"/></div>
+        <div style="margin-bottom:14px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Password *</label><input id="cAuthPass" type="password" required placeholder="Enter password" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);"/></div>
+        <button type="submit" class="btn-primary" style="width:100%;padding:11px;">Sign In</button>
+        <div id="cAuthMsg" style="margin-top:10px;font-size:.8rem;"></div>
+      </form>
+    `;
+    document.getElementById('custModalOverlay').style.display='flex';
+  }
+  async function handleCustLogin(e){
+    e.preventDefault();
+    const id = document.getElementById('cAuthId').value.trim();
+    const pw = document.getElementById('cAuthPass').value;
+    const msg = document.getElementById('cAuthMsg');
+    if(window.EVahanAPI && window.EVahanAPI.connected){
+      try {
+        const res = await window.EVahanAPI.login(id, pw);
+        msg.innerHTML = `<span style="color:#16A34A;font-weight:700;">✅ Welcome back, ${res.user.name}!</span>`;
+        setTimeout(closeCustModal, 1200);
+        return;
+      } catch(err){
+        msg.innerHTML = `<span style="color:#dc2626;font-weight:700;">❌ ${err.message}</span>`;
+        return;
+      }
+    }
+    msg.innerHTML = `<span style="color:#16A34A;font-weight:700;">✅ Signed in (Local Session) as ${id}</span>`;
+    setTimeout(closeCustModal, 1200);
+  }
+
+  function openChargingModal(){
+    document.getElementById('custModalTitle').textContent = 'Nearby Fast Charging Stations';
+    document.getElementById('custModalBody').innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:.84rem;">
+        <div style="padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);"><strong>⚡ E-VAHAN SuperCharge Hub — Shivajinagar</strong><div style="color:var(--text-light);font-size:.78rem;">60 kW CCS2 + Type 2 • 4 Slots Available • 1.8 km away</div></div>
+        <div style="padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);"><strong>⚡ GreenGrid Fast Station — Kothrud</strong><div style="color:var(--text-light);font-size:.78rem;">30 kW DC + Scooter Swap • 2 Slots Available • 3.2 km away</div></div>
+        <div style="padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);"><strong>⚡ VoltPoint Plaza — MG Road</strong><div style="color:var(--text-light);font-size:.78rem;">120 kW Ultra-Fast • Open 24/7 • 4.5 km away</div></div>
+        <button onclick="closeCustModal()" class="btn-primary" style="margin-top:6px;">Close</button>
+      </div>
+    `;
+    document.getElementById('custModalOverlay').style.display='flex';
+  }
+
+  // Customer Service Booking Sync (shared with service-partner.html)
+  const SHARED_BOOKINGS_KEY = 'evahan_shared_service_bookings';
+  const COVERED_PINS = ['411001','411002','411004','411005','411038'];
+  function renderCustBookings(){
+    const box = document.getElementById('custSyncedBookings');
+    if(!box) return;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(SHARED_BOOKINGS_KEY) || '[]'); } catch(e){}
+    box.innerHTML = list.length ? list.slice(0,3).map(b=>`<div style="padding:6px 0;border-bottom:1px solid var(--border);"><strong>${b.id}</strong> — ${b.serviceName} (${b.preferredDate}) • <em>${b.status}</em></div>`).join('') : 'No custom bookings placed in this browser yet.';
+  }
+  function submitCustomerServiceBooking(){
+    const pin = document.getElementById('custPin').value.trim();
+    const out = document.getElementById('custBookingConfirm');
+    if(!COVERED_PINS.includes(pin)){
+      out.innerHTML = `<span style="color:#dc2626;font-weight:700;">❌ PIN ${pin} is outside active partner coverage (${COVERED_PINS.join(', ')}).</span>`;
+      return;
+    }
+    const modelFull = document.getElementById('custVehModel').value.trim() || 'Ather 450X';
+    const svc = document.getElementById('custServiceSel').value;
+    const id = 'BK-2026-' + Math.floor(900 + Math.random()*90);
+    const bk = {
+      id,
+      customerName: document.getElementById('custName').value.trim() || 'Customer',
+      phone: document.getElementById('custPhone').value.trim() || '+91 98000 00000',
+      address: document.getElementById('custAddr').value.trim() || 'Pune',
+      pin,
+      vehicleType: document.getElementById('custVehType').value,
+      brand: modelFull.split(' ')[0],
+      model: modelFull,
+      regNo: '',
+      serviceName: svc,
+      serviceCategory: svc,
+      problem: 'Booked directly via E-VAHAN Customer Panel',
+      preferredDate: document.getElementById('custDate').value,
+      timeSlot: document.getElementById('custSlot').value,
+      serviceType: document.getElementById('custSvcMode').value,
+      distanceKm: 3.4,
+      bookingDate: new Date().toISOString().slice(0,10),
+      paymentStatus: 'Pending',
+      status: 'New Request',
+      technicianId: '',
+      workNotes: '',
+      completionPhotos: [],
+      estimate: null,
+      history: [{ ts: new Date().toISOString().slice(0,16).replace('T',' '), actor:'Customer Panel', action:'Booking placed by customer' }]
+    };
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(SHARED_BOOKINGS_KEY) || '[]'); } catch(e){}
+    list.unshift(bk);
+    localStorage.setItem(SHARED_BOOKINGS_KEY, JSON.stringify(list));
+    if(window.EVahanAPI && window.EVahanAPI.connected){
+      window.EVahanAPI.createServiceBooking(bk).catch(err => console.warn('API sync:', err.message));
+    }
+    out.innerHTML = `<span style="color:#16A34A;font-weight:700;">✅ Booking ${id} confirmed! Open <a href="service-partner.html">Service Partner Panel</a> to accept & assign a technician.</span>`;
+    renderCustBookings();
+
+  // Support deep links from Vendor Portal dropdowns (?filter=... or ?action=...)
+  (function handleQueryActions(){
+    const q = new URLSearchParams(window.location.search);
+    if(q.get('filter')) filterEvAndScroll(q.get('filter'));
+    if(q.get('action')==='compare') openCompareModal();
+    if(q.get('action')==='emi') openEmiModal();
+  })();
+  }
+  renderCustBookings();
+
+  // Support deep links from Vendor Portal dropdowns (?filter=... or ?action=...)
+  (function handleQueryActions(){
+    const q = new URLSearchParams(window.location.search);
+    if(q.get('filter')) filterEvAndScroll(q.get('filter'));
+    if(q.get('action')==='compare') openCompareModal();
+    if(q.get('action')==='emi') openEmiModal();
+  })();
+
+  // Hero Slider
+  let heroSlideIdx = 0;
+  function goHeroSlide(idx) {
+    const slides = document.querySelectorAll('#heroSlides .hero-slide');
+    const dots = document.querySelectorAll('#heroSliderDots .slider-dot');
+    if (!slides.length) return;
+    heroSlideIdx = (idx + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle('active', i === heroSlideIdx));
+    dots.forEach((d, i) => d.classList.toggle('active', i === heroSlideIdx));
+  }
+  function moveHeroSlide(dir) { goHeroSlide(heroSlideIdx + dir); }
+  setInterval(() => moveHeroSlide(1), 4500);
+
+  function toggleIndexMobileNav() {
+    document.getElementById('mobileNavDrawer').classList.toggle('open');
+  }
 </script>
 <script src="api-client.js"></script>
-<script src="customer-app.js"></script>
 </body>
 </html>
