@@ -598,7 +598,12 @@ async function syncAdminFromBackend(){
     }
     renderCurrentView();
   } catch(err){
-    console.warn('Admin sync:', err.message);
+    if(/401|Authentication|Invalid or expired token|Admin access/i.test(err.message||'')){
+      logoutAdmin();
+      showToast('Session expired — please sign in again');
+    } else {
+      console.warn('Admin sync:', err.message);
+    }
   }
 }
 function logoutAdmin(){
@@ -1586,11 +1591,16 @@ function showToast(msg){
 
 (function init(){
   applyAdminRbac();
-  if(sessionStorage.getItem('evahan_admin_authed')==='1' || localStorage.getItem('evahan_admin_authed')==='1'){
+  const hasAuthed = sessionStorage.getItem('evahan_admin_authed')==='1' || localStorage.getItem('evahan_admin_authed')==='1';
+  const hasToken = !!localStorage.getItem('evahan_jwt');
+  if(hasAuthed && hasToken){
     document.getElementById('adminAuthShell').classList.add('hidden');
     document.getElementById('adminAppShell').classList.remove('hidden');
-    setTimeout(syncAdminFromBackend, 400);
+    setTimeout(syncAdminFromBackend, 250);
+  } else if(hasAuthed && !hasToken){
+    logoutAdmin();
   }
+  setInterval(()=>{ if(!document.getElementById('adminAppShell').classList.contains('hidden')) syncAdminFromBackend(); }, 20000);
   openView('dashboard');
 })();
 </script>

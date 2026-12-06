@@ -1653,17 +1653,32 @@ function previewApprovalStatus(status){
   banner.innerHTML = map[status] || '';
 }
 
-function handlePartnerLogin(e){
+async function handlePartnerLogin(e){
   e.preventDefault();
-  const status = document.getElementById('loginStatusPreview').value;
-  previewApprovalStatus(status);
-  if(status !== 'Approved'){
-    showToast(`Login blocked: Account status is "${status}"`,'Access Restricted','error');
+  const identifier = (document.getElementById('loginIdentifier')?.value || '').trim();
+  const password = (document.getElementById('loginPassword')?.value || '').trim();
+  if(!identifier || !password){
+    showToast('Please enter email/mobile and password.','Login Required','error');
     return;
   }
-  document.getElementById('authShell').classList.add('hidden');
-  document.getElementById('appShell').classList.remove('hidden');
-  showToast('Welcome back to VoltCare EV Service Hub!','Login Successful','success');
+  if(window.EVahanAPI){
+    try {
+      const res = await window.EVahanAPI.login(identifier, password);
+      const u = res.user;
+      if(!u || u.approvalStatus !== 'Approved' || !u.isActive){
+        previewApprovalStatus(u?.approvalStatus || 'Pending Verification');
+        showToast(`Login blocked: Account status is "${u?.approvalStatus || 'Pending Verification'}". Admin approval required.`,'Access Restricted','error');
+        return;
+      }
+      document.getElementById('authShell').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      showToast(`Welcome back, ${u.name}!`,'Login Successful','success');
+      return;
+    } catch(err){
+      showToast(err.message,'Login Failed','error');
+      return;
+    }
+  }
 }
 
 function logoutPartner(){
@@ -1718,18 +1733,49 @@ function goRegStep(n){
   document.getElementById('regPrevBtn').style.visibility = n===1?'hidden':'visible';
   document.getElementById('regNextBtn').innerHTML = n===7?'Submit Application <i class="fas fa-paper-plane"></i>':'Next <i class="fas fa-arrow-right"></i>';
 }
-function moveRegStep(dir){
+async function moveRegStep(dir){
   if(dir===1 && regStep===7){
     if(!['t1','t2','t3','t4'].every(id=>document.getElementById(id).checked)){
       showToast('Please accept all 4 Service Partner agreements before submitting.','Terms Required','error');
       return;
     }
-    const appId = 'EVSP-2026-' + Math.floor(100 + Math.random()*900);
+    const name = (document.getElementById('regName')?.value || '').trim();
+    const phone = (document.getElementById('regMobile')?.value || '').trim();
+    const email = (document.getElementById('regEmail')?.value || '').trim();
+    const password = document.getElementById('regPass')?.value || '';
+    const businessName = (document.getElementById('regBizName')?.value || '').trim() || name;
+    const businessType = document.getElementById('regBizType')?.value || '';
+    const registrationNo = (document.getElementById('regRegNo')?.value || '').trim();
+    const gstNumber = (document.getElementById('regGst')?.value || '').trim();
+    const address = (document.getElementById('regAddress')?.value || '').trim();
+    const city = (document.getElementById('regCity')?.value || '').trim();
+    const stateName = (document.getElementById('regState')?.value || '').trim();
+    const primaryPin = (document.getElementById('regPrimPin')?.value || document.getElementById('regPin')?.value || '').trim();
+
+    if(!name || !phone || !email || !password){
+      showToast('Please fill Name, Mobile, Email, and Password in Step 1.','Missing Details','error');
+      goRegStep(1);
+      return;
+    }
+
+    let appId = 'EVSP-2026-' + Math.floor(100 + Math.random()*900);
+    if(window.EVahanAPI){
+      try {
+        const res = await window.EVahanAPI.register({
+          name, phone, email, password, role: 'service_partner',
+          businessInfo: { businessName, businessType, registrationNo, gstNumber, address, city, state: stateName, primaryPin }
+        });
+        if(res?.user?.code) appId = res.user.code;
+      } catch(err){
+        showToast(err.message || 'Registration failed','Error','error');
+        return;
+      }
+    }
     document.getElementById('regAppIdDisplay').textContent = appId;
     document.querySelectorAll('.reg-step').forEach(el=>el.classList.remove('active'));
     document.getElementById('regStepSuccess').classList.add('active');
     document.getElementById('regWizardFoot').classList.add('hidden');
-    showToast(`Application ${appId} submitted for Admin review!`,'Submitted','success');
+    showToast(`Application ${appId} submitted to Admin Panel for verification!`,'Submitted','success');
     return;
   }
   const next = Math.max(1, Math.min(7, regStep+dir));
