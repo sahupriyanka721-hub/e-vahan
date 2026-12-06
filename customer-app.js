@@ -155,8 +155,23 @@
     const nEl = document.getElementById('hdrNotifCount'); if (nEl) nEl.textContent = nCount;
     const locEl = document.getElementById('hdrLocationText');
     if (locEl) locEl.textContent = `${state.location.city} • ${state.location.pin}`;
+    const guestHdr = document.getElementById('hdrGuestActions');
+    const userHdr = document.getElementById('hdrUserActions');
+    const guestMob = document.getElementById('mobGuestActions');
+    const userMob = document.getElementById('mobUserActions');
     const authEl = document.getElementById('hdrAuthLabel');
-    if (authEl) authEl.textContent = state.user ? state.user.name.split(' ')[0] : 'Sign In / Account';
+    if (state.user) {
+      if (guestHdr) guestHdr.style.display = 'none';
+      if (userHdr) userHdr.style.display = 'flex';
+      if (guestMob) guestMob.style.display = 'none';
+      if (userMob) userMob.style.display = 'block';
+      if (authEl) authEl.textContent = (state.user.name || 'Account').split(' ')[0];
+    } else {
+      if (guestHdr) guestHdr.style.display = 'flex';
+      if (userHdr) userHdr.style.display = 'none';
+      if (guestMob) guestMob.style.display = 'block';
+      if (userMob) userMob.style.display = 'none';
+    }
   }
 
   // ── FULL-WINDOW VIEW CONTROLLER ──
@@ -909,10 +924,6 @@
     const isSignup = mode === 'signup';
     const html = `
       ${notice ? `<div style="background:#fef9c3;border:1px solid #fde047;color:#854d0e;padding:9px 12px;border-radius:9px;font-size:.8rem;font-weight:600;margin-bottom:12px;">${notice}</div>` : ''}
-      <div style="display:flex;gap:8px;margin-bottom:14px;">
-        <button type="button" class="${!isSignup ? 'btn-primary-sm' : 'btn-outline-sm'}" style="flex:1;justify-content:center;" onclick="CustomerApp.openAuthPage('','login')">Sign In</button>
-        <button type="button" class="${isSignup ? 'btn-primary-sm' : 'btn-outline-sm'}" style="flex:1;justify-content:center;" onclick="CustomerApp.openAuthPage('','signup')">Create Account</button>
-      </div>
       ${isSignup ? `
         <form onsubmit="CustomerApp.handleSignup(event)">
           <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Full Name *</label><input id="suName" class="form-input" required placeholder="Enter full name"/></div>
@@ -922,12 +933,18 @@
           <label style="display:flex;gap:8px;font-size:.77rem;margin-bottom:12px;"><input type="checkbox" required checked/> I agree to transactional order &amp; booking updates.</label>
           <button type="submit" class="btn-primary-sm" style="width:100%;justify-content:center;padding:11px;">Create Account</button>
         </form>
+        <div style="text-align:center;margin-top:14px;font-size:.82rem;color:var(--muted);">
+          Already have an account? <button type="button" style="background:none;border:none;color:var(--primary);font-weight:700;cursor:pointer;text-decoration:underline;" onclick="CustomerApp.openAuthPage('','login')">Sign In</button>
+        </div>
       ` : `
         <form onsubmit="CustomerApp.handleAuth(event)">
           <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Email or Mobile *</label><input id="caId" class="form-input" required placeholder="Enter email or mobile"/></div>
           <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Password *</label><input id="caPass" type="password" class="form-input" required placeholder="Enter password"/></div>
           <button type="submit" class="btn-primary-sm" style="width:100%;justify-content:center;padding:11px;">Sign In</button>
         </form>
+        <div style="text-align:center;margin-top:14px;font-size:.82rem;color:var(--muted);">
+          New to E-VAHAN? <button type="button" style="background:none;border:none;color:var(--primary);font-weight:700;cursor:pointer;text-decoration:underline;" onclick="CustomerApp.openAuthPage('','signup')">Create Account</button>
+        </div>
       `}
     `;
     openFullView(isSignup ? 'Create Customer Account' : 'Customer Sign In', 'Account', html, '440px');

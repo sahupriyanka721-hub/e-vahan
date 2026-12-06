@@ -204,7 +204,13 @@ footer a:hover,footer button.f-link:hover{color:var(--accent);}
       <button class="icon-pill hide-mob" onclick="CustomerApp.openDashboard('notifications')" title="Notifications"><i class="fas fa-bell"></i> <span class="count-dot" id="hdrNotifCount">1</span></button>
       <button class="icon-pill" onclick="CustomerApp.openDashboard('wishlist')" title="Wishlist"><i class="fas fa-heart"></i> <span class="count-dot" id="hdrWishCount">1</span></button>
       <button class="icon-pill" onclick="CustomerApp.openCartPage()" title="Cart"><i class="fas fa-shopping-cart"></i> <span class="count-dot" id="hdrCartCount">0</span></button>
-      <button class="btn-primary-sm hide-mob" onclick="CustomerApp.openAuthPage()"><i class="fas fa-user"></i> <span id="hdrAuthLabel">Sign In / Account</span></button>
+      <div id="hdrGuestActions" class="hide-mob" style="display:flex;gap:8px;align-items:center;">
+        <button class="btn-outline-sm" onclick="CustomerApp.openAuthPage('','login')"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+        <button class="btn-primary-sm" onclick="CustomerApp.openAuthPage('','signup')"><i class="fas fa-user-plus"></i> Create Account</button>
+      </div>
+      <div id="hdrUserActions" class="hide-mob" style="display:none;gap:8px;align-items:center;">
+        <button class="btn-primary-sm" onclick="CustomerApp.openDashboard('overview')"><i class="fas fa-user-check"></i> <span id="hdrAuthLabel">Dashboard</span></button>
+      </div>
       <button class="hamburger" onclick="document.getElementById('mobileDrawer').classList.toggle('open')" aria-label="Menu"><i class="fas fa-bars"></i></button>
     </div>
   </div>
@@ -290,7 +296,14 @@ footer a:hover,footer button.f-link:hover{color:var(--accent);}
     <button onclick="CustomerApp.openQuotationPage()">Get a Quotation</button>
   </div>
   <button class="mob-group-btn" onclick="CustomerApp.openLocationPage()">Location &amp; PIN Check</button>
-  <button class="mob-group-btn" onclick="CustomerApp.openAuthPage()">Account / Customer Dashboard</button>
+  <div id="mobGuestActions">
+    <button class="mob-group-btn" onclick="CustomerApp.openAuthPage('','login')">Sign In</button>
+    <button class="mob-group-btn" onclick="CustomerApp.openAuthPage('','signup')">Create Account</button>
+  </div>
+  <div id="mobUserActions" style="display:none;">
+    <button class="mob-group-btn" onclick="CustomerApp.openDashboard('overview')">Customer Dashboard</button>
+    <button class="mob-group-btn" onclick="CustomerApp.logout()">Logout</button>
+  </div>
 </div>
 
 <!-- B. HERO SECTION -->
