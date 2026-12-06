@@ -17,6 +17,7 @@ router.get('/dashboard', async (req, res) => {
   try {
     const [
       totalCustomers,
+      customers,
       vendors,
       products,
       requests,
@@ -28,6 +29,7 @@ router.get('/dashboard', async (req, res) => {
       tickets
     ] = await Promise.all([
       User.countDocuments({ role: 'customer' }),
+      User.find({ role: 'customer' }).select('-passwordHash').sort({ createdAt: -1 }),
       User.find({ role: { $in: ['vehicle_vendor', 'spare_vendor', 'service_partner'] } }).select('-passwordHash'),
       Product.find().sort({ createdAt: -1 }),
       CustomerRequest.find().sort({ createdAt: -1 }),
@@ -41,6 +43,7 @@ router.get('/dashboard', async (req, res) => {
 
     res.json({
       totalCustomers,
+      customers,
       vendors,
       products,
       requests,

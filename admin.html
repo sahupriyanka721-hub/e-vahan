@@ -248,98 +248,26 @@ let tblPage = 1;
 const PAGE_SIZE = 6;
 
 const DB = {
-  spareOnboarding: [
-    { id:'SO-101', vendor:'SpeedParts Pvt. Ltd.', owner:'Arjun Mehta', city:'Pune', docs:'GST + PAN + Bank Verified', date:'2026-12-01', status:'Approved', remarks:'All KYC documents verified' },
-    { id:'SO-102', vendor:'VoltGrid Components', owner:'Karan Verma', city:'Bhopal', docs:'GST + Shop Act Uploaded', date:'2026-12-04', status:'Pending', remarks:'Awaiting bank cheque verification' },
-    { id:'SO-103', vendor:'AutoSpark EV Spares', owner:'Neha Joshi', city:'Indore', docs:'PAN + Udyam Uploaded', date:'2026-12-03', status:'Under Review', remarks:'Reviewing GSTIN' },
-    { id:'SO-104', vendor:'FakeParts Co.', owner:'Demo Reject', city:'Delhi', docs:'Incomplete KYC', date:'2026-11-28', status:'Rejected', remarks:'Missing GST & address proof' }
-  ],
-  spareVendors: [
-    { id:'SV-201', store:'SpeedParts Pvt. Ltd.', owner:'Arjun Mehta', phone:'+91 98201 33445', city:'Pune', rating:4.8, status:'Active' },
-    { id:'SV-202', store:'ElectroSpare India', owner:'Nitin Verma', phone:'+91 98110 88221', city:'Delhi', rating:4.6, status:'Active' },
-    { id:'SV-203', store:'Metro Battery Hub', owner:'Rakesh Jain', phone:'+91 98930 11220', city:'Bhopal', rating:4.2, status:'Blocked' }
-  ],
-  sparePayouts: [
-    { id:'SP-PAY-01', vendor:'SpeedParts Pvt. Ltd.', earnings:48000, commission:4800, payable:43200, status:'Pending', txn:'-' },
-    { id:'SP-PAY-02', vendor:'ElectroSpare India', earnings:25000, commission:2500, payable:22500, status:'Paid', txn:'UTR99281726' },
-    { id:'SP-PAY-03', vendor:'Metro Battery Hub', earnings:12000, commission:1200, payable:10800, status:'Processing', txn:'PROC-8812' }
-  ],
-  spareProducts: [
-    { id:'SPP-01', name:'60V 30Ah LiFePO4 Battery', sku:'EV-BAT-60V30', tag:'OEM', category:'Batteries', price:18500, stock:18, approval:'Approved', enabled:true },
-    { id:'SPP-02', name:'72V 100A Sine-Wave Controller', sku:'EV-CTRL-72V', tag:'Aftermarket', category:'Controllers', price:5900, stock:9, approval:'Pending', enabled:true },
-    { id:'SPP-03', name:'Ceramic EV Disc Brake Pad', sku:'EV-BRK-01', tag:'OEM', category:'Brakes', price:450, stock:64, approval:'Approved', enabled:true }
-  ],
-  spareHistory: [
-    { id:'SH-901', date:'2026-12-04', vendor:'SpeedParts Pvt. Ltd.', type:'Order #SO-882', details:'Dispatched 60V Battery', status:'Completed' },
-    { id:'SH-902', date:'2026-12-02', vendor:'ElectroSpare India', type:'Payout #SP-PAY-02', details:'Released ₹22,500 (UTR99281726)', status:'Paid' }
-  ],
-  vehOnboarding: [
-    { id:'VO-201', dealer:'GreenWheel EV Dealership', owner:'Sandeep Patil', city:'Pune', docs:'Dealership License + GST', date:'2026-11-28', status:'Approved', remarks:'Verified showroom' },
-    { id:'VO-202', dealer:'Metro E-Auto Motors', owner:'Farhan Khan', city:'Mumbai', docs:'Trade Cert Uploaded', date:'2026-12-04', status:'Pending', remarks:'Check showroom photos' }
-  ],
-  vehVendors: [
-    { id:'VV-101', dealer:'GreenWheel EV Dealership', city:'Pune', inventory:14, verified:'Verified', status:'Active' },
-    { id:'VV-102', dealer:'Central EV Hub', city:'Bhopal', inventory:8, verified:'Verified', status:'Active' },
-    { id:'VV-103', dealer:'City Wheels EV', city:'Indore', inventory:3, verified:'Pending', status:'Suspended' }
-  ],
-  vehProducts: [
-    { id:'VP-501', make:'Ather', model:'450X Apex', year:2026, fuel:'Electric (Lithium)', mileage:'157 km/chg', price:189000, vendor:'GreenWheel EV Dealership', approval:'Pending', featured:false },
-    { id:'VP-502', make:'Mahindra', model:'Treo Zor Cargo', year:2026, fuel:'Electric (7.37 kWh)', mileage:'125 km/chg', price:315000, vendor:'GreenWheel EV Dealership', approval:'Approved', featured:true },
-    { id:'VP-503', make:'Ola Electric', model:'S1 Pro Gen 2', year:2026, fuel:'Electric (4 kWh)', mileage:'195 km/chg', price:147499, vendor:'Central EV Hub', approval:'Approved', featured:true }
-  ],
-  vehPayouts: [
-    { id:'VP-PAY-01', vendor:'GreenWheel EV Dealership', earnings:315000, commission:14175, payable:300825, status:'Pending', txn:'-' },
-    { id:'VP-PAY-02', vendor:'Central EV Hub', earnings:147499, commission:6637, payable:140862, status:'Paid', txn:'UTR55441122' }
-  ],
-  vehHistory: [
-    { id:'VH-301', date:'2026-12-03', vendor:'GreenWheel EV Dealership', type:'Listing VP-502', details:'Mahindra Treo Zor Cargo Approved', status:'Approved' },
-    { id:'VH-302', date:'2026-12-01', vendor:'Central EV Hub', type:'Payout VP-PAY-02', details:'Paid ₹1,40,862', status:'Paid' }
-  ],
-  primaryCats: [
-    { id:'PC-1', name:'Two-Wheeler EV Service', icon:'🛵', order:1, status:'Active' },
-    { id:'PC-2', name:'Three-Wheeler EV Auto Service', icon:'🛺', order:2, status:'Active' }
-  ],
-  categories: [
-    { id:'CAT-1', primaryId:'PC-1', primaryName:'Two-Wheeler EV Service', name:'Periodic & General Maintenance', image:'🔧', desc:'Full EV scooter inspection & tuning', status:'Active' },
-    { id:'CAT-2', primaryId:'PC-1', primaryName:'Two-Wheeler EV Service', name:'Battery & BMS Care', image:'🔋', desc:'Cell balancing & thermal diagnostics', status:'Active' },
-    { id:'CAT-3', primaryId:'PC-2', primaryName:'Three-Wheeler EV Auto Service', name:'Drivetrain & Motor Repair', image:'⚙️', desc:'BLDC motor, controller & differential', status:'Active' }
-  ],
-  subCategories: [
-    { id:'SC-1', primaryName:'Two-Wheeler EV Service', categoryName:'Periodic & General Maintenance', name:'24-Point Doorstep EV Servicing', price:799, time:'90 mins', status:'Active' },
-    { id:'SC-2', primaryName:'Two-Wheeler EV Service', categoryName:'Battery & BMS Care', name:'Lithium BMS Health Check', price:499, time:'60 mins', status:'Active' },
-    { id:'SC-3', primaryName:'Three-Wheeler EV Auto Service', categoryName:'Drivetrain & Motor Repair', name:'BLDC Hall Sensor Calibration', price:1299, time:'150 mins', status:'Active' }
-  ],
-  serviceRequests: [
-    { id:'SR-841', customer:'Ananya Joshi', vehicle:'Ather 450X (Scooter)', service:'24-Point Doorstep EV Servicing', partner:'VoltCare EV Hub', time:'2026-12-05 10:00 AM', status:'Pending' },
-    { id:'SR-840', customer:'Rohan Patil', vehicle:'Mahindra Treo Zor (Auto)', service:'BLDC Hall Sensor Calibration', partner:'VoltCare EV Hub (Imran)', time:'2026-12-05 02:30 PM', status:'In Progress' },
-    { id:'SR-839', customer:'Sneha Kulkarni', vehicle:'Ola S1 Pro (Scooter)', service:'Lithium BMS Health Check', partner:'VoltCare EV Hub (Rajesh)', time:'2026-12-05 12:00 PM', status:'Assigned' }
-  ],
-  serviceHistory: [
-    { id:'SR-835', customer:'Amit Deshpande', vehicle:'TVS iQube ST', service:'24-Point Doorstep EV Servicing', invoice:'₹1,651 (Paid)', rating:'5 ★ — Very punctual', status:'Completed' },
-    { id:'SR-832', customer:'Prakash Mane', vehicle:'Piaggio Ape E-City', service:'Brake Overhaul', invoice:'₹0 (Refunded)', rating:'N/A', status:'Cancelled' }
-  ],
-  customers: [
-    { id:'CUST-101', name:'Rohan Patil', phone:'+91 98230 11420', email:'rohan.patil@gmail.com', city:'Pune', orders:3, status:'Active' },
-    { id:'CUST-102', name:'Sneha Kulkarni', phone:'+91 97654 22190', email:'sneha.k@gmail.com', city:'Mumbai', orders:1, status:'Active' },
-    { id:'CUST-103', name:'Amit Deshpande', phone:'+91 98901 77612', email:'amit.d@gmail.com', city:'Bengaluru', orders:2, status:'Blocked' }
-  ],
-  custOrders: [
-    { id:'ORD-401', customer:'Rohan Patil', item:'Ather 450X Apex', type:'Vehicle', amount:189000, date:'2026-12-05', status:'Confirmed' },
-    { id:'ORD-402', customer:'Sneha Kulkarni', item:'60V 30Ah LiFePO4 Battery', type:'Spare Part', amount:18500, date:'2026-12-04', status:'Delivered' }
-  ],
-  custRequests: [
-    { id:'CRQ-301', customer:'Rohan Patil', vehicle:'Ola S1 Pro Gen 2', type:'Test Drive', pin:'411004', status:'Pending' },
-    { id:'CRQ-302', customer:'Amit Deshpande', vehicle:'Mahindra Treo Zor Cargo', type:'Quotation', pin:'560001', status:'Assigned' }
-  ],
-  custHistory: [
-    { id:'CH-201', date:'2026-12-05', customer:'Rohan Patil', activity:'Vehicle Booking #ORD-401', details:'Booked Ather 450X Apex (₹1,89,000)', status:'Completed' },
-    { id:'CH-202', date:'2026-12-04', customer:'Sneha Kulkarni', activity:'Spare Order #ORD-402', details:'Delivered 60V 30Ah Battery', status:'Completed' }
-  ],
-  tickets: [
-    { id:'TKT-402', raisedBy:'VoltCare EV Hub (Service)', role:'Service Partner', subject:'Verify TDS deduction on payout', category:'Payouts', priority:'High', agent:'Finance Admin', status:'Open', thread:[{from:'VoltCare Hub', text:'Please share TDS breakup for Nov cycle.'}], notes:'Verify Form 26AS' },
-    { id:'TKT-401', raisedBy:'SpeedParts Pvt. Ltd.', role:'Spare Vendor', subject:'SKU EV-CTRL-72V pending approval', category:'Product Approval', priority:'Medium', agent:'Product Admin', status:'In Progress', thread:[{from:'SpeedParts', text:'Uploaded connector compatibility sheet.'}], notes:'Checking 72V specs' },
-    { id:'TKT-399', raisedBy:'Rahul Verma', role:'Customer', subject:'Courier delay on Order SO-882', category:'Order Delay', priority:'Urgent', agent:'Support Admin', status:'Resolved', thread:[{from:'Rahul Verma', text:'Package delayed 24 hrs.'},{from:'Support Admin', text:'Delivered and confirmed.'}], notes:'Closed with customer' }
-  ]
+  spareOnboarding: [],
+  spareVendors: [],
+  sparePayouts: [],
+  spareProducts: [],
+  spareHistory: [],
+  vehOnboarding: [],
+  vehVendors: [],
+  vehProducts: [],
+  vehPayouts: [],
+  vehHistory: [],
+  primaryCats: [],
+  categories: [],
+  subCategories: [],
+  serviceRequests: [],
+  serviceHistory: [],
+  customers: [],
+  custOrders: [],
+  custRequests: [],
+  custHistory: [],
+  tickets: []
 };
 
 // ── AUTH (MOBILE 8319955741 -> AUTOMATIC REAL API OTP FILL + MONGO SYNC) ──
@@ -411,49 +339,55 @@ async function syncAdminFromBackend(){
   if(!window.EVahanAPI || !window.EVahanAPI.token) return;
   try {
     const data = await window.EVahanAPI.request('/admin/dashboard');
-    if(Array.isArray(data.vendors) && data.vendors.length){
+    if(Array.isArray(data.customers)){
+      DB.customers = data.customers.map(c=>({ _id:c._id, id:c.code||c._id.slice(-6), name:c.name, phone:c.phone||'-', email:c.email||'-', city:c.businessInfo?.city||'India', orders:0, status:c.isActive!==false?'Active':'Blocked' }));
+    }
+    if(Array.isArray(data.vendors)){
       const spV = data.vendors.filter(v=>v.role==='spare_vendor');
       const vhV = data.vendors.filter(v=>v.role==='vehicle_vendor');
-      if(spV.length){
-        DB.spareOnboarding = spV.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), vendor:v.businessInfo?.businessName||v.name, owner:v.name, city:v.businessInfo?.city||'India', docs:'KYC Stored', date:(v.createdAt||'').slice(0,10), status:v.approvalStatus, remarks:v.rejectionReason||'' }));
-        DB.spareVendors = spV.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), store:v.businessInfo?.businessName||v.name, owner:v.name, phone:v.phone, city:v.businessInfo?.city||'India', rating:4.8, status:v.isActive?'Active':'Blocked' }));
-      }
-      if(vhV.length){
-        DB.vehOnboarding = vhV.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), dealer:v.businessInfo?.businessName||v.name, owner:v.name, city:v.businessInfo?.city||'India', docs:'License Stored', date:(v.createdAt||'').slice(0,10), status:v.approvalStatus, remarks:v.rejectionReason||'' }));
-        DB.vehVendors = vhV.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), dealer:v.businessInfo?.businessName||v.name, city:v.businessInfo?.city||'India', inventory:6, verified:v.approvalStatus==='Approved'?'Verified':'Pending', status:v.isActive?'Active':'Suspended' }));
-      }
+      DB.spareOnboarding = spV.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), vendor:v.businessInfo?.businessName||v.name, owner:v.name, city:v.businessInfo?.city||'India', docs:'KYC Stored', date:(v.createdAt||'').slice(0,10), status:v.approvalStatus, remarks:v.rejectionReason||'' }));
+      DB.spareVendors = spV.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), store:v.businessInfo?.businessName||v.name, owner:v.name, phone:v.phone, city:v.businessInfo?.city||'India', rating:4.8, status:v.isActive?'Active':'Blocked' }));
+      DB.vehOnboarding = vhV.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), dealer:v.businessInfo?.businessName||v.name, owner:v.name, city:v.businessInfo?.city||'India', docs:'License Stored', date:(v.createdAt||'').slice(0,10), status:v.approvalStatus, remarks:v.rejectionReason||'' }));
+      DB.vehVendors = vhV.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), dealer:v.businessInfo?.businessName||v.name, city:v.businessInfo?.city||'India', inventory:0, verified:v.approvalStatus==='Approved'?'Verified':'Pending', status:v.isActive?'Active':'Suspended' }));
     }
-    if(Array.isArray(data.products) && data.products.length){
+    if(Array.isArray(data.products)){
       const spP = data.products.filter(p=>p.productType==='spare_part');
       const vhP = data.products.filter(p=>p.productType==='vehicle');
-      if(spP.length) DB.spareProducts = spP.map(p=>({ _id:p._id, id:p.productCode, name:p.name, sku:p.sku||p.productCode, tag:'OEM', category:p.category, price:p.sellingPrice, stock:p.stock, approval:p.approvalStatus==='Pending Approval'?'Pending':p.approvalStatus, enabled:p.isActive }));
-      if(vhP.length) DB.vehProducts = vhP.map(p=>({ _id:p._id, id:p.productCode, make:p.brand||p.name, model:p.model||'', year:2026, fuel:'Electric', mileage:'130+ km', price:p.sellingPrice, vendor:p.vendorName, approval:p.approvalStatus==='Pending Approval'?'Pending':p.approvalStatus, featured:true }));
+      DB.spareProducts = spP.map(p=>({ _id:p._id, id:p.productCode, name:p.name, sku:p.sku||p.productCode, tag:'OEM', category:p.category, price:p.sellingPrice, stock:p.stock, approval:p.approvalStatus==='Pending Approval'?'Pending':p.approvalStatus, enabled:p.isActive }));
+      DB.vehProducts = vhP.map(p=>({ _id:p._id, id:p.productCode, make:p.brand||p.name, model:p.model||'', year:2026, fuel:'Electric', mileage:'130+ km', price:p.sellingPrice, vendor:p.vendorName, approval:p.approvalStatus==='Pending Approval'?'Pending':p.approvalStatus, featured:true }));
     }
-    if(Array.isArray(data.bookings) && data.bookings.length){
+    if(Array.isArray(data.bookings)){
       DB.serviceRequests = data.bookings.filter(b=>!['Service Completed','Closed','Cancelled'].includes(b.status)).map(b=>({ _id:b._id, id:b.bookingId, customer:b.customerName, vehicle:`${b.brand||''} ${b.model||''}`, service:b.serviceName, partner:b.partnerName||'Unassigned', time:`${b.preferredDate} ${b.timeSlot}`, status:b.status==='New Request'?'Pending':b.status }));
       const done = data.bookings.filter(b=>['Service Completed','Closed','Cancelled'].includes(b.status));
-      if(done.length) DB.serviceHistory = done.map(b=>({ _id:b._id, id:b.bookingId, customer:b.customerName, vehicle:`${b.brand||''} ${b.model||''}`, service:b.serviceName, invoice:`₹${b.estimate?.total||0}`, rating:'Verified', status:b.status }));
+      DB.serviceHistory = done.map(b=>({ _id:b._id, id:b.bookingId, customer:b.customerName, vehicle:`${b.brand||''} ${b.model||''}`, service:b.serviceName, invoice:`₹${b.estimate?.total||0}`, rating:'Verified', status:b.status }));
     }
-    if(Array.isArray(data.settlements) && data.settlements.length){
-      DB.sparePayouts = data.settlements.map(s=>({ _id:s._id, id:s.settlementId, vendor:s.partnerName, earnings:s.amount, commission:0, payable:s.amount, status:s.status, txn:s.utrReference||'-' }));
+    if(Array.isArray(data.settlements)){
+      DB.sparePayouts = data.settlements.filter(s=>s.partnerRole!=='vehicle_vendor').map(s=>({ _id:s._id, id:s.settlementId, vendor:s.partnerName, earnings:s.amount, commission:0, payable:s.amount, status:s.status, txn:s.utrReference||'-' }));
+      DB.vehPayouts = data.settlements.filter(s=>s.partnerRole==='vehicle_vendor').map(s=>({ _id:s._id, id:s.settlementId, vendor:s.partnerName, earnings:s.amount, commission:0, payable:s.amount, status:s.status, txn:s.utrReference||'-' }));
     }
-    if(Array.isArray(data.categories) && data.categories.length){
+    if(Array.isArray(data.payments)){
+      DB.custOrders = data.payments.map(p=>({ _id:p._id, id:p.transactionId||p._id.slice(-6), customer:p.customerName||'Customer', item:p.description||'Order Payment', type:p.category||'Order', amount:p.amount||0, date:(p.createdAt||'').slice(0,10), status:p.status||'Confirmed' }));
+    }
+    if(Array.isArray(data.auditLogs)){
+      DB.custHistory = data.auditLogs.map(a=>({ _id:a._id, id:a._id.slice(-6), date:(a.createdAt||'').slice(0,10), customer:a.actorName||'User', activity:a.action||'Activity', details:a.details||'-', status:'Completed' }));
+    }
+    if(Array.isArray(data.categories)){
       const pri = data.categories.filter(c=>c.level==='primary');
       const cat = data.categories.filter(c=>c.level==='category');
       const sub = data.categories.filter(c=>c.level==='subcategory');
-      if(pri.length) DB.primaryCats = pri.map(c=>({ _id:c._id, id:c._id.slice(-6), name:c.name, icon:c.icon, order:c.displayOrder, status:c.status }));
-      if(cat.length) DB.categories = cat.map(c=>({ _id:c._id, id:c._id.slice(-6), primaryName:c.parentPrimary, name:c.name, image:c.icon, desc:c.description, status:c.status }));
-      if(sub.length) DB.subCategories = sub.map(c=>({ _id:c._id, id:c._id.slice(-6), primaryName:c.parentPrimary, categoryName:c.parentCategory, name:c.name, price:c.basePrice, time:c.estimatedTime, status:c.status }));
+      DB.primaryCats = pri.map(c=>({ _id:c._id, id:c._id.slice(-6), name:c.name, icon:c.icon, order:c.displayOrder, status:c.status }));
+      DB.categories = cat.map(c=>({ _id:c._id, id:c._id.slice(-6), primaryName:c.parentPrimary, name:c.name, image:c.icon, desc:c.description, status:c.status }));
+      DB.subCategories = sub.map(c=>({ _id:c._id, id:c._id.slice(-6), primaryName:c.parentPrimary, categoryName:c.parentCategory, name:c.name, price:c.basePrice, time:c.estimatedTime, status:c.status }));
     }
-    if(Array.isArray(data.requests) && data.requests.length){
+    if(Array.isArray(data.requests)){
       DB.custRequests = data.requests.map(r=>({ _id:r._id, id:r.requestId||r._id.slice(-6), customer:r.customerName, vehicle:`${r.brand||''} ${r.model||''}`.trim()||r.details, type:r.type, pin:r.pin||'-', status:r.status||'Pending' }));
     }
-    if(Array.isArray(data.tickets) && data.tickets.length){
+    if(Array.isArray(data.tickets)){
       DB.tickets = data.tickets.map(t=>({ _id:t._id, id:t.ticketId, raisedBy:t.raisedBy, role:t.role, subject:t.subject, category:t.category, priority:t.priority, agent:t.assignedAgent, status:t.status, thread:t.thread||[], notes:t.internalNotes||'' }));
     }
     renderCurrentView();
   } catch(err){
-    console.warn('MongoDB Admin sync:', err.message);
+    console.warn('Admin sync:', err.message);
   }
 }
 function logoutAdmin(){

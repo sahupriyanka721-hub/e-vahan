@@ -116,17 +116,15 @@
     user: null,
     location: { city: 'Pune', pin: '411004' },
     cart: [],
-    wishlist: ['EV-SC-01'],
-    compare: ['EV-SC-01', 'EV-SC-02'],
+    wishlist: [],
+    compare: [],
     addresses: [],
     vehicleOrders: [],
     spareOrders: [],
     testDrives: [],
     quotations: [],
     tickets: [],
-    notifications: [
-      { id: 'CN-1', title: 'Welcome to E-VAHAN', msg: 'Enter your PIN code to check doorstep service and vehicle delivery coverage.', time: 'Just now', read: false }
-    ],
+    notifications: [],
     reviews: [
       { name: 'Priya Sharma (Demo)', city: 'Mumbai', rating: 5, text: 'Seamless test drive booking and transparent quotation breakdown for our EV scooter.' },
       { name: 'Rahul Verma (Demo)', city: 'Bengaluru', rating: 5, text: 'Ordered genuine disc brake pads and booked doorstep servicing — technician arrived on time.' },
