@@ -880,7 +880,7 @@
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
           <div>
             <div class="form-label" style="margin-bottom:8px;">PAN Card <span style="color:#ef4444">*</span></div>
-            <div class="upload-area" onclick="triggerUpload('pan')">
+            <div class="upload-area" id="uploadBox-pan" onclick="triggerUpload('pan')">
               <div class="upload-icon">📄</div>
               <div class="upload-title">Upload PAN Card</div>
               <div class="upload-hint">PDF, JPG, PNG up to 5MB</div>
@@ -888,7 +888,7 @@
           </div>
           <div>
             <div class="form-label" style="margin-bottom:8px;">GST Certificate</div>
-            <div class="upload-area" onclick="triggerUpload('gst')">
+            <div class="upload-area" id="uploadBox-gst" onclick="triggerUpload('gst')">
               <div class="upload-icon">📋</div>
               <div class="upload-title">Upload GST Certificate</div>
               <div class="upload-hint">PDF, JPG, PNG up to 5MB</div>
@@ -896,7 +896,7 @@
           </div>
           <div>
             <div class="form-label" style="margin-bottom:8px;">Address Proof <span style="color:#ef4444">*</span></div>
-            <div class="upload-area" onclick="triggerUpload('address')">
+            <div class="upload-area" id="uploadBox-address" onclick="triggerUpload('address')">
               <div class="upload-icon">🏠</div>
               <div class="upload-title">Upload Address Proof</div>
               <div class="upload-hint">Electricity bill, Aadhaar, Passport</div>
@@ -904,7 +904,7 @@
           </div>
           <div>
             <div class="form-label" style="margin-bottom:8px;">Business Registration <span style="color:#ef4444">*</span></div>
-            <div class="upload-area" onclick="triggerUpload('reg')">
+            <div class="upload-area" id="uploadBox-reg" onclick="triggerUpload('reg')">
               <div class="upload-icon">🏢</div>
               <div class="upload-title">Business Registration Certificate</div>
               <div class="upload-hint">PDF, JPG, PNG up to 5MB</div>
@@ -912,7 +912,7 @@
           </div>
           <div>
             <div class="form-label" style="margin-bottom:8px;">ID Proof <span style="color:#ef4444">*</span></div>
-            <div class="upload-area" onclick="triggerUpload('id')">
+            <div class="upload-area" id="uploadBox-id" onclick="triggerUpload('id')">
               <div class="upload-icon">🪪</div>
               <div class="upload-title">Owner / Authorized Person ID</div>
               <div class="upload-hint">Aadhaar, Passport, Driving License</div>
@@ -920,7 +920,7 @@
           </div>
           <div>
             <div class="form-label" style="margin-bottom:8px;">Business Logo</div>
-            <div class="upload-area" onclick="triggerUpload('logo')">
+            <div class="upload-area" id="uploadBox-logo" onclick="triggerUpload('logo')">
               <div class="upload-icon">🖼️</div>
               <div class="upload-title">Business Logo</div>
               <div class="upload-hint">PNG or JPG, min 200×200px</div>
@@ -967,7 +967,7 @@
         <div class="form-row full">
           <div>
             <div class="form-label" style="margin-bottom:8px;">Cancelled Cheque / Bank Proof <span style="color:#ef4444">*</span></div>
-            <div class="upload-area" onclick="triggerUpload('cheque')">
+            <div class="upload-area" id="uploadBox-cheque" onclick="triggerUpload('cheque')">
               <div class="upload-icon">🏦</div>
               <div class="upload-title">Upload Cancelled Cheque</div>
               <div class="upload-hint">PDF, JPG, PNG up to 5MB</div>
@@ -1157,11 +1157,61 @@
     }
   }
 
-  async function changeStep(dir){
-    if(dir === 1 && currentStep === 1 && !selectedType){
-      alert('Please select a partner type to continue.');
-      return;
+  const uploadedDocs = {};
+
+  function validateStep(step){
+    if(step === 1 && !selectedType){ alert('Please select a partner type to continue.'); return false; }
+    if(step === 2){
+      const s2 = document.querySelectorAll('#step2 input');
+      const name = (s2[0]?.value || '').trim();
+      const phone = (s2[1]?.value || '').replace(/\D/g,'');
+      const email = (s2[2]?.value || '').trim();
+      const desig = (s2[3]?.value || '').trim();
+      const pass = s2[4]?.value || '';
+      const cpass = s2[5]?.value || '';
+      if(!/^[a-zA-Z\s.]{2,}$/.test(name)){ alert('Full Name must contain alphabets only.'); return false; }
+      if(!/^[6-9]\d{9}$/.test(phone)){ alert('Please enter a valid 10-digit Indian mobile number.'); return false; }
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ alert('Please enter a valid email address.'); return false; }
+      if(!desig){ alert('Please enter Designation.'); return false; }
+      if(pass.length < 6){ alert('Password must be at least 6 characters.'); return false; }
+      if(pass !== cpass){ alert('Password and Confirm Password do not match.'); return false; }
     }
+    if(step === 3){
+      const s3 = document.querySelectorAll('#step3 input');
+      const biz = (s3[0]?.value || '').trim();
+      const gst = (s3[1]?.value || '').trim().toUpperCase();
+      const pan = (s3[2]?.value || '').trim().toUpperCase();
+      const addr = (s3[3]?.value || '').trim();
+      const city = (s3[4]?.value || '').trim();
+      const pin = (s3[5]?.value || '').trim();
+      if(!biz){ alert('Please enter Business / Company Name.'); return false; }
+      if(gst && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(gst)){ alert('Invalid GSTIN format (e.g. 22AAAAA0000A1Z5).'); return false; }
+      if(!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan)){ alert('Invalid PAN format (e.g. ABCDE1234F — 5 letters, 4 digits, 1 letter).'); return false; }
+      if(!addr || !city){ alert('Please enter Business Address and City.'); return false; }
+      if(!/^[1-9][0-9]{5}$/.test(pin)){ alert('Please enter a valid 6-digit PIN Code.'); return false; }
+    }
+    if(step === 5){
+      const missing = ['pan','address','reg','id'].filter(k => !uploadedDocs[k]);
+      if(missing.length){ alert('Please upload all required documents: PAN Card, Address Proof, Business Registration, and ID Proof.'); return false; }
+    }
+    if(step === 6){
+      const s6 = document.querySelectorAll('#step6 input');
+      const holder = (s6[0]?.value || '').trim();
+      const bank = (s6[1]?.value || '').trim();
+      const acc1 = (s6[2]?.value || '').trim();
+      const acc2 = (s6[3]?.value || '').trim();
+      const ifsc = (s6[4]?.value || '').trim().toUpperCase();
+      if(!/^[a-zA-Z\s.]{2,}$/.test(holder)){ alert('Account Holder Name must contain alphabets only.'); return false; }
+      if(!bank){ alert('Please enter or auto-fill Bank Name.'); return false; }
+      if(!/^\d{9,18}$/.test(acc1) || acc1 !== acc2){ alert('Account Numbers must be 9-18 digits and match.'); return false; }
+      if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)){ alert('Invalid IFSC Code (e.g. SBIN0001234).'); return false; }
+      if(!uploadedDocs.cheque){ alert('Please upload Cancelled Cheque / Bank Proof.'); return false; }
+    }
+    return true;
+  }
+
+  async function changeStep(dir){
+    if(dir === 1 && !validateStep(currentStep)) return;
     if(dir === 1 && currentStep === totalSteps){
       // Submit
       const checks = ['agree1','agree2','agree3','agree4'];
@@ -1172,29 +1222,36 @@
       }
       const s2 = document.querySelectorAll('#step2 input');
       const s3 = document.querySelectorAll('#step3 input');
+      const s6 = document.querySelectorAll('#step6 input');
       const name = (s2[0]?.value || '').trim();
-      const phone = (s2[1]?.value || '').trim();
+      const phone = (s2[1]?.value || '').replace(/\D/g,'').slice(-10);
       const email = (s2[2]?.value || '').trim();
       const password = s2[4]?.value || '';
       const businessName = (s3[0]?.value || '').trim() || name;
-      const gstNumber = (s3[1]?.value || '').trim();
-      const panNumber = (s3[2]?.value || '').trim();
+      const gstNumber = (s3[1]?.value || '').trim().toUpperCase();
+      const panNumber = (s3[2]?.value || '').trim().toUpperCase();
       const address = (s3[3]?.value || '').trim();
       const city = (s3[4]?.value || '').trim();
       const primaryPin = (s3[5]?.value || '').trim();
+      const accNum = (s6[2]?.value || '').trim();
+      const bankDetails = {
+        accountHolder: (s6[0]?.value || '').trim(),
+        bankName: (s6[1]?.value || '').trim(),
+        maskedAccount: accNum ? '••••' + accNum.slice(-4) : '',
+        ifsc: (s6[4]?.value || '').trim().toUpperCase()
+      };
+      const documents = Object.values(uploadedDocs).map(d => ({ key: d.key, name: d.name, fileUrl: d.fileUrl, status: 'Pending Review' }));
       const roleMap = { vehicle: 'vehicle_vendor', parts: 'spare_vendor', service: 'service_partner' };
       const role = roleMap[selectedType] || 'vehicle_vendor';
 
-      if(!name || !phone || !email || !password){
-        alert('Please fill Name, Mobile Number, Email, and Password in Step 2.');
-        return;
-      }
       let appCode = 'EVN-' + Math.floor(10000+Math.random()*90000);
       if(window.EVahanAPI){
         try {
           const res = await window.EVahanAPI.register({
             name, phone, email, password, role,
-            businessInfo: { businessName, gstNumber, panNumber, address, city, primaryPin }
+            businessInfo: { businessName, gstNumber, panNumber, address, city, primaryPin },
+            bankDetails,
+            documents
           });
           if(res?.user?.code) appCode = res.user.code;
         } catch(err){
@@ -1248,18 +1305,102 @@
     },500);
   }
 
-  function triggerUpload(name){
+  function triggerUpload(key){
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = '.pdf,.jpg,.jpeg,.png';
     input.onchange = function(){
-      if(input.files[0]){
-        const area = event.currentTarget.closest ? event.currentTarget : document.activeElement;
-        console.log('File selected:', input.files[0].name);
-      }
+      const file = input.files[0];
+      if(!file) return;
+      if(file.size > 5 * 1024 * 1024){ alert('File size must be 5MB or less.'); return; }
+      const reader = new FileReader();
+      reader.onload = function(ev){
+        uploadedDocs[key] = { key, name: file.name, fileUrl: ev.target.result, mime: file.type, size: Math.round(file.size/1024) + ' KB' };
+        renderUploadBox(key);
+      };
+      reader.readAsDataURL(file);
     };
     input.click();
   }
+
+  function renderUploadBox(key){
+    const box = document.getElementById('uploadBox-' + key);
+    const doc = uploadedDocs[key];
+    if(!box || !doc) return;
+    const isImg = doc.mime && doc.mime.startsWith('image/');
+    box.style.borderColor = '#16A34A';
+    box.style.background = '#f0fdf4';
+    box.innerHTML = `
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+        ${isImg ? `<img src="${doc.fileUrl}" alt="${doc.name}" style="width:72px;height:52px;object-fit:cover;border-radius:8px;border:1px solid #bbf7d0;"/>` : `<div class="upload-icon">📄</div>`}
+        <div style="font-size:.82rem;font-weight:700;color:#14532D;">✅ ${doc.name} (${doc.size})</div>
+        <div style="display:flex;gap:8px;margin-top:4px;">
+          <button type="button" style="padding:5px 12px;border-radius:7px;border:1px solid #14532D;background:white;color:#14532D;font-size:.75rem;font-weight:700;cursor:pointer;" onclick="event.stopPropagation();previewUploadedDoc('${key}')">View Document</button>
+          <button type="button" style="padding:5px 12px;border-radius:7px;border:none;background:#16A34A;color:white;font-size:.75rem;font-weight:700;cursor:pointer;" onclick="event.stopPropagation();triggerUpload('${key}')">Change</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function previewUploadedDoc(key){
+    const doc = uploadedDocs[key];
+    if(!doc) return;
+    let ov = document.getElementById('docPreviewOverlay');
+    if(!ov){
+      ov = document.createElement('div');
+      ov.id = 'docPreviewOverlay';
+      ov.style.cssText = 'position:fixed;inset:0;background:#F8FAF8;z-index:9999;display:flex;flex-direction:column;overflow-y:auto;';
+      document.body.appendChild(ov);
+    }
+    const isImg = doc.mime && doc.mime.startsWith('image/');
+    ov.innerHTML = `
+      <div style="position:sticky;top:0;background:white;border-bottom:1px solid #e2e8f0;padding:14px 5%;display:flex;justify-content:space-between;align-items:center;">
+        <strong style="color:#14532D;">Document Preview — ${doc.name}</strong>
+        <button onclick="document.getElementById('docPreviewOverlay').remove()" style="padding:7px 16px;border-radius:8px;border:1px solid #cbd5e1;background:white;font-weight:700;cursor:pointer;">Close Preview</button>
+      </div>
+      <div style="max-width:900px;width:92%;margin:24px auto;background:white;padding:24px;border-radius:14px;border:1px solid #e2e8f0;text-align:center;">
+        ${isImg ? `<img src="${doc.fileUrl}" style="max-width:100%;max-height:75vh;border-radius:10px;"/>` : `<iframe src="${doc.fileUrl}" style="width:100%;height:75vh;border:none;border-radius:10px;"></iframe>`}
+      </div>
+    `;
+  }
+
+  // Live Input Sanitization & PIN Auto-Lookup
+  (function attachVendorFieldMasks(){
+    const s2 = document.querySelectorAll('#step2 input');
+    if(s2[0]) s2[0].addEventListener('input', e=>{ e.target.value = e.target.value.replace(/[^a-zA-Z\s.]/g,''); });
+    if(s2[1]) { s2[1].maxLength=10; s2[1].addEventListener('input', e=>{ e.target.value = e.target.value.replace(/\D/g,'').slice(0,10); }); }
+    if(s2[6]) { s2[6].maxLength=10; s2[6].addEventListener('input', e=>{ e.target.value = e.target.value.replace(/\D/g,'').slice(0,10); }); }
+
+    const s3 = document.querySelectorAll('#step3 input');
+    if(s3[1]) { s3[1].maxLength=15; s3[1].addEventListener('input', e=>{ e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,15); }); }
+    if(s3[2]) { s3[2].maxLength=10; s3[2].addEventListener('input', e=>{ e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,10); }); }
+    if(s3[4]) s3[4].addEventListener('input', e=>{ e.target.value = e.target.value.replace(/[^a-zA-Z\s]/g,''); });
+    if(s3[5]) {
+      s3[5].maxLength=6;
+      s3[5].addEventListener('input', async e=>{
+        const p = e.target.value.replace(/\D/g,'').slice(0,6);
+        e.target.value = p;
+        if(p.length===6){
+          try {
+            const res = await fetch('https://api.postalpincode.in/pincode/'+p);
+            const data = await res.json();
+            const po = data?.[0]?.PostOffice?.[0];
+            if(po){
+              if(s3[4]) s3[4].value = po.District || po.Name || '';
+              const stSel = document.querySelector('#step3 select');
+              if(stSel && po.State){ Array.from(stSel.options).forEach(o=>{ if(o.text.toLowerCase()===po.State.toLowerCase()) o.selected=true; }); }
+            }
+          } catch(err){}
+        }
+      });
+    }
+
+    const s6 = document.querySelectorAll('#step6 input');
+    if(s6[0]) s6[0].addEventListener('input', e=>{ e.target.value = e.target.value.replace(/[^a-zA-Z\s.]/g,''); });
+    if(s6[2]) { s6[2].maxLength=18; s6[2].addEventListener('input', e=>{ e.target.value = e.target.value.replace(/\D/g,'').slice(0,18); }); }
+    if(s6[3]) { s6[3].maxLength=18; s6[3].addEventListener('input', e=>{ e.target.value = e.target.value.replace(/\D/g,'').slice(0,18); }); }
+    if(s6[4]) s6[4].addEventListener('input', e=>{ e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,11); });
+  })();
 
   async function simulateLogin(){
     const portal = document.getElementById('loginPartnerPortal')?.value || 'vehicle';

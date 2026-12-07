@@ -10,7 +10,7 @@ const router = express.Router();
 // Public registration (Customer, Vehicle Vendor, Spare Vendor, Service Partner ONLY — never Admin)
 router.post('/register', async (req, res) => {
   try {
-    const { name, email, phone, password, role, businessInfo, bankDetails } = req.body;
+    const { name, email, phone, password, role, businessInfo, bankDetails, documents } = req.body;
     if (!name || !email || !phone || !password) {
       return res.status(400).json({ error: 'Name, email, phone, and password are required' });
     }
@@ -35,7 +35,8 @@ router.post('/register', async (req, res) => {
       approvalStatus,
       isActive: safeRole === 'customer',
       businessInfo: businessInfo || {},
-      bankDetails: bankDetails || {}
+      bankDetails: bankDetails || {},
+      documents: Array.isArray(documents) ? documents : []
     });
 
     await AuditLog.create({

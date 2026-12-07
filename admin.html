@@ -492,11 +492,11 @@ async function syncAdminFromBackend(notify = false){
       const vh = data.vendors.filter(v=>v.role==='vehicle_vendor');
       const sp = data.vendors.filter(v=>v.role==='spare_vendor');
       const sv = data.vendors.filter(v=>v.role==='service_partner');
-      DB.vehOnboarding = vh.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), dealer:v.businessInfo?.businessName||v.name, owner:v.name, phone:v.phone, email:v.email, city:v.businessInfo?.city||'India', date:(v.createdAt||'').slice(0,10), status:v.approvalStatus }));
-      DB.vehVendors = vh.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), dealer:v.businessInfo?.businessName||v.name, owner:v.name, phone:v.phone, city:v.businessInfo?.city||'India', approval:v.approvalStatus, status:v.isActive?'Active':'Suspended' }));
-      DB.spareOnboarding = sp.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), vendor:v.businessInfo?.businessName||v.name, owner:v.name, phone:v.phone, email:v.email, city:v.businessInfo?.city||'India', date:(v.createdAt||'').slice(0,10), status:v.approvalStatus }));
-      DB.spareVendors = sp.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), store:v.businessInfo?.businessName||v.name, owner:v.name, phone:v.phone, city:v.businessInfo?.city||'India', approval:v.approvalStatus, status:v.isActive?'Active':'Blocked' }));
-      DB.servicePartners = sv.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), partner:v.businessInfo?.businessName||v.name, owner:v.name, phone:v.phone, city:v.businessInfo?.city||'India', pin:v.businessInfo?.primaryPin||'-', approval:v.approvalStatus, status:v.isActive?'Active':'Suspended' }));
+      DB.vehOnboarding = vh.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), dealer:v.businessInfo?.businessName||v.name, owner:v.name, phone:v.phone, email:v.email, city:v.businessInfo?.city||'India', pan:v.businessInfo?.panNumber||'-', gst:v.businessInfo?.gstNumber||'-', bank:v.bankDetails?.bankName?`${v.bankDetails.bankName} (${v.bankDetails.ifsc||''})`:'-', documents:v.documents||[], date:(v.createdAt||'').slice(0,10), status:v.approvalStatus }));
+      DB.vehVendors = vh.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), dealer:v.businessInfo?.businessName||v.name, owner:v.name, phone:v.phone, city:v.businessInfo?.city||'India', pan:v.businessInfo?.panNumber||'-', documents:v.documents||[], approval:v.approvalStatus, status:v.isActive?'Active':'Suspended' }));
+      DB.spareOnboarding = sp.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), vendor:v.businessInfo?.businessName||v.name, owner:v.name, phone:v.phone, email:v.email, city:v.businessInfo?.city||'India', pan:v.businessInfo?.panNumber||'-', gst:v.businessInfo?.gstNumber||'-', bank:v.bankDetails?.bankName?`${v.bankDetails.bankName} (${v.bankDetails.ifsc||''})`:'-', documents:v.documents||[], date:(v.createdAt||'').slice(0,10), status:v.approvalStatus }));
+      DB.spareVendors = sp.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), store:v.businessInfo?.businessName||v.name, owner:v.name, phone:v.phone, city:v.businessInfo?.city||'India', pan:v.businessInfo?.panNumber||'-', documents:v.documents||[], approval:v.approvalStatus, status:v.isActive?'Active':'Blocked' }));
+      DB.servicePartners = sv.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), partner:v.businessInfo?.businessName||v.name, owner:v.name, phone:v.phone, city:v.businessInfo?.city||'India', pin:v.businessInfo?.primaryPin||'-', pan:v.businessInfo?.panNumber||'-', documents:v.documents||[], approval:v.approvalStatus, status:v.isActive?'Active':'Suspended' }));
     }
     if(Array.isArray(data.products)){
       DB.vehProducts = data.products.filter(p=>p.productType==='vehicle').map(p=>({ _id:p._id, id:p.productCode, make:p.brand||p.name, model:p.model||'', category:p.category, price:p.sellingPrice, vendor:p.vendorName, approval:p.approvalStatus, active:p.isActive }));
@@ -896,9 +896,18 @@ async function saveOrderUpdate(id){
 // ── STEP 4: VENDOR, SERVICE PARTNER & MANDATORY PRODUCT APPROVAL HANDLERS ──
 function viewPartnerDetail(key, id){
   const r = (DB[key]||[]).find(x=>x.id===id); if(!r) return;
-  const rows = Object.entries(r).filter(([k])=>k!=='_id').map(([k,v])=>`<div style="display:grid;grid-template-columns:180px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);font-size:.85rem;"><strong style="text-transform:capitalize;color:var(--muted);">${k}</strong><div>${typeof v==='object'?JSON.stringify(v):v}</div></div>`).join('');
+  const rows = Object.entries(r).filter(([k])=>k!=='_id' && k!=='documents').map(([k,v])=>`<div style="display:grid;grid-template-columns:180px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);font-size:.85rem;"><strong style="text-transform:capitalize;color:var(--muted);">${k}</strong><div>${typeof v==='object'?JSON.stringify(v):v}</div></div>`).join('');
+  const docs = Array.isArray(r.documents) ? r.documents : [];
+  const docHtml = docs.length
+    ? docs.map((d,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:.83rem;"><span><strong>${(d.key||'DOC').toUpperCase()}</strong> — ${d.name||'Document'}</span>${d.fileUrl?`<button class="act-btn" onclick="previewAdminDoc('${key}','${id}',${i})">View Document</button>`:'<span style="color:var(--muted);">No file</span>'}</div>`).join('')
+    : '<div style="color:var(--muted);font-size:.82rem;">No KYC documents uploaded yet.</div>';
+
   renderFullPageWrapper(`Partner Details — ${r.dealer || r.vendor || r.store || r.partner || id}`, `
     <div style="margin-bottom:14px;">${rows}</div>
+    <div class="card-box" style="margin-bottom:14px;background:var(--bg);">
+      <strong style="display:block;margin-bottom:8px;color:var(--primary);">Uploaded KYC &amp; Business Documents (${docs.length})</strong>
+      ${docHtml}
+    </div>
     <div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Admin Remarks / Rejection Reason</label><input id="partnerRemarksIn" class="form-input" style="width:100%;max-width:520px;" placeholder="Optional remarks for vendor or internal note"/></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn-sm btn-green" onclick="updatePartnerApproval('${key}','${id}','Approved',true)">Approve</button>
@@ -907,6 +916,19 @@ function viewPartnerDetail(key, id){
       <button class="btn-sm btn-outline" onclick="togglePartnerActive('${key}','${id}')">${r.status==='Active'?'Suspend / Block':'Activate'}</button>
       <button class="btn-sm btn-red" onclick="deleteAdminRecord('${key}','${id}')">Delete</button>
     </div>
+  `);
+}
+
+function previewAdminDoc(key, id, idx){
+  const r = (DB[key]||[]).find(x=>x.id===id);
+  const d = r?.documents?.[idx];
+  if(!d?.fileUrl) return;
+  const isPdf = d.fileUrl.startsWith('data:application/pdf') || (d.name||'').toLowerCase().endsWith('.pdf');
+  renderFullPageWrapper(`KYC Document — ${d.name || d.key}`, `
+    <div style="text-align:center;">
+      ${isPdf ? `<iframe src="${d.fileUrl}" style="width:100%;height:72vh;border:1px solid var(--border);border-radius:10px;"></iframe>` : `<img src="${d.fileUrl}" style="max-width:100%;max-height:72vh;border-radius:10px;border:1px solid var(--border);"/>`}
+    </div>
+    <div style="margin-top:14px;"><button class="btn-sm btn-primary" onclick="viewPartnerDetail('${key}','${id}')">Back to Partner Details</button></div>
   `);
 }
 
