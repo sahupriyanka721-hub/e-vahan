@@ -353,6 +353,7 @@ let tblSortKey = '';
 let tblSortDir = 1;
 let tblPage = 1;
 const PAGE_SIZE = 8;
+let isDetailViewOpen = false;
 let currentAdminUser = { name: 'Super Admin', role: 'Super Admin' };
 
 const DB = {
@@ -545,7 +546,7 @@ async function syncAdminFromBackend(notify = false){
       DB.subCategories = data.categories.filter(c=>c.level==='subcategory').map(c=>({ _id:c._id, id:c._id.slice(-6), primaryName:c.parentPrimary, categoryName:c.parentCategory, name:c.name, price:c.basePrice, status:c.status }));
     }
     if(notify) showToast('Live data synced');
-    renderCurrentView();
+    if(!isDetailViewOpen || notify) renderCurrentView();
   } catch(err){
     if(/401|Authentication|Invalid or expired token/i.test(err.message||'')){
       logoutAdmin(); showToast('Session expired — please sign in again');
@@ -566,6 +567,7 @@ function toggleTheme(){
   document.getElementById('themeIcon').className = document.body.classList.contains('dark') ? 'fas fa-sun' : 'fas fa-moon';
 }
 function openView(view, btn){
+  isDetailViewOpen = false;
   currentView = view; tblSearch = ''; tblFilter = 'All'; tblPage = 1; tblSortKey = '';
   sessionStorage.setItem('evahan_admin_view', view);
   document.querySelectorAll('.sb-link,.sb-sub-btn').forEach(x=>x.classList.remove('active'));
@@ -594,18 +596,20 @@ function statusBadge(s){
 
 // ── FULL-WINDOW VIEW WRAPPER & REUSABLE TABLE (STEP 1 CORE) ──
 function renderFullPageWrapper(title, bodyHtml){
+  isDetailViewOpen = true;
   document.getElementById('topbarTitle').textContent = title;
   document.getElementById('adminMainContent').innerHTML = `
     <div class="card-box">
       <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px;">
         <h3 style="font-family:'Manrope',sans-serif;font-size:1.15rem;">${title}</h3>
-        <button class="btn-sm btn-outline" onclick="renderCurrentView()"><i class="fas fa-arrow-left"></i> Back to List</button>
+        <button class="btn-sm btn-outline" onclick="isDetailViewOpen=false;renderCurrentView()"><i class="fas fa-arrow-left"></i> Back to List</button>
       </div>
       ${bodyHtml}
     </div>`;
 }
 
 function renderTableView(title, dataKey, columns, filterOptions, rowBuilder, extraHeaderBtn = ''){
+  isDetailViewOpen = false;
   document.getElementById('topbarTitle').textContent = title;
   let rows = [...(DB[dataKey]||[])];
   if(tblFilter !== 'All') rows = rows.filter(r => Object.values(r).some(v => String(v) === tblFilter));
