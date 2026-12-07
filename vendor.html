@@ -1267,6 +1267,8 @@
       const businessName = (s3[0]?.value || '').trim() || name;
       const gstNumber = (s3[1]?.value || '').trim().toUpperCase();
       const panNumber = (s3[2]?.value || '').trim().toUpperCase();
+      const businessType = (document.querySelector('#step3 select')?.value || '').trim();
+      const description = (document.querySelector('#step3 textarea')?.value || '').trim();
       const address = (s3[3]?.value || '').trim();
       const state = (document.getElementById('vendorStateSel')?.value || '').trim();
       const city = (document.getElementById('vendorCitySel')?.value || '').trim();
@@ -1287,7 +1289,7 @@
         try {
           const res = await window.EVahanAPI.register({
             name, phone, email, password, role,
-            businessInfo: { businessName, gstNumber, panNumber, address, state, city, primaryPin },
+            businessInfo: { businessName, businessType, gstNumber, panNumber, address, state, city, primaryPin, description },
             bankDetails,
             documents
           });

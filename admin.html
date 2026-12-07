@@ -492,11 +492,26 @@ async function syncAdminFromBackend(notify = false){
       const vh = data.vendors.filter(v=>v.role==='vehicle_vendor');
       const sp = data.vendors.filter(v=>v.role==='spare_vendor');
       const sv = data.vendors.filter(v=>v.role==='service_partner');
-      DB.vehOnboarding = vh.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), dealer:v.businessInfo?.businessName||v.name, owner:v.name, phone:v.phone, email:v.email, city:v.businessInfo?.city||'India', pan:v.businessInfo?.panNumber||'-', gst:v.businessInfo?.gstNumber||'-', bank:v.bankDetails?.bankName?`${v.bankDetails.bankName} (${v.bankDetails.ifsc||''})`:'-', documents:v.documents||[], date:(v.createdAt||'').slice(0,10), status:v.approvalStatus }));
-      DB.vehVendors = vh.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), dealer:v.businessInfo?.businessName||v.name, owner:v.name, phone:v.phone, city:v.businessInfo?.city||'India', pan:v.businessInfo?.panNumber||'-', documents:v.documents||[], approval:v.approvalStatus, status:v.isActive?'Active':'Suspended' }));
-      DB.spareOnboarding = sp.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), vendor:v.businessInfo?.businessName||v.name, owner:v.name, phone:v.phone, email:v.email, city:v.businessInfo?.city||'India', pan:v.businessInfo?.panNumber||'-', gst:v.businessInfo?.gstNumber||'-', bank:v.bankDetails?.bankName?`${v.bankDetails.bankName} (${v.bankDetails.ifsc||''})`:'-', documents:v.documents||[], date:(v.createdAt||'').slice(0,10), status:v.approvalStatus }));
-      DB.spareVendors = sp.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), store:v.businessInfo?.businessName||v.name, owner:v.name, phone:v.phone, city:v.businessInfo?.city||'India', pan:v.businessInfo?.panNumber||'-', documents:v.documents||[], approval:v.approvalStatus, status:v.isActive?'Active':'Blocked' }));
-      DB.servicePartners = sv.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), partner:v.businessInfo?.businessName||v.name, owner:v.name, phone:v.phone, city:v.businessInfo?.city||'India', pin:v.businessInfo?.primaryPin||'-', pan:v.businessInfo?.panNumber||'-', documents:v.documents||[], approval:v.approvalStatus, status:v.isActive?'Active':'Suspended' }));
+      const mapPartnerFull = (v, labelKey) => ({
+        _id:v._id, id:v.code||v._id.slice(-6), [labelKey]:v.businessInfo?.businessName||v.name,
+        owner:v.name, phone:v.phone, email:v.email,
+        businessType:v.businessInfo?.businessType||'-',
+        address:v.businessInfo?.address||'-', city:v.businessInfo?.city||'India',
+        state:v.businessInfo?.state||'-', pin:v.businessInfo?.primaryPin||'-',
+        pan:v.businessInfo?.panNumber||'-', gst:v.businessInfo?.gstNumber||'-',
+        description:v.businessInfo?.description||'-',
+        accountHolder:v.bankDetails?.accountHolder||'-',
+        bankName:v.bankDetails?.bankName||'-',
+        accountNo:v.bankDetails?.maskedAccount||'-',
+        ifsc:v.bankDetails?.ifsc||'-',
+        documents:v.documents||[], date:(v.createdAt||'').slice(0,10),
+        approval:v.approvalStatus, status:v.isActive?'Active':'Suspended'
+      });
+      DB.vehOnboarding = vh.map(v=>({ ...mapPartnerFull(v,'dealer'), status:v.approvalStatus }));
+      DB.vehVendors = vh.map(v=>mapPartnerFull(v,'dealer'));
+      DB.spareOnboarding = sp.map(v=>({ ...mapPartnerFull(v,'vendor'), status:v.approvalStatus }));
+      DB.spareVendors = sp.map(v=>({ ...mapPartnerFull(v,'store'), status:v.isActive?'Active':'Blocked' }));
+      DB.servicePartners = sv.map(v=>mapPartnerFull(v,'partner'));
     }
     if(Array.isArray(data.products)){
       DB.vehProducts = data.products.filter(p=>p.productType==='vehicle').map(p=>({ _id:p._id, id:p.productCode, make:p.brand||p.name, model:p.model||'', category:p.category, price:p.sellingPrice, vendor:p.vendorName, approval:p.approvalStatus, active:p.isActive }));
