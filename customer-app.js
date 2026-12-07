@@ -162,15 +162,12 @@
     const guestMob = document.getElementById('mobGuestActions');
     const userMob = document.getElementById('mobUserActions');
     const authEl = document.getElementById('hdrAuthLabel');
+    if (guestHdr) { guestHdr.style.display = 'flex'; guestHdr.classList.remove('hidden'); }
+    if (userHdr) { userHdr.style.display = 'none'; userHdr.classList.add('hidden'); }
     if (state.user) {
-      if (guestHdr) { guestHdr.style.display = 'none'; guestHdr.classList.add('hidden'); }
-      if (userHdr) { userHdr.style.display = 'flex'; userHdr.classList.remove('hidden'); }
-      if (authEl) authEl.textContent = 'Dashboard';
       if (guestMob) { guestMob.style.display = 'none'; guestMob.classList.add('hidden'); }
       if (userMob) { userMob.style.display = 'block'; userMob.classList.remove('hidden'); }
     } else {
-      if (guestHdr) { guestHdr.style.display = 'flex'; guestHdr.classList.remove('hidden'); }
-      if (userHdr) { userHdr.style.display = 'none'; userHdr.classList.add('hidden'); }
       if (guestMob) { guestMob.style.display = 'block'; guestMob.classList.remove('hidden'); }
       if (userMob) { userMob.style.display = 'none'; userMob.classList.add('hidden'); }
     }
