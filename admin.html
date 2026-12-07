@@ -937,6 +937,21 @@ function viewPartnerDetail(key, id){
     ? docs.map((d,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:.83rem;"><span><strong>${(d.key||'DOC').toUpperCase()}</strong> — ${d.name||'Document'}</span>${d.fileUrl?`<button class="act-btn" onclick="previewAdminDoc('${key}','${id}',${i})">View Document</button>`:'<span style="color:var(--muted);">No file</span>'}</div>`).join('')
     : '<div style="color:var(--muted);font-size:.82rem;">No KYC documents uploaded yet.</div>';
 
+  const appState = r.approval || r.status;
+  const isFinalApproved = appState === 'Approved';
+  const isFinalRejected = appState === 'Rejected';
+  const actionBtns = isFinalApproved
+    ? `<span class="badge b-green" style="padding:7px 12px;font-size:.78rem;">✅ Already Approved</span>
+       <button class="btn-sm btn-outline" onclick="this.disabled=true;togglePartnerActive('${key}','${id}')">${r.status==='Active'?'Suspend / Block':'Activate'}</button>
+       <button class="btn-sm btn-red" onclick="this.disabled=true;deleteAdminRecord('${key}','${id}')">Delete</button>`
+    : isFinalRejected
+      ? `<span class="badge b-red" style="padding:7px 12px;font-size:.78rem;">❌ Already Rejected</span>
+         <button class="btn-sm btn-red" onclick="this.disabled=true;deleteAdminRecord('${key}','${id}')">Delete</button>`
+      : `<button class="btn-sm btn-green" onclick="this.disabled=true;updatePartnerApproval('${key}','${id}','Approved',true)">Approve</button>
+         <button class="btn-sm btn-outline" onclick="this.disabled=true;updatePartnerApproval('${key}','${id}','Documents Required',false)">Request Documents</button>
+         <button class="btn-sm btn-red" onclick="this.disabled=true;updatePartnerApproval('${key}','${id}','Rejected',false)">Reject</button>
+         <button class="btn-sm btn-red" onclick="this.disabled=true;deleteAdminRecord('${key}','${id}')">Delete</button>`;
+
   renderFullPageWrapper(`Partner Details — ${r.dealer || r.vendor || r.store || r.partner || id}`, `
     <div style="margin-bottom:14px;">${rows}</div>
     <div class="card-box" style="margin-bottom:14px;background:var(--bg);">
@@ -944,13 +959,7 @@ function viewPartnerDetail(key, id){
       ${docHtml}
     </div>
     <div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Admin Remarks / Rejection Reason</label><input id="partnerRemarksIn" class="form-input" style="width:100%;max-width:520px;" placeholder="Optional remarks for vendor or internal note"/></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn-sm btn-green" onclick="updatePartnerApproval('${key}','${id}','Approved',true)">Approve</button>
-      <button class="btn-sm btn-outline" onclick="updatePartnerApproval('${key}','${id}','Documents Required',false)">Request Documents</button>
-      <button class="btn-sm btn-red" onclick="updatePartnerApproval('${key}','${id}','Rejected',false)">Reject</button>
-      <button class="btn-sm btn-outline" onclick="togglePartnerActive('${key}','${id}')">${r.status==='Active'?'Suspend / Block':'Activate'}</button>
-      <button class="btn-sm btn-red" onclick="deleteAdminRecord('${key}','${id}')">Delete</button>
-    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">${actionBtns}</div>
   `);
 }
 
@@ -1008,12 +1017,16 @@ function openProductReview(key, id){
       <div><strong>Current Approval Status:</strong> ${statusBadge(p.approval)} • <strong>Visible to Customers:</strong> ${p.approval==='Approved'&&p.active?'Yes':'No (Hidden until Approved)'}</div>
     </div>
     <div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Verification Remarks / Compatibility Note</label><textarea id="prodVerifyNote" class="form-input" style="width:100%;" rows="3" placeholder="Enter remarks for vendor or compatibility check notes..."></textarea></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn-sm btn-green" onclick="submitProductDecision('${key}','${id}','Approved',true)">Approve &amp; Publish</button>
-      <button class="btn-sm btn-outline" onclick="submitProductDecision('${key}','${id}','Changes Required',false)">Request Changes</button>
-      <button class="btn-sm btn-red" onclick="submitProductDecision('${key}','${id}','Rejected',false)">Reject</button>
-      <button class="btn-sm btn-outline" onclick="submitProductDecision('${key}','${id}','Suspended',false)">Suspend</button>
-      <button class="btn-sm btn-red" onclick="deleteAdminRecord('${key}','${id}')">Delete</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      ${p.approval==='Approved'
+        ? `<span class="badge b-green" style="padding:7px 12px;font-size:.78rem;">✅ Already Approved</span>
+           <button class="btn-sm btn-outline" onclick="this.disabled=true;submitProductDecision('${key}','${id}','Suspended',false)">Suspend</button>`
+        : p.approval==='Rejected'
+          ? `<span class="badge b-red" style="padding:7px 12px;font-size:.78rem;">❌ Already Rejected</span>`
+          : `<button class="btn-sm btn-green" onclick="this.disabled=true;submitProductDecision('${key}','${id}','Approved',true)">Approve &amp; Publish</button>
+             <button class="btn-sm btn-outline" onclick="this.disabled=true;submitProductDecision('${key}','${id}','Changes Required',false)">Request Changes</button>
+             <button class="btn-sm btn-red" onclick="this.disabled=true;submitProductDecision('${key}','${id}','Rejected',false)">Reject</button>`}
+      <button class="btn-sm btn-red" onclick="this.disabled=true;deleteAdminRecord('${key}','${id}')">Delete</button>
     </div>
   `);
 }
