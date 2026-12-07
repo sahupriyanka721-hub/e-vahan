@@ -528,4 +528,31 @@ router.post('/seed-demo', requireRole('Super Admin'), async (req, res) => {
   }
 });
 
+// Delete User / Vendor / Service Partner / Customer
+router.delete('/vendors/:id', async (req, res) => {
+  try {
+    const u = await User.findByIdAndDelete(req.params.id);
+    if (!u) return res.status(404).json({ error: 'User not found' });
+    await AuditLog.create({ actorId: req.user._id, actorName: req.user.name, actorRole: req.user.role, module: 'User Management', action: 'Deleted User', recordId: u.code || req.params.id, details: `${u.name} (${u.role})` });
+    res.json({ ok: true });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// Delete Product
+router.delete('/products/:id', async (req, res) => {
+  try {
+    const p = await Product.findByIdAndDelete(req.params.id);
+    await AuditLog.create({ actorId: req.user._id, actorName: req.user.name, actorRole: req.user.role, module: 'Product Management', action: 'Deleted Product', recordId: p?.productCode || req.params.id, details: p?.name || '' });
+    res.json({ ok: true });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// Delete Support Ticket
+router.delete('/tickets/:id', async (req, res) => {
+  try {
+    await SupportTicket.findByIdAndDelete(req.params.id);
+    res.json({ ok: true });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
 module.exports = router;

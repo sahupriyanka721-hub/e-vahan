@@ -966,9 +966,12 @@ async function updatePartnerApproval(key, id, approvalStatus, isActive){
   const r = (DB[key]||[]).find(x=>x.id===id); if(!r) return;
   const rejectionReason = (document.getElementById('partnerRemarksIn')?.value || '').trim();
   if('approval' in r) r.approval = approvalStatus; else r.status = approvalStatus;
+  isDetailViewOpen = false;
   if(window.EVahanAPI?.token && r._id){
-    await window.EVahanAPI.request(`/admin/vendors/${r._id}/status`, { method:'PATCH', body:JSON.stringify({ approvalStatus, isActive, rejectionReason }) }).catch(()=>{});
-    await syncAdminFromBackend();
+    try {
+      await window.EVahanAPI.request(`/admin/vendors/${r._id}/status`, { method:'PATCH', body:JSON.stringify({ approvalStatus, isActive, rejectionReason }) });
+      await syncAdminFromBackend();
+    } catch(err){ showToast(err.message); }
   }
   showToast(`${id} marked ${approvalStatus}`);
   renderCurrentView();
@@ -978,8 +981,12 @@ async function togglePartnerActive(key, id){
   const r = (DB[key]||[]).find(x=>x.id===id); if(!r) return;
   const nextActive = r.status !== 'Active';
   r.status = nextActive ? 'Active' : (key==='spareVendors'?'Blocked':'Suspended');
+  isDetailViewOpen = false;
   if(window.EVahanAPI?.token && r._id){
-    await window.EVahanAPI.request(`/admin/vendors/${r._id}/status`, { method:'PATCH', body:JSON.stringify({ isActive: nextActive }) }).catch(()=>{});
+    try {
+      await window.EVahanAPI.request(`/admin/vendors/${r._id}/status`, { method:'PATCH', body:JSON.stringify({ isActive: nextActive }) });
+      await syncAdminFromBackend();
+    } catch(err){ showToast(err.message); }
   }
   showToast(`${id} is now ${r.status}`);
   renderCurrentView();
@@ -1010,6 +1017,7 @@ async function submitProductDecision(key, id, approvalStatus, isActive){
   const p = (DB[key]||[]).find(x=>x.id===id); if(!p) return;
   const adminRemarks = (document.getElementById('prodVerifyNote')?.value || '').trim();
   p.approval = approvalStatus; p.active = isActive;
+  isDetailViewOpen = false;
   if(window.EVahanAPI?.token && p._id){
     await window.EVahanAPI.request(`/admin/products/${p._id}/approval`, { method:'PATCH', body:JSON.stringify({ approvalStatus, adminRemarks, isActive }) }).catch(()=>{});
   }
@@ -1020,6 +1028,7 @@ async function submitProductDecision(key, id, approvalStatus, isActive){
 async function releaseSettlementPayout(id){
   const s = DB.settlements.find(x=>x.id===id); if(!s) return;
   s.status = 'Paid'; s.txn = 'UTR' + Date.now().toString().slice(-8);
+  isDetailViewOpen = false;
   if(window.EVahanAPI?.token){
     await window.EVahanAPI.request(`/admin/settlements/${id}/pay`, { method:'PATCH', body:JSON.stringify({ utrReference: s.txn }) }).catch(()=>{});
   }
@@ -1027,8 +1036,28 @@ async function releaseSettlementPayout(id){
   renderCurrentView();
 }
 
-function deleteAdminRecord(key, id){
+async function deleteAdminRecord(key, id){
+  const r = (DB[key]||[]).find(x=>x.id===id);
+  const epMap = {
+    customers:'vendors', vehOnboarding:'vendors', vehVendors:'vendors',
+    spareOnboarding:'vendors', spareVendors:'vendors', servicePartners:'vendors',
+    vehProducts:'products', spareProducts:'products',
+    primaryCats:'categories', categories:'categories', subCategories:'categories',
+    commissions:'commissions', coupons:'coupons', locations:'locations',
+    cmsPages:'cms', tickets:'tickets'
+  };
+  const ep = epMap[key];
+  if(window.EVahanAPI?.token && r?._id && ep){
+    try {
+      await window.EVahanAPI.request(`/admin/${ep}/${r._id}`, { method:'DELETE' });
+    } catch(err){
+      showToast(err.message);
+      return;
+    }
+  }
+  isDetailViewOpen = false;
   DB[key] = (DB[key]||[]).filter(x=>x.id!==id);
+  if(window.EVahanAPI?.token && ep) await syncAdminFromBackend();
   showToast(`${id} deleted`);
   renderCurrentView();
 }
