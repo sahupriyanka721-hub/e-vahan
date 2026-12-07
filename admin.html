@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>E-VAHAN | Centralized Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root{
+      --primary:#14532D; --secondary:#16A34A; --accent:#B7F34A;
+      --bg:#F8FAF8; --card:#FFFFFF; --text:#17211B; --muted:#647067; --border:#E2E8E4;
+      --sidebar-w:270px; --topbar-h:64px;
+      --shadow:0 4px 18px rgba(20,83,45,0.06); --shadow-lg:0 16px 40px rgba(20,83,45,0.12);
+    }
+    body.dark{
+      --bg:#0f1713; --card:#17211B; --text:#f0fdf4; --muted:#94a39b; --border:#25352b;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+    .hidden{display:none!important;}
+
+    /* AUTH SCREEN */
+    .auth-shell{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#14532D 0%,#0f3b20 55%,#16A34A 100%);}
+    .auth-card{width:100%;max-width:440px;background:#fff;color:#17211B;border-radius:18px;padding:30px;box-shadow:0 24px 64px rgba(0,0,0,0.28);}
+    .form-input,.form-select,.form-textarea{padding:9px 12px;border-radius:8px;border:1.5px solid var(--border);font-size:.84rem;background:var(--card);color:var(--text);outline:none;font-family:inherit;}
+    .form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--secondary);}
+
+    /* LAYOUT */
+    .app-shell{display:flex;min-height:100vh;}
+    .sidebar{width:var(--sidebar-w);background:var(--card);border-right:1px solid var(--border);position:fixed;top:0;left:0;bottom:0;z-index:120;display:flex;flex-direction:column;transition:width .22s,transform .22s;}
+    .sidebar.collapsed{width:72px;}
+    .sidebar.collapsed .sb-text,.sidebar.collapsed .sb-caret,.sidebar.collapsed .sb-sub,.sidebar.collapsed .sb-title{display:none!important;}
+    .sb-brand{height:var(--topbar-h);display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--border);}
+    .sb-brand img{width:34px;height:34px;border-radius:8px;object-fit:contain;}
+    .sb-title{font-family:'Manrope',sans-serif;font-weight:800;font-size:1rem;color:var(--primary);flex:1;white-space:nowrap;}
+    body.dark .sb-title{color:var(--accent);}
+    .sb-collapse-btn{border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:1rem;padding:6px;}
+    .sb-nav{flex:1;overflow-y:auto;padding:10px 8px;}
+    .sb-item{margin-bottom:2px;}
+    .sb-link{width:100%;display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;border:none;background:transparent;color:var(--text);font-size:.82rem;font-weight:600;cursor:pointer;text-align:left;transition:background .15s;}
+    .sb-link:hover{background:rgba(22,163,74,0.08);}
+    .sb-link.active{background:var(--primary);color:#fff;}
+    .sb-link.active i{color:var(--accent);}
+    .sb-link i{width:18px;text-align:center;color:var(--secondary);flex-shrink:0;}
+    .sb-text{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .sb-caret{font-size:.65rem;transition:transform .2s;color:var(--muted);}
+    .sb-link.open .sb-caret{transform:rotate(180deg);}
+    .sb-sub{display:none;padding:3px 0 4px 32px;flex-direction:column;gap:2px;}
+    .sb-sub.open{display:flex;}
+    .sb-sub-btn{border:none;background:transparent;color:var(--muted);font-size:.79rem;font-weight:500;padding:7px 10px;border-radius:7px;text-align:left;cursor:pointer;}
+    .sb-sub-btn:hover,.sb-sub-btn.active{color:var(--primary);background:rgba(22,163,74,0.12);font-weight:700;}
+    body.dark .sb-sub-btn.active{color:var(--accent);}
+    .sb-foot{padding:10px 8px;border-top:1px solid var(--border);}
+
+    /* MAIN AREA & TOPBAR */
+    .main-area{flex:1;margin-left:var(--sidebar-w);display:flex;flex-direction:column;min-width:0;transition:margin-left .22s;}
+    .main-area.expanded{margin-left:72px;}
+    .topbar{height:var(--topbar-h);background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 22px;position:sticky;top:0;z-index:90;}
+    .mob-menu-btn{display:none;border:1px solid var(--border);background:var(--card);color:var(--text);width:36px;height:36px;border-radius:8px;cursor:pointer;align-items:center;justify-content:center;}
+    .topbar-title{font-family:'Manrope',sans-serif;font-weight:800;font-size:1.05rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .search-box{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:6px 12px;width:240px;}
+    .search-box input{border:none;background:transparent;color:var(--text);outline:none;font-size:.81rem;width:100%;}
+    .icon-btn{width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;}
+    .icon-dot{position:absolute;top:-4px;right:-4px;background:#dc2626;color:#fff;font-size:.62rem;font-weight:700;padding:1px 5px;border-radius:50px;}
+    .content{padding:22px;flex:1;}
+
+    /* CARDS, TABLES, BUTTONS */
+    .card-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;box-shadow:var(--shadow);}
+    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:14px;margin-bottom:20px;}
+    .kpi-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:var(--shadow);cursor:pointer;transition:transform .15s;}
+    .kpi-card:hover{transform:translateY(-2px);border-color:var(--secondary);}
+    .kpi-val{font-family:'Manrope',sans-serif;font-size:1.45rem;font-weight:800;margin:6px 0 3px;}
+    .kpi-lbl{font-size:.76rem;color:var(--muted);font-weight:600;}
+    .charts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px;}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+    .bars-wrap{display:flex;align-items:flex-end;gap:10px;height:130px;padding-top:16px;}
+    .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;}
+    .bar{width:100%;max-width:30px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--secondary),var(--primary));}
+    .bar-lbl{font-size:.7rem;color:var(--muted);}
+
+    .tbl-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;}
+    .tbl-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+    .table-scroll{overflow-x:auto;}
+    table{width:100%;border-collapse:collapse;font-size:.82rem;}
+    th{text-align:left;padding:10px;border-bottom:2px solid var(--border);color:var(--muted);font-size:.73rem;text-transform:uppercase;cursor:pointer;white-space:nowrap;}
+    td{padding:11px 10px;border-bottom:1px solid var(--border);vertical-align:middle;}
+    .badge{padding:3px 9px;border-radius:50px;font-size:.7rem;font-weight:700;display:inline-block;white-space:nowrap;}
+    .b-green{background:#dcfce7;color:#14532D;} .b-yellow{background:#fef9c3;color:#854d0e;}
+    .b-red{background:#fee2e2;color:#991b1b;} .b-blue{background:#dbeafe;color:#1e40af;} .b-gray{background:#f1f5f9;color:#475569;}
+    .btn-sm{padding:7px 13px;border-radius:8px;border:none;font-size:.78rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+    .btn-primary{background:var(--primary);color:#fff;} .btn-green{background:var(--secondary);color:#fff;}
+    .btn-red{background:#dc2626;color:#fff;} .btn-outline{background:var(--card);color:var(--text);border:1px solid var(--border);}
+    .act-btn{padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.74rem;font-weight:600;cursor:pointer;}
+    .act-btn:hover{border-color:var(--secondary);color:var(--secondary);}
+    .pagination{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:.79rem;color:var(--muted);flex-wrap:wrap;gap:8px;}
+    .toast{position:fixed;bottom:20px;right:20px;z-index:9999;background:var(--primary);color:#fff;padding:11px 16px;border-radius:10px;font-size:.82rem;font-weight:600;box-shadow:var(--shadow-lg);}
+
+    @media(max-width:1024px){
+      .sidebar{transform:translateX(-100%);width:var(--sidebar-w)!important;}
+      .sidebar.mob-open{transform:translateX(0);box-shadow:0 0 40px rgba(0,0,0,0.35);}
+      .main-area{margin-left:0!important;}
+      .mob-menu-btn{display:flex;}
+      .charts-grid,.grid-2{grid-template-columns:1fr;}
+      .search-box{display:none;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- STEP 1: ADMIN LOGIN & SECURITY -->
+<div class="auth-shell" id="adminAuthShell">
+  <div class="auth-card">
+    <div style="text-align:center;margin-bottom:16px;">
+      <img src="logo.jpg" alt="E-VAHAN" style="width:48px;height:48px;border-radius:10px;border:1px solid #e2e8f0;margin-bottom:8px;"/>
+      <h2 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;color:#14532D;">E-VAHAN Admin Panel</h2>
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:14px;">
+      <button type="button" id="tabOtpLogin" class="btn-sm btn-primary" style="flex:1;justify-content:center;" onclick="switchAdminAuthMode('otp')">Mobile OTP</button>
+      <button type="button" id="tabPassLogin" class="btn-sm btn-outline" style="flex:1;justify-content:center;" onclick="switchAdminAuthMode('password')">Email / Password</button>
+    </div>
+
+    <!-- Mobile OTP Login (8319955741 auto-fill) -->
+    <form id="adminOtpForm" onsubmit="handleAdminLogin(event)">
+      <div style="margin-bottom:12px;">
+        <label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Registered Admin Mobile Number *</label>
+        <input id="adminLoginMobile" type="tel" maxlength="10" class="form-input" style="width:100%;background:#fff;color:#17211B;" placeholder="Enter mobile number" autocomplete="off" oninput="onAdminMobileInput(this.value)" required/>
+        <div id="adminOtpHint" style="font-size:.73rem;color:#647067;margin-top:4px;"></div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">6-Digit OTP *</label>
+        <input id="adminLoginOtp" type="text" maxlength="6" class="form-input" style="width:100%;background:#fff;color:#17211B;" placeholder="Enter 6-digit OTP" required/>
+        <div id="adminOtpBox" class="hidden" style="margin-top:8px;padding:9px 12px;border-radius:8px;background:#f0fdf4;border:1px solid #bbf7d0;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:.82rem;color:#14532D;">OTP: <strong id="adminOtpCode" style="letter-spacing:2px;"></strong></span>
+          <button type="button" class="btn-sm btn-green" onclick="autoFillAdminOtp()">Auto-Fill OTP</button>
+        </div>
+      </div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:.78rem;margin-bottom:14px;"><input id="adminRememberSession" type="checkbox"/> Remember Me</label>
+      <button type="submit" class="btn-sm btn-primary" style="width:100%;justify-content:center;padding:11px;">Verify OTP &amp; Login</button>
+    </form>
+
+    <!-- Email / Mobile + Password Login -->
+    <form id="adminPassForm" class="hidden" onsubmit="handleAdminPasswordLogin(event)">
+      <div style="margin-bottom:10px;">
+        <label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Email Address / Mobile Number *</label>
+        <input id="adminPassId" type="text" class="form-input" style="width:100%;background:#fff;color:#17211B;" placeholder="superadmin@evahan.in or mobile" required/>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Password *</label>
+        <input id="adminPassSecret" type="password" class="form-input" style="width:100%;background:#fff;color:#17211B;" placeholder="Enter password" required/>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:.78rem;">
+        <label style="display:flex;align-items:center;gap:6px;"><input id="adminPassRemember" type="checkbox"/> Remember Me</label>
+        <button type="button" style="background:none;border:none;color:#16A34A;font-weight:700;cursor:pointer;" onclick="switchAdminAuthMode('forgot')">Forgot Password?</button>
+      </div>
+      <button type="submit" class="btn-sm btn-primary" style="width:100%;justify-content:center;padding:11px;">Login</button>
+    </form>
+
+    <!-- Forgot Password -->
+    <div id="adminForgotBox" class="hidden">
+      <p style="font-size:.82rem;color:#647067;margin-bottom:12px;">Enter your registered Admin Email or Mobile to request a password reset from Super Admin.</p>
+      <input id="adminForgotId" class="form-input" style="width:100%;background:#fff;color:#17211B;margin-bottom:12px;" placeholder="Admin email or mobile"/>
+      <div id="adminForgotMsg" style="font-size:.78rem;color:#16A34A;font-weight:600;margin-bottom:10px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn-sm btn-primary" style="flex:1;justify-content:center;" onclick="submitAdminForgot()">Request Reset</button>
+        <button type="button" class="btn-sm btn-outline" onclick="switchAdminAuthMode('password')">Back</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN APP SHELL (32-ITEM RBAC SIDEBAR + FULL-WINDOW MAIN AREA) -->
+<div class="app-shell hidden" id="adminAppShell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand">
+      <img src="logo.jpg" alt="E-VAHAN"/>
+      <span class="sb-title">E-VAHAN Admin</span>
+      <button class="sb-collapse-btn" onclick="toggleSidebar()" title="Collapse Sidebar"><i class="fas fa-bars"></i></button>
+    </div>
+
+    <nav class="sb-nav">
+      <!-- 1. Dashboard -->
+      <div class="sb-item">
+        <button class="sb-link active" onclick="toggleSub(this)"><i class="fas fa-th-large"></i><span class="sb-text">Dashboard</span><i class="fas fa-chevron-down sb-caret"></i></button>
+        <div class="sb-sub open">
+          <button class="sb-sub-btn active" data-view="dashboard" onclick="openView('dashboard',this)">All Statistics (25 KPIs)</button>
+          <button class="sb-sub-btn" data-view="dash-customers" onclick="openView('dash-customers',this)">Customer Statistics</button>
+          <button class="sb-sub-btn" data-view="dash-vendors" onclick="openView('dash-vendors',this)">Vendor &amp; Partner Stats</button>
+          <button class="sb-sub-btn" data-view="dash-products" onclick="openView('dash-products',this)">Product Approval Stats</button>
+          <button class="sb-sub-btn" data-view="dash-requests" onclick="openView('dash-requests',this)">Requests &amp; Orders Stats</button>
+          <button class="sb-sub-btn" data-view="dash-finance" onclick="openView('dash-finance',this)">Revenue &amp; Settlements</button>
+        </div>
+      </div>
+
+      <!-- 2. Customer Management -->
+      <div class="sb-item" data-roles="Super Admin,Operations Admin,Customer Support Admin">
+        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-users"></i><span class="sb-text">Customer Management</span><i class="fas fa-chevron-down sb-caret"></i></button>
+        <div class="sb-sub">
+          <button class="sb-sub-btn" data-view="cust-list" onclick="openView('cust-list',this)">Customer List</button>
+          <button class="sb-sub-btn" data-view="cust-orders" onclick="openView('cust-orders',this)">Customer Orders</button>
+          <button class="sb-sub-btn" data-view="cust-history" onclick="openView('cust-history',this)">Customer History</button>
+        </div>
+      </div>
+
+      <!-- 3. Vendor Management -->
+      <button class="sb-link" data-roles="Super Admin,Vendor Management Admin,Operations Admin" data-view="all-vendors" onclick="openView('all-vendors',this)"><i class="fas fa-handshake"></i><span class="sb-text">Vendor Management</span></button>
+
+      <!-- 4. Vehicle Vendor Management -->
+      <div class="sb-item" data-roles="Super Admin,Vendor Management Admin,Finance Admin">
+        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-store"></i><span class="sb-text">Vehicle Vendor Management</span><i class="fas fa-chevron-down sb-caret"></i></button>
+        <div class="sb-sub">
+          <button class="sb-sub-btn" data-view="veh-onboarding" onclick="openView('veh-onboarding',this)">Vehicle Vendor Onboarding</button>
+          <button class="sb-sub-btn" data-view="veh-list" onclick="openView('veh-list',this)">Vehicle Vendor List</button>
+          <button class="sb-sub-btn" data-view="veh-payout" onclick="openView('veh-payout',this)">Vehicle Vendor Payout</button>
+          <button class="sb-sub-btn" data-view="veh-history" onclick="openView('veh-history',this)">Vehicle Vendor History</button>
+        </div>
+      </div>
+
+      <!-- 5. Spare Parts Vendor Management -->
+      <div class="sb-item" data-roles="Super Admin,Vendor Management Admin,Finance Admin">
+        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-cogs"></i><span class="sb-text">Spare Parts Vendor Management</span><i class="fas fa-chevron-down sb-caret"></i></button>
+        <div class="sb-sub">
+          <button class="sb-sub-btn" data-view="spare-onboarding" onclick="openView('spare-onboarding',this)">Spare Vendor Onboarding</button>
+          <button class="sb-sub-btn" data-view="spare-list" onclick="openView('spare-list',this)">Spare Vendor List</button>
+          <button class="sb-sub-btn" data-view="spare-payout" onclick="openView('spare-payout',this)">Spare Vendor Payout</button>
+          <button class="sb-sub-btn" data-view="spare-history" onclick="openView('spare-history',this)">Spare Vendor History</button>
+        </div>
+      </div>
+
+      <!-- 6. Service Partner Management -->
+      <button class="sb-link" data-roles="Super Admin,Service Management Admin,Vendor Management Admin" data-view="svc-partners" onclick="openView('svc-partners',this)"><i class="fas fa-user-cog"></i><span class="sb-text">Service Partner Management</span></button>
+
+      <!-- 7. Product Approval -->
+      <button class="sb-link" data-roles="Super Admin,Product Approval Admin" data-view="all-product-approval" onclick="openView('all-product-approval',this)"><i class="fas fa-check-double"></i><span class="sb-text">Product Approval</span></button>
+
+      <!-- 8. Vehicle Management -->
+      <button class="sb-link" data-roles="Super Admin,Product Approval Admin,Operations Admin" data-view="veh-product" onclick="openView('veh-product',this)"><i class="fas fa-motorcycle"></i><span class="sb-text">Vehicle Management</span></button>
+
+      <!-- 9. Spare Parts Management -->
+      <button class="sb-link" data-roles="Super Admin,Product Approval Admin,Operations Admin" data-view="spare-product" onclick="openView('spare-product',this)"><i class="fas fa-wrench"></i><span class="sb-text">Spare Parts Management</span></button>
+
+      <!-- 10. Customer Requests -->
+      <button class="sb-link" data-roles="Super Admin,Operations Admin,Customer Support Admin" data-view="req-inbox" onclick="openView('req-inbox',this)"><i class="fas fa-inbox"></i><span class="sb-text">Customer Requests</span></button>
+
+      <!-- 11. Request Assignment -->
+      <button class="sb-link" data-roles="Super Admin,Operations Admin" data-view="req-assign" onclick="openView('req-assign',this)"><i class="fas fa-tasks"></i><span class="sb-text">Request Assignment</span></button>
+
+      <!-- 12. Quotation Management -->
+      <button class="sb-link" data-roles="Super Admin,Operations Admin" data-view="quotations" onclick="openView('quotations',this)"><i class="fas fa-file-invoice-dollar"></i><span class="sb-text">Quotation Management</span></button>
+
+      <!-- 13. Test Drive Management -->
+      <button class="sb-link" data-roles="Super Admin,Operations Admin" data-view="test-drives" onclick="openView('test-drives',this)"><i class="fas fa-calendar-check"></i><span class="sb-text">Test Drive Management</span></button>
+
+      <!-- 14. Service Booking Management -->
+      <div class="sb-item" data-roles="Super Admin,Service Management Admin,Operations Admin">
+        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-tools"></i><span class="sb-text">Service Booking Management</span><i class="fas fa-chevron-down sb-caret"></i></button>
+        <div class="sb-sub">
+          <button class="sb-sub-btn" data-view="svc-request" onclick="openView('svc-request',this)">Service Requests</button>
+          <button class="sb-sub-btn" data-view="svc-history" onclick="openView('svc-history',this)">Service History</button>
+        </div>
+      </div>
+
+      <!-- 15. Spare Parts Orders -->
+      <button class="sb-link" data-roles="Super Admin,Operations Admin" data-view="spare-orders" onclick="openView('spare-orders',this)"><i class="fas fa-box-open"></i><span class="sb-text">Spare Parts Orders</span></button>
+
+      <!-- 16. Vehicle Orders -->
+      <button class="sb-link" data-roles="Super Admin,Operations Admin" data-view="veh-orders" onclick="openView('veh-orders',this)"><i class="fas fa-shopping-bag"></i><span class="sb-text">Vehicle Orders</span></button>
+
+      <!-- 17. Payment Management -->
+      <button class="sb-link" data-roles="Super Admin,Finance Admin" data-view="fin-payments" onclick="openView('fin-payments',this)"><i class="fas fa-credit-card"></i><span class="sb-text">Payment Management</span></button>
+
+      <!-- 18. Commission Management -->
+      <button class="sb-link" data-roles="Super Admin,Finance Admin" data-view="fin-commissions" onclick="openView('fin-commissions',this)"><i class="fas fa-percentage"></i><span class="sb-text">Commission Management</span></button>
+
+      <!-- 19. Settlement Management -->
+      <button class="sb-link" data-roles="Super Admin,Finance Admin" data-view="fin-settlements" onclick="openView('fin-settlements',this)"><i class="fas fa-wallet"></i><span class="sb-text">Settlement Management</span></button>
+
+      <!-- 20. Offers and Coupons -->
+      <button class="sb-link" data-roles="Super Admin,Finance Admin,Operations Admin" data-view="fin-coupons" onclick="openView('fin-coupons',this)"><i class="fas fa-tags"></i><span class="sb-text">Offers and Coupons</span></button>
+
+      <!-- 21. Categories Management -->
+      <div class="sb-item" data-roles="Super Admin,Service Management Admin,Product Approval Admin">
+        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-layer-group"></i><span class="sb-text">Categories Management</span><i class="fas fa-chevron-down sb-caret"></i></button>
+        <div class="sb-sub">
+          <button class="sb-sub-btn" data-view="svc-primary" onclick="openView('svc-primary',this)">Primary Category</button>
+          <button class="sb-sub-btn" data-view="svc-category" onclick="openView('svc-category',this)">Category</button>
+          <button class="sb-sub-btn" data-view="svc-subcategory" onclick="openView('svc-subcategory',this)">Sub Category</button>
+        </div>
+      </div>
+
+      <!-- 22. Location and PIN Code Management -->
+      <button class="sb-link" data-roles="Super Admin,Operations Admin" data-view="ops-locations" onclick="openView('ops-locations',this)"><i class="fas fa-map-marker-alt"></i><span class="sb-text">Location and PIN Code Management</span></button>
+
+      <!-- 23. Reviews and Ratings -->
+      <button class="sb-link" data-roles="Super Admin,Operations Admin,Customer Support Admin" data-view="ops-reviews" onclick="openView('ops-reviews',this)"><i class="fas fa-star"></i><span class="sb-text">Reviews and Ratings</span></button>
+
+      <!-- 24. Complaints and Disputes -->
+      <button class="sb-link" data-roles="Super Admin,Customer Support Admin,Operations Admin" data-view="ops-complaints" onclick="openView('ops-complaints',this)"><i class="fas fa-exclamation-triangle"></i><span class="sb-text">Complaints and Disputes</span></button>
+
+      <!-- 25. Reports and Analytics -->
+      <button class="sb-link" data-roles="Super Admin,Finance Admin,Operations Admin" data-view="sys-reports" onclick="openView('sys-reports',this)"><i class="fas fa-chart-bar"></i><span class="sb-text">Reports and Analytics</span></button>
+
+      <!-- 26. Notifications -->
+      <button class="sb-link" data-roles="Super Admin,Operations Admin,Customer Support Admin" data-view="ops-notifications" onclick="openView('ops-notifications',this)"><i class="fas fa-bell"></i><span class="sb-text">Notifications</span></button>
+
+      <!-- 27. CMS / Website Content -->
+      <button class="sb-link" data-roles="Super Admin,Content Management Admin" data-view="ops-cms" onclick="openView('ops-cms',this)"><i class="fas fa-file-alt"></i><span class="sb-text">CMS / Website Content</span></button>
+
+      <!-- 28. Admin Users and Permissions -->
+      <button class="sb-link" data-roles="Super Admin" data-view="sys-admins" onclick="openView('sys-admins',this)"><i class="fas fa-user-shield"></i><span class="sb-text">Admin Users and Permissions</span></button>
+
+      <!-- 29. Support Tickets -->
+      <button class="sb-link" data-roles="Super Admin,Customer Support Admin,Operations Admin" data-view="tickets" onclick="openView('tickets',this)"><i class="fas fa-headset"></i><span class="sb-text">Support Tickets</span></button>
+
+      <!-- 30. System Settings -->
+      <button class="sb-link" data-roles="Super Admin" data-view="sys-settings" onclick="openView('sys-settings',this)"><i class="fas fa-cog"></i><span class="sb-text">System Settings</span></button>
+
+      <!-- 31. Audit Logs -->
+      <button class="sb-link" data-roles="Super Admin,Finance Admin" data-view="sys-audit" onclick="openView('sys-audit',this)"><i class="fas fa-history"></i><span class="sb-text">Audit Logs</span></button>
+    </nav>
+
+    <!-- 32. Logout -->
+    <div class="sb-foot">
+      <button class="sb-link" style="color:#dc2626;" onclick="logoutAdmin()"><i class="fas fa-sign-out-alt" style="color:#dc2626;"></i><span class="sb-text">Logout</span></button>
+    </div>
+  </aside>
+
+  <div class="main-area" id="mainArea">
+    <header class="topbar">
+      <button class="mob-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('mob-open')"><i class="fas fa-bars"></i></button>
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      <div class="search-box">
+        <i class="fas fa-search" style="color:var(--muted);font-size:.8rem;"></i>
+        <input id="globalSearchIn" placeholder="Global search..." oninput="handleGlobalSearch(this.value)"/>
+      </div>
+      <button class="icon-btn" onclick="syncAdminFromBackend(true)" title="Refresh Live Data"><i class="fas fa-sync-alt"></i></button>
+      <button class="icon-btn" onclick="openView('req-inbox')" title="Unassigned Requests"><i class="fas fa-bell"></i><span class="icon-dot" id="topbarBellCount">0</span></button>
+      <button class="icon-btn" onclick="toggleTheme()" title="Light / Dark Mode"><i class="fas fa-moon" id="themeIcon"></i></button>
+      <span class="badge b-green" id="adminRoleBadge">Super Admin</span>
+    </header>
+
+    <main class="content" id="adminMainContent"></main>
+  </div>
+</div>
+
+<script>
+const ADMIN_MOBILE = '8319955741';
+let generatedOtp = '';
+let currentView = 'dashboard';
+let tblSearch = '';
+let tblFilter = 'All';
+let tblSortKey = '';
+let tblSortDir = 1;
+let tblPage = 1;
+const PAGE_SIZE = 8;
+let currentAdminUser = { name: 'Super Admin', role: 'Super Admin' };
+
+const DB = {
+  customers: [], vehOnboarding: [], vehVendors: [], vehProducts: [], vehPayouts: [], vehHistory: [],
+  spareOnboarding: [], spareVendors: [], spareProducts: [], sparePayouts: [], spareHistory: [],
+  servicePartners: [], primaryCats: [], categories: [], subCategories: [], serviceRequests: [], serviceHistory: [],
+  custRequests: [], custOrders: [], custHistory: [], orders: [], payments: [], commissions: [],
+  settlements: [], coupons: [], locations: [], reviews: [], complaints: [], notifications: [],
+  cmsPages: [], adminUsers: [], auditLogs: [], tickets: [],
+  settings: { autoAssignEnabled: false, slaHours: 4, sessionTimeoutMins: 60 }
+};
+
+// ── AUTH & RBAC ──
+function switchAdminAuthMode(mode){
+  document.getElementById('adminOtpForm').classList.toggle('hidden', mode!=='otp');
+  document.getElementById('adminPassForm').classList.toggle('hidden', mode!=='password');
+  document.getElementById('adminForgotBox').classList.toggle('hidden', mode!=='forgot');
+  document.getElementById('tabOtpLogin').className = mode==='otp' ? 'btn-sm btn-primary' : 'btn-sm btn-outline';
+  document.getElementById('tabPassLogin').className = mode!=='otp' ? 'btn-sm btn-primary' : 'btn-sm btn-outline';
+}
+
+function submitAdminForgot(){
+  const v = document.getElementById('adminForgotId').value.trim();
+  if(!v) return;
+  document.getElementById('adminForgotMsg').textContent = 'Reset request logged. Contact Super Admin to issue a temporary password.';
+}
+
+async function onAdminMobileInput(val){
+  const m = String(val || '').replace(/\D/g,'').slice(0,10);
+  const el = document.getElementById('adminLoginMobile');
+  if(el && el.value !== m) el.value = m;
+  const hint = document.getElementById('adminOtpHint');
+  const otpIn = document.getElementById('adminLoginOtp');
+  const box = document.getElementById('adminOtpBox');
+
+  if(m.length < 10){
+    generatedOtp = ''; otpIn.value = ''; box.classList.add('hidden'); hint.textContent = '';
+    return;
+  }
+  if(m !== ADMIN_MOBILE){
+    generatedOtp = ''; otpIn.value = ''; box.classList.add('hidden');
+    hint.innerHTML = '<span style="color:#dc2626;font-weight:600;">Unauthorized mobile number</span>';
+    return;
+  }
+  if(window.EVahanAPI){
+    try {
+      const res = await window.EVahanAPI.request('/auth/admin/send-otp', { method:'POST', body:JSON.stringify({ mobile: m }) });
+      generatedOtp = res.devOtp || '';
+    } catch(err){
+      if(!generatedOtp) generatedOtp = String(Math.floor(100000 + Math.random()*900000));
+    }
+  } else if(!generatedOtp){
+    generatedOtp = String(Math.floor(100000 + Math.random()*900000));
+  }
+  otpIn.value = generatedOtp;
+  document.getElementById('adminOtpCode').textContent = generatedOtp;
+  box.classList.remove('hidden');
+  hint.textContent = '';
+}
+
+function autoFillAdminOtp(){
+  if(generatedOtp) document.getElementById('adminLoginOtp').value = generatedOtp;
+}
+
+async function handleAdminLogin(e){
+  e.preventDefault();
+  const m = document.getElementById('adminLoginMobile').value.replace(/\D/g,'').slice(-10);
+  const otp = document.getElementById('adminLoginOtp').value.trim();
+  if(m !== ADMIN_MOBILE || !otp){ showToast('Enter authorized mobile & valid OTP'); return; }
+  if(window.EVahanAPI){
+    try {
+      const res = await window.EVahanAPI.request('/auth/admin/verify-otp', { method:'POST', body:JSON.stringify({ mobile: m, otp }) });
+      if(res.token){ window.EVahanAPI.token = res.token; localStorage.setItem('evahan_jwt', res.token); }
+      if(res.user){ currentAdminUser = res.user; localStorage.setItem('evahan_admin_user', JSON.stringify(res.user)); }
+    } catch(err){ showToast(err.message); return; }
+  }
+  enterAdminApp(document.getElementById('adminRememberSession').checked);
+}
+
+async function handleAdminPasswordLogin(e){
+  e.preventDefault();
+  const id = document.getElementById('adminPassId').value.trim();
+  const pw = document.getElementById('adminPassSecret').value;
+  if(!id || !pw){ showToast('Enter credentials'); return; }
+  try {
+    const res = await window.EVahanAPI.login(id, pw);
+    const roles = ['Super Admin','Operations Admin','Vendor Management Admin','Product Approval Admin','Service Management Admin','Customer Support Admin','Finance Admin','Content Management Admin'];
+    if(!roles.includes(res.user?.role)){ showToast('Access denied: Admin role required'); return; }
+    currentAdminUser = res.user;
+    localStorage.setItem('evahan_admin_user', JSON.stringify(res.user));
+    enterAdminApp(document.getElementById('adminPassRemember').checked);
+  } catch(err){ showToast(err.message); }
+}
+
+async function enterAdminApp(remember){
+  sessionStorage.setItem('evahan_admin_authed','1');
+  if(remember) localStorage.setItem('evahan_admin_authed','1');
+  document.getElementById('adminAuthShell').classList.add('hidden');
+  document.getElementById('adminAppShell').classList.remove('hidden');
+  applyAdminRbac();
+  await syncAdminFromBackend();
+  openView('dashboard');
+}
+
+function applyAdminRbac(){
+  const role = currentAdminUser?.role || 'Super Admin';
+  const badge = document.getElementById('adminRoleBadge');
+  if(badge) badge.textContent = role;
+  document.querySelectorAll('.sb-nav [data-roles]').forEach(el=>{
+    const allowed = (el.getAttribute('data-roles')||'').split(',').map(s=>s.trim());
+    el.style.display = (role==='Super Admin' || allowed.includes(role)) ? '' : 'none';
+  });
+}
+
+function logoutAdmin(){
+  sessionStorage.removeItem('evahan_admin_authed');
+  localStorage.removeItem('evahan_admin_authed');
+  localStorage.removeItem('evahan_jwt');
+  localStorage.removeItem('evahan_admin_user');
+  if(window.EVahanAPI) window.EVahanAPI.token = '';
+  generatedOtp = '';
+  document.getElementById('adminLoginOtp').value = '';
+  document.getElementById('adminOtpBox').classList.add('hidden');
+  document.getElementById('adminAppShell').classList.add('hidden');
+  document.getElementById('adminAuthShell').classList.remove('hidden');
+}
+
+// ── LIVE BACKEND SYNC ──
+async function syncAdminFromBackend(notify = false){
+  if(!window.EVahanAPI || !window.EVahanAPI.token) return;
+  try {
+    const data = await window.EVahanAPI.request('/admin/dashboard');
+    if(Array.isArray(data.customers)){
+      DB.customers = data.customers.map(c=>({ _id:c._id, id:c.code||c._id.slice(-6).toUpperCase(), name:c.name, phone:c.phone||'-', email:c.email||'-', city:c.businessInfo?.city||'India', address:c.businessInfo?.address||'-', regDate:(c.createdAt||'').slice(0,10), status:c.isActive!==false?'Active':'Blocked' }));
+    }
+    if(Array.isArray(data.vendors)){
+      const vh = data.vendors.filter(v=>v.role==='vehicle_vendor');
+      const sp = data.vendors.filter(v=>v.role==='spare_vendor');
+      const sv = data.vendors.filter(v=>v.role==='service_partner');
+      DB.vehOnboarding = vh.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), dealer:v.businessInfo?.businessName||v.name, owner:v.name, phone:v.phone, email:v.email, city:v.businessInfo?.city||'India', date:(v.createdAt||'').slice(0,10), status:v.approvalStatus }));
+      DB.vehVendors = vh.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), dealer:v.businessInfo?.businessName||v.name, owner:v.name, phone:v.phone, city:v.businessInfo?.city||'India', approval:v.approvalStatus, status:v.isActive?'Active':'Suspended' }));
+      DB.spareOnboarding = sp.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), vendor:v.businessInfo?.businessName||v.name, owner:v.name, phone:v.phone, email:v.email, city:v.businessInfo?.city||'India', date:(v.createdAt||'').slice(0,10), status:v.approvalStatus }));
+      DB.spareVendors = sp.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), store:v.businessInfo?.businessName||v.name, owner:v.name, phone:v.phone, city:v.businessInfo?.city||'India', approval:v.approvalStatus, status:v.isActive?'Active':'Blocked' }));
+      DB.servicePartners = sv.map(v=>({ _id:v._id, id:v.code||v._id.slice(-6), partner:v.businessInfo?.businessName||v.name, owner:v.name, phone:v.phone, city:v.businessInfo?.city||'India', pin:v.businessInfo?.primaryPin||'-', approval:v.approvalStatus, status:v.isActive?'Active':'Suspended' }));
+    }
+    if(Array.isArray(data.products)){
+      DB.vehProducts = data.products.filter(p=>p.productType==='vehicle').map(p=>({ _id:p._id, id:p.productCode, make:p.brand||p.name, model:p.model||'', category:p.category, price:p.sellingPrice, vendor:p.vendorName, approval:p.approvalStatus, active:p.isActive }));
+      DB.spareProducts = data.products.filter(p=>p.productType==='spare_part').map(p=>({ _id:p._id, id:p.productCode, sku:p.sku||p.productCode, name:p.name, category:p.category, price:p.sellingPrice, stock:p.stock, vendor:p.vendorName, approval:p.approvalStatus, active:p.isActive }));
+    }
+    if(Array.isArray(data.requests)){
+      DB.custRequests = data.requests.map(r=>({ _id:r._id, id:r.requestId||r._id.slice(-6), type:r.type, customer:r.customerName, phone:r.customerPhone||'-', email:r.customerEmail||'-', city:r.city||'-', pin:r.pin||'-', vehicle:`${r.brand||''} ${r.model||''}`.trim()||r.details, details:r.details||'', priority:r.priority||'Normal', assignedTo:r.assignedToName||'Unassigned', status:r.status||'New', history:r.history||[], date:(r.createdAt||'').slice(0,10) }));
+      const bell = document.getElementById('topbarBellCount');
+      if(bell) bell.textContent = DB.custRequests.filter(r=>r.assignedTo==='Unassigned').length;
+    }
+    if(Array.isArray(data.bookings)){
+      DB.serviceRequests = data.bookings.filter(b=>!['Service Completed','Closed','Cancelled'].includes(b.status)).map(b=>({ _id:b._id, id:b.bookingId, customer:b.customerName, vehicle:`${b.brand||''} ${b.model||''}`, service:b.serviceName, partner:b.partnerName||'Unassigned', time:`${b.preferredDate} ${b.timeSlot}`, status:b.status }));
+      DB.serviceHistory = data.bookings.filter(b=>['Service Completed','Closed','Cancelled'].includes(b.status)).map(b=>({ _id:b._id, id:b.bookingId, customer:b.customerName, vehicle:`${b.brand||''} ${b.model||''}`, service:b.serviceName, invoice:`₹${b.estimate?.total||0}`, status:b.status }));
+    }
+    if(Array.isArray(data.orders)) DB.orders = data.orders.map(o=>({ _id:o._id, id:o.orderId, orderType:o.orderType, customer:o.customerName, item:o.itemName, vendor:o.vendorName||'Unassigned', amount:o.finalAmount||0, paymentStatus:o.paymentStatus, status:o.status, date:(o.createdAt||'').slice(0,10) }));
+    if(Array.isArray(data.payments)) DB.payments = data.payments.map(p=>({ _id:p._id, id:p.txnId, type:p.paymentType, customer:p.customerName, partner:p.partnerName, gross:p.grossAmount||0, commission:p.commissionAmount||0, net:p.netPayable||0, status:p.status, date:(p.createdAt||'').slice(0,10) }));
+    if(Array.isArray(data.settlements)) DB.settlements = data.settlements.map(s=>({ _id:s._id, id:s.settlementId, vendor:s.partnerName, amount:s.amount||0, txn:s.utrReference||'-', status:s.status }));
+    if(Array.isArray(data.commissions)) DB.commissions = data.commissions.map(c=>({ _id:c._id, id:c.ruleId, scope:c.scope, target:c.targetName, rateType:c.rateType, rateValue:c.rateValue, status:c.status }));
+    if(Array.isArray(data.coupons)) DB.coupons = data.coupons.map(c=>({ _id:c._id, id:c.code, category:c.category, discountType:c.discountType, discountValue:c.discountValue, status:c.status }));
+    if(Array.isArray(data.locations)) DB.locations = data.locations.map(l=>({ _id:l._id, id:l.pin, city:l.city, state:l.state, status:l.status }));
+    if(Array.isArray(data.reviews)) DB.reviews = data.reviews.map(r=>({ _id:r._id, id:r.reviewId, target:r.targetName, customer:r.customerName, rating:r.rating, status:r.status }));
+    if(Array.isArray(data.complaints)) DB.complaints = data.complaints.map(c=>({ _id:c._id, id:c.complaintId, raisedBy:c.raisedBy, category:c.category, priority:c.priority, status:c.status }));
+    if(Array.isArray(data.notifications)) DB.notifications = data.notifications.map(n=>({ _id:n._id, id:n.notifId, audience:n.audience, title:n.title, channel:n.channel, status:n.status }));
+    if(Array.isArray(data.cmsPages)) DB.cmsPages = data.cmsPages.map(p=>({ _id:p._id, id:p.slug, title:p.title, section:p.section, status:p.status }));
+    if(Array.isArray(data.adminUsers)) DB.adminUsers = data.adminUsers.map(u=>({ _id:u._id, id:u.code||u._id.slice(-6), name:u.name, email:u.email, phone:u.phone, role:u.role, status:u.isActive?'Active':'Inactive' }));
+    if(Array.isArray(data.tickets)) DB.tickets = data.tickets.map(t=>({ _id:t._id, id:t.ticketId, raisedBy:t.raisedBy, role:t.role, subject:t.subject, category:t.category, priority:t.priority, agent:t.assignedAgent, status:t.status, thread:t.thread||[], notes:t.internalNotes||'' }));
+    if(Array.isArray(data.auditLogs)) DB.auditLogs = data.auditLogs.map(a=>({ _id:a._id, id:a._id.slice(-6).toUpperCase(), ts:(a.createdAt||'').slice(0,16).replace('T',' '), actor:a.actorName, module:a.module, action:a.action, recordId:a.recordId, details:a.details }));
+    if(Array.isArray(data.categories)){
+      DB.primaryCats = data.categories.filter(c=>c.level==='primary').map(c=>({ _id:c._id, id:c._id.slice(-6), name:c.name, icon:c.icon, order:c.displayOrder, status:c.status }));
+      DB.categories = data.categories.filter(c=>c.level==='category').map(c=>({ _id:c._id, id:c._id.slice(-6), primaryName:c.parentPrimary, name:c.name, status:c.status }));
+      DB.subCategories = data.categories.filter(c=>c.level==='subcategory').map(c=>({ _id:c._id, id:c._id.slice(-6), primaryName:c.parentPrimary, categoryName:c.parentCategory, name:c.name, price:c.basePrice, status:c.status }));
+    }
+    if(notify) showToast('Live data synced');
+    renderCurrentView();
+  } catch(err){
+    if(/401|Authentication|Invalid or expired token/i.test(err.message||'')){
+      logoutAdmin(); showToast('Session expired — please sign in again');
+    }
+  }
+}
+
+// ── SIDEBAR, THEME & ROUTER ──
+function toggleSidebar(){ document.getElementById('sidebar').classList.toggle('collapsed'); document.getElementById('mainArea').classList.toggle('expanded'); }
+function toggleSub(btn){
+  const was = btn.classList.contains('open');
+  document.querySelectorAll('.sb-link.open').forEach(b=>{ if(b!==btn){b.classList.remove('open'); b.nextElementSibling?.classList.remove('open');} });
+  btn.classList.toggle('open', !was);
+  btn.nextElementSibling?.classList.toggle('open', !was);
+}
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  document.getElementById('themeIcon').className = document.body.classList.contains('dark') ? 'fas fa-sun' : 'fas fa-moon';
+}
+function openView(view, btn){
+  currentView = view; tblSearch = ''; tblFilter = 'All'; tblPage = 1; tblSortKey = '';
+  document.querySelectorAll('.sb-link,.sb-sub-btn').forEach(x=>x.classList.remove('active'));
+  if(btn){ btn.classList.add('active'); const p = btn.closest('.sb-item')?.querySelector('.sb-link'); if(p) p.classList.add('active'); }
+  document.getElementById('sidebar').classList.remove('mob-open');
+  renderCurrentView();
+}
+function handleGlobalSearch(v){ tblSearch = v; tblPage = 1; renderCurrentView(); }
+
+function statusBadge(s){
+  if(['Approved','Active','Paid','Completed','Resolved','Closed','Published','Successful','Delivered'].includes(s)) return `<span class="badge b-green">${s}</span>`;
+  if(['Pending','Pending Verification','Pending Approval','Under Review','Processing','In Progress'].includes(s)) return `<span class="badge b-yellow">${s}</span>`;
+  if(['Assigned','Open','New','Confirmed'].includes(s)) return `<span class="badge b-blue">${s}</span>`;
+  return `<span class="badge b-red">${s||'Inactive'}</span>`;
+}
+
+// ── FULL-WINDOW VIEW WRAPPER & REUSABLE TABLE (STEP 1 CORE) ──
+function renderFullPageWrapper(title, bodyHtml){
+  document.getElementById('topbarTitle').textContent = title;
+  document.getElementById('adminMainContent').innerHTML = `
+    <div class="card-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px;">
+        <h3 style="font-family:'Manrope',sans-serif;font-size:1.15rem;">${title}</h3>
+        <button class="btn-sm btn-outline" onclick="renderCurrentView()"><i class="fas fa-arrow-left"></i> Back to List</button>
+      </div>
+      ${bodyHtml}
+    </div>`;
+}
+
+function renderTableView(title, dataKey, columns, filterOptions, rowBuilder, extraHeaderBtn = ''){
+  document.getElementById('topbarTitle').textContent = title;
+  let rows = [...(DB[dataKey]||[])];
+  if(tblFilter !== 'All') rows = rows.filter(r => Object.values(r).some(v => String(v) === tblFilter));
+  if(tblSearch.trim()){
+    const q = tblSearch.toLowerCase();
+    rows = rows.filter(r => JSON.stringify(r).toLowerCase().includes(q));
+  }
+  if(tblSortKey){
+    rows.sort((a,b) => String(a[tblSortKey]||'').localeCompare(String(b[tblSortKey]||'')) * tblSortDir);
+  }
+  const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  if(tblPage > totalPages) tblPage = totalPages;
+  const pageRows = rows.slice((tblPage-1)*PAGE_SIZE, tblPage*PAGE_SIZE);
+
+  document.getElementById('adminMainContent').innerHTML = `
+    <div class="card-box">
+      <div class="tbl-toolbar">
+        <div class="tbl-controls">
+          <input class="form-input" style="width:220px;" placeholder="Search ${title}..." value="${tblSearch}" oninput="tblSearch=this.value;tblPage=1;renderCurrentView()"/>
+          <select class="form-select" onchange="tblFilter=this.value;tblPage=1;renderCurrentView()">
+            <option value="All">All Statuses</option>
+            ${filterOptions.map(o=>`<option value="${o}" ${tblFilter===o?'selected':''}>${o}</option>`).join('')}
+          </select>
+        </div>
+        <div>${extraHeaderBtn}</div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr>${columns.map(([k,l])=>`<th onclick="tblSortKey='${k}';tblSortDir*=-1;renderCurrentView()">${l} ⇅</th>`).join('')}<th>Actions</th></tr></thead>
+          <tbody>${pageRows.length ? pageRows.map(rowBuilder).join('') : `<tr><td colspan="${columns.length+1}" style="text-align:center;padding:28px;color:var(--muted);">No records found</td></tr>`}</tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <span>Showing ${pageRows.length} of ${rows.length} records (Page ${tblPage}/${totalPages})</span>
+        <div style="display:flex;gap:6px;">
+          <button class="act-btn" ${tblPage<=1?'disabled':''} onclick="tblPage--;renderCurrentView()">Prev</button>
+          <button class="act-btn" ${tblPage>=totalPages?'disabled':''} onclick="tblPage++;renderCurrentView()">Next</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function viewRecord(key, id){
+  const r = (DB[key]||[]).find(x=>x.id===id); if(!r) return;
+  const rows = Object.entries(r).map(([k,v])=>`<div style="display:grid;grid-template-columns:180px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:.86rem;"><strong style="text-transform:capitalize;color:var(--muted);">${k}</strong><div>${typeof v==='object'?JSON.stringify(v):v}</div></div>`).join('');
+  renderFullPageWrapper(`Record Details — ${id}`, `${rows}<div style="margin-top:18px;"><button class="btn-sm btn-primary" onclick="renderCurrentView()">Back to List</button></div>`);
+}
+
+function renderDashboardView(){
+  const totalCust = DB.customers.length;
+  const activeCust = DB.customers.filter(c=>c.status==='Active').length;
+  const totalVehV = DB.vehVendors.length;
+  const pendVehV = DB.vehOnboarding.filter(v=>!['Approved','Rejected'].includes(v.status)).length;
+  const totalSpareV = DB.spareVendors.length;
+  const pendSpareV = DB.spareOnboarding.filter(v=>!['Approved','Rejected'].includes(v.status)).length;
+  const totalSvcP = DB.servicePartners.length;
+  const pendSvcP = DB.servicePartners.filter(p=>!['Approved','Rejected'].includes(p.approval)).length;
+  const totalVehP = DB.vehProducts.length;
+  const pendVehP = DB.vehProducts.filter(p=>!['Approved','Rejected'].includes(p.approval)).length;
+  const appVehP = DB.vehProducts.filter(p=>p.approval==='Approved').length;
+  const totalSpareP = DB.spareProducts.length;
+  const pendSpareP = DB.spareProducts.filter(p=>!['Approved','Rejected'].includes(p.approval)).length;
+  const appSpareP = DB.spareProducts.filter(p=>p.approval==='Approved').length;
+  const totalReq = DB.custRequests.length;
+  const unassReq = DB.custRequests.filter(r=>['New','Under Review','Ready for Assignment','Reassignment Required'].includes(r.status) || r.assignedTo==='Unassigned').length;
+  const assReq = DB.custRequests.filter(r=>['Assigned','Accepted by Vendor'].includes(r.status)).length;
+  const pendReq = DB.custRequests.filter(r=>['Pending Information','In Progress','Customer Approval Pending','Pending'].includes(r.status)).length;
+  const compReq = DB.custRequests.filter(r=>['Completed','Closed'].includes(r.status)).length;
+  const totalVehOrd = DB.orders.filter(o=>o.orderType==='Vehicle').length;
+  const totalSpareOrd = DB.orders.filter(o=>o.orderType==='Spare Part').length;
+  const totalSvcBk = DB.serviceRequests.length + DB.serviceHistory.length;
+  const totRev = DB.payments.filter(x=>x.status==='Successful').reduce((a,b)=>a+(b.gross||0),0);
+  const totComm = DB.payments.filter(x=>x.status==='Successful').reduce((a,b)=>a+(b.commission||0),0);
+  const pendSettle = DB.settlements.filter(x=>!['Paid','Rejected'].includes(x.status)).reduce((a,b)=>a+(b.amount||0),0);
+
+  const kpiGroups = {
+    customers: [
+      ['cust-list', 'fa-users', '#16A34A', totalCust, 'Total Customers'],
+      ['cust-list', 'fa-user-check', '#14532D', activeCust, 'Active Customers']
+    ],
+    vendors: [
+      ['veh-list', 'fa-store', '#14532D', totalVehV, 'Total Vehicle Vendors'],
+      ['veh-onboarding', 'fa-user-clock', '#d97706', pendVehV, 'Pending Vehicle Vendor Approvals'],
+      ['spare-list', 'fa-cogs', '#16A34A', totalSpareV, 'Total Spare Parts Vendors'],
+      ['spare-onboarding', 'fa-clock', '#d97706', pendSpareV, 'Pending Spare Parts Vendor Approvals'],
+      ['svc-partners', 'fa-user-cog', '#0284c7', totalSvcP, 'Total Service Partners'],
+      ['svc-partners', 'fa-hourglass-half', '#d97706', pendSvcP, 'Pending Service Partner Approvals']
+    ],
+    products: [
+      ['veh-product', 'fa-motorcycle', '#14532D', totalVehP, 'Total Vehicle Products'],
+      ['veh-product', 'fa-clock', '#d97706', pendVehP, 'Pending Vehicle Product Approvals'],
+      ['veh-product', 'fa-check-circle', '#16A34A', appVehP, 'Approved Vehicle Products'],
+      ['spare-product', 'fa-wrench', '#0284c7', totalSpareP, 'Total Spare Parts Products'],
+      ['spare-product', 'fa-hourglass-half', '#d97706', pendSpareP, 'Pending Spare Parts Approvals'],
+      ['spare-product', 'fa-check-double', '#16A34A', appSpareP, 'Approved Spare Parts Products']
+    ],
+    requests: [
+      ['req-inbox', 'fa-inbox', '#14532D', totalReq, 'Total Customer Requests'],
+      ['req-assign', 'fa-exclamation-circle', '#dc2626', unassReq, 'Unassigned Requests'],
+      ['req-assign', 'fa-user-tag', '#0284c7', assReq, 'Assigned Requests'],
+      ['req-inbox', 'fa-spinner', '#d97706', pendReq, 'Pending Requests'],
+      ['req-inbox', 'fa-check', '#16A34A', compReq, 'Completed Requests'],
+      ['veh-orders', 'fa-shopping-bag', '#14532D', totalVehOrd, 'Total Vehicle Orders'],
+      ['spare-orders', 'fa-box-open', '#16A34A', totalSpareOrd, 'Total Spare Parts Orders'],
+      ['svc-request', 'fa-tools', '#0284c7', totalSvcBk, 'Total Service Bookings']
+    ],
+    finance: [
+      ['fin-payments', 'fa-rupee-sign', '#16A34A', '₹'+totRev.toLocaleString('en-IN'), 'Total Revenue'],
+      ['fin-commissions', 'fa-percentage', '#14532D', '₹'+totComm.toLocaleString('en-IN'), 'Platform Commission'],
+      ['fin-settlements', 'fa-wallet', '#d97706', '₹'+pendSettle.toLocaleString('en-IN'), 'Pending Settlements']
+    ]
+  };
+
+  const titles = {
+    'dashboard': `Dashboard Statistics (${currentAdminUser?.role || 'Super Admin'})`,
+    'dash-customers': 'Customer Statistics',
+    'dash-vendors': 'Vendor & Service Partner Statistics',
+    'dash-products': 'Product Approval Statistics',
+    'dash-requests': 'Requests, Orders & Service Statistics',
+    'dash-finance': 'Revenue, Commission & Settlements'
+  };
+  document.getElementById('topbarTitle').textContent = titles[currentView];
+  const cards = currentView==='dashboard'
+    ? [...kpiGroups.customers, ...kpiGroups.vendors, ...kpiGroups.products, ...kpiGroups.requests, ...kpiGroups.finance]
+    : kpiGroups[currentView.replace('dash-','')];
+
+  const isEmpty = totalCust===0 && totalVehV===0 && totalSpareV===0 && totalReq===0;
+  const actRow = (left, right, onclk='') => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:.81rem;gap:8px;"><span>${left}</span>${onclk?`<button class="act-btn" onclick="${onclk}">${right}</button>`:`<span style="color:var(--muted);">${right}</span>`}</div>`;
+  const emptyTxt = t => `<div style="color:var(--muted);font-size:.81rem;padding:10px 0;">${t}</div>`;
+
+  document.getElementById('adminMainContent').innerHTML = `
+    ${isEmpty ? `<div class="card-box" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:#f0fdf4;border-color:#bbf7d0;">
+      <div><strong style="color:#14532D;">Database currently has 0 records</strong><div style="font-size:.8rem;color:#647067;">Click to load realistic sample records into the database so you can test all 32 modules.</div></div>
+      <button class="btn-sm btn-primary" onclick="loadSampleTestData()">Load Sample Test Data</button>
+    </div>` : ''}
+
+    <div class="kpi-grid">
+      ${cards.map(([v,ic,col,val,lbl])=>`<div class="kpi-card" onclick="openView('${v}',null)"><i class="fas ${ic}" style="color:${col};"></i><div class="kpi-val">${val}</div><div class="kpi-lbl">${lbl}</div></div>`).join('')}
+    </div>
+
+    <div class="charts-grid">
+      <div class="card-box"><strong>Monthly Revenue (₹)</strong><div class="bars-wrap">${[140,185,220,260,310,Math.max(50,Math.round(totRev/1000))].map((v,i)=>`<div class="bar-col"><div class="bar" style="height:${Math.min(100,Math.max(16,v/4))}px"></div><span class="bar-lbl">${['Jul','Aug','Sep','Oct','Nov','Dec'][i]}</span></div>`).join('')}</div></div>
+      <div class="card-box"><strong>Customer &amp; Vendor Growth</strong><div class="bars-wrap">${[totalCust+2, totalVehV+3, totalSpareV+2, totalSvcP+1, totalCust+totalVehV+totalSpareV, totalCust+totalVehV+totalSpareV+totalSvcP].map((v,i)=>`<div class="bar-col"><div class="bar" style="height:${Math.min(100,Math.max(16,v*10))}px;background:#14532D"></div><span class="bar-lbl">${['Cust','VehV','SprV','SvcP','Total','All'][i]}</span></div>`).join('')}</div></div>
+      <div class="card-box"><strong>Product Approvals &amp; Requests</strong><div class="bars-wrap">${[appVehP+appSpareP, pendVehP+pendSpareP, unassReq, assReq, compReq, totalSvcBk].map((v,i)=>`<div class="bar-col"><div class="bar" style="height:${Math.min(100,Math.max(16,v*14))}px;background:#0284c7"></div><span class="bar-lbl">${['AppP','PndP','Unas','Asgn','Done','Svc'][i]}</span></div>`).join('')}</div></div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="card-box"><strong>Latest Customer Registrations</strong>${DB.customers.slice(0,4).map(c=>actRow(`<strong>${c.name}</strong> (${c.city})`, c.regDate||c.status, `openView('cust-list')`)).join('') || emptyTxt('No customers registered yet.')}</div>
+      <div class="card-box"><strong>Latest Vendor &amp; Partner Applications</strong>${[...DB.vehOnboarding.map(v=>({n:v.dealer,t:'Vehicle',s:v.status,v:'veh-onboarding'})),...DB.spareOnboarding.map(v=>({n:v.vendor,t:'Spare',s:v.status,v:'spare-onboarding'})),...DB.servicePartners.map(p=>({n:p.partner,t:'Service',s:p.approval,v:'svc-partners'}))].slice(0,4).map(x=>actRow(`<strong>${x.n}</strong> (${x.t})`, x.s, `openView('${x.v}')`)).join('') || emptyTxt('No applications yet.')}</div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="card-box"><strong>New Customer Requests</strong>${DB.custRequests.slice(0,4).map(r=>actRow(`<strong>${r.id}</strong> — ${r.customer} (${r.type})`, 'View', `openView('req-inbox')`)).join('') || emptyTxt('No customer requests yet.')}</div>
+      <div class="card-box"><strong>Pending Product Approvals</strong>${[...DB.vehProducts.filter(p=>p.approval!=='Approved').map(p=>({n:`${p.make} ${p.model}`,t:'Vehicle',v:'veh-product'})), ...DB.spareProducts.filter(p=>p.approval!=='Approved').map(p=>({n:p.name,t:'Spare',v:'spare-product'}))].slice(0,4).map(p=>actRow(`<strong>${p.n}</strong> (${p.t})`, 'Review', `openView('${p.v}')`)).join('') || emptyTxt('No pending product approvals.')}</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card-box"><strong>Recent Orders, Service Bookings &amp; Payments</strong>${[...DB.orders.slice(0,2).map(o=>actRow(`Order <strong>${o.id}</strong> — ${o.item}`, o.status)), ...DB.serviceRequests.slice(0,2).map(s=>actRow(`Service <strong>${s.id}</strong> — ${s.service}`, s.status)), ...DB.payments.slice(0,2).map(p=>actRow(`Payment <strong>${p.id}</strong>`, `₹${Number(p.gross||0).toLocaleString('en-IN')}`))].join('') || emptyTxt('No orders or transactions yet.')}</div>
+      <div class="card-box"><strong>Recent Complaints &amp; Admin Activity</strong>${[...DB.complaints.slice(0,2).map(c=>actRow(`Complaint <strong>${c.id}</strong> — ${c.category}`, c.status)), ...DB.auditLogs.slice(0,3).map(a=>actRow(`<strong>${a.action}</strong> (${a.module})`, a.actor))].join('') || emptyTxt('No complaints or audit activity yet.')}</div>
+    </div>`;
+}
+
+async function loadSampleTestData(){
+  if(!window.EVahanAPI?.token){ showToast('Please log in as Admin first'); return; }
+  try {
+    await window.EVahanAPI.request('/admin/seed-demo', { method:'POST' });
+    await syncAdminFromBackend();
+    showToast('Sample test data loaded into database');
+    openView('dashboard');
+  } catch(err){ showToast(err.message); }
+}
+
+function renderCurrentView(){
+  if(currentView==='dashboard' || currentView.startsWith('dash-')){ renderDashboardView(); return; }
+  const map = {
+    'cust-list':['Customer List','customers'], 'cust-orders':['Customer Orders','orders'], 'cust-history':['Customer History','auditLogs'],
+    'veh-onboarding':['Vehicle Vendor Onboarding','vehOnboarding'], 'veh-list':['Vehicle Vendor List','vehVendors'], 'veh-payout':['Vehicle Vendor Payout','settlements'], 'veh-history':['Vehicle Vendor History','auditLogs'],
+    'spare-onboarding':['Spare Vendor Onboarding','spareOnboarding'], 'spare-list':['Spare Vendor List','spareVendors'], 'spare-payout':['Spare Vendor Payout','settlements'], 'spare-history':['Spare Vendor History','auditLogs'],
+    'svc-partners':['Service Partners','servicePartners'], 'veh-product':['Vehicle Management','vehProducts'], 'spare-product':['Spare Parts Management','spareProducts'],
+    'req-inbox':['Customer Requests','custRequests'], 'req-assign':['Request Assignment','custRequests'], 'quotations':['Quotation Management','custRequests'], 'test-drives':['Test Drive Management','custRequests'],
+    'svc-request':['Service Requests','serviceRequests'], 'svc-history':['Service History','serviceHistory'], 'spare-orders':['Spare Parts Orders','orders'], 'veh-orders':['Vehicle Orders','orders'],
+    'fin-payments':['Payment Management','payments'], 'fin-commissions':['Commission Management','commissions'], 'fin-settlements':['Settlement Management','settlements'], 'fin-coupons':['Offers & Coupons','coupons'],
+    'svc-primary':['Primary Category','primaryCats'], 'svc-category':['Category','categories'], 'svc-subcategory':['Sub Category','subCategories'],
+    'ops-locations':['Location & PIN Code Management','locations'], 'ops-reviews':['Reviews & Ratings','reviews'], 'ops-complaints':['Complaints & Disputes','complaints'],
+    'ops-notifications':['Notifications','notifications'], 'ops-cms':['CMS / Website Content','cmsPages'], 'sys-admins':['Admin Users & Permissions','adminUsers'],
+    'tickets':['Support Tickets','tickets'], 'sys-audit':['Audit Logs','auditLogs']
+  };
+  const cfg = map[currentView];
+  if(cfg) renderTableView(cfg[0], cfg[1], [['id','ID'],['status','Status']], ['Active','Approved','Pending','Open'], r=>`<tr><td><strong>${r.id}</strong></td><td>${statusBadge(r.status||r.approval)}</td><td><button class="act-btn" onclick="viewRecord('${cfg[1]}','${r.id}')">View</button></td></tr>`);
+  else renderFullPageWrapper(currentView.toUpperCase(), `<p style="color:var(--muted);font-size:.86rem;">Module shell ready — will be expanded in the next step.</p>`);
+}
+
+function showToast(msg){
+  const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
+  document.body.appendChild(el); setTimeout(()=>el.remove(), 3000);
+}
+
+(function init(){
+  try { const u = JSON.parse(localStorage.getItem('evahan_admin_user')||'null'); if(u) currentAdminUser = u; } catch(e){}
+  applyAdminRbac();
+  const hasAuthed = sessionStorage.getItem('evahan_admin_authed')==='1' || localStorage.getItem('evahan_admin_authed')==='1';
+  const hasToken = !!localStorage.getItem('evahan_jwt');
+  if(hasAuthed && hasToken){
+    document.getElementById('adminAuthShell').classList.add('hidden');
+    document.getElementById('adminAppShell').classList.remove('hidden');
+    setTimeout(syncAdminFromBackend, 250);
+    openView('dashboard');
+  } else if(hasAuthed && !hasToken){
+    logoutAdmin();
+  }
+  setInterval(()=>{ if(!document.getElementById('adminAppShell').classList.contains('hidden')) syncAdminFromBackend(); }, 20000);
+})();
+</script>
+<script src="api-client.js"></script>
+</body>
+</html>
