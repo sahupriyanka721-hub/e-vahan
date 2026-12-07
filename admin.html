@@ -487,7 +487,18 @@ async function syncAdminFromBackend(notify = false){
   try {
     const data = await window.EVahanAPI.request('/admin/dashboard');
     if(Array.isArray(data.customers)){
-      DB.customers = data.customers.map(c=>({ _id:c._id, id:c.code||c._id.slice(-6).toUpperCase(), name:c.name, phone:c.phone||'-', email:c.email||'-', city:c.businessInfo?.city||'India', address:c.businessInfo?.address||'-', regDate:(c.createdAt||'').slice(0,10), status:c.isActive!==false?'Active':'Blocked' }));
+      const reqs = Array.isArray(data.requests) ? data.requests : [];
+      const bks = Array.isArray(data.bookings) ? data.bookings : [];
+      DB.customers = data.customers.map(c=>{
+        const bi = c.businessInfo || {};
+        const matchReq = reqs.find(r => String(r.customerId||'')===String(c._id) || (r.customerEmail && r.customerEmail===c.email) || (r.customerName && r.customerName===c.name));
+        const matchBk = bks.find(b => (b.customerName && b.customerName===c.name) || (b.phone && b.phone===c.phone));
+        const addrLine = bi.address || matchBk?.address || '';
+        const city = bi.city || matchReq?.city || '';
+        const pin = bi.pin || matchReq?.pin || matchBk?.pin || '';
+        const fullAddr = [addrLine, city, pin ? ('PIN ' + pin) : ''].filter(Boolean).join(', ') || 'Not Provided';
+        return { _id:c._id, id:c.code||c._id.slice(-6).toUpperCase(), name:c.name, phone:c.phone||'-', email:c.email||'-', city:city||'-', address:fullAddr, regDate:(c.createdAt||'').slice(0,10), status:c.isActive!==false?'Active':'Blocked' };
+      });
     }
     if(Array.isArray(data.vendors)){
       const vh = data.vendors.filter(v=>v.role==='vehicle_vendor');
@@ -1338,9 +1349,9 @@ function renderCurrentView(){
 
   // STEP 5: CUSTOMER MANAGEMENT, CATEGORIES CRUD & SERVICE BOOKINGS
   if(currentView==='cust-list'){
-    renderTableView('Customer List','customers',[['id','Customer ID'],['name','Name'],['phone','Contact'],['orders','Orders / Services'],['status','Status']],['Active','Blocked'],r=>{
+    renderTableView('Customer List','customers',[['id','Customer ID'],['name','Name'],['phone','Contact'],['address','Address'],['orders','Orders / Services'],['status','Status']],['Active','Blocked'],r=>{
       const cnt = DB.orders.filter(o=>o.customer===r.name).length + DB.serviceRequests.filter(s=>s.customer===r.name).length + DB.custRequests.filter(q=>q.customer===r.name).length;
-      return `<tr><td><strong>${r.id}</strong></td><td><strong>${r.name}</strong><br/><small>${r.email}</small></td><td>${r.phone}<br/><small>${r.city}</small></td><td>${cnt}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewCustomerProfile('${r.id}')">View</button></td></tr>`;
+      return `<tr><td><strong>${r.id}</strong></td><td><strong>${r.name}</strong><br/><small>${r.email}</small></td><td>${r.phone}</td><td style="max-width:220px;"><small>${r.address || 'Not Provided'}</small></td><td>${cnt}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewCustomerProfile('${r.id}')">View</button></td></tr>`;
     });
     return;
   }
