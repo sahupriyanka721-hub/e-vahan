@@ -1462,6 +1462,7 @@ function showPage(id, btn){
   document.getElementById('topbarTitle').textContent = btn ? btn.querySelector('.nav-link-text')?.textContent.trim() || id : id.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
   document.querySelectorAll('.nav-link,.nav-sub-link').forEach(l=>l.classList.remove('active'));
   if(btn) btn.classList.add('active');
+  try { sessionStorage.setItem('evahan_spare_view', id); } catch(e){}
   window.scrollTo(0,0);
 }
 
@@ -1562,8 +1563,11 @@ function triggerUpload(){
 // ── CONFIRM LOGOUT ──
 function confirmLogout(){
   if(confirm('Are you sure you want to logout?')){
+    localStorage.removeItem('evahan_partner_jwt');
+    localStorage.removeItem('evahan_partner_user');
     localStorage.removeItem('evahan_jwt');
     localStorage.removeItem('evahan_user');
+    sessionStorage.removeItem('evahan_spare_view');
     location.href='vendor.html#login-section';
   }
 }
@@ -1678,8 +1682,9 @@ function applySpareVendorProfile(u){
 
 document.addEventListener('DOMContentLoaded', async () => {
   try {
-    const token = localStorage.getItem('evahan_jwt');
-    let u = JSON.parse(localStorage.getItem('evahan_user') || 'null');
+    const token = localStorage.getItem('evahan_partner_jwt') || localStorage.getItem('evahan_jwt');
+    let u = JSON.parse(localStorage.getItem('evahan_partner_user') || localStorage.getItem('evahan_user') || 'null');
+    if(token && window.EVahanAPI) window.EVahanAPI.token = token;
     if(!token || !u || u.role !== 'spare_vendor'){
       const sb = document.querySelector('.sidebar'); if(sb) sb.style.display = 'none';
       const main = document.querySelector('.main-area') || document.querySelector('.main-content') || document.body;
@@ -1709,11 +1714,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
     applySpareVendorProfile(u);
+    const savedPg = sessionStorage.getItem('evahan_spare_view');
+    if(savedPg && document.getElementById('page-' + savedPg)) showPage(savedPg, null);
     if(window.EVahanAPI && window.EVahanAPI.token){
       const me = await window.EVahanAPI.request('/auth/me').catch(()=>null);
       if(me && me.user){
         u = { ...u, ...me.user };
-        localStorage.setItem('evahan_user', JSON.stringify(u));
+        localStorage.setItem('evahan_partner_user', JSON.stringify(u));
         applySpareVendorProfile(u);
       }
       await loadVendorProducts();

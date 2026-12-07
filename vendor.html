@@ -1567,6 +1567,8 @@
           }
           return;
         }
+        if(res.token) localStorage.setItem('evahan_partner_jwt', res.token);
+        localStorage.setItem('evahan_partner_user', JSON.stringify(u));
         const dashUrl = (u.role === 'service_partner' || portal === 'service')
           ? 'service-partner.html'
           : (u.role === 'spare_vendor' || portal === 'parts')

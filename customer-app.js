@@ -133,7 +133,7 @@
   };
 
   function isValidCustomerSession(u) {
-    const token = localStorage.getItem('evahan_jwt');
+    const token = localStorage.getItem('evahan_customer_jwt') || localStorage.getItem('evahan_jwt');
     if (!token || !u) return false;
     if (!(u.id || u._id) || u.role !== 'customer') return false;
     return true;
@@ -1011,9 +1011,11 @@
       const res = await window.EVahanAPI.register({ name, phone, email, password, role: 'customer' });
       if (res && res.token) {
         window.EVahanAPI.token = res.token;
+        localStorage.setItem('evahan_customer_jwt', res.token);
         localStorage.setItem('evahan_jwt', res.token);
       } else {
-        await window.EVahanAPI.login(email || phone, password);
+        const lg = await window.EVahanAPI.login(email || phone, password);
+        if (lg && lg.token) localStorage.setItem('evahan_customer_jwt', lg.token);
       }
       state.user = (res && res.user) ? res.user : { name, email, phone };
     } catch (err) {
@@ -1041,6 +1043,7 @@
       if (!res || !res.token || !res.user) {
         throw new Error('Account not registered or invalid credentials.');
       }
+      localStorage.setItem('evahan_customer_jwt', res.token);
       state.user = res.user;
     } catch (err) {
       state.user = null;
@@ -1236,7 +1239,7 @@
     openDashboard('addresses');
   }
 
-  function logout() { state.user = null; localStorage.removeItem('evahan_jwt'); localStorage.removeItem('evahan_user'); saveState(); closeFullView(); }
+  function logout() { state.user = null; localStorage.removeItem('evahan_customer_jwt'); saveState(); closeFullView(); }
 
   // ── 9. FIND THE RIGHT EV + GLOBAL SEARCH + EMI ──
   function runFinder() {

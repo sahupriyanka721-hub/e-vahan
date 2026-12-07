@@ -436,12 +436,16 @@ function showPage(id, btn){
     profile:'Business Profile', notifications:'Notifications', support:'Support Tickets'
   };
   document.getElementById('topbarTitle').textContent = titles[id] || 'Overview';
+  try { sessionStorage.setItem('evahan_veh_view', id); } catch(e){}
   if(window.innerWidth <= 920) document.getElementById('sidebar').classList.remove('open');
 }
 
 function logoutVendor(){
+  localStorage.removeItem('evahan_partner_jwt');
+  localStorage.removeItem('evahan_partner_user');
   localStorage.removeItem('evahan_jwt');
   localStorage.removeItem('evahan_user');
+  sessionStorage.removeItem('evahan_veh_view');
   location.href = 'vendor.html#login-section';
 }
 
@@ -856,9 +860,10 @@ function exportReportCSV(){
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-  const token = localStorage.getItem('evahan_jwt');
+  const token = localStorage.getItem('evahan_partner_jwt') || localStorage.getItem('evahan_jwt');
   let u = null;
-  try { u = JSON.parse(localStorage.getItem('evahan_user') || 'null'); } catch(e){}
+  try { u = JSON.parse(localStorage.getItem('evahan_partner_user') || localStorage.getItem('evahan_user') || 'null'); } catch(e){}
+  if(token && window.EVahanAPI) window.EVahanAPI.token = token;
   if(!token || !u || u.role !== 'vehicle_vendor'){
     document.getElementById('sidebar').style.display = 'none';
     const main = document.getElementById('mainArea');
@@ -888,9 +893,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
   applyProfile(u);
+  const savedPg = sessionStorage.getItem('evahan_veh_view');
+  if(savedPg && document.getElementById('page-' + savedPg)) showPage(savedPg, null);
   if(window.EVahanAPI?.token){
     const me = await window.EVahanAPI.request('/auth/me').catch(()=>null);
-    if(me?.user){ u = { ...u, ...me.user }; localStorage.setItem('evahan_user', JSON.stringify(u)); applyProfile(u); }
+    if(me?.user){ u = { ...u, ...me.user }; localStorage.setItem('evahan_partner_user', JSON.stringify(u)); applyProfile(u); }
   }
   await loadAllData();
 });

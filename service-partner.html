@@ -1682,8 +1682,11 @@ async function handlePartnerLogin(e){
 }
 
 function logoutPartner(){
+  localStorage.removeItem('evahan_partner_jwt');
+  localStorage.removeItem('evahan_partner_user');
   localStorage.removeItem('evahan_jwt');
   localStorage.removeItem('evahan_user');
+  sessionStorage.removeItem('evahan_sp_view');
   location.href = 'vendor.html#login-section';
 }
 
@@ -1794,6 +1797,7 @@ function showPage(pageId, btn){
   if(btn) btn.classList.add('active');
   document.getElementById('topbarTitle').textContent = btn ? btn.textContent.trim().replace(/\d+$/,'') : pageId.toUpperCase();
   document.getElementById('sidebar').classList.remove('mobile-open');
+  try { sessionStorage.setItem('evahan_sp_view', pageId); } catch(e){}
   window.scrollTo(0,0);
 }
 function showBookingList(filter, btn){
@@ -2995,8 +2999,9 @@ function applyServicePartnerProfile(u){
 
 document.addEventListener('DOMContentLoaded', async () => {
   try {
-    const token = localStorage.getItem('evahan_jwt');
-    let u = JSON.parse(localStorage.getItem('evahan_user') || 'null');
+    const token = localStorage.getItem('evahan_partner_jwt') || localStorage.getItem('evahan_jwt');
+    let u = JSON.parse(localStorage.getItem('evahan_partner_user') || localStorage.getItem('evahan_user') || 'null');
+    if(token && window.EVahanAPI) window.EVahanAPI.token = token;
     if(!token || !u || u.role !== 'service_partner'){
       const sb = document.querySelector('.sidebar'); if(sb) sb.style.display = 'none';
       const main = document.querySelector('.main-area') || document.querySelector('.main-content') || document.body;
@@ -3026,11 +3031,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
     applyServicePartnerProfile(u);
+    const savedPg = sessionStorage.getItem('evahan_sp_view');
+    if(savedPg && document.getElementById('page-' + savedPg)) showPage(savedPg, document.querySelector(`[data-page="${savedPg}"]`));
     if(window.EVahanAPI && window.EVahanAPI.token){
       const me = await window.EVahanAPI.request('/auth/me').catch(()=>null);
       if(me && me.user){
         u = { ...u, ...me.user };
-        localStorage.setItem('evahan_user', JSON.stringify(u));
+        localStorage.setItem('evahan_partner_user', JSON.stringify(u));
         applyServicePartnerProfile(u);
       }
       const data = await window.EVahanAPI.request('/service-partner/dashboard').catch(()=>null);
