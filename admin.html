@@ -519,7 +519,7 @@ async function syncAdminFromBackend(notify = false){
       DB.spareProducts = data.products.filter(p=>p.productType==='spare_part').map(p=>({ _id:p._id, id:p.productCode, sku:p.sku||p.productCode, name:p.name, category:p.category, price:p.sellingPrice, stock:p.stock, vendor:p.vendorName, approval:p.approvalStatus, active:p.isActive }));
     }
     if(Array.isArray(data.requests)){
-      DB.custRequests = data.requests.map(r=>({ _id:r._id, id:r.requestId||r._id.slice(-6), type:r.type, customer:r.customerName, phone:r.customerPhone||'-', email:r.customerEmail||'-', city:r.city||'-', pin:r.pin||'-', vehicle:`${r.brand||''} ${r.model||''}`.trim()||r.details, details:r.details||'', priority:r.priority||'Normal', assignedTo:r.assignedToName||'Unassigned', status:r.status||'New', history:r.history||[], date:(r.createdAt||'').slice(0,10) }));
+      DB.custRequests = data.requests.map(r=>({ _id:r._id, id:r.requestId||r._id.slice(-6), type:r.type, customer:r.customerName, phone:r.customerPhone||'-', email:r.customerEmail||'-', city:r.city||'-', pin:r.pin||'-', vehicle:`${r.brand||''} ${r.model||''}`.trim()||r.details, details:r.details||'', priority:r.priority||'Normal', assignedToId:r.assignedToId||'', assignedTo:r.assignedToName||'Unassigned', notes:r.internalNotes||'', status:r.status||'New', history:r.history||[], date:(r.createdAt||'').slice(0,10) }));
       const bell = document.getElementById('topbarBellCount');
       if(bell) bell.textContent = DB.custRequests.filter(r=>r.assignedTo==='Unassigned').length;
     }
@@ -791,35 +791,58 @@ async function loadSampleTestData(){
 
 function openRequestDetail(reqId){
   const r = DB.custRequests.find(x=>x.id===reqId); if(!r) return;
-  const eligible = [
-    ...DB.vehVendors.filter(v=>v.status==='Active' && v.approval==='Approved').map(v=>({ _id:v._id, label:`[Vehicle Vendor] ${v.dealer} (${v.city})` })),
-    ...DB.spareVendors.filter(v=>v.status==='Active' && v.approval==='Approved').map(v=>({ _id:v._id, label:`[Spare Vendor] ${v.store} (${v.city})` })),
-    ...DB.servicePartners.filter(p=>p.status==='Active' && p.approval==='Approved').map(p=>({ _id:p._id, label:`[Service Partner] ${p.partner} (PIN ${p.pin})` }))
+  const reqType = String(r.type || '').toLowerCase();
+  const recRole = reqType.includes('service') ? 'service_partner'
+    : reqType.includes('spare') ? 'spare_vendor'
+    : 'vehicle_vendor';
+  const recLabel = recRole === 'service_partner'
+    ? 'Service Partner (Doorstep / Workshop EV Service)'
+    : recRole === 'spare_vendor'
+    ? 'Spare Parts Vendor (EV Components & Accessories)'
+    : 'Vehicle Vendor / Dealership (Test Drive, Quotation & EV Orders)';
+
+  const allPartners = [
+    ...DB.vehVendors.filter(v=>v.status==='Active' && v.approval==='Approved').map(v=>({ _id:v._id, role:'vehicle_vendor', name:v.dealer, label:`[Vehicle Vendor] ${v.id} — ${v.dealer} (${v.city})` })),
+    ...DB.spareVendors.filter(v=>v.status==='Active' && v.approval==='Approved').map(v=>({ _id:v._id, role:'spare_vendor', name:v.store, label:`[Spare Vendor] ${v.id} — ${v.store} (${v.city})` })),
+    ...DB.servicePartners.filter(p=>p.status==='Active' && p.approval==='Approved').map(p=>({ _id:p._id, role:'service_partner', name:p.partner, label:`[Service Partner] ${p.id} — ${p.partner} (PIN ${p.pin})` }))
   ];
+  const recommended = allPartners.filter(p=>p.role===recRole);
+  const others = allPartners.filter(p=>p.role!==recRole);
+
   const statuses = ['New','Under Review','Pending Information','Ready for Assignment','Assigned','Accepted by Vendor','Rejected by Vendor','Reassignment Required','In Progress','Customer Approval Pending','Completed','Cancelled','Closed','Disputed'];
   const prevReqs = DB.custRequests.filter(x=>x.customer===r.customer && x.id!==r.id);
 
   renderFullPageWrapper(`Request Review & Assignment — ${r.id}`, `
+    <div style="background:#f0fdf4;border:1px solid #bbf7d0;color:#14532D;padding:12px 16px;border-radius:12px;margin-bottom:16px;font-size:.84rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div><strong>Recommended Handler:</strong> ${recLabel}</div>
+      <div><strong>Request ID:</strong> ${r.id} • ${statusBadge(r.status)}</div>
+    </div>
+
     <div class="grid-2" style="margin-bottom:16px;">
       <div class="card-box" style="margin:0;">
-        <strong style="display:block;margin-bottom:8px;color:var(--primary);">Customer &amp; Request Information</strong>
-        <div style="font-size:.84rem;line-height:1.75;">
-          <div><strong>Request Type:</strong> <span class="badge b-blue">${r.type}</span></div>
-          <div><strong>Customer:</strong> ${r.customer} • <strong>Mobile:</strong> ${r.phone}</div>
-          <div><strong>Email:</strong> ${r.email} • <strong>Location:</strong> ${r.city}, PIN ${r.pin}</div>
-          <div><strong>Vehicle / Product:</strong> ${r.vehicle}</div>
-          <div><strong>Description:</strong> ${r.details||'-'}</div>
-          <div><strong>Submitted:</strong> ${r.date||'-'} • <strong>Status:</strong> ${statusBadge(r.status)}</div>
-          <div><strong>Currently Assigned To:</strong> ${r.assignedTo}</div>
+        <strong style="display:block;margin-bottom:10px;color:var(--primary);font-size:.95rem;">Customer &amp; Request Information</strong>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.82rem;">
+          <div style="background:var(--bg);padding:9px 11px;border-radius:8px;border:1px solid var(--border);"><div style="color:var(--muted);font-size:.72rem;">Request Type</div><strong>${r.type}</strong></div>
+          <div style="background:var(--bg);padding:9px 11px;border-radius:8px;border:1px solid var(--border);"><div style="color:var(--muted);font-size:.72rem;">Submitted On</div><strong>${r.date||'-'}</strong></div>
+          <div style="background:var(--bg);padding:9px 11px;border-radius:8px;border:1px solid var(--border);"><div style="color:var(--muted);font-size:.72rem;">Customer Name</div><strong>${r.customer}</strong></div>
+          <div style="background:var(--bg);padding:9px 11px;border-radius:8px;border:1px solid var(--border);"><div style="color:var(--muted);font-size:.72rem;">Mobile Number</div><strong>${r.phone}</strong></div>
+          <div style="background:var(--bg);padding:9px 11px;border-radius:8px;border:1px solid var(--border);"><div style="color:var(--muted);font-size:.72rem;">Email Address</div><strong>${r.email}</strong></div>
+          <div style="background:var(--bg);padding:9px 11px;border-radius:8px;border:1px solid var(--border);"><div style="color:var(--muted);font-size:.72rem;">City &amp; PIN</div><strong>${r.city}, PIN ${r.pin}</strong></div>
+          <div style="background:var(--bg);padding:9px 11px;border-radius:8px;border:1px solid var(--border);grid-column:span 2;"><div style="color:var(--muted);font-size:.72rem;">Vehicle / Product / Service</div><strong>${r.vehicle||'-'}</strong></div>
+          <div style="background:var(--bg);padding:9px 11px;border-radius:8px;border:1px solid var(--border);grid-column:span 2;"><div style="color:var(--muted);font-size:.72rem;">Schedule / Customer Notes</div><strong>${r.details||'-'}</strong></div>
+          <div style="background:var(--bg);padding:9px 11px;border-radius:8px;border:1px solid var(--border);"><div style="color:var(--muted);font-size:.72rem;">Priority</div><strong>${r.priority||'Normal'}</strong></div>
+          <div style="background:var(--bg);padding:9px 11px;border-radius:8px;border:1px solid var(--border);"><div style="color:var(--muted);font-size:.72rem;">Currently Assigned To</div><strong style="color:${r.assignedTo==='Unassigned'?'#b45309':'#14532D'};">${r.assignedTo}</strong></div>
         </div>
       </div>
 
       <div class="card-box" style="margin:0;">
-        <strong style="display:block;margin-bottom:8px;color:var(--primary);">Manual Vendor / Service Partner Assignment</strong>
+        <strong style="display:block;margin-bottom:6px;color:var(--primary);font-size:.95rem;">Manual Vendor / Service Partner Assignment</strong>
+        <p style="font-size:.78rem;color:var(--muted);margin-bottom:12px;">Admin controls who receives this request. Choose an Approved &amp; Active partner below and click <strong>Assign / Reassign</strong>.</p>
         <div style="margin-bottom:10px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Approved &amp; Active Partner (Manual Control)</label>
           <select id="reqAssignVendor" class="form-select" style="width:100%;">
             <option value="">-- Select Eligible Vendor / Partner --</option>
-            ${eligible.map(e=>`<option value="${e._id||''}">${e.label}</option>`).join('')}
+            ${recommended.length ? `<optgroup label="Recommended for ${r.type}">${recommended.map(e=>`<option value="${e._id||''}" ${(String(r.assignedToId)===String(e._id) || r.assignedTo===e.name)?'selected':''}>${e.label}</option>`).join('')}</optgroup>` : ''}
+            ${others.length ? `<optgroup label="Other Approved Partners">${others.map(e=>`<option value="${e._id||''}" ${(String(r.assignedToId)===String(e._id) || r.assignedTo===e.name)?'selected':''}>${e.label}</option>`).join('')}</optgroup>` : ''}
           </select>
         </div>
         <div class="grid-2" style="margin-bottom:10px;">
@@ -834,11 +857,16 @@ function openRequestDetail(reqId){
             </select>
           </div>
         </div>
-        <div style="margin-bottom:10px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Internal Remarks / Reassignment or Close Reason</label><textarea id="reqAssignNotes" class="form-input" style="width:100%;" rows="2">${r.notes||''}</textarea></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Internal Remarks / Reassignment or Close Reason</label><textarea id="reqAssignNotes" class="form-input" style="width:100%;" rows="2" placeholder="Add assignment instructions or remarks...">${r.notes||''}</textarea></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
           <button class="btn-sm btn-primary" onclick="submitRequestAssignment('${r.id}')">Assign / Reassign</button>
           <button class="btn-sm btn-outline" onclick="updateRequestStatusOnly('${r.id}')">Update Status</button>
           <button class="btn-sm btn-red" onclick="updateRequestStatusOnly('${r.id}','Cancelled')">Cancel Request</button>
+        </div>
+        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:9px;padding:9px 11px;font-size:.75rem;color:var(--muted);line-height:1.5;">
+          <div>• <strong>Assign / Reassign:</strong> Routes request to selected partner &amp; sets status to <em>Assigned</em>.</div>
+          <div>• <strong>Update Status:</strong> Saves Priority, Workflow Status &amp; Remarks without changing partner.</div>
+          <div>• <strong>Cancel Request:</strong> Marks request as <em>Cancelled</em> with your reason in history.</div>
         </div>
       </div>
     </div>
@@ -850,7 +878,7 @@ function openRequestDetail(reqId){
       </div>
       <div class="card-box" style="margin:0;">
         <strong style="display:block;margin-bottom:8px;">Previous Requests by ${r.customer} (${prevReqs.length})</strong>
-        ${prevReqs.slice(0,5).map(p=>`<div style="font-size:.8rem;padding:6px 0;border-bottom:1px solid var(--border);"><strong>${p.id}</strong> — ${p.type} (${p.status})</div>`).join('') || '<div style="font-size:.8rem;color:var(--muted);">No previous requests.</div>'}
+        ${prevReqs.slice(0,5).map(p=>`<div style="font-size:.8rem;padding:6px 0;border-bottom:1px solid var(--border);cursor:pointer;" onclick="openRequestDetail('${p.id}')"><strong>${p.id}</strong> — ${p.type} (${p.status})</div>`).join('') || '<div style="font-size:.8rem;color:var(--muted);">No previous requests.</div>'}
       </div>
     </div>
   `);
@@ -863,14 +891,20 @@ async function submitRequestAssignment(reqId){
   const vendorLabel = sel.options[sel.selectedIndex]?.text || '';
   const priority = document.getElementById('reqAssignPrio').value;
   const notes = document.getElementById('reqAssignNotes').value.trim();
-  if(!vendorId){ showToast('Select an approved & active vendor/partner'); return; }
+  if(!vendorId){ showToast('Please select an Approved & Active vendor/partner'); return; }
+  let assignedName = vendorLabel.replace(/^\[[^\]]+\]\s*[A-Z]+-\d+\s*—\s*/,'').replace(/\s*\([^)]*\)\s*$/,'');
   if(window.EVahanAPI?.token){
-    try { await window.EVahanAPI.request(`/admin/requests/${reqId}/assign`, { method:'PATCH', body:JSON.stringify({ vendorId, priority, notes }) }); }
-    catch(err){ showToast(err.message); return; }
+    try {
+      const res = await window.EVahanAPI.request(`/admin/requests/${reqId}/assign`, { method:'PATCH', body:JSON.stringify({ vendorId, priority, notes }) });
+      if(res?.request?.assignedToName) assignedName = res.request.assignedToName;
+      if(Array.isArray(res?.request?.history)) r.history = res.request.history;
+    } catch(err){ showToast(err.message); return; }
+  } else {
+    r.history = [...(r.history||[]), { actor: `${currentAdminUser?.name||'Admin'} (${currentAdminUser?.role||'Super Admin'})`, action: `Assigned to ${assignedName}` }];
   }
-  r.assignedTo = vendorLabel; r.priority = priority; r.notes = notes; r.status = 'Assigned';
-  showToast(`Request ${reqId} assigned`);
-  renderCurrentView();
+  r.assignedToId = vendorId; r.assignedTo = assignedName; r.priority = priority; r.notes = notes; r.status = 'Assigned';
+  showToast(`Request ${reqId} assigned to ${assignedName}`);
+  openRequestDetail(reqId);
 }
 
 async function updateRequestStatusOnly(reqId, forcedStatus = ''){
@@ -879,11 +913,16 @@ async function updateRequestStatusOnly(reqId, forcedStatus = ''){
   const priority = document.getElementById('reqAssignPrio').value;
   const internalNotes = document.getElementById('reqAssignNotes').value.trim();
   if(window.EVahanAPI?.token){
-    await window.EVahanAPI.request(`/admin/requests/${reqId}/status`, { method:'PATCH', body:JSON.stringify({ status, priority, internalNotes, reason: internalNotes }) }).catch(()=>{});
+    try {
+      const res = await window.EVahanAPI.request(`/admin/requests/${reqId}/status`, { method:'PATCH', body:JSON.stringify({ status, priority, internalNotes, reason: internalNotes }) });
+      if(Array.isArray(res?.request?.history)) r.history = res.request.history;
+    } catch(err){ showToast(err.message); return; }
+  } else {
+    r.history = [...(r.history||[]), { actor: `${currentAdminUser?.name||'Admin'} (${currentAdminUser?.role||'Super Admin'})`, action: `Status updated to ${status}${internalNotes ? ' — ' + internalNotes : ''}` }];
   }
   r.status = status; r.priority = priority; r.notes = internalNotes;
   showToast(`Request ${reqId} marked ${status}`);
-  renderCurrentView();
+  openRequestDetail(reqId);
 }
 
 function openOrderDetail(id){
