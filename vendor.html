@@ -1567,7 +1567,11 @@
           }
           return;
         }
-        const dashUrl = (u.role === 'service_partner' || portal === 'service') ? 'service-partner.html' : (u.role === 'spare_vendor' || portal === 'parts') ? 'spare-vendor.html' : '';
+        const dashUrl = (u.role === 'service_partner' || portal === 'service')
+          ? 'service-partner.html'
+          : (u.role === 'spare_vendor' || portal === 'parts')
+            ? 'spare-vendor.html'
+            : 'vehicle-vendor.html';
         if(msgEl){
           msgEl.style.cssText = 'display:block;background:#dcfce7;border:1px solid #86efac;color:#14532D;padding:14px;border-radius:10px;font-weight:700;';
           msgEl.innerHTML = `✅ Approved Successfully! Partner ID: <strong>${u.code || '-'}</strong>` + (dashUrl ? ` — <a href="${dashUrl}" style="color:#14532D;text-decoration:underline;margin-left:6px;">Open Dashboard →</a>` : '');

@@ -1,5 +1,6 @@
 const express = require('express');
 const Product = require('../models/Product');
+const { CustomerRequest } = require('../models/PlatformModules');
 const { requireAuth, requireApprovedPartner } = require('../middleware/auth');
 
 const router = express.Router();
@@ -58,6 +59,31 @@ router.delete('/products/:id', async (req, res) => {
     const deleted = await Product.findOneAndDelete({ _id: req.params.id, vendorId: req.user._id });
     if (!deleted) return res.status(404).json({ error: 'Product not found' });
     res.json({ message: 'Product deleted' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// List requests assigned to this vendor by Admin (Test Drives, Quotations, Orders)
+router.get('/requests', async (req, res) => {
+  try {
+    const requests = await CustomerRequest.find({ assignedToId: req.user._id }).sort({ createdAt: -1 });
+    res.json({ requests });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Update status of a vendor-assigned request (Accept, In Progress, Completed)
+router.patch('/requests/:requestId/status', async (req, res) => {
+  try {
+    const { status, note } = req.body;
+    const doc = await CustomerRequest.findOne({ requestId: req.params.requestId, assignedToId: req.user._id });
+    if (!doc) return res.status(404).json({ error: 'Assigned request not found' });
+    if (status) doc.status = status;
+    doc.history.push({ actor: `${req.user.name} (Vendor)`, action: `Status updated to ${status || doc.status}${note ? ' — ' + note : ''}` });
+    await doc.save();
+    res.json({ message: 'Request updated', request: doc });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
