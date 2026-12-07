@@ -552,8 +552,19 @@ function toggleTheme(){
 }
 function openView(view, btn){
   currentView = view; tblSearch = ''; tblFilter = 'All'; tblPage = 1; tblSortKey = '';
+  sessionStorage.setItem('evahan_admin_view', view);
   document.querySelectorAll('.sb-link,.sb-sub-btn').forEach(x=>x.classList.remove('active'));
-  if(btn){ btn.classList.add('active'); const p = btn.closest('.sb-item')?.querySelector('.sb-link'); if(p) p.classList.add('active'); }
+  const targetBtn = btn || document.querySelector(`[data-view="${view}"]`);
+  if(targetBtn){
+    targetBtn.classList.add('active');
+    const item = targetBtn.closest('.sb-item');
+    if(item){
+      const p = item.querySelector('.sb-link');
+      const sub = item.querySelector('.sb-sub');
+      if(p) { p.classList.add('active'); p.classList.add('open'); }
+      if(sub) sub.classList.add('open');
+    }
+  }
   document.getElementById('sidebar').classList.remove('mob-open');
   renderCurrentView();
 }
@@ -1422,7 +1433,7 @@ function showToast(msg){
     document.getElementById('adminAuthShell').classList.add('hidden');
     document.getElementById('adminAppShell').classList.remove('hidden');
     setTimeout(syncAdminFromBackend, 250);
-    openView('dashboard');
+    openView(sessionStorage.getItem('evahan_admin_view') || 'dashboard');
   } else if(hasAuthed && !hasToken){
     logoutAdmin();
   }

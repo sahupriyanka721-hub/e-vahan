@@ -1298,6 +1298,7 @@
         }
       }
       // Show pending admin verification
+      sessionStorage.removeItem('evahan_vendor_wizard_draft');
       document.querySelectorAll('.step-panel').forEach(p=>p.classList.remove('active'));
       document.getElementById('step-success').classList.add('active');
       document.getElementById('wizardFooter').style.display='none';
@@ -1336,6 +1337,7 @@
       const fullName = (document.querySelector('#step2 input')?.value || '').trim();
       if(holderIn && !holderIn.value.trim() && fullName) holderIn.value = fullName;
     }
+    if(typeof saveWizardDraft === 'function') saveWizardDraft();
   };
 
   function selectPartnerType(type){
@@ -1525,8 +1527,52 @@
     }
   }
 
-  // Init wizard
+  const WIZARD_DRAFT_KEY = 'evahan_vendor_wizard_draft';
+
+  function saveWizardDraft(){
+    try {
+      const inputs = Array.from(document.querySelectorAll('#step2 input, #step3 input, #step3 select, #step6 input')).map(el => el.value);
+      sessionStorage.setItem(WIZARD_DRAFT_KEY, JSON.stringify({ currentStep, selectedType, inputs }));
+    } catch(e){}
+  }
+
+  function restoreWizardDraft(){
+    try {
+      const raw = JSON.parse(sessionStorage.getItem(WIZARD_DRAFT_KEY) || 'null');
+      if(!raw) return;
+      if(raw.selectedType){
+        selectedType = raw.selectedType;
+        const card = document.getElementById('tc-' + selectedType);
+        if(card) card.classList.add('selected');
+      }
+      const fields = Array.from(document.querySelectorAll('#step2 input, #step3 input, #step3 select, #step6 input'));
+      if(Array.isArray(raw.inputs)){
+        fields.forEach((el, idx) => {
+          if(raw.inputs[idx] !== undefined){
+            el.value = raw.inputs[idx];
+            if(el.id === 'vendorStateSel' && el.value) onVendorStateChange();
+          }
+        });
+        // Re-apply city and PIN after state dropdown populates cities
+        fields.forEach((el, idx) => {
+          if((el.id === 'vendorCitySel' || el.id === 'vendorPinIn') && raw.inputs[idx] !== undefined){
+            el.value = raw.inputs[idx];
+          }
+        });
+      }
+      if(raw.currentStep && raw.currentStep >= 1 && raw.currentStep <= totalSteps){
+        currentStep = raw.currentStep;
+      }
+    } catch(e){}
+  }
+
+  // Init wizard with saved step & fields
+  restoreWizardDraft();
   updateWizard();
+  document.querySelectorAll('#step2 input, #step3 input, #step3 select, #step6 input').forEach(el => {
+    el.addEventListener('input', saveWizardDraft);
+    el.addEventListener('change', saveWizardDraft);
+  });
 </script>
 <script src="api-client.js"></script>
 </body>
