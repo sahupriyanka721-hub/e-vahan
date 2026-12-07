@@ -9,61 +9,72 @@
   <style>
     :root{
       --primary:#14532D; --primary-mid:#16A34A; --accent:#B7F34A;
-      --bg:#F8FAF8; --card:#FFFFFF; --text:#0F172A; --muted:#64748B;
-      --border:#E2E8F0; --danger:#DC2626; --warning:#D97706;
+      --bg:#F8FAF8; --card:#FFFFFF; --text:#17211B; --muted:#647067;
+      --border:#E3E9E4; --danger:#DC2626; --warning:#D97706;
     }
     *{margin:0;padding:0;box-sizing:border-box;}
     body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
-    .sidebar{width:255px;background:var(--primary);color:white;display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;z-index:200;transition:transform .25s;}
-    .sb-brand{padding:18px 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,0.12);}
+    .sidebar{width:260px;background:var(--primary);color:white;display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;z-index:200;transition:transform .25s;}
+    .sb-brand{padding:16px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,0.12);}
     .sb-brand img{width:36px;height:36px;border-radius:9px;background:white;padding:2px;object-fit:contain;}
-    .sb-brand strong{font-family:'Manrope',sans-serif;font-size:1.1rem;display:block;}
+    .sb-brand strong{font-family:'Manrope',sans-serif;font-size:1.08rem;display:block;}
     .sb-brand span{font-size:.7rem;color:var(--accent);font-weight:600;}
-    .sb-nav{flex:1;padding:12px 10px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;}
-    .nav-btn{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:none;background:transparent;color:rgba(255,255,255,0.85);font-size:.84rem;font-weight:600;cursor:pointer;text-align:left;width:100%;}
+    .sb-nav{flex:1;padding:10px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;}
+    .sb-sec{font-size:.66rem;text-transform:uppercase;letter-spacing:.7px;color:rgba(255,255,255,0.5);padding:10px 12px 4px;font-weight:700;}
+    .nav-btn{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;border:none;background:transparent;color:rgba(255,255,255,0.86);font-size:.82rem;font-weight:600;cursor:pointer;text-align:left;width:100%;transition:all .15s;}
+    .nav-btn i{width:16px;text-align:center;}
     .nav-btn:hover{background:rgba(255,255,255,0.1);}
     .nav-btn.active{background:rgba(183,243,74,0.18);color:var(--accent);border-left:3px solid var(--accent);}
-    .sb-footer{padding:14px 16px;border-top:1px solid rgba(255,255,255,0.12);display:flex;align-items:center;gap:10px;}
-    .vmp-avatar{width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;}
-    .main-area{margin-left:255px;flex:1;display:flex;flex-direction:column;min-width:0;}
-    .topbar{height:66px;background:white;border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
-    .topbar-title{font-family:'Manrope',sans-serif;font-size:1.15rem;font-weight:800;color:var(--primary);}
-    .tp-pill{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:50px;background:var(--bg);border:1px solid var(--border);font-size:.83rem;font-weight:700;}
-    .tp-avatar{width:28px;height:28px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-size:.76rem;font-weight:800;}
-    .content{padding:24px;}
+    .sb-footer{padding:12px 16px;border-top:1px solid rgba(255,255,255,0.12);display:flex;align-items:center;gap:10px;}
+    .vmp-avatar{width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;}
+    .main-area{margin-left:260px;flex:1;display:flex;flex-direction:column;min-width:0;}
+    .topbar{height:64px;background:white;border-bottom:1px solid var(--border);padding:0 22px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;gap:12px;}
+    .topbar-title{font-family:'Manrope',sans-serif;font-size:1.1rem;font-weight:800;color:var(--primary);}
+    .topbar-right{display:flex;align-items:center;gap:10px;}
+    .icon-btn{width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;position:relative;}
+    .tp-pill{display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:50px;background:var(--bg);border:1px solid var(--border);font-size:.82rem;font-weight:700;cursor:pointer;}
+    .tp-avatar{width:26px;height:26px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-size:.74rem;font-weight:800;}
+    .content{padding:22px;}
     .page{display:none;}
     .page.active{display:block;}
-    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px;}
-    .kpi-card{background:white;border:1px solid var(--border);border-radius:14px;padding:16px;}
-    .kpi-val{font-family:'Manrope',sans-serif;font-size:1.7rem;font-weight:800;color:var(--primary);}
-    .kpi-lbl{font-size:.78rem;color:var(--muted);margin-top:4px;}
+    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px;margin-bottom:20px;}
+    .kpi-card{background:white;border:1px solid var(--border);border-radius:14px;padding:16px;cursor:pointer;transition:transform .15s;}
+    .kpi-card:hover{transform:translateY(-2px);border-color:var(--primary-mid);}
+    .kpi-val{font-family:'Manrope',sans-serif;font-size:1.55rem;font-weight:800;color:var(--primary);}
+    .kpi-lbl{font-size:.76rem;color:var(--muted);margin-top:4px;}
     .card{background:white;border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:18px;}
+    .card-title{font-family:'Manrope',sans-serif;font-size:1rem;font-weight:800;color:var(--primary);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
     .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+    .form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px;}
     .form-group{display:flex;flex-direction:column;gap:5px;}
-    .form-label{font-size:.78rem;font-weight:700;color:var(--text);}
-    .form-input,.form-select,.form-textarea{padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:.84rem;outline:none;width:100%;background:white;}
+    .form-label{font-size:.76rem;font-weight:700;color:var(--text);}
+    .form-input,.form-select,.form-textarea{padding:9px 11px;border:1.5px solid var(--border);border-radius:9px;font-size:.83rem;outline:none;width:100%;background:white;}
     .form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--primary-mid);}
-    .btn-primary{padding:10px 18px;border-radius:9px;border:none;background:var(--primary);color:white;font-size:.84rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;text-decoration:none;}
+    .btn-primary{padding:9px 16px;border-radius:9px;border:none;background:var(--primary);color:white;font-size:.82rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;}
     .btn-primary:hover{background:var(--primary-mid);}
-    .btn-outline{padding:8px 14px;border-radius:9px;border:1.5px solid var(--border);background:white;color:var(--text);font-size:.82rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;}
+    .btn-outline{padding:8px 14px;border-radius:9px;border:1.5px solid var(--border);background:white;color:var(--text);font-size:.8rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;}
     .btn-outline:hover{border-color:var(--primary-mid);color:var(--primary);}
-    table{width:100%;border-collapse:collapse;font-size:.84rem;}
-    th,td{padding:11px 12px;border-bottom:1px solid var(--border);text-align:left;}
-    th{font-size:.73rem;text-transform:uppercase;color:var(--muted);letter-spacing:.4px;}
-    .badge{padding:3px 9px;border-radius:50px;font-size:.72rem;font-weight:700;display:inline-block;}
+    .btn-danger{padding:8px 14px;border-radius:9px;border:none;background:#fee2e2;color:#991b1b;font-size:.8rem;font-weight:700;cursor:pointer;}
+    table{width:100%;border-collapse:collapse;font-size:.82rem;}
+    th,td{padding:10px 11px;border-bottom:1px solid var(--border);text-align:left;}
+    th{font-size:.71rem;text-transform:uppercase;color:var(--muted);letter-spacing:.4px;}
+    .badge{padding:3px 9px;border-radius:50px;font-size:.71rem;font-weight:700;display:inline-block;}
     .b-green{background:#dcfce7;color:#14532D;}
     .b-yellow{background:#fef9c3;color:#854d0e;}
     .b-red{background:#fee2e2;color:#991b1b;}
     .b-blue{background:#dbeafe;color:#1e40af;}
+    .b-gray{background:#f1f5f9;color:#475569;}
     .modal-overlay{position:fixed;inset:0;background:var(--bg);z-index:500;display:none;flex-direction:column;overflow-y:auto;}
     .modal-overlay.open{display:flex;}
-    .modal-box{max-width:920px;width:92%;margin:28px auto 56px;background:white;border:1px solid var(--border);border-radius:16px;padding:24px;}
+    .modal-box{max-width:960px;width:92%;margin:28px auto 56px;background:white;border:1px solid var(--border);border-radius:16px;padding:24px;}
     .modal-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:16px;}
-    @media(max-width:900px){
+    .toast-box{position:fixed;bottom:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px;}
+    .toast{background:var(--primary);color:white;padding:11px 16px;border-radius:10px;font-size:.82rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.18);}
+    @media(max-width:920px){
       .sidebar{transform:translateX(-100%);}
       .sidebar.open{transform:translateX(0);}
       .main-area{margin-left:0;}
-      .form-grid{grid-template-columns:1fr;}
+      .form-grid,.form-grid-3{grid-template-columns:1fr;}
     }
   </style>
 </head>
@@ -72,25 +83,38 @@
 <aside class="sidebar" id="sidebar">
   <div class="sb-brand">
     <img src="logo.jpg" alt="E-VAHAN"/>
-    <div>
-      <strong>E-VAHAN</strong>
-      <span>Vehicle Vendor Panel</span>
-    </div>
+    <div><strong>E-VAHAN</strong><span>Vehicle Vendor Panel</span></div>
   </div>
   <nav class="sb-nav">
-    <button class="nav-btn active" onclick="showPage('overview',this)"><i class="fas fa-th-large"></i> Dashboard</button>
-    <button class="nav-btn" onclick="showPage('add-vehicle',this)"><i class="fas fa-plus-circle"></i> Add New EV Vehicle</button>
-    <button class="nav-btn" onclick="showPage('vehicles',this)"><i class="fas fa-motorcycle"></i> My EV Vehicles</button>
-    <button class="nav-btn" onclick="showPage('requests',this)"><i class="fas fa-inbox"></i> Assigned Requests</button>
-    <button class="nav-btn" onclick="showPage('profile',this)"><i class="fas fa-building"></i> Dealership Profile</button>
+    <div class="sb-sec">Main</div>
+    <button class="nav-btn active" onclick="showPage('overview',this)"><i class="fas fa-th-large"></i> Overview</button>
+    <div class="sb-sec">Catalog &amp; Inventory</div>
+    <button class="nav-btn" onclick="showPage('add-vehicle',this)"><i class="fas fa-plus-circle"></i> Add New Vehicle</button>
+    <button class="nav-btn" onclick="showPage('vehicles',this)"><i class="fas fa-motorcycle"></i> My Vehicles</button>
+    <button class="nav-btn" onclick="showPage('categories',this)"><i class="fas fa-tags"></i> Categories &amp; Variants</button>
+    <button class="nav-btn" onclick="showPage('inventory',this)"><i class="fas fa-warehouse"></i> Inventory</button>
+    <div class="sb-sec">Sales &amp; Operations</div>
+    <button class="nav-btn" onclick="showPage('orders',this)"><i class="fas fa-shopping-bag"></i> Vehicle Orders</button>
+    <button class="nav-btn" onclick="showPage('testdrives',this)"><i class="fas fa-calendar-check"></i> Test Drive Bookings</button>
+    <button class="nav-btn" onclick="showPage('quotations',this)"><i class="fas fa-file-invoice-dollar"></i> Quotation Requests</button>
+    <button class="nav-btn" onclick="showPage('enquiries',this)"><i class="fas fa-comments"></i> Customer Enquiries</button>
+    <button class="nav-btn" onclick="showPage('deliveries',this)"><i class="fas fa-truck"></i> Delivery Management</button>
+    <div class="sb-sec">Finance &amp; Insights</div>
+    <button class="nav-btn" onclick="showPage('payments',this)"><i class="fas fa-rupee-sign"></i> Payments &amp; Earnings</button>
+    <button class="nav-btn" onclick="showPage('reports',this)"><i class="fas fa-chart-bar"></i> Sales Reports</button>
+    <button class="nav-btn" onclick="showPage('reviews',this)"><i class="fas fa-star"></i> Reviews</button>
+    <div class="sb-sec">Account</div>
+    <button class="nav-btn" onclick="showPage('profile',this)"><i class="fas fa-building"></i> Business Profile</button>
+    <button class="nav-btn" onclick="showPage('notifications',this)"><i class="fas fa-bell"></i> Notifications</button>
+    <button class="nav-btn" onclick="showPage('support',this)"><i class="fas fa-headset"></i> Support Tickets</button>
     <a href="index.html" class="nav-btn" style="text-decoration:none;"><i class="fas fa-home"></i> Customer Home</a>
-    <button class="nav-btn" onclick="logoutVendor()" style="color:#fca5a5;margin-top:8px;border-top:1px solid rgba(255,255,255,0.12);padding-top:12px;"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    <button class="nav-btn" onclick="logoutVendor()" style="color:#fca5a5;margin-top:6px;border-top:1px solid rgba(255,255,255,0.12);padding-top:10px;"><i class="fas fa-sign-out-alt"></i> Logout</button>
   </nav>
   <div class="sb-footer">
     <div class="vmp-avatar" id="vmpAvatar">V</div>
     <div style="min-width:0;">
-      <div id="vmpName" style="font-weight:700;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Vehicle Vendor</div>
-      <div id="vmpRole" style="font-size:.72rem;color:var(--accent);">ID: Pending</div>
+      <div id="vmpName" style="font-weight:700;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Vehicle Vendor</div>
+      <div id="vmpRole" style="font-size:.71rem;color:var(--accent);">ID: Pending</div>
     </div>
   </div>
 </aside>
@@ -99,106 +123,276 @@
   <header class="topbar">
     <div style="display:flex;align-items:center;gap:12px;">
       <button onclick="document.getElementById('sidebar').classList.toggle('open')" class="btn-outline" style="padding:6px 10px;"><i class="fas fa-bars"></i></button>
-      <span class="topbar-title" id="topbarTitle">Dashboard</span>
+      <span class="topbar-title" id="topbarTitle">Overview</span>
     </div>
-    <div class="tp-pill">
-      <div class="tp-avatar" id="tpAvatar">V</div>
-      <span id="tpName">Vendor</span>
+    <div class="topbar-right">
+      <button class="icon-btn" title="Refresh Data" onclick="loadAllData(true)"><i class="fas fa-sync-alt"></i></button>
+      <button class="icon-btn" title="Notifications" onclick="showPage('notifications',null)"><i class="fas fa-bell"></i></button>
+      <div class="tp-pill" onclick="showPage('profile',null)">
+        <div class="tp-avatar" id="tpAvatar">V</div>
+        <span id="tpName">Vendor</span>
+      </div>
     </div>
   </header>
 
   <main class="content">
+    <!-- OVERVIEW -->
     <div class="page active" id="page-overview">
-      <div class="kpi-grid">
-        <div class="kpi-card"><div class="kpi-val" id="kpiTotalVeh">0</div><div class="kpi-lbl">Total EVs Listed</div></div>
-        <div class="kpi-card"><div class="kpi-val" id="kpiAppVeh" style="color:var(--primary-mid);">0</div><div class="kpi-lbl">Approved EVs</div></div>
-        <div class="kpi-card"><div class="kpi-val" id="kpiPendVeh" style="color:var(--warning);">0</div><div class="kpi-lbl">Pending Admin Approval</div></div>
-        <div class="kpi-card"><div class="kpi-val" id="kpiReqCount" style="color:#1e40af;">0</div><div class="kpi-lbl">Assigned Requests</div></div>
-      </div>
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
-          <h3 style="color:var(--primary);">Quick Actions</h3>
+      <div class="kpi-grid" id="overviewKpis"></div>
+      <div class="form-grid">
+        <div class="card">
+          <div class="card-title">Quick Actions</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-primary" onclick="showPage('add-vehicle',null)"><i class="fas fa-plus"></i> Add New EV</button>
+            <button class="btn-outline" onclick="showPage('testdrives',null)">Test Drives</button>
+            <button class="btn-outline" onclick="showPage('quotations',null)">Quotations</button>
+            <button class="btn-outline" onclick="showPage('orders',null)">Vehicle Orders</button>
+            <button class="btn-outline" onclick="showPage('inventory',null)">Update Stock</button>
+          </div>
         </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button class="btn-primary" onclick="showPage('add-vehicle',null)"><i class="fas fa-plus"></i> List New EV Vehicle</button>
-          <button class="btn-outline" onclick="showPage('vehicles',null)"><i class="fas fa-list"></i> View My Vehicles</button>
-          <button class="btn-outline" onclick="showPage('requests',null)"><i class="fas fa-calendar-check"></i> View Assigned Test Drives &amp; Quotes</button>
+        <div class="card">
+          <div class="card-title">Recent Pending Actions</div>
+          <div id="overviewActions" style="font-size:.83rem;color:var(--muted);">Loading...</div>
         </div>
       </div>
     </div>
 
+    <!-- ADD NEW VEHICLE -->
     <div class="page" id="page-add-vehicle">
       <div class="card">
-        <h3 style="color:var(--primary);margin-bottom:14px;">Submit New Electric Vehicle for Admin Approval</h3>
-        <form onsubmit="submitVehicle(event)">
-          <div class="form-grid">
-            <div class="form-group"><label class="form-label">Vehicle Model Name *</label><input id="vName" class="form-input" required placeholder="e.g. Ather 450X Gen 3"/></div>
-            <div class="form-group"><label class="form-label">Brand *</label><input id="vBrand" class="form-input" required placeholder="e.g. Ather Energy"/></div>
+        <div class="card-title">Add New Electric Vehicle (Requires Admin Approval)</div>
+        <form onsubmit="submitVehicle(event,'Pending Approval')">
+          <div class="form-grid-3">
+            <div class="form-group"><label class="form-label">Vehicle Brand *</label><input id="vBrand" class="form-input" required placeholder="e.g. Ather Energy, Mahindra"/></div>
+            <div class="form-group"><label class="form-label">Vehicle Name *</label><input id="vName" class="form-input" required placeholder="e.g. Ather 450X Gen 3"/></div>
+            <div class="form-group"><label class="form-label">Model Name / Year</label><input id="vModel" class="form-input" placeholder="e.g. 2026 Pro"/></div>
           </div>
-          <div class="form-grid">
-            <div class="form-group"><label class="form-label">Category *</label>
+          <div class="form-grid-3">
+            <div class="form-group"><label class="form-label">Vehicle Category *</label>
               <select id="vCategory" class="form-select">
                 <option>Electric Scooter</option>
-                <option>Electric Motorcycle</option>
                 <option>Electric Passenger Auto</option>
                 <option>Electric Cargo Auto</option>
                 <option>Electric Loader</option>
+                <option>Electric Motorcycle</option>
               </select>
             </div>
-            <div class="form-group"><label class="form-label">SKU / Variant Code</label><input id="vSku" class="form-input" placeholder="e.g. EV-450X-PRO"/></div>
+            <div class="form-group"><label class="form-label">SKU / Code</label><input id="vSku" class="form-input" placeholder="e.g. EV-450X-26"/></div>
+            <div class="form-group"><label class="form-label">Available Variants (comma separated)</label><input id="vVariants" class="form-input" placeholder="e.g. 2.9 kWh, 3.7 kWh Pro"/></div>
           </div>
-          <div class="form-grid">
+          <div class="form-grid-3">
             <div class="form-group"><label class="form-label">Ex-Showroom Price (₹) *</label><input id="vSell" type="number" class="form-input" required placeholder="149000"/></div>
             <div class="form-group"><label class="form-label">MRP / On-Road Est. (₹)</label><input id="vMrp" type="number" class="form-input" placeholder="164500"/></div>
+            <div class="form-group"><label class="form-label">Booking Token Amount (₹)</label><input id="vBookingAmt" type="number" class="form-input" placeholder="2500"/></div>
+          </div>
+          <div class="form-grid-3">
+            <div class="form-group"><label class="form-label">Battery Capacity (kWh)</label><input id="vBattery" class="form-input" placeholder="e.g. 3.7 kWh Lithium-Ion"/></div>
+            <div class="form-group"><label class="form-label">Motor Power</label><input id="vMotor" class="form-input" placeholder="e.g. 6.4 kW PMSM"/></div>
+            <div class="form-group"><label class="form-label">Max Speed (km/h)</label><input id="vSpeed" class="form-input" placeholder="e.g. 90 km/h"/></div>
+          </div>
+          <div class="form-grid-3">
+            <div class="form-group"><label class="form-label">Claimed Range (km)</label><input id="vRange" class="form-input" placeholder="e.g. 146 km (IDC)"/></div>
+            <div class="form-group"><label class="form-label">Charging Time &amp; Type</label><input id="vCharge" class="form-input" placeholder="e.g. 5.4 hrs • Portable + Fast"/></div>
+            <div class="form-group"><label class="form-label">Passenger / Payload Capacity</label><input id="vCapacity" class="form-input" placeholder="e.g. 2 Riders or 500 kg"/></div>
+          </div>
+          <div class="form-grid-3">
+            <div class="form-group"><label class="form-label">Available Stock *</label><input id="vStock" type="number" class="form-input" value="5" required/></div>
+            <div class="form-group"><label class="form-label">Warranty Details</label><input id="vWarranty" class="form-input" value="3 Years / 30,000 km"/></div>
+            <div class="form-group"><label class="form-label">Delivery Coverage &amp; Time</label><input id="vDelivery" class="form-input" placeholder="e.g. Pune & PCMC • 5-7 Days"/></div>
           </div>
           <div class="form-grid">
-            <div class="form-group"><label class="form-label">Available Stock *</label><input id="vStock" type="number" class="form-input" value="5" required/></div>
-            <div class="form-group"><label class="form-label">Warranty</label><input id="vWarranty" class="form-input" value="3 Years / 30,000 km"/></div>
+            <div class="form-group"><label class="form-label">Available Colors</label><input id="vColors" class="form-input" placeholder="e.g. Space Grey, Matte White, Cosmic Black"/></div>
+            <div class="form-group"><label class="form-label">Return / Cancellation Policy</label><input id="vReturn" class="form-input" value="Booking refundable within 48 hours before dispatch"/></div>
           </div>
-          <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Range, Battery &amp; Description</label><textarea id="vDesc" class="form-textarea" rows="3" placeholder="e.g. 146 km IDC range, 3.7 kWh battery, 5.4 hrs charging..."></textarea></div>
-          <button type="submit" class="btn-primary"><i class="fas fa-paper-plane"></i> Submit for Admin Approval</button>
+          <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Vehicle Description</label><textarea id="vDesc" class="form-textarea" rows="3" placeholder="Highlight key EV specs, subsidy eligibility, and showroom support..."></textarea></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn-outline" onclick="submitVehicle(event,'Draft')"><i class="fas fa-save"></i> Save as Draft</button>
+            <button type="submit" class="btn-primary"><i class="fas fa-paper-plane"></i> Submit for Admin Approval</button>
+          </div>
         </form>
       </div>
     </div>
 
+    <!-- MY VEHICLES -->
     <div class="page" id="page-vehicles">
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
-          <h3 style="color:var(--primary);">My EV Vehicles</h3>
+        <div class="card-title">
+          <span>My EV Vehicles</span>
           <button class="btn-primary" onclick="showPage('add-vehicle',null)"><i class="fas fa-plus"></i> Add Vehicle</button>
         </div>
         <div style="overflow-x:auto;">
           <table>
-            <thead><tr><th>Code</th><th>Vehicle</th><th>Category</th><th>Price</th><th>Stock</th><th>Approval</th><th>Actions</th></tr></thead>
-            <tbody id="vehTbody"><tr><td colspan="7" style="text-align:center;color:var(--muted);">Loading vehicles...</td></tr></tbody>
+            <thead><tr><th>Code</th><th>Vehicle &amp; Brand</th><th>Category</th><th>Ex-Showroom</th><th>Stock</th><th>Approval</th><th>Listing</th><th>Actions</th></tr></thead>
+            <tbody id="vehTbody"></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <div class="page" id="page-requests">
+    <!-- CATEGORIES & VARIANTS -->
+    <div class="page" id="page-categories">
       <div class="card">
-        <h3 style="color:var(--primary);margin-bottom:14px;">Admin-Assigned Test Drives, Quotations &amp; Orders</h3>
+        <div class="card-title">Vehicle Categories &amp; Variants Summary</div>
+        <div id="catSummary"></div>
+      </div>
+    </div>
+
+    <!-- INVENTORY -->
+    <div class="page" id="page-inventory">
+      <div class="card">
+        <div class="card-title">Dealership Inventory Management</div>
         <div style="overflow-x:auto;">
           <table>
-            <thead><tr><th>Request ID</th><th>Type</th><th>Customer</th><th>Vehicle / Details</th><th>City / PIN</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody id="reqTbody"><tr><td colspan="7" style="text-align:center;color:var(--muted);">Loading assigned requests...</td></tr></tbody>
+            <thead><tr><th>Code</th><th>Vehicle</th><th>Available Stock</th><th>Status</th><th>Update Stock</th></tr></thead>
+            <tbody id="invTbody"></tbody>
           </table>
         </div>
       </div>
     </div>
 
+    <!-- VEHICLE ORDERS -->
+    <div class="page" id="page-orders">
+      <div class="card">
+        <div class="card-title">Vehicle Orders (Assigned by Admin)</div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Order ID</th><th>Customer</th><th>Vehicle</th><th>Qty</th><th>Amount</th><th>Payment</th><th>Status</th><th>Update</th></tr></thead>
+            <tbody id="ordTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEST DRIVES -->
+    <div class="page" id="page-testdrives">
+      <div class="card">
+        <div class="card-title">Test Drive Bookings</div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Request ID</th><th>Customer</th><th>Vehicle</th><th>Schedule / City</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="tdTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUOTATIONS -->
+    <div class="page" id="page-quotations">
+      <div class="card">
+        <div class="card-title">Quotation Requests</div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Request ID</th><th>Customer</th><th>Vehicle</th><th>City / PIN</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="qtTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENQUIRIES -->
+    <div class="page" id="page-enquiries">
+      <div class="card">
+        <div class="card-title">Customer Enquiries</div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Request ID</th><th>Customer</th><th>Details</th><th>City / PIN</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="enqTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DELIVERY MANAGEMENT -->
+    <div class="page" id="page-deliveries">
+      <div class="card">
+        <div class="card-title">Delivery &amp; Dispatch Management</div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Order ID</th><th>Customer</th><th>Vehicle</th><th>Status</th><th>Dispatch Action</th></tr></thead>
+            <tbody id="delTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAYMENTS & EARNINGS -->
+    <div class="page" id="page-payments">
+      <div class="kpi-grid" id="payKpis"></div>
+      <div class="card">
+        <div class="card-title">Transactions &amp; Settlements</div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Txn / Settlement ID</th><th>Type</th><th>Gross</th><th>Commission</th><th>Net Payable</th><th>Status</th></tr></thead>
+            <tbody id="payTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SALES REPORTS -->
+    <div class="page" id="page-reports">
+      <div class="card">
+        <div class="card-title">
+          <span>Sales &amp; Conversion Reports</span>
+          <button class="btn-outline" onclick="exportReportCSV()"><i class="fas fa-download"></i> Export CSV</button>
+        </div>
+        <div id="repSummary"></div>
+      </div>
+    </div>
+
+    <!-- REVIEWS -->
+    <div class="page" id="page-reviews">
+      <div class="card">
+        <div class="card-title">Customer Ratings &amp; Reviews</div>
+        <div id="revList"></div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
     <div class="page" id="page-profile">
       <div class="card">
-        <h3 style="color:var(--primary);margin-bottom:14px;">Dealership &amp; Account Profile</h3>
-        <div class="form-grid">
-          <div class="form-group"><label class="form-label">Owner Name</label><input id="pfName" class="form-input" readonly/></div>
-          <div class="form-group"><label class="form-label">Dealership Name</label><input id="pfBiz" class="form-input" readonly/></div>
-          <div class="form-group"><label class="form-label">Email Address</label><input id="pfEmail" class="form-input" readonly/></div>
-          <div class="form-group"><label class="form-label">Mobile Number</label><input id="pfPhone" class="form-input" readonly/></div>
-          <div class="form-group"><label class="form-label">Partner ID</label><input id="pfCode" class="form-input" readonly/></div>
-          <div class="form-group"><label class="form-label">City &amp; State</label><input id="pfLoc" class="form-input" readonly/></div>
-        </div>
+        <div class="card-title">Dealership Business Profile</div>
+        <form onsubmit="saveProfile(event)">
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">Owner Name</label><input id="pfName" class="form-input" required/></div>
+            <div class="form-group"><label class="form-label">Dealership / Business Name</label><input id="pfBiz" class="form-input" required/></div>
+            <div class="form-group"><label class="form-label">Email Address</label><input id="pfEmail" class="form-input" readonly/></div>
+            <div class="form-group"><label class="form-label">Mobile Number</label><input id="pfPhone" class="form-input" required/></div>
+            <div class="form-group"><label class="form-label">Partner ID (Read-Only)</label><input id="pfCode" class="form-input" readonly/></div>
+            <div class="form-group"><label class="form-label">City</label><input id="pfCity" class="form-input"/></div>
+            <div class="form-group"><label class="form-label">State</label><input id="pfState" class="form-input"/></div>
+            <div class="form-group"><label class="form-label">PIN Code</label><input id="pfPin" class="form-input"/></div>
+          </div>
+          <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Dealership Address</label><input id="pfAddr" class="form-input"/></div>
+          <button type="submit" class="btn-primary"><i class="fas fa-save"></i> Save Profile Changes</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="page" id="page-notifications">
+      <div class="card">
+        <div class="card-title">Notifications &amp; Admin Updates</div>
+        <div id="notifList"></div>
+      </div>
+    </div>
+
+    <!-- SUPPORT TICKETS -->
+    <div class="page" id="page-support">
+      <div class="card">
+        <div class="card-title">Raise Support Ticket</div>
+        <form onsubmit="createTicket(event)">
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">Issue Category</label><select id="tkCat" class="form-select"><option>Account Verification</option><option>Product Listing</option><option>Orders</option><option>Payments</option><option>Commission</option><option>Technical Support</option><option>Other</option></select></div>
+            <div class="form-group"><label class="form-label">Subject *</label><input id="tkSub" class="form-input" required placeholder="Briefly describe issue"/></div>
+          </div>
+          <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Description *</label><textarea id="tkDesc" class="form-textarea" rows="2" required></textarea></div>
+          <button type="submit" class="btn-primary">Submit Ticket</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-title">My Support Tickets</div>
+        <div id="tktList"></div>
       </div>
     </div>
   </main>
@@ -207,17 +401,26 @@
 <div class="modal-overlay" id="vehModal">
   <div class="modal-box">
     <div class="modal-header">
-      <strong id="vehModalTitle" style="color:var(--primary);font-size:1.05rem;">Vehicle Details</strong>
+      <strong id="vehModalTitle" style="color:var(--primary);font-size:1.05rem;">Details</strong>
       <button class="btn-outline" onclick="document.getElementById('vehModal').classList.remove('open')">Close</button>
     </div>
     <div id="vehModalBody"></div>
   </div>
 </div>
+<div class="toast-box" id="toastBox"></div>
 
 <script src="api-client.js"></script>
 <script>
-let myVehicles = [];
-let myRequests = [];
+let DB = { products:[], orders:[], requests:[], payments:[], settlements:[], reviews:[], tickets:[], notifications:[], commissions:[] };
+let currentUser = null;
+
+function toast(msg){
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.getElementById('toastBox').appendChild(el);
+  setTimeout(()=>el.remove(), 3200);
+}
 
 function showPage(id, btn){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -225,8 +428,15 @@ function showPage(id, btn){
   if(target) target.classList.add('active');
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
   if(btn) btn.classList.add('active');
-  const titles = { overview:'Dashboard', 'add-vehicle':'Add New EV Vehicle', vehicles:'My EV Vehicles', requests:'Assigned Requests', profile:'Dealership Profile' };
-  document.getElementById('topbarTitle').textContent = titles[id] || 'Dashboard';
+  const titles = {
+    overview:'Overview', 'add-vehicle':'Add New Vehicle', vehicles:'My Vehicles', categories:'Categories & Variants',
+    inventory:'Inventory Management', orders:'Vehicle Orders', testdrives:'Test Drive Bookings',
+    quotations:'Quotation Requests', enquiries:'Customer Enquiries', deliveries:'Delivery Management',
+    payments:'Payments & Earnings', reports:'Sales Reports', reviews:'Customer Reviews',
+    profile:'Business Profile', notifications:'Notifications', support:'Support Tickets'
+  };
+  document.getElementById('topbarTitle').textContent = titles[id] || 'Overview';
+  if(window.innerWidth <= 920) document.getElementById('sidebar').classList.remove('open');
 }
 
 function logoutVendor(){
@@ -237,8 +447,10 @@ function logoutVendor(){
 
 function applyProfile(u){
   if(!u) return;
+  currentUser = u;
+  const bi = u.businessInfo || {};
   const name = u.name || 'Vendor';
-  const biz = u.businessName || u.businessInfo?.businessName || name;
+  const biz = u.businessName || bi.businessName || name;
   const init = (name[0] || 'V').toUpperCase();
   document.getElementById('vmpAvatar').textContent = (biz[0] || init).toUpperCase();
   document.getElementById('vmpName').textContent = biz;
@@ -250,107 +462,240 @@ function applyProfile(u){
   document.getElementById('pfEmail').value = u.email || '';
   document.getElementById('pfPhone').value = u.phone || '';
   document.getElementById('pfCode').value = u.code || '-';
-  document.getElementById('pfLoc').value = [u.businessInfo?.city || u.city, u.businessInfo?.state || u.state].filter(Boolean).join(', ') || '-';
+  document.getElementById('pfCity').value = bi.city || u.city || '';
+  document.getElementById('pfState').value = bi.state || u.state || '';
+  document.getElementById('pfPin').value = bi.pin || u.pin || '';
+  document.getElementById('pfAddr').value = bi.address || '';
 }
 
-async function loadAllData(){
+async function loadAllData(notify = false){
   if(!window.EVahanAPI?.token) return;
-  const [pData, rData] = await Promise.all([
-    window.EVahanAPI.request('/vendor/products').catch(()=>({ products:[] })),
-    window.EVahanAPI.request('/vendor/requests').catch(()=>({ requests:[] }))
-  ]);
-  myVehicles = Array.isArray(pData.products) ? pData.products : [];
-  myRequests = Array.isArray(rData.requests) ? rData.requests : [];
-  document.getElementById('kpiTotalVeh').textContent = myVehicles.length;
-  document.getElementById('kpiAppVeh').textContent = myVehicles.filter(v=>v.approvalStatus==='Approved').length;
-  document.getElementById('kpiPendVeh').textContent = myVehicles.filter(v=>v.approvalStatus!=='Approved' && v.approvalStatus!=='Rejected').length;
-  document.getElementById('kpiReqCount').textContent = myRequests.length;
-  renderVehicles();
-  renderRequests();
+  try {
+    const data = await window.EVahanAPI.request('/vendor/dashboard');
+    DB = {
+      products: data.products || [],
+      orders: data.orders || [],
+      requests: data.requests || [],
+      payments: data.payments || [],
+      settlements: data.settlements || [],
+      reviews: data.reviews || [],
+      tickets: data.tickets || [],
+      notifications: data.notifications || [],
+      commissions: data.commissions || []
+    };
+    renderAll();
+    if(notify) toast('Dashboard synced with live database');
+  } catch(err){ toast(err.message); }
 }
 
-function renderVehicles(){
-  const tb = document.getElementById('vehTbody');
-  if(!myVehicles.length){
-    tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">No vehicles submitted yet. Click <strong>Add Vehicle</strong> to list an EV.</td></tr>';
-    return;
-  }
-  tb.innerHTML = myVehicles.map(v => {
-    const app = v.approvalStatus || 'Pending Approval';
-    const cls = app==='Approved'?'b-green':app==='Rejected'?'b-red':'b-yellow';
-    return `<tr>
-      <td><strong>${v.productCode||'-'}</strong></td>
-      <td><strong>${v.name}</strong><br/><small style="color:var(--muted);">${v.brand||''}</small></td>
-      <td>${v.category||'-'}</td>
-      <td>₹${Number(v.sellingPrice||0).toLocaleString('en-IN')}</td>
-      <td>${v.stock ?? 0}</td>
-      <td><span class="badge ${cls}">${app}</span></td>
-      <td>
-        <button class="btn-outline" style="padding:4px 9px;font-size:.76rem;" onclick="openVehModal('${v._id}','view')">View</button>
-        <button class="btn-outline" style="padding:4px 9px;font-size:.76rem;" onclick="openVehModal('${v._id}','edit')">Edit</button>
-        <button class="btn-outline" style="padding:4px 9px;font-size:.76rem;color:var(--danger);" onclick="deleteVeh('${v._id}')">Delete</button>
-      </td>
-    </tr>`;
-  }).join('');
+function badgeCls(s){
+  if(['Approved','Active','Completed','Delivered','Paid','Successful'].includes(s)) return 'b-green';
+  if(['Rejected','Cancelled','Out of Stock'].includes(s)) return 'b-red';
+  if(['Assigned','In Progress','Processing','Dispatched','Shipped'].includes(s)) return 'b-blue';
+  return 'b-yellow';
 }
 
-function renderRequests(){
-  const tb = document.getElementById('reqTbody');
-  if(!myRequests.length){
-    tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">No requests assigned by Admin yet.</td></tr>';
-    return;
-  }
-  tb.innerHTML = myRequests.map(r => `<tr>
-    <td><strong>${r.requestId}</strong></td>
-    <td><span class="badge b-blue">${r.type}</span></td>
-    <td><strong>${r.customerName}</strong><br/><small>${r.customerPhone||''}</small></td>
-    <td>${r.brand||''} ${r.model||''}<br/><small style="color:var(--muted);">${r.details||''}</small></td>
-    <td>${r.city||'-'}, ${r.pin||'-'}</td>
-    <td><span class="badge b-green">${r.status}</span></td>
+function renderAll(){
+  const prods = DB.products;
+  const tds = DB.requests.filter(r=>r.type==='Test Drive Request');
+  const qts = DB.requests.filter(r=>r.type==='Vehicle Quotation Request');
+  const enqs = DB.requests.filter(r=>!['Test Drive Request','Vehicle Quotation Request'].includes(r.type));
+  const totalRev = DB.orders.filter(o=>o.status!=='Cancelled').reduce((s,o)=>s+Number(o.finalAmount||0),0);
+
+  document.getElementById('overviewKpis').innerHTML = [
+    ['vehicles', prods.length, 'Total EVs Listed'],
+    ['vehicles', prods.filter(p=>p.approvalStatus==='Approved').length, 'Approved Listings'],
+    ['vehicles', prods.filter(p=>p.approvalStatus==='Pending Approval').length, 'Pending Admin Approval'],
+    ['orders', DB.orders.length, 'Vehicle Orders'],
+    ['testdrives', tds.length, 'Test Drive Bookings'],
+    ['quotations', qts.length, 'Quotation Requests'],
+    ['payments', '₹' + totalRev.toLocaleString('en-IN'), 'Total Order Volume']
+  ].map(([pg,val,lbl])=>`<div class="kpi-card" onclick="showPage('${pg}',null)"><div class="kpi-val">${val}</div><div class="kpi-lbl">${lbl}</div></div>`).join('');
+
+  const pendActions = [
+    ...tds.filter(t=>t.status==='Assigned').map(t=>`Test Drive ${t.requestId} — ${t.customerName}`),
+    ...qts.filter(q=>q.status==='Assigned').map(q=>`Quotation ${q.requestId} — ${q.customerName}`),
+    ...DB.orders.filter(o=>o.status==='New Order').map(o=>`Order ${o.orderId} — ${o.itemName}`)
+  ];
+  document.getElementById('overviewActions').innerHTML = pendActions.length
+    ? pendActions.slice(0,5).map(x=>`<div style="padding:7px 0;border-bottom:1px solid var(--border);">${x}</div>`).join('')
+    : 'No pending assigned actions right now.';
+
+  document.getElementById('vehTbody').innerHTML = prods.length ? prods.map(v=>`<tr>
+    <td><strong>${v.productCode||'-'}</strong></td>
+    <td><strong>${v.name}</strong><br/><small style="color:var(--muted);">${v.brand||''}</small></td>
+    <td>${v.category||'-'}</td>
+    <td>₹${Number(v.sellingPrice||0).toLocaleString('en-IN')}</td>
+    <td>${v.stock ?? 0}</td>
+    <td><span class="badge ${badgeCls(v.approvalStatus)}">${v.approvalStatus||'Pending Approval'}</span></td>
+    <td><span class="badge ${v.isActive!==false?'b-green':'b-gray'}">${v.isActive!==false?'Active':'Inactive'}</span></td>
     <td>
-      <button class="btn-outline" style="padding:4px 9px;font-size:.76rem;" onclick="updateReqStatus('${r.requestId}','Accepted by Vendor')">Accept</button>
-      <button class="btn-primary" style="padding:4px 9px;font-size:.76rem;" onclick="updateReqStatus('${r.requestId}','Completed')">Complete</button>
+      <button class="btn-outline" style="padding:4px 8px;font-size:.74rem;" onclick="openVehModal('${v._id}','view')">View</button>
+      <button class="btn-outline" style="padding:4px 8px;font-size:.74rem;" onclick="openVehModal('${v._id}','edit')">Edit</button>
+      <button class="btn-outline" style="padding:4px 8px;font-size:.74rem;" onclick="dupVeh('${v._id}')">Duplicate</button>
+      <button class="btn-outline" style="padding:4px 8px;font-size:.74rem;" onclick="toggleVehStatus('${v._id}')">${v.isActive!==false?'Deactivate':'Activate'}</button>
+      <button class="btn-danger" style="padding:4px 8px;font-size:.74rem;" onclick="deleteVeh('${v._id}')">Delete</button>
     </td>
-  </tr>`).join('');
+  </tr>`).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px;">No vehicles listed yet.</td></tr>';
+
+  const catMap = {};
+  prods.forEach(p=>{ catMap[p.category||'Other'] = (catMap[p.category||'Other']||0) + 1; });
+  document.getElementById('catSummary').innerHTML = Object.keys(catMap).length
+    ? Object.entries(catMap).map(([c,n])=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);"><strong>${c}</strong><span class="badge b-green">${n} Vehicles</span></div>`).join('')
+    : '<p style="color:var(--muted);">Add vehicles to see category & variant breakdown.</p>';
+
+  document.getElementById('invTbody').innerHTML = prods.length ? prods.map(v=>`<tr>
+    <td><strong>${v.productCode||'-'}</strong></td>
+    <td>${v.name}</td>
+    <td><strong>${v.stock??0}</strong></td>
+    <td><span class="badge ${(v.stock||0)<=0?'b-red':(v.stock||0)<=3?'b-yellow':'b-green'}">${(v.stock||0)<=0?'Out of Stock':(v.stock||0)<=3?'Low Stock':'In Stock'}</span></td>
+    <td style="display:flex;gap:6px;align-items:center;"><input id="stk-${v._id}" type="number" class="form-input" style="width:90px;padding:5px 8px;" value="${v.stock??0}"/><button class="btn-primary" style="padding:6px 10px;font-size:.75rem;" onclick="saveStock('${v._id}')">Save</button></td>
+  </tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">No inventory records yet.</td></tr>';
+
+  document.getElementById('ordTbody').innerHTML = DB.orders.length ? DB.orders.map(o=>`<tr>
+    <td><strong>${o.orderId}</strong></td>
+    <td>${o.customerName}</td>
+    <td>${o.itemName}</td>
+    <td>${o.quantity||1}</td>
+    <td>₹${Number(o.finalAmount||0).toLocaleString('en-IN')}</td>
+    <td><span class="badge ${badgeCls(o.paymentStatus)}">${o.paymentStatus||'Pending'}</span></td>
+    <td><span class="badge ${badgeCls(o.status)}">${o.status}</span></td>
+    <td><select class="form-select" style="width:150px;padding:5px;" onchange="updateOrderStatus('${o.orderId}',this.value)">
+      ${['New Order','Processing','Ready for Dispatch','Dispatched','Delivered','Cancelled'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}
+    </select></td>
+  </tr>`).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px;">No vehicle orders assigned yet.</td></tr>';
+
+  document.getElementById('delTbody').innerHTML = DB.orders.length ? DB.orders.map(o=>`<tr>
+    <td><strong>${o.orderId}</strong></td>
+    <td>${o.customerName}</td>
+    <td>${o.itemName}</td>
+    <td><span class="badge ${badgeCls(o.status)}">${o.status}</span></td>
+    <td><button class="btn-outline" style="padding:5px 10px;font-size:.76rem;" onclick="updateOrderStatus('${o.orderId}','Dispatched')">Mark Dispatched</button> <button class="btn-primary" style="padding:5px 10px;font-size:.76rem;" onclick="updateOrderStatus('${o.orderId}','Delivered')">Mark Delivered</button></td>
+  </tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">No deliveries pending.</td></tr>';
+
+  document.getElementById('tdTbody').innerHTML = tds.length ? tds.map(r=>`<tr>
+    <td><strong>${r.requestId}</strong></td>
+    <td><strong>${r.customerName}</strong><br/><small>${r.customerPhone||''}</small></td>
+    <td>${r.brand||''} ${r.model||''}</td>
+    <td>${r.details||'-'}<br/><small>${r.city||''} ${r.pin||''}</small></td>
+    <td><span class="badge ${badgeCls(r.status)}">${r.status}</span></td>
+    <td>
+      <button class="btn-outline" style="padding:4px 8px;font-size:.74rem;" onclick="updateReqStatus('${r.requestId}','Accepted by Vendor')">Accept</button>
+      <button class="btn-primary" style="padding:4px 8px;font-size:.74rem;" onclick="updateReqStatus('${r.requestId}','Completed')">Complete</button>
+      <button class="btn-danger" style="padding:4px 8px;font-size:.74rem;" onclick="updateReqStatus('${r.requestId}','Rejected by Vendor')">Reject</button>
+    </td>
+  </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">No test drive bookings assigned yet.</td></tr>';
+
+  document.getElementById('qtTbody').innerHTML = qts.length ? qts.map(r=>`<tr>
+    <td><strong>${r.requestId}</strong></td>
+    <td><strong>${r.customerName}</strong><br/><small>${r.customerPhone||''}</small></td>
+    <td>${r.brand||''} ${r.model||''}<br/><small>${r.details||''}</small></td>
+    <td>${r.city||'-'}, ${r.pin||'-'}</td>
+    <td><span class="badge ${badgeCls(r.status)}">${r.status}</span></td>
+    <td><button class="btn-primary" style="padding:5px 10px;font-size:.75rem;" onclick="openQuoteModal('${r.requestId}')">Prepare Quotation</button></td>
+  </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">No quotation requests assigned yet.</td></tr>';
+
+  document.getElementById('enqTbody').innerHTML = enqs.length ? enqs.map(r=>`<tr>
+    <td><strong>${r.requestId}</strong></td>
+    <td><strong>${r.customerName}</strong><br/><small>${r.customerPhone||''}</small></td>
+    <td>${r.details||'-'}</td>
+    <td>${r.city||'-'}, ${r.pin||'-'}</td>
+    <td><span class="badge ${badgeCls(r.status)}">${r.status}</span></td>
+    <td><button class="btn-outline" style="padding:4px 8px;font-size:.75rem;" onclick="updateReqStatus('${r.requestId}','In Progress')">Mark Contacted</button> <button class="btn-primary" style="padding:4px 8px;font-size:.75rem;" onclick="updateReqStatus('${r.requestId}','Completed')">Close</button></td>
+  </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">No customer enquiries assigned yet.</td></tr>';
+
+  const netSum = DB.payments.reduce((s,p)=>s+Number(p.netPayable||0),0);
+  const commSum = DB.payments.reduce((s,p)=>s+Number(p.commissionAmount||0),0);
+  document.getElementById('payKpis').innerHTML = `
+    <div class="kpi-card"><div class="kpi-val">₹${totalRev.toLocaleString('en-IN')}</div><div class="kpi-lbl">Gross Sales</div></div>
+    <div class="kpi-card"><div class="kpi-val">₹${commSum.toLocaleString('en-IN')}</div><div class="kpi-lbl">Platform Commission</div></div>
+    <div class="kpi-card"><div class="kpi-val">₹${netSum.toLocaleString('en-IN')}</div><div class="kpi-lbl">Net Earnings</div></div>
+    <div class="kpi-card"><div class="kpi-val">${DB.settlements.length}</div><div class="kpi-lbl">Settlements</div></div>
+  `;
+  const finRows = [
+    ...DB.payments.map(p=>`<tr><td><strong>${p.txnId}</strong></td><td>${p.paymentType||'Order'}</td><td>₹${Number(p.grossAmount||0).toLocaleString('en-IN')}</td><td>₹${Number(p.commissionAmount||0).toLocaleString('en-IN')}</td><td><strong>₹${Number(p.netPayable||0).toLocaleString('en-IN')}</strong></td><td><span class="badge ${badgeCls(p.status)}">${p.status}</span></td></tr>`),
+    ...DB.settlements.map(s=>`<tr><td><strong>${s.settlementId}</strong></td><td>Settlement (${s.utrReference||'-'})</td><td>-</td><td>-</td><td><strong>₹${Number(s.amount||0).toLocaleString('en-IN')}</strong></td><td><span class="badge ${badgeCls(s.status)}">${s.status}</span></td></tr>`)
+  ];
+  document.getElementById('payTbody').innerHTML = finRows.join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">No payment or settlement records yet.</td></tr>';
+
+  document.getElementById('repSummary').innerHTML = `
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-val">${prods.length}</div><div class="kpi-lbl">Vehicles Listed</div></div>
+      <div class="kpi-card"><div class="kpi-val">${tds.filter(t=>t.status==='Completed').length}/${tds.length}</div><div class="kpi-lbl">Test Drives Completed</div></div>
+      <div class="kpi-card"><div class="kpi-val">${qts.filter(q=>q.status==='Customer Approval Pending' || q.status==='Completed').length}/${qts.length}</div><div class="kpi-lbl">Quotations Sent</div></div>
+      <div class="kpi-card"><div class="kpi-val">${DB.orders.filter(o=>o.status==='Delivered').length}/${DB.orders.length}</div><div class="kpi-lbl">Orders Delivered</div></div>
+    </div>
+  `;
+
+  document.getElementById('revList').innerHTML = DB.reviews.length
+    ? DB.reviews.map(r=>`<div style="padding:12px 0;border-bottom:1px solid var(--border);"><strong>${r.customerName}</strong> • ⭐ ${r.rating}/5<div style="font-size:.83rem;color:var(--muted);margin-top:4px;">${r.comment||''}</div></div>`).join('')
+    : '<p style="color:var(--muted);">No customer reviews yet.</p>';
+
+  document.getElementById('notifList').innerHTML = DB.notifications.length
+    ? DB.notifications.map(n=>`<div style="padding:12px 0;border-bottom:1px solid var(--border);"><strong>${n.title}</strong><div style="font-size:.82rem;color:var(--muted);margin-top:3px;">${n.message}</div></div>`).join('')
+    : '<p style="color:var(--muted);">No notifications yet.</p>';
+
+  document.getElementById('tktList').innerHTML = DB.tickets.length
+    ? DB.tickets.map(t=>`<div style="padding:12px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;"><div><strong>${t.ticketId} — ${t.subject}</strong><div style="font-size:.76rem;color:var(--muted);">${t.category}</div></div><span class="badge ${badgeCls(t.status)}">${t.status}</span></div>`).join('')
+    : '<p style="color:var(--muted);">No support tickets raised yet.</p>';
 }
 
-async function submitVehicle(e){
-  e.preventDefault();
+async function submitVehicle(e, approvalStatus){
+  if(e) e.preventDefault();
   const payload = {
-    name: document.getElementById('vName').value.trim(),
     brand: document.getElementById('vBrand').value.trim(),
+    name: document.getElementById('vName').value.trim(),
+    model: document.getElementById('vModel').value.trim(),
     category: document.getElementById('vCategory').value,
     sku: document.getElementById('vSku').value.trim(),
     sellingPrice: Number(document.getElementById('vSell').value),
     mrp: Number(document.getElementById('vMrp').value) || Number(document.getElementById('vSell').value),
     stock: Number(document.getElementById('vStock').value) || 0,
     warranty: document.getElementById('vWarranty').value.trim(),
-    description: document.getElementById('vDesc').value.trim()
+    description: document.getElementById('vDesc').value.trim(),
+    approvalStatus,
+    specs: {
+      variants: document.getElementById('vVariants').value.trim(),
+      bookingAmount: document.getElementById('vBookingAmt').value,
+      battery: document.getElementById('vBattery').value.trim(),
+      motor: document.getElementById('vMotor').value.trim(),
+      maxSpeed: document.getElementById('vSpeed').value.trim(),
+      range: document.getElementById('vRange').value.trim(),
+      charging: document.getElementById('vCharge').value.trim(),
+      capacity: document.getElementById('vCapacity').value.trim(),
+      delivery: document.getElementById('vDelivery').value.trim(),
+      colors: document.getElementById('vColors').value.trim(),
+      returnPolicy: document.getElementById('vReturn').value.trim()
+    }
   };
+  if(!payload.name || !payload.sellingPrice){ toast('Vehicle Name and Price are required'); return; }
   try {
     await window.EVahanAPI.request('/vendor/products', { method:'POST', body:JSON.stringify(payload) });
-    e.target.reset();
+    toast(approvalStatus==='Draft' ? 'Vehicle saved as Draft' : 'Vehicle submitted for Admin Approval');
     await loadAllData();
     showPage('vehicles', null);
-  } catch(err){ alert(err.message); }
+  } catch(err){ toast(err.message); }
 }
 
 function openVehModal(id, mode){
-  const v = myVehicles.find(x=>String(x._id)===String(id)); if(!v) return;
+  const v = DB.products.find(x=>String(x._id)===String(id)); if(!v) return;
   document.getElementById('vehModalTitle').textContent = mode==='edit' ? `Edit Vehicle — ${v.name}` : `Vehicle Details — ${v.name}`;
+  const sp = v.specs || {};
   if(mode==='view'){
     document.getElementById('vehModalBody').innerHTML = `
-      <div class="form-grid">
-        <div><strong>Product Code:</strong> ${v.productCode||'-'}</div>
-        <div><strong>Approval Status:</strong> ${v.approvalStatus||'Pending Approval'}</div>
+      <div class="form-grid-3" style="margin-bottom:14px;">
+        <div><strong>Code:</strong> ${v.productCode||'-'}</div>
         <div><strong>Brand:</strong> ${v.brand||'-'}</div>
         <div><strong>Category:</strong> ${v.category||'-'}</div>
         <div><strong>Ex-Showroom:</strong> ₹${Number(v.sellingPrice||0).toLocaleString('en-IN')}</div>
-        <div><strong>Stock:</strong> ${v.stock ?? 0}</div>
-        <div><strong>Warranty:</strong> ${v.warranty||'-'}</div>
-        <div><strong>Admin Remarks:</strong> ${v.adminRemarks||'-'}</div>
+        <div><strong>Stock:</strong> ${v.stock??0}</div>
+        <div><strong>Approval:</strong> <span class="badge ${badgeCls(v.approvalStatus)}">${v.approvalStatus}</span></div>
+        <div><strong>Battery:</strong> ${sp.battery||'-'}</div>
+        <div><strong>Range:</strong> ${sp.range||'-'}</div>
+        <div><strong>Motor:</strong> ${sp.motor||'-'}</div>
       </div>
-      <div style="margin-top:12px;"><strong>Description:</strong><p style="margin-top:4px;color:var(--muted);">${v.description||'-'}</p></div>
+      <div style="margin-bottom:10px;"><strong>Description:</strong><p style="color:var(--muted);margin-top:4px;">${v.description||'-'}</p></div>
+      ${v.adminRemarks ? `<div style="background:#fef9c3;padding:10px;border-radius:8px;font-size:.82rem;"><strong>Admin Remarks:</strong> ${v.adminRemarks}</div>` : ''}
     `;
   } else {
     document.getElementById('vehModalBody').innerHTML = `
@@ -383,23 +728,131 @@ async function saveVehEdit(e, id){
       })
     });
     document.getElementById('vehModal').classList.remove('open');
+    toast('Updated & sent for Admin approval');
     await loadAllData();
-  } catch(err){ alert(err.message); }
+  } catch(err){ toast(err.message); }
 }
 
+async function dupVeh(id){
+  try { await window.EVahanAPI.request(`/vendor/products/${id}/duplicate`, { method:'POST' }); toast('Duplicated as Draft'); await loadAllData(); }
+  catch(err){ toast(err.message); }
+}
+async function saveStock(id){
+  const stock = Number(document.getElementById('stk-' + id)?.value || 0);
+  try { await window.EVahanAPI.request(`/vendor/products/${id}/stock`, { method:'PATCH', body:JSON.stringify({ stock }) }); toast('Stock updated'); await loadAllData(); }
+  catch(err){ toast(err.message); }
+}
+async function toggleVehStatus(id){
+  try { await window.EVahanAPI.request(`/vendor/products/${id}/status`, { method:'PATCH' }); toast('Listing status updated'); await loadAllData(); }
+  catch(err){ toast(err.message); }
+}
 async function deleteVeh(id){
   if(!confirm('Delete this vehicle?')) return;
-  try {
-    await window.EVahanAPI.request('/vendor/products/' + id, { method:'DELETE' });
-    await loadAllData();
-  } catch(err){ alert(err.message); }
+  try { await window.EVahanAPI.request('/vendor/products/' + id, { method:'DELETE' }); toast('Vehicle deleted'); await loadAllData(); }
+  catch(err){ toast(err.message); }
+}
+async function updateOrderStatus(orderId, status){
+  try { await window.EVahanAPI.request(`/vendor/orders/${orderId}/status`, { method:'PATCH', body:JSON.stringify({ status }) }); toast(`Order ${orderId} marked ${status}`); await loadAllData(); }
+  catch(err){ toast(err.message); }
+}
+async function updateReqStatus(reqId, status){
+  try { await window.EVahanAPI.request(`/vendor/requests/${reqId}/status`, { method:'PATCH', body:JSON.stringify({ status }) }); toast(`Request ${reqId} marked ${status}`); await loadAllData(); }
+  catch(err){ toast(err.message); }
 }
 
-async function updateReqStatus(reqId, status){
+function openQuoteModal(reqId){
+  const r = DB.requests.find(x=>x.requestId===reqId); if(!r) return;
+  document.getElementById('vehModalTitle').textContent = `Prepare EV Quotation — ${reqId}`;
+  document.getElementById('vehModalBody').innerHTML = `
+    <div style="margin-bottom:12px;font-size:.84rem;">Customer: <strong>${r.customerName}</strong> (${r.customerPhone||'-'}) • Vehicle: <strong>${r.brand||''} ${r.model||''}</strong></div>
+    <form onsubmit="submitQuotation(event,'${reqId}')">
+      <div class="form-grid-3">
+        <div class="form-group"><label class="form-label">Vehicle Price (₹) *</label><input id="qBase" type="number" class="form-input" value="149000" required/></div>
+        <div class="form-group"><label class="form-label">GST / Taxes (₹)</label><input id="qTax" type="number" class="form-input" value="7450"/></div>
+        <div class="form-group"><label class="form-label">Discount (₹)</label><input id="qDisc" type="number" class="form-input" value="0"/></div>
+        <div class="form-group"><label class="form-label">Registration / RTO (₹)</label><input id="qReg" type="number" class="form-input" value="6500"/></div>
+        <div class="form-group"><label class="form-label">Insurance (₹)</label><input id="qIns" type="number" class="form-input" value="5500"/></div>
+        <div class="form-group"><label class="form-label">Delivery &amp; Accessories (₹)</label><input id="qDel" type="number" class="form-input" value="1500"/></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Validity Date</label><input id="qVal" type="date" class="form-input"/></div>
+        <div class="form-group"><label class="form-label">Remarks</label><input id="qRem" class="form-input" placeholder="Includes charger & 3-yr warranty"/></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="submit" class="btn-primary">Send Quotation to Customer</button>
+        <button type="button" class="btn-outline" onclick="window.print()"><i class="fas fa-print"></i> Print / Save PDF</button>
+      </div>
+    </form>
+  `;
+  document.getElementById('vehModal').classList.add('open');
+}
+
+async function submitQuotation(e, reqId){
+  e.preventDefault();
   try {
-    await window.EVahanAPI.request(`/vendor/requests/${reqId}/status`, { method:'PATCH', body:JSON.stringify({ status }) });
+    await window.EVahanAPI.request(`/vendor/requests/${reqId}/quotation`, {
+      method:'POST',
+      body:JSON.stringify({
+        vehiclePrice: Number(document.getElementById('qBase').value),
+        tax: Number(document.getElementById('qTax').value),
+        discount: Number(document.getElementById('qDisc').value),
+        registration: Number(document.getElementById('qReg').value),
+        insurance: Number(document.getElementById('qIns').value),
+        delivery: Number(document.getElementById('qDel').value),
+        validityDate: document.getElementById('qVal').value,
+        remarks: document.getElementById('qRem').value.trim()
+      })
+    });
+    document.getElementById('vehModal').classList.remove('open');
+    toast('Quotation sent to customer');
     await loadAllData();
-  } catch(err){ alert(err.message); }
+  } catch(err){ toast(err.message); }
+}
+
+async function saveProfile(e){
+  e.preventDefault();
+  try {
+    const res = await window.EVahanAPI.request('/vendor/profile', {
+      method:'PUT',
+      body:JSON.stringify({
+        name: document.getElementById('pfName').value.trim(),
+        businessName: document.getElementById('pfBiz').value.trim(),
+        phone: document.getElementById('pfPhone').value.trim(),
+        city: document.getElementById('pfCity').value.trim(),
+        state: document.getElementById('pfState').value.trim(),
+        pin: document.getElementById('pfPin').value.trim(),
+        address: document.getElementById('pfAddr').value.trim()
+      })
+    });
+    if(res.user){ localStorage.setItem('evahan_user', JSON.stringify(res.user)); applyProfile(res.user); }
+    toast('Dealership profile updated');
+  } catch(err){ toast(err.message); }
+}
+
+async function createTicket(e){
+  e.preventDefault();
+  try {
+    await window.EVahanAPI.request('/vendor/tickets', {
+      method:'POST',
+      body:JSON.stringify({
+        category: document.getElementById('tkCat').value,
+        subject: document.getElementById('tkSub').value.trim(),
+        description: document.getElementById('tkDesc').value.trim()
+      })
+    });
+    e.target.reset();
+    toast('Support ticket submitted');
+    await loadAllData();
+  } catch(err){ toast(err.message); }
+}
+
+function exportReportCSV(){
+  const rows = [['Code','Vehicle','Category','Price','Stock','Approval'], ...DB.products.map(p=>[p.productCode,p.name,p.category,p.sellingPrice,p.stock,p.approvalStatus])];
+  const csv = rows.map(r=>r.map(c=>`"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download = 'vehicle-vendor-report.csv';
+  a.click();
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -413,7 +866,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     main.innerHTML = `<div style="max-width:540px;margin:70px auto;background:white;padding:36px;border-radius:18px;border:1px solid #e2e8f0;text-align:center;">
       <div style="font-size:2.6rem;margin-bottom:10px;">🔒</div>
       <h2 style="color:#14532D;margin-bottom:8px;">Vehicle Vendor Login Required</h2>
-      <p style="color:#64748B;font-size:.9rem;margin-bottom:20px;">Please register and sign in with an Admin-approved Vehicle Vendor account to open this dashboard.</p>
+      <p style="color:#647067;font-size:.9rem;margin-bottom:20px;">Please register and sign in with an Admin-approved Vehicle Vendor account to open this dashboard.</p>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
         <a href="vendor.html#login-section" class="btn-primary">Partner Sign In</a>
         <a href="vendor.html#register" class="btn-outline">Register as Partner</a>
@@ -429,7 +882,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     main.innerHTML = `<div style="max-width:560px;margin:60px auto;background:white;padding:32px;border-radius:16px;border:1px solid #e2e8f0;text-align:center;">
       <div style="font-size:2.5rem;margin-bottom:10px;">⏳</div>
       <h2 style="color:#14532D;margin-bottom:8px;">Pending Admin Approval</h2>
-      <p style="color:#64748B;font-size:.9rem;margin-bottom:16px;">Your Vehicle Vendor account status is currently <strong>${u.approvalStatus || 'Pending Verification'}</strong>. Admin approval is required before accessing the dashboard.</p>
+      <p style="color:#647067;font-size:.9rem;margin-bottom:16px;">Your Vehicle Vendor account status is currently <strong>${u.approvalStatus || 'Pending Verification'}</strong>. Admin approval is required before accessing the dashboard.</p>
       <a href="vendor.html#login-section" class="btn-primary">Back to Partner Login</a>
     </div>`;
     return;

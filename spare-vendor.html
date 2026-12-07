@@ -1730,15 +1730,63 @@ function setProdFilter(el, filterKey){
   renderVendorProducts();
 }
 
+let vendorOrdersList = [];
+let vendorDashboardData = {};
+
 async function loadVendorProducts(){
   if(!window.EVahanAPI || !window.EVahanAPI.token) return;
   try {
-    const data = await window.EVahanAPI.request('/vendor/products');
+    const data = await window.EVahanAPI.request('/vendor/dashboard');
+    vendorDashboardData = data || {};
     vendorProductsList = Array.isArray(data.products) ? data.products : [];
+    vendorOrdersList = Array.isArray(data.orders) ? data.orders : [];
     renderVendorProducts();
+    renderSpareOrdersAndKpis();
   } catch(err){
     const tb = document.getElementById('allProdTbody');
     if(tb) tb.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--danger);">Failed to load products: ${err.message}</td></tr>`;
+  }
+}
+
+function renderSpareOrdersAndKpis(){
+  const kpiVals = document.querySelectorAll('#page-dashboard .stat-value');
+  const rev = vendorOrdersList.filter(o=>o.status!=='Cancelled').reduce((s,o)=>s+Number(o.finalAmount||0),0);
+  if(kpiVals[0]) kpiVals[0].textContent = vendorProductsList.length;
+  if(kpiVals[1]) kpiVals[1].textContent = vendorOrdersList.length;
+  if(kpiVals[2]) kpiVals[2].textContent = '₹' + rev.toLocaleString('en-IN');
+  if(kpiVals[3]) kpiVals[3].textContent = vendorProductsList.filter(p=>p.approvalStatus!=='Approved' && p.approvalStatus!=='Rejected').length;
+
+  const ordTb = document.querySelector('#page-orders tbody');
+  if(ordTb){
+    ordTb.innerHTML = vendorOrdersList.length ? vendorOrdersList.map(o => `<tr>
+      <td><strong>#${o.orderId}</strong></td>
+      <td>${o.customerName || '-'}</td>
+      <td>${o.itemName || '-'}</td>
+      <td>${o.quantity || 1}</td>
+      <td>₹${Number(o.finalAmount || 0).toLocaleString('en-IN')}</td>
+      <td><span class="badge ${o.paymentStatus==='Paid'?'badge-green':'badge-yellow'}">${o.paymentStatus || 'Pending'}</span></td>
+      <td><span class="badge badge-blue">${o.status || 'New Order'}</span></td>
+      <td>${(o.createdAt || '').slice(0,10)}</td>
+      <td><span class="badge badge-yellow">${o.status || 'New Order'}</span></td>
+      <td class="td-actions">
+        <select class="form-select" style="padding:4px 8px;font-size:.76rem;" onchange="updateSpareOrderStatus('${o.orderId}',this.value)">
+          ${['New Order','Processing','Ready for Dispatch','Dispatched','Shipped','Delivered','Cancelled'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </td>
+    </tr>`).join('') : `<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--text-mid);">No customer spare parts orders assigned yet.</td></tr>`;
+  }
+}
+
+async function updateSpareOrderStatus(orderId, status){
+  try {
+    await window.EVahanAPI.request(`/vendor/orders/${orderId}/status`, {
+      method:'PATCH',
+      body: JSON.stringify({ status })
+    });
+    showToast(`Order #${orderId} updated to ${status}`, 'Order Updated', 'success');
+    await loadVendorProducts();
+  } catch(err){
+    showToast(err.message, 'Error', 'error');
   }
 }
 
