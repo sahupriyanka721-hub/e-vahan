@@ -652,11 +652,12 @@
         <div class="form-row">
           <div class="form-group">
             <label class="form-label">Password <span>*</span></label>
-            <input type="password" class="form-input" placeholder="Min. 8 characters"/>
+            <input type="password" id="regPassIn" class="form-input" placeholder="Min. 8 characters" oninput="checkVendorPasswordMatch()"/>
           </div>
           <div class="form-group">
             <label class="form-label">Confirm Password <span>*</span></label>
-            <input type="password" class="form-input" placeholder="Repeat password"/>
+            <input type="password" id="regConfirmPassIn" class="form-input" placeholder="Repeat password" oninput="checkVendorPasswordMatch()"/>
+            <span class="form-hint" id="regPassMatchMsg"></span>
           </div>
         </div>
         <div class="form-row full">
@@ -1156,6 +1157,24 @@
       btnNext.innerHTML = 'Submit Application <i class="fas fa-paper-plane"></i>';
     } else {
       btnNext.innerHTML = 'Next <i class="fas fa-arrow-right"></i>';
+    }
+  }
+
+  function checkVendorPasswordMatch(){
+    const p1 = document.getElementById('regPassIn');
+    const p2 = document.getElementById('regConfirmPassIn');
+    const msg = document.getElementById('regPassMatchMsg');
+    if(!p1 || !p2 || !msg) return;
+    if(!p2.value){
+      msg.textContent = ''; p2.style.borderColor = '';
+      return;
+    }
+    if(p1.value === p2.value){
+      msg.innerHTML = '<span style="color:#16A34A;font-weight:700;">✅ Passwords match</span>';
+      p2.style.borderColor = '#16A34A';
+    } else {
+      msg.innerHTML = '<span style="color:#dc2626;font-weight:700;">❌ Wrong: Passwords do not match</span>';
+      p2.style.borderColor = '#dc2626';
     }
   }
 
