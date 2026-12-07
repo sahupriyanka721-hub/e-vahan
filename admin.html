@@ -752,8 +752,167 @@ async function loadSampleTestData(){
   } catch(err){ showToast(err.message); }
 }
 
+function openRequestDetail(reqId){
+  const r = DB.custRequests.find(x=>x.id===reqId); if(!r) return;
+  const eligible = [
+    ...DB.vehVendors.filter(v=>v.status==='Active' && v.approval==='Approved').map(v=>({ _id:v._id, label:`[Vehicle Vendor] ${v.dealer} (${v.city})` })),
+    ...DB.spareVendors.filter(v=>v.status==='Active' && v.approval==='Approved').map(v=>({ _id:v._id, label:`[Spare Vendor] ${v.store} (${v.city})` })),
+    ...DB.servicePartners.filter(p=>p.status==='Active' && p.approval==='Approved').map(p=>({ _id:p._id, label:`[Service Partner] ${p.partner} (PIN ${p.pin})` }))
+  ];
+  const statuses = ['New','Under Review','Pending Information','Ready for Assignment','Assigned','Accepted by Vendor','Rejected by Vendor','Reassignment Required','In Progress','Customer Approval Pending','Completed','Cancelled','Closed','Disputed'];
+  const prevReqs = DB.custRequests.filter(x=>x.customer===r.customer && x.id!==r.id);
+
+  renderFullPageWrapper(`Request Review & Assignment — ${r.id}`, `
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card-box" style="margin:0;">
+        <strong style="display:block;margin-bottom:8px;color:var(--primary);">Customer &amp; Request Information</strong>
+        <div style="font-size:.84rem;line-height:1.75;">
+          <div><strong>Request Type:</strong> <span class="badge b-blue">${r.type}</span></div>
+          <div><strong>Customer:</strong> ${r.customer} • <strong>Mobile:</strong> ${r.phone}</div>
+          <div><strong>Email:</strong> ${r.email} • <strong>Location:</strong> ${r.city}, PIN ${r.pin}</div>
+          <div><strong>Vehicle / Product:</strong> ${r.vehicle}</div>
+          <div><strong>Description:</strong> ${r.details||'-'}</div>
+          <div><strong>Submitted:</strong> ${r.date||'-'} • <strong>Status:</strong> ${statusBadge(r.status)}</div>
+          <div><strong>Currently Assigned To:</strong> ${r.assignedTo}</div>
+        </div>
+      </div>
+
+      <div class="card-box" style="margin:0;">
+        <strong style="display:block;margin-bottom:8px;color:var(--primary);">Manual Vendor / Service Partner Assignment</strong>
+        <div style="margin-bottom:10px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Approved &amp; Active Partner (Manual Control)</label>
+          <select id="reqAssignVendor" class="form-select" style="width:100%;">
+            <option value="">-- Select Eligible Vendor / Partner --</option>
+            ${eligible.map(e=>`<option value="${e._id||''}">${e.label}</option>`).join('')}
+          </select>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Priority Level</label>
+            <select id="reqAssignPrio" class="form-select" style="width:100%;">
+              ${['Low','Normal','High','Urgent'].map(p=>`<option ${r.priority===p?'selected':''}>${p}</option>`).join('')}
+            </select>
+          </div>
+          <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Workflow Status</label>
+            <select id="reqAssignStatus" class="form-select" style="width:100%;">
+              ${statuses.map(s=>`<option ${r.status===s?'selected':''}>${s}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:10px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Internal Remarks / Reassignment or Close Reason</label><textarea id="reqAssignNotes" class="form-input" style="width:100%;" rows="2">${r.notes||''}</textarea></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-sm btn-primary" onclick="submitRequestAssignment('${r.id}')">Assign / Reassign</button>
+          <button class="btn-sm btn-outline" onclick="updateRequestStatusOnly('${r.id}')">Update Status</button>
+          <button class="btn-sm btn-red" onclick="updateRequestStatusOnly('${r.id}','Cancelled')">Cancel Request</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card-box" style="margin:0;">
+        <strong style="display:block;margin-bottom:8px;">Assignment &amp; Status History</strong>
+        ${(r.history||[]).map(h=>`<div style="font-size:.8rem;padding:6px 0;border-bottom:1px solid var(--border);"><strong>${h.actor}</strong>: ${h.action}</div>`).join('') || '<div style="font-size:.8rem;color:var(--muted);">No history entries yet.</div>'}
+      </div>
+      <div class="card-box" style="margin:0;">
+        <strong style="display:block;margin-bottom:8px;">Previous Requests by ${r.customer} (${prevReqs.length})</strong>
+        ${prevReqs.slice(0,5).map(p=>`<div style="font-size:.8rem;padding:6px 0;border-bottom:1px solid var(--border);"><strong>${p.id}</strong> — ${p.type} (${p.status})</div>`).join('') || '<div style="font-size:.8rem;color:var(--muted);">No previous requests.</div>'}
+      </div>
+    </div>
+  `);
+}
+
+async function submitRequestAssignment(reqId){
+  const r = DB.custRequests.find(x=>x.id===reqId); if(!r) return;
+  const sel = document.getElementById('reqAssignVendor');
+  const vendorId = sel.value;
+  const vendorLabel = sel.options[sel.selectedIndex]?.text || '';
+  const priority = document.getElementById('reqAssignPrio').value;
+  const notes = document.getElementById('reqAssignNotes').value.trim();
+  if(!vendorId){ showToast('Select an approved & active vendor/partner'); return; }
+  if(window.EVahanAPI?.token){
+    try { await window.EVahanAPI.request(`/admin/requests/${reqId}/assign`, { method:'PATCH', body:JSON.stringify({ vendorId, priority, notes }) }); }
+    catch(err){ showToast(err.message); return; }
+  }
+  r.assignedTo = vendorLabel; r.priority = priority; r.notes = notes; r.status = 'Assigned';
+  showToast(`Request ${reqId} assigned`);
+  renderCurrentView();
+}
+
+async function updateRequestStatusOnly(reqId, forcedStatus = ''){
+  const r = DB.custRequests.find(x=>x.id===reqId); if(!r) return;
+  const status = forcedStatus || document.getElementById('reqAssignStatus').value;
+  const priority = document.getElementById('reqAssignPrio').value;
+  const internalNotes = document.getElementById('reqAssignNotes').value.trim();
+  if(window.EVahanAPI?.token){
+    await window.EVahanAPI.request(`/admin/requests/${reqId}/status`, { method:'PATCH', body:JSON.stringify({ status, priority, internalNotes, reason: internalNotes }) }).catch(()=>{});
+  }
+  r.status = status; r.priority = priority; r.notes = internalNotes;
+  showToast(`Request ${reqId} marked ${status}`);
+  renderCurrentView();
+}
+
+function openOrderDetail(id){
+  const o = DB.orders.find(x=>x.id===id); if(!o) return;
+  const statuses = ['New','Payment Pending','Payment Confirmed','Assigned to Vendor','Vendor Accepted','Processing','Packed','Ready for Delivery','Dispatched','Shipped','Delivered','Cancelled','Return Requested','Return Approved','Refund Pending','Refunded','Closed'];
+  renderFullPageWrapper(`${o.orderType} Order — ${o.id}`, `
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card-box" style="margin:0;font-size:.85rem;line-height:1.75;">
+        <strong style="display:block;margin-bottom:8px;color:var(--primary);">Order &amp; Payment Details</strong>
+        <div><strong>Order ID:</strong> ${o.id} • <strong>Date:</strong> ${o.date||'-'}</div>
+        <div><strong>Customer:</strong> ${o.customer}</div>
+        <div><strong>Item:</strong> ${o.item}</div>
+        <div><strong>Vendor:</strong> ${o.vendor}</div>
+        <div><strong>Final Amount:</strong> ₹${Number(o.amount||0).toLocaleString('en-IN')}</div>
+        <div><strong>Payment Status:</strong> ${statusBadge(o.paymentStatus)}</div>
+      </div>
+      <div class="card-box" style="margin:0;">
+        <strong style="display:block;margin-bottom:8px;color:var(--primary);">Manage Order Status</strong>
+        <div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Order Status</label>
+          <select id="ordStSel" class="form-select" style="width:100%;">
+            ${statuses.map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </div>
+        <button class="btn-sm btn-primary" onclick="saveOrderUpdate('${o.id}')">Save Status</button>
+      </div>
+    </div>
+  `);
+}
+
+async function saveOrderUpdate(id){
+  const o = DB.orders.find(x=>x.id===id); if(!o) return;
+  o.status = document.getElementById('ordStSel').value;
+  if(window.EVahanAPI?.token && o._id){
+    await window.EVahanAPI.request(`/admin/orders/${o._id}`, { method:'PATCH', body:JSON.stringify({ status: o.status }) }).catch(()=>{});
+  }
+  showToast(`Order ${id} updated to ${o.status}`);
+  renderCurrentView();
+}
+
 function renderCurrentView(){
   if(currentView==='dashboard' || currentView.startsWith('dash-')){ renderDashboardView(); return; }
+
+  // STEP 3: CENTRAL REQUESTS, ASSIGNMENT, TEST DRIVES, QUOTATIONS, VEHICLE & SPARE ORDERS
+  if(currentView==='req-inbox') renderTableView('Central Customer Request Inbox','custRequests',[['id','Req ID'],['type','Request Type'],['customer','Customer & PIN'],['vehicle','Vehicle / Details'],['assignedTo','Assigned Partner'],['priority','Priority'],['status','Status']],['New','Under Review','Ready for Assignment','Assigned','Accepted by Vendor','Rejected by Vendor','Reassignment Required','In Progress','Completed','Cancelled','Closed'],r=>`<tr><td><strong>${r.id}</strong><br/><small>${r.date||''}</small></td><td><span class="badge b-blue">${r.type}</span></td><td><strong>${r.customer}</strong><br/><small>${r.phone} • PIN ${r.pin}</small></td><td>${r.vehicle}</td><td>${r.assignedTo}</td><td>${statusBadge(r.priority)}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openRequestDetail('${r.id}')">View</button></td></tr>`);
+  if(currentView==='req-assign') renderTableView('Central Request Assignment','custRequests',[['id','Req ID'],['type','Type'],['customer','Customer & PIN'],['vehicle','Details'],['assignedTo','Assigned To'],['status','Status']],['New','Under Review','Ready for Assignment','Reassignment Required','Assigned'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.type}</td><td><strong>${r.customer}</strong><br/><small>PIN ${r.pin}</small></td><td>${r.vehicle}</td><td>${r.assignedTo}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openRequestDetail('${r.id}')">View</button></td></tr>`);
+  if(currentView==='test-drives'){
+    DB._testDrives = DB.custRequests.filter(r=>r.type==='Test Drive Request');
+    renderTableView('Test Drive Management','_testDrives',[['id','Req ID'],['customer','Customer & PIN'],['vehicle','Vehicle'],['assignedTo','Assigned Vendor'],['status','Status']],['New','Assigned','Accepted by Vendor','Completed','Cancelled'],r=>`<tr><td><strong>${r.id}</strong></td><td><strong>${r.customer}</strong><br/><small>${r.phone} • PIN ${r.pin}</small></td><td>${r.vehicle}</td><td>${r.assignedTo}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openRequestDetail('${r.id}')">View</button></td></tr>`);
+    return;
+  }
+  if(currentView==='quotations'){
+    DB._quotations = DB.custRequests.filter(r=>r.type==='Vehicle Quotation Request');
+    renderTableView('Quotation Management','_quotations',[['id','Req ID'],['customer','Customer & PIN'],['vehicle','Vehicle / Details'],['assignedTo','Assigned Vendor'],['status','Status']],['New','Assigned','In Progress','Completed','Cancelled'],r=>`<tr><td><strong>${r.id}</strong></td><td><strong>${r.customer}</strong><br/><small>${r.phone} • PIN ${r.pin}</small></td><td>${r.vehicle}</td><td>${r.assignedTo}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openRequestDetail('${r.id}')">View</button></td></tr>`);
+    return;
+  }
+  if(currentView==='veh-orders'){
+    DB._vehOrders = DB.orders.filter(o=>o.orderType==='Vehicle');
+    renderTableView('Vehicle Orders','_vehOrders',[['id','Order ID'],['customer','Customer'],['item','Vehicle'],['vendor','Vendor'],['amount','Amount'],['paymentStatus','Payment'],['status','Status']],['New','Confirmed','Assigned to Vendor','Dispatched','Delivered','Cancelled','Refunded'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.customer}</td><td>${r.item}</td><td>${r.vendor}</td><td>₹${Number(r.amount||0).toLocaleString('en-IN')}</td><td>${statusBadge(r.paymentStatus)}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openOrderDetail('${r.id}')">View</button></td></tr>`);
+    return;
+  }
+  if(currentView==='spare-orders'){
+    DB._spareOrders = DB.orders.filter(o=>o.orderType==='Spare Part');
+    renderTableView('Spare Parts Orders','_spareOrders',[['id','Order ID'],['customer','Customer'],['item','Spare Part'],['vendor','Vendor'],['amount','Amount'],['paymentStatus','Payment'],['status','Status']],['New','Confirmed','Packed','Shipped','Delivered','Return Requested','Refunded'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.customer}</td><td>${r.item}</td><td>${r.vendor}</td><td>₹${Number(r.amount||0).toLocaleString('en-IN')}</td><td>${statusBadge(r.paymentStatus)}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openOrderDetail('${r.id}')">View</button></td></tr>`);
+    return;
+  }
+  if(currentView==='req-inbox'||currentView==='req-assign') return;
   const map = {
     'cust-list':['Customer List','customers'], 'cust-orders':['Customer Orders','orders'], 'cust-history':['Customer History','auditLogs'],
     'veh-onboarding':['Vehicle Vendor Onboarding','vehOnboarding'], 'veh-list':['Vehicle Vendor List','vehVendors'], 'veh-payout':['Vehicle Vendor Payout','settlements'], 'veh-history':['Vehicle Vendor History','auditLogs'],
