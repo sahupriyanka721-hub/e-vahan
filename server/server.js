@@ -32,6 +32,7 @@ app.use('/api/marketplace', marketplaceRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/service-partner', servicePartnerRoutes);
 app.use('/api/vendor', vendorRoutes);
+app.use('/api/spare-vendor', vendorRoutes);
 
 // Also serve the static frontend files cleanly when running the Express server locally
 app.use(express.static(path.join(__dirname, '..')));

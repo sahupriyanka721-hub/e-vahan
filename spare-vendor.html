@@ -1730,7 +1730,7 @@ async function submitSpareProductToBackend(){
   const stock = Number(inputs[6]?.value) || 10;
   if(window.EVahanAPI && window.EVahanAPI.token){
     try {
-      await window.EVahanAPI.request('/spare-vendor/products', {
+      await window.EVahanAPI.request('/vendor/products', {
         method:'POST',
         body: JSON.stringify({ name, sku, category: 'Batteries', sellingPrice, mrp: sellingPrice, stock })
       });
