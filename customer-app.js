@@ -164,7 +164,8 @@
     const authEl = document.getElementById('hdrAuthLabel');
     if (state.user) {
       if (guestHdr) { guestHdr.style.display = 'none'; guestHdr.classList.add('hidden'); }
-      if (userHdr) { userHdr.style.display = 'none'; userHdr.classList.add('hidden'); }
+      if (userHdr) { userHdr.style.display = 'flex'; userHdr.classList.remove('hidden'); }
+      if (authEl) authEl.textContent = 'Dashboard';
       if (guestMob) { guestMob.style.display = 'none'; guestMob.classList.add('hidden'); }
       if (userMob) { userMob.style.display = 'block'; userMob.classList.remove('hidden'); }
     } else {
