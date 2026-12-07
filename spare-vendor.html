@@ -1646,13 +1646,44 @@ document.addEventListener('click', function(e){
   }
 });
 
-document.addEventListener('DOMContentLoaded', () => {
+function applySpareVendorProfile(u){
+  if(!u) return;
+  const displayName = u.name || 'Vendor';
+  const bizName = u.businessName || displayName;
+  const initial = (displayName.trim()[0] || 'V').toUpperCase();
+  const bizInitial = (bizName.trim()[0] || initial).toUpperCase();
+  const vmpAv = document.querySelector('.vmp-avatar'); if(vmpAv) vmpAv.textContent = bizInitial;
+  const vmpNm = document.querySelector('.vmp-name'); if(vmpNm) vmpNm.textContent = bizName;
+  const vmpRl = document.querySelector('.vmp-role'); if(vmpRl) vmpRl.textContent = u.code ? ('ID: ' + u.code) : 'Spare Parts Vendor';
+  const tpAv = document.querySelector('.tp-avatar'); if(tpAv) tpAv.textContent = initial;
+  const tpNm = document.querySelector('.tp-name'); if(tpNm) tpNm.textContent = displayName;
+
+  const pInputs = document.querySelectorAll('#pPersonal input');
+  if(pInputs[0]) pInputs[0].value = displayName;
+  if(pInputs[1]) pInputs[1].value = u.phone || '';
+  if(pInputs[2]) pInputs[2].value = u.email || '';
+  const bInputs = document.querySelectorAll('#pBusiness input');
+  if(bInputs[0]) bInputs[0].value = bizName;
+  if(bInputs[1]) bInputs[1].value = u.gst || '';
+  if(bInputs[2]) bInputs[2].value = u.pan || '';
+  const bankInputs = document.querySelectorAll('#pBank input');
+  if(bankInputs[0]) bankInputs[0].value = displayName;
+
+  const teamRow = document.querySelector('#page-team-roles tbody tr:first-child');
+  if(teamRow){
+    const av = teamRow.querySelector('.vmp-avatar'); if(av) av.textContent = initial;
+    const nm = teamRow.querySelector('.product-name'); if(nm) nm.textContent = displayName;
+    if(teamRow.cells && teamRow.cells[1]) teamRow.cells[1].textContent = u.email || '';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
   try {
     const token = localStorage.getItem('evahan_jwt');
-    const u = JSON.parse(localStorage.getItem('evahan_user') || 'null');
+    let u = JSON.parse(localStorage.getItem('evahan_user') || 'null');
     if(!token || !u || u.role !== 'spare_vendor'){
       const sb = document.querySelector('.sidebar'); if(sb) sb.style.display = 'none';
-      const main = document.querySelector('.main-content') || document.body;
+      const main = document.querySelector('.main-area') || document.querySelector('.main-content') || document.body;
       main.style.marginLeft = '0';
       main.innerHTML = `<div style="max-width:540px;margin:70px auto;background:white;padding:36px;border-radius:18px;border:1px solid #e2e8f0;text-align:center;box-shadow:0 12px 36px rgba(13,46,114,0.1);">
         <div style="font-size:2.6rem;margin-bottom:10px;">🔒</div>
@@ -1668,7 +1699,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if(u.approvalStatus !== 'Approved' || !u.isActive){
       const sb = document.querySelector('.sidebar'); if(sb) sb.style.display = 'none';
-      const main = document.querySelector('.main-content') || document.body;
+      const main = document.querySelector('.main-area') || document.querySelector('.main-content') || document.body;
       main.style.marginLeft = '0';
       main.innerHTML = `<div style="max-width:560px;margin:60px auto;background:white;padding:32px;border-radius:16px;border:1px solid #e2e8f0;text-align:center;">
         <div style="font-size:2.5rem;margin-bottom:10px;">⏳</div>
@@ -1676,6 +1707,16 @@ document.addEventListener('DOMContentLoaded', () => {
         <p style="color:#647067;font-size:.9rem;margin-bottom:16px;">Your Spare Parts Vendor account status is currently <strong>${u.approvalStatus || 'Pending Verification'}</strong>. You cannot list products or process orders until Admin approves your account.</p>
         <a href="vendor.html#login-section" class="btn-submit" style="text-decoration:none;display:inline-flex;">Back to Partner Login</a>
       </div>`;
+      return;
+    }
+    applySpareVendorProfile(u);
+    if(window.EVahanAPI && window.EVahanAPI.token){
+      const me = await window.EVahanAPI.request('/auth/me').catch(()=>null);
+      if(me && me.user){
+        u = { ...u, ...me.user };
+        localStorage.setItem('evahan_user', JSON.stringify(u));
+        applySpareVendorProfile(u);
+      }
     }
   } catch(e){}
 });
