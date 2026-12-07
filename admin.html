@@ -981,35 +981,88 @@ function partnerIdCell(r){
 
 function viewPartnerDetail(key, id){
   const r = (DB[key]||[]).find(x=>x.id===id); if(!r) return;
-  const rows = Object.entries(r).filter(([k])=>k!=='_id' && k!=='documents').map(([k,v])=>`<div style="display:grid;grid-template-columns:180px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);font-size:.85rem;"><strong style="text-transform:capitalize;color:var(--muted);">${k}</strong><div>${k==='id'?partnerIdCell(r):(typeof v==='object'?JSON.stringify(v):v)}</div></div>`).join('');
+  const partnerName = r.dealer || r.vendor || r.store || r.partner || r.owner || id;
+  const appState = r.approval || r.status || 'Pending Verification';
   const docs = Array.isArray(r.documents) ? r.documents : [];
-  const docHtml = docs.length
-    ? docs.map((d,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:.83rem;"><span><strong>${(d.key||'DOC').toUpperCase()}</strong> — ${d.name||'Document'}</span>${d.fileUrl?`<button class="act-btn" onclick="previewAdminDoc('${key}','${id}',${i})">View Document</button>`:'<span style="color:var(--muted);">No file</span>'}</div>`).join('')
-    : '<div style="color:var(--muted);font-size:.82rem;">No KYC documents uploaded yet.</div>';
+  const infoTile = (lbl, val) => `<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;"><div style="font-size:.71rem;color:var(--muted);font-weight:600;margin-bottom:3px;text-transform:uppercase;letter-spacing:.3px;">${lbl}</div><div style="font-size:.86rem;font-weight:700;color:var(--text);word-break:break-word;">${val || '-'}</div></div>`;
 
-  const appState = r.approval || r.status;
+  const docHtml = docs.length
+    ? docs.map((d,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;font-size:.83rem;"><div><strong>${(d.key||'DOC').toUpperCase()}</strong><div style="font-size:.75rem;color:var(--muted);">${d.name||'Uploaded Document'}</div></div>${d.fileUrl?`<button class="act-btn" onclick="previewAdminDoc('${key}','${id}',${i})"><i class="fas fa-eye"></i> View Document</button>`:'<span style="color:var(--muted);">No file</span>'}</div>`).join('')
+    : '<div style="color:var(--muted);font-size:.83rem;padding:12px;background:var(--bg);border-radius:10px;border:1px dashed var(--border);text-align:center;">No KYC documents uploaded yet.</div>';
+
   const isFinalApproved = appState === 'Approved';
   const isFinalRejected = appState === 'Rejected';
   const actionBtns = isFinalApproved
-    ? `<span class="badge b-green" style="padding:7px 12px;font-size:.78rem;">✅ Already Approved</span>
+    ? `<span class="badge b-green" style="padding:8px 14px;font-size:.8rem;">✅ Already Approved</span>
        <button class="btn-sm btn-outline" onclick="this.disabled=true;togglePartnerActive('${key}','${id}')">${r.status==='Active'?'Suspend / Block':'Activate'}</button>
        <button class="btn-sm btn-red" onclick="this.disabled=true;deleteAdminRecord('${key}','${id}')">Delete</button>`
     : isFinalRejected
-      ? `<span class="badge b-red" style="padding:7px 12px;font-size:.78rem;">❌ Already Rejected</span>
+      ? `<span class="badge b-red" style="padding:8px 14px;font-size:.8rem;">❌ Already Rejected</span>
          <button class="btn-sm btn-red" onclick="this.disabled=true;deleteAdminRecord('${key}','${id}')">Delete</button>`
       : `<button class="btn-sm btn-green" onclick="this.disabled=true;updatePartnerApproval('${key}','${id}','Approved',true)">Approve</button>
          <button class="btn-sm btn-outline" onclick="this.disabled=true;updatePartnerApproval('${key}','${id}','Documents Required',false)">Request Documents</button>
          <button class="btn-sm btn-red" onclick="this.disabled=true;updatePartnerApproval('${key}','${id}','Rejected',false)">Reject</button>
          <button class="btn-sm btn-red" onclick="this.disabled=true;deleteAdminRecord('${key}','${id}')">Delete</button>`;
 
-  renderFullPageWrapper(`Partner Details — ${r.dealer || r.vendor || r.store || r.partner || id}`, `
-    <div style="margin-bottom:14px;">${rows}</div>
-    <div class="card-box" style="margin-bottom:14px;background:var(--bg);">
-      <strong style="display:block;margin-bottom:8px;color:var(--primary);">Uploaded KYC &amp; Business Documents (${docs.length})</strong>
-      ${docHtml}
+  renderFullPageWrapper(`Partner Details — ${partnerName}`, `
+    <div style="background:linear-gradient(135deg,#f0fdf4,#ffffff);border:1px solid #bbf7d0;border-radius:14px;padding:16px 20px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div style="font-size:1.1rem;font-weight:800;color:var(--primary);">${partnerName}</div>
+        <div style="font-size:.82rem;color:var(--muted);margin-top:2px;">Owner: <strong>${r.owner || '-'}</strong> • Applied: <strong>${r.date || '-'}</strong></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div>ID: ${partnerIdCell(r)}</div>
+        <div>${statusBadge(appState)}</div>
+        <div>${statusBadge(r.status || 'Pending')}</div>
+      </div>
     </div>
-    <div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Admin Remarks / Rejection Reason</label><input id="partnerRemarksIn" class="form-input" style="width:100%;max-width:520px;" placeholder="Optional remarks for vendor or internal note"/></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">${actionBtns}</div>
+
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card-box" style="margin:0;">
+        <strong style="display:block;margin-bottom:10px;color:var(--primary);font-size:.92rem;"><i class="fas fa-user-tie"></i> Contact &amp; Owner Information</strong>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          ${infoTile('Owner / Contact Name', r.owner)}
+          ${infoTile('Mobile Number', r.phone)}
+          ${infoTile('Email Address', r.email)}
+          ${infoTile('Business Type', r.businessType)}
+        </div>
+      </div>
+
+      <div class="card-box" style="margin:0;">
+        <strong style="display:block;margin-bottom:10px;color:var(--primary);font-size:.92rem;"><i class="fas fa-map-marker-alt"></i> Business &amp; Address Details</strong>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          ${infoTile('Business / Store Name', partnerName)}
+          ${infoTile('Street / Address', r.address)}
+          ${infoTile('City', r.city)}
+          ${infoTile('State & PIN', `${r.state || '-'} • ${r.pin || '-'}`)}
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card-box" style="margin:0;">
+        <strong style="display:block;margin-bottom:10px;color:var(--primary);font-size:.92rem;"><i class="fas fa-id-card"></i> Tax &amp; Compliance Details</strong>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+          ${infoTile('PAN Number', r.pan)}
+          ${infoTile('GST Number', r.gst)}
+        </div>
+        ${infoTile('Business Description / Notes', r.description)}
+      </div>
+
+      <div class="card-box" style="margin:0;">
+        <strong style="display:block;margin-bottom:10px;color:var(--primary);font-size:.92rem;"><i class="fas fa-file-shield"></i> Uploaded KYC &amp; Business Documents (${docs.length})</strong>
+        ${docHtml}
+      </div>
+    </div>
+
+    <div class="card-box" style="margin:0;background:#f8fafc;">
+      <strong style="display:block;margin-bottom:8px;color:var(--primary);font-size:.92rem;"><i class="fas fa-check-double"></i> Admin Verification &amp; Action</strong>
+      <div style="margin-bottom:12px;">
+        <label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Admin Remarks / Rejection Reason</label>
+        <input id="partnerRemarksIn" class="form-input" style="width:100%;max-width:560px;" placeholder="Optional remarks for vendor or internal note"/>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">${actionBtns}</div>
+    </div>
   `);
 }
 
