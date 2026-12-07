@@ -99,8 +99,30 @@ router.post('/login', async (req, res) => {
         email: user.email,
         role: user.role,
         approvalStatus: user.approvalStatus,
+        isActive: user.isActive,
         businessInfo: user.businessInfo
       }
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Check partner application approval status (returns Partner ID only after Admin approval)
+router.get('/application-status', async (req, res) => {
+  try {
+    const email = String(req.query.email || '').trim().toLowerCase();
+    if (!email) return res.status(400).json({ error: 'Email required' });
+    const user = await User.findOne({ $or: [{ email }, { phone: email }] }).select('approvalStatus isActive code role name');
+    if (!user) return res.status(404).json({ error: 'Application not found' });
+    const approved = user.approvalStatus === 'Approved' && user.isActive;
+    res.json({
+      approvalStatus: user.approvalStatus,
+      isActive: user.isActive,
+      approved,
+      code: approved ? user.code : null,
+      role: user.role,
+      name: user.name
     });
   } catch (err) {
     res.status(500).json({ error: err.message });

@@ -156,6 +156,10 @@ router.patch('/vendors/:id/status', async (req, res) => {
     if (approvalStatus) vendor.approvalStatus = approvalStatus;
     if (typeof isActive === 'boolean') vendor.isActive = isActive;
     if (rejectionReason !== undefined) vendor.rejectionReason = rejectionReason;
+    if (vendor.approvalStatus === 'Approved' && !vendor.code) {
+      const prefix = vendor.role === 'vehicle_vendor' ? 'VV' : (vendor.role === 'spare_vendor' ? 'SV' : 'SP');
+      vendor.code = `${prefix}-${Date.now().toString().slice(-5)}`;
+    }
     await vendor.save();
 
     await AuditLog.create({

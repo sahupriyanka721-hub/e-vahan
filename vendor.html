@@ -1006,14 +1006,19 @@
 
       <!-- PENDING ADMIN VERIFICATION STATE -->
       <div class="step-panel" id="step-success">
-        <div class="success-box">
-          <div class="success-icon" style="background:#fef9c3;color:#854d0e;">⏳</div>
-          <div class="success-title" style="color:#854d0e;">Pending Admin Verification</div>
-          <div class="app-id-pill" style="background:#fef9c3;color:#854d0e;border-color:#fde047;">Status: Pending Admin Approval (ID will be activated after approval)</div>
-          <div class="success-msg">Your registration and KYC documents have been sent to the Admin Panel for verification. You cannot access the Vendor Dashboard or receive an active Vendor ID until Admin approves your application.</div>
-          <a href="#login-section" class="btn-hero-primary" style="display:inline-flex;margin:0 auto;">
-            <i class="fas fa-sign-in-alt"></i> Go to Partner Login
-          </a>
+        <div class="success-box" id="partnerStatusBox">
+          <div class="success-icon" id="psIcon" style="background:#fef9c3;color:#854d0e;">⏳</div>
+          <div class="success-title" id="psTitle" style="color:#854d0e;">Pending Admin Verification</div>
+          <div class="app-id-pill" id="psPill" style="background:#fef9c3;color:#854d0e;border-color:#fde047;">Status: Pending Admin Approval (ID will be generated after approval)</div>
+          <div class="success-msg" id="psMsg">Your registration and KYC documents have been sent to the Admin Panel for verification. Once Admin approves your application, your Partner ID will be generated and activated here.</div>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" class="btn-hero-primary" onclick="checkPartnerApprovalStatus()" style="cursor:pointer;border:none;">
+              <i class="fas fa-sync-alt"></i> Check Approval Status
+            </button>
+            <a href="#login-section" class="btn-hero-primary" style="display:inline-flex;background:#14532D;">
+              <i class="fas fa-sign-in-alt"></i> Go to Partner Login
+            </a>
+          </div>
         </div>
       </div>
 
@@ -1299,7 +1304,8 @@
           return;
         }
       }
-      // Show pending admin verification
+      // Show pending admin verification & save email for status polling
+      localStorage.setItem('evahan_last_partner_email', email);
       sessionStorage.removeItem('evahan_vendor_wizard_draft');
       document.querySelectorAll('.step-panel').forEach(p=>p.classList.remove('active'));
       document.getElementById('step-success').classList.add('active');
@@ -1497,6 +1503,29 @@
     if(s6[4]) s6[4].addEventListener('input', e=>{ e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,11); });
   })();
 
+  async function checkPartnerApprovalStatus(){
+    const email = localStorage.getItem('evahan_last_partner_email') || '';
+    if(!email || !window.EVahanAPI) return;
+    try {
+      const data = await window.EVahanAPI.request('/auth/application-status?email=' + encodeURIComponent(email));
+      if(data.approved && data.code){
+        document.getElementById('psIcon').textContent = '✅';
+        document.getElementById('psIcon').style.cssText = 'background:#dcfce7;color:#14532D;';
+        document.getElementById('psTitle').textContent = 'Application Approved Successfully!';
+        document.getElementById('psTitle').style.color = '#14532D';
+        document.getElementById('psPill').textContent = 'Partner ID: ' + data.code;
+        document.getElementById('psPill').style.cssText = 'background:#dcfce7;color:#14532D;border-color:#86efac;';
+        document.getElementById('psMsg').textContent = `Congratulations ${data.name || ''}! Admin has approved your account. Your Partner ID is ${data.code}. You can now log in to your dashboard.`;
+      } else {
+        document.getElementById('psPill').textContent = `Status: ${data.approvalStatus || 'Pending Verification'} (Waiting for Admin Approval)`;
+      }
+    } catch(e){}
+  }
+
+  setInterval(()=>{
+    if(document.getElementById('step-success')?.classList.contains('active')) checkPartnerApprovalStatus();
+  }, 8000);
+
   async function simulateLogin(){
     const portal = document.getElementById('loginPartnerPortal')?.value || 'vehicle';
     const email = (document.getElementById('loginEmailInput')?.value || '').trim();
@@ -1510,16 +1539,19 @@
       try {
         const res = await window.EVahanAPI.login(email, pass);
         const u = res.user;
-        if(!u || u.approvalStatus !== 'Approved' || !u.isActive){
+        if(!u || u.approvalStatus !== 'Approved' || u.isActive === false){
           if(msgEl){
+            msgEl.style.cssText = 'display:block;background:#fef9c3;border:1px solid #fde047;color:#854d0e;padding:12px;border-radius:10px;';
             msgEl.textContent = `⏳ Account Status: ${u?.approvalStatus || 'Pending Verification'}. Admin approval is required before accessing the dashboard.`;
-            msgEl.style.display = 'block';
           }
           return;
         }
-        if(u.role === 'service_partner' || portal === 'service'){ window.location.href = 'service-partner.html'; return; }
-        if(u.role === 'spare_vendor' || portal === 'parts'){ window.location.href = 'spare-vendor.html'; return; }
-        alert(`✅ Approved Vehicle Vendor (${u.name}) — You can now manage approved vehicle listings.`);
+        const dashUrl = (u.role === 'service_partner' || portal === 'service') ? 'service-partner.html' : (u.role === 'spare_vendor' || portal === 'parts') ? 'spare-vendor.html' : '';
+        if(msgEl){
+          msgEl.style.cssText = 'display:block;background:#dcfce7;border:1px solid #86efac;color:#14532D;padding:14px;border-radius:10px;font-weight:700;';
+          msgEl.innerHTML = `✅ Approved Successfully! Partner ID: <strong>${u.code || '-'}</strong>` + (dashUrl ? ` — <a href="${dashUrl}" style="color:#14532D;text-decoration:underline;margin-left:6px;">Open Dashboard →</a>` : '');
+        }
+        if(dashUrl) setTimeout(()=>{ window.location.href = dashUrl; }, 1400);
         return;
       } catch(err){
         if(msgEl){ msgEl.textContent = '❌ ' + err.message; msgEl.style.display = 'block'; }
