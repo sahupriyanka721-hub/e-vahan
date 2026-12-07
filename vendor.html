@@ -939,7 +939,7 @@
         <div class="form-row">
           <div class="form-group">
             <label class="form-label">Account Holder Name <span>*</span></label>
-            <input type="text" class="form-input" placeholder="As per bank records"/>
+            <input type="text" id="regAccHolderIn" class="form-input" placeholder="As per bank records"/>
           </div>
           <div class="form-group">
             <label class="form-label">Bank Name <span>*</span></label>
@@ -949,11 +949,12 @@
         <div class="form-row">
           <div class="form-group">
             <label class="form-label">Account Number <span>*</span></label>
-            <input type="password" class="form-input" placeholder="Enter account number"/>
+            <input type="password" id="regAccNumIn" class="form-input" placeholder="Enter account number" oninput="checkVendorAccountMatch()"/>
           </div>
           <div class="form-group">
             <label class="form-label">Confirm Account Number <span>*</span></label>
-            <input type="text" class="form-input" placeholder="Re-enter account number"/>
+            <input type="text" id="regAccConfirmIn" class="form-input" placeholder="Re-enter account number" oninput="checkVendorAccountMatch()"/>
+            <span class="form-hint" id="regAccMatchMsg"></span>
           </div>
         </div>
         <div class="form-row">
@@ -1003,15 +1004,15 @@
         </div>
       </div>
 
-      <!-- SUCCESS STATE -->
+      <!-- PENDING ADMIN VERIFICATION STATE -->
       <div class="step-panel" id="step-success">
         <div class="success-box">
-          <div class="success-icon">✅</div>
-          <div class="success-title">Application Submitted Successfully!</div>
-          <div class="app-id-pill">Application ID: <span id="appId">EVN-2025-00001</span></div>
-          <div class="success-msg">Your vendor registration has been submitted successfully. Our verification team will review your application. You will receive an update once your application is approved.</div>
+          <div class="success-icon" style="background:#fef9c3;color:#854d0e;">⏳</div>
+          <div class="success-title" style="color:#854d0e;">Pending Admin Verification</div>
+          <div class="app-id-pill" style="background:#fef9c3;color:#854d0e;border-color:#fde047;">Status: Pending Admin Approval (ID will be activated after approval)</div>
+          <div class="success-msg">Your registration and KYC documents have been sent to the Admin Panel for verification. You cannot access the Vendor Dashboard or receive an active Vendor ID until Admin approves your application.</div>
           <a href="#login-section" class="btn-hero-primary" style="display:inline-flex;margin:0 auto;">
-            <i class="fas fa-sign-in-alt"></i> Go to Vendor Login
+            <i class="fas fa-sign-in-alt"></i> Go to Partner Login
           </a>
         </div>
       </div>
@@ -1160,6 +1161,21 @@
     }
   }
 
+  function checkVendorAccountMatch(){
+    const a1 = document.getElementById('regAccNumIn');
+    const a2 = document.getElementById('regAccConfirmIn');
+    const msg = document.getElementById('regAccMatchMsg');
+    if(!a1 || !a2 || !msg) return;
+    if(!a2.value){ msg.textContent = ''; a2.style.borderColor = ''; return; }
+    if(a1.value === a2.value){
+      msg.innerHTML = '<span style="color:#16A34A;font-weight:700;">✅ Account numbers match</span>';
+      a2.style.borderColor = '#16A34A';
+    } else {
+      msg.innerHTML = '<span style="color:#dc2626;font-weight:700;">❌ Wrong: Account numbers do not match</span>';
+      a2.style.borderColor = '#dc2626';
+    }
+  }
+
   function checkVendorPasswordMatch(){
     const p1 = document.getElementById('regPassIn');
     const p2 = document.getElementById('regConfirmPassIn');
@@ -1281,12 +1297,11 @@
           return;
         }
       }
-      // Show success
+      // Show pending admin verification
       document.querySelectorAll('.step-panel').forEach(p=>p.classList.remove('active'));
       document.getElementById('step-success').classList.add('active');
       document.getElementById('wizardFooter').style.display='none';
       document.querySelectorAll('.w-step').forEach(s=>s.classList.add('done'));
-      document.getElementById('appId').textContent = appCode;
       return;
     }
     if(dir === 1 && currentStep < totalSteps) currentStep++;
@@ -1311,11 +1326,16 @@
     }
   }
 
-  // Show category fields when reaching step 4
+  // Show category fields when reaching step 4, auto-fill Account Holder on step 6
   const origUpdate = updateWizard;
   updateWizard = function(){
     origUpdate();
     if(currentStep === 4) showCategoryFields();
+    if(currentStep === 6){
+      const holderIn = document.getElementById('regAccHolderIn');
+      const fullName = (document.querySelector('#step2 input')?.value || '').trim();
+      if(holderIn && !holderIn.value.trim() && fullName) holderIn.value = fullName;
+    }
   };
 
   function selectPartnerType(type){
