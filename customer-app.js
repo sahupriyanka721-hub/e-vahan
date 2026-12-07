@@ -132,6 +132,13 @@
     ]
   };
 
+  function isValidCustomerSession(u) {
+    const token = localStorage.getItem('evahan_jwt');
+    if (!token || !u) return false;
+    if (!(u.id || u._id) || u.role !== 'customer') return false;
+    return true;
+  }
+
   function loadState() {
     try {
       const raw = JSON.parse(localStorage.getItem(CUST_STATE_KEY));
@@ -140,6 +147,7 @@
         if (Array.isArray(merged.addresses)) {
           merged.addresses = merged.addresses.filter(a => !(a.id === 'ADDR-1' && a.name === 'Ananya Joshi'));
         }
+        if (!isValidCustomerSession(merged.user)) merged.user = null;
         return merged;
       }
     } catch (e) {}
@@ -919,8 +927,9 @@
   }
 
   function openAuthPage(notice = '', mode = 'login') {
-    if (state.user && localStorage.getItem('evahan_jwt')) { openDashboard('overview'); return; }
+    if (isValidCustomerSession(state.user)) { openDashboard('overview'); return; }
     state.user = null;
+    saveState();
     const isSignup = mode === 'signup';
     const html = `
       ${notice ? `<div style="background:#fef9c3;border:1px solid #fde047;color:#854d0e;padding:9px 12px;border-radius:9px;font-size:.8rem;font-weight:600;margin-bottom:12px;">${notice}</div>` : ''}
@@ -1012,7 +1021,7 @@
   }
 
   function openDashboard(tab = 'overview') {
-    if (!state.user || !localStorage.getItem('evahan_jwt')) {
+    if (!isValidCustomerSession(state.user)) {
       state.user = null;
       saveState();
       state.pendingDashboardTab = tab;
@@ -1153,7 +1162,7 @@
     openDashboard('addresses');
   }
 
-  function logout() { state.user = null; localStorage.removeItem('evahan_jwt'); saveState(); closeFullView(); }
+  function logout() { state.user = null; localStorage.removeItem('evahan_jwt'); localStorage.removeItem('evahan_user'); saveState(); closeFullView(); }
 
   // ── 9. FIND THE RIGHT EV + GLOBAL SEARCH + EMI ──
   function runFinder() {
