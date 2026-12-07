@@ -838,42 +838,30 @@ tbody td{padding:12px 16px;font-size:.84rem;color:var(--text);vertical-align:mid
     <div class="page" id="page-all-products">
       <div class="table-wrap">
         <div class="table-header">
-          <span class="table-title">All Products (248)</span>
+          <span class="table-title" id="allProdTitle">All Products (0)</span>
           <div class="table-actions">
-            <div class="table-search"><i class="fas fa-search" style="color:var(--text-mid);font-size:.82rem;"></i><input type="text" placeholder="Search by name, SKU, brand..."/></div>
+            <div class="table-search"><i class="fas fa-search" style="color:var(--text-mid);font-size:.82rem;"></i><input type="text" id="allProdSearch" placeholder="Search by name, SKU, brand..." oninput="renderVendorProducts()"/></div>
             <button class="btn-sm btn-outline-sm"><i class="fas fa-filter"></i> Filter</button>
             <button class="btn-sm btn-outline-sm"><i class="fas fa-download"></i> Export</button>
             <button class="btn-sm btn-primary-sm" onclick="showPage('add-product',null)"><i class="fas fa-plus"></i> Add Product</button>
           </div>
         </div>
-        <div class="filter-tabs">
-          <span class="ftab active" onclick="setTab(this)">All (248)</span>
-          <span class="ftab" onclick="setTab(this)">Active (201)</span>
-          <span class="ftab" onclick="setTab(this)">Pending (12)</span>
-          <span class="ftab" onclick="setTab(this)">Rejected (4)</span>
-          <span class="ftab" onclick="setTab(this)">Out of Stock (7)</span>
-          <span class="ftab" onclick="setTab(this)">Low Stock (14)</span>
-          <span class="ftab" onclick="setTab(this)">Inactive (10)</span>
+        <div class="filter-tabs" id="allProdTabs">
+          <span class="ftab active" onclick="setProdFilter(this,'all')">All (0)</span>
+          <span class="ftab" onclick="setProdFilter(this,'active')">Active (0)</span>
+          <span class="ftab" onclick="setProdFilter(this,'pending')">Pending (0)</span>
+          <span class="ftab" onclick="setProdFilter(this,'rejected')">Rejected (0)</span>
+          <span class="ftab" onclick="setProdFilter(this,'out')">Out of Stock (0)</span>
+          <span class="ftab" onclick="setProdFilter(this,'low')">Low Stock (0)</span>
         </div>
         <table>
           <thead><tr><th><input type="checkbox"/></th><th>Product</th><th>SKU</th><th>Category</th><th>Selling Price</th><th>MRP</th><th>Stock</th><th>Approval</th><th>Status</th><th>Actions</th></tr></thead>
-          <tbody>
-            <tr><td><input type="checkbox"/></td><td><div class="product-cell"><div class="product-thumb">🔋</div><div><div class="product-name">EV Battery 60V 30Ah Lithium</div><div class="product-sku">BAT-6030-01</div></div></div></td><td>BAT-6030-01</td><td>EV Batteries</td><td>₹7,999</td><td>₹9,500</td><td><span class="badge badge-green">142</span></td><td><span class="badge badge-green">Approved</span></td><td><span class="badge badge-green">Active</span></td><td class="td-actions"><button class="action-btn view" onclick="openModal('orderDetailModal')"><i class="fas fa-eye"></i></button><button class="action-btn edit" onclick="showPage('add-product',null)"><i class="fas fa-edit"></i></button><button class="action-btn"><i class="fas fa-copy"></i></button><button class="action-btn danger"><i class="fas fa-trash"></i></button></td></tr>
-            <tr><td><input type="checkbox"/></td><td><div class="product-cell"><div class="product-thumb">⚡</div><div><div class="product-name">Fast Charger 72V 15A</div><div class="product-sku">CHR-7215</div></div></div></td><td>CHR-7215</td><td>Battery Chargers</td><td>₹1,799</td><td>₹2,200</td><td><span class="badge badge-green">98</span></td><td><span class="badge badge-green">Approved</span></td><td><span class="badge badge-green">Active</span></td><td class="td-actions"><button class="action-btn view"><i class="fas fa-eye"></i></button><button class="action-btn edit"><i class="fas fa-edit"></i></button><button class="action-btn"><i class="fas fa-copy"></i></button></td></tr>
-            <tr><td><input type="checkbox"/></td><td><div class="product-cell"><div class="product-thumb">⚙️</div><div><div class="product-name">BLDC Hub Motor 350W</div><div class="product-sku">MOT-350</div></div></div></td><td>MOT-350</td><td>Electric Motors</td><td>₹2,999</td><td>₹3,500</td><td><span class="badge badge-orange">5</span></td><td><span class="badge badge-green">Approved</span></td><td><span class="badge badge-green">Active</span></td><td class="td-actions"><button class="action-btn view"><i class="fas fa-eye"></i></button><button class="action-btn edit"><i class="fas fa-edit"></i></button><button class="action-btn"><i class="fas fa-copy"></i></button></td></tr>
-            <tr><td><input type="checkbox"/></td><td><div class="product-cell"><div class="product-thumb">🎮</div><div><div class="product-name">48V Controller 60A</div><div class="product-sku">CTR-4860</div></div></div></td><td>CTR-4860</td><td>Motor Controllers</td><td>₹1,499</td><td>₹1,800</td><td><span class="badge badge-yellow">⏳ Pending</span></td><td><span class="badge badge-yellow">Pending</span></td><td><span class="badge badge-gray">Inactive</span></td><td class="td-actions"><button class="action-btn view"><i class="fas fa-eye"></i></button><button class="action-btn edit"><i class="fas fa-edit"></i></button></td></tr>
-            <tr><td><input type="checkbox"/></td><td><div class="product-cell"><div class="product-thumb">🔵</div><div><div class="product-name">Tubeless Tyre 90/90-10</div><div class="product-sku">TYR-9010</div></div></div></td><td>TYR-9010</td><td>Tyres and Tubes</td><td>₹899</td><td>₹1,100</td><td><span class="badge badge-red">0</span></td><td><span class="badge badge-green">Approved</span></td><td><span class="badge badge-red">Out of Stock</span></td><td class="td-actions"><button class="action-btn view"><i class="fas fa-eye"></i></button><button class="action-btn edit"><i class="fas fa-edit"></i></button></td></tr>
+          <tbody id="allProdTbody">
+            <tr><td colspan="10" style="text-align:center;padding:28px;color:var(--text-mid);">Loading your products...</td></tr>
           </tbody>
         </table>
         <div class="table-footer">
-          <span>Showing 1–20 of 248 products</span>
-          <div class="pagination">
-            <button class="page-btn">‹</button>
-            <button class="page-btn active">1</button>
-            <button class="page-btn">2</button>
-            <button class="page-btn">3</button>
-            <button class="page-btn">›</button>
-          </div>
+          <span id="allProdFooter">Showing 0 products</span>
         </div>
       </div>
     </div>
@@ -1316,6 +1304,17 @@ tbody td{padding:12px 16px;font-size:.84rem;color:var(--text);vertical-align:mid
 
 <!-- ══════════════ MODALS ══════════════ -->
 
+<!-- Product View / Edit Full-Window Modal -->
+<div class="modal-overlay" id="productDetailModal">
+  <div class="modal-box">
+    <div class="modal-header"><span class="modal-title" id="prodModalTitle">Product Details</span><button class="modal-close" onclick="closeModal('productDetailModal')">✕</button></div>
+    <div class="modal-body" id="prodModalBody"></div>
+    <div class="modal-footer" id="prodModalFooter">
+      <button class="btn-draft" onclick="closeModal('productDetailModal')">Close</button>
+    </div>
+  </div>
+</div>
+
 <!-- Order Detail Modal -->
 <div class="modal-overlay" id="orderDetailModal">
   <div class="modal">
@@ -1717,24 +1716,208 @@ document.addEventListener('DOMContentLoaded', async () => {
         localStorage.setItem('evahan_user', JSON.stringify(u));
         applySpareVendorProfile(u);
       }
+      await loadVendorProducts();
     }
   } catch(e){}
 });
 
+let vendorProductsList = [];
+let currentProdFilter = 'all';
+
+function setProdFilter(el, filterKey){
+  currentProdFilter = filterKey;
+  setTab(el);
+  renderVendorProducts();
+}
+
+async function loadVendorProducts(){
+  if(!window.EVahanAPI || !window.EVahanAPI.token) return;
+  try {
+    const data = await window.EVahanAPI.request('/vendor/products');
+    vendorProductsList = Array.isArray(data.products) ? data.products : [];
+    renderVendorProducts();
+  } catch(err){
+    const tb = document.getElementById('allProdTbody');
+    if(tb) tb.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--danger);">Failed to load products: ${err.message}</td></tr>`;
+  }
+}
+
+function renderVendorProducts(){
+  const tb = document.getElementById('allProdTbody');
+  if(!tb) return;
+  const q = (document.getElementById('allProdSearch')?.value || '').trim().toLowerCase();
+  const counts = {
+    all: vendorProductsList.length,
+    active: vendorProductsList.filter(p => p.approvalStatus === 'Approved' && Number(p.stock) > 0).length,
+    pending: vendorProductsList.filter(p => p.approvalStatus !== 'Approved' && p.approvalStatus !== 'Rejected').length,
+    rejected: vendorProductsList.filter(p => p.approvalStatus === 'Rejected').length,
+    out: vendorProductsList.filter(p => Number(p.stock) <= 0).length,
+    low: vendorProductsList.filter(p => Number(p.stock) > 0 && Number(p.stock) <= 10).length
+  };
+  const titleEl = document.getElementById('allProdTitle');
+  if(titleEl) titleEl.textContent = `All Products (${counts.all})`;
+  const tabs = document.querySelectorAll('#allProdTabs .ftab');
+  if(tabs.length >= 6){
+    tabs[0].textContent = `All (${counts.all})`;
+    tabs[1].textContent = `Active (${counts.active})`;
+    tabs[2].textContent = `Pending (${counts.pending})`;
+    tabs[3].textContent = `Rejected (${counts.rejected})`;
+    tabs[4].textContent = `Out of Stock (${counts.out})`;
+    tabs[5].textContent = `Low Stock (${counts.low})`;
+  }
+  const filtered = vendorProductsList.filter(p => {
+    if(currentProdFilter === 'active' && !(p.approvalStatus === 'Approved' && Number(p.stock) > 0)) return false;
+    if(currentProdFilter === 'pending' && (p.approvalStatus === 'Approved' || p.approvalStatus === 'Rejected')) return false;
+    if(currentProdFilter === 'rejected' && p.approvalStatus !== 'Rejected') return false;
+    if(currentProdFilter === 'out' && Number(p.stock) > 0) return false;
+    if(currentProdFilter === 'low' && !(Number(p.stock) > 0 && Number(p.stock) <= 10)) return false;
+    if(q){
+      const hay = `${p.name||''} ${p.sku||''} ${p.brand||''} ${p.category||''} ${p.productCode||''}`.toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const foot = document.getElementById('allProdFooter');
+  if(foot) foot.textContent = `Showing ${filtered.length} of ${vendorProductsList.length} products`;
+  if(!filtered.length){
+    tb.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:28px;color:var(--text-mid);">No products found. Click <strong>+ Add Product</strong> to submit a spare part for Admin approval.</td></tr>`;
+    return;
+  }
+  tb.innerHTML = filtered.map(p => {
+    const app = p.approvalStatus || 'Pending Approval';
+    const appBadge = app === 'Approved' ? 'badge-green' : app === 'Rejected' ? 'badge-red' : 'badge-yellow';
+    const stk = Number(p.stock || 0);
+    const stkBadge = stk <= 0 ? 'badge-red' : stk <= 10 ? 'badge-orange' : 'badge-green';
+    const liveStatus = app !== 'Approved' ? 'Awaiting Admin' : stk <= 0 ? 'Out of Stock' : 'Active';
+    const liveBadge = liveStatus === 'Active' ? 'badge-green' : liveStatus === 'Out of Stock' ? 'badge-red' : 'badge-gray';
+    return `<tr>
+      <td><input type="checkbox"/></td>
+      <td><div class="product-cell"><div class="product-thumb">🔧</div><div><div class="product-name">${p.name || 'EV Part'}</div><div class="product-sku">${p.productCode || p.sku || '-'}</div></div></div></td>
+      <td>${p.sku || '-'}</td>
+      <td>${p.category || '-'}</td>
+      <td>₹${Number(p.sellingPrice || 0).toLocaleString('en-IN')}</td>
+      <td>₹${Number(p.mrp || p.sellingPrice || 0).toLocaleString('en-IN')}</td>
+      <td><span class="badge ${stkBadge}">${stk}</span></td>
+      <td><span class="badge ${appBadge}">${app}</span></td>
+      <td><span class="badge ${liveBadge}">${liveStatus}</span></td>
+      <td class="td-actions">
+        <button class="action-btn view" title="View Full Details" onclick="openProductModal('${p._id}','view')"><i class="fas fa-eye"></i></button>
+        <button class="action-btn edit" title="Edit Product" onclick="openProductModal('${p._id}','edit')"><i class="fas fa-edit"></i></button>
+        <button class="action-btn danger" title="Delete Product" onclick="deleteVendorProduct('${p._id}')"><i class="fas fa-trash"></i></button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function openProductModal(id, mode = 'view'){
+  const p = vendorProductsList.find(x => String(x._id) === String(id));
+  if(!p){ showToast('Product not found','Error','error'); return; }
+  const titleEl = document.getElementById('prodModalTitle');
+  const bodyEl = document.getElementById('prodModalBody');
+  const footEl = document.getElementById('prodModalFooter');
+  const app = p.approvalStatus || 'Pending Approval';
+  const appBadge = app === 'Approved' ? 'badge-green' : app === 'Rejected' ? 'badge-red' : 'badge-yellow';
+
+  if(mode === 'view'){
+    titleEl.textContent = `Product Details — ${p.name || 'EV Spare Part'} (${p.productCode || p.sku || '-'})`;
+    const hist = Array.isArray(p.approvalHistory) && p.approvalHistory.length
+      ? p.approvalHistory.map(h => `<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:.8rem;"><strong>${h.status}</strong> by ${h.actor || 'System'} — ${h.note || ''}</div>`).join('')
+      : '<div style="font-size:.8rem;color:var(--text-mid);">No approval history yet.</div>';
+    bodyEl.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px;">
+        <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);"><div style="font-size:.72rem;color:var(--text-mid);">Product Code</div><strong>${p.productCode || '-'}</strong></div>
+        <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);"><div style="font-size:.72rem;color:var(--text-mid);">Approval Status</div><span class="badge ${appBadge}">${app}</span></div>
+        <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);"><div style="font-size:.72rem;color:var(--text-mid);">Brand</div><strong>${p.brand || '-'}</strong></div>
+        <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);"><div style="font-size:.72rem;color:var(--text-mid);">SKU</div><strong>${p.sku || '-'}</strong></div>
+        <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);"><div style="font-size:.72rem;color:var(--text-mid);">Category</div><strong>${p.category || '-'}</strong></div>
+        <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);"><div style="font-size:.72rem;color:var(--text-mid);">Selling Price / MRP</div><strong>₹${Number(p.sellingPrice||0).toLocaleString('en-IN')} / ₹${Number(p.mrp||p.sellingPrice||0).toLocaleString('en-IN')}</strong></div>
+        <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);"><div style="font-size:.72rem;color:var(--text-mid);">Available Stock</div><strong>${p.stock ?? 0} units</strong></div>
+        <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);"><div style="font-size:.72rem;color:var(--text-mid);">Warranty</div><strong>${p.warranty || 'Standard'}</strong></div>
+      </div>
+      <div style="margin-bottom:14px;"><strong style="font-size:.84rem;">Description:</strong><p style="font-size:.85rem;color:var(--text-mid);margin-top:4px;">${p.description || 'No description provided.'}</p></div>
+      ${p.adminRemarks ? `<div style="background:#fef9c3;border:1px solid #fde047;padding:10px 12px;border-radius:8px;font-size:.82rem;margin-bottom:14px;"><strong>Admin Remarks:</strong> ${p.adminRemarks}</div>` : ''}
+      <div><strong style="font-size:.84rem;">Approval History:</strong><div style="margin-top:6px;">${hist}</div></div>
+    `;
+    footEl.innerHTML = `<button class="btn-draft" onclick="closeModal('productDetailModal')">Close</button><button class="btn-submit" onclick="openProductModal('${p._id}','edit')">Edit Product</button>`;
+  } else {
+    titleEl.textContent = `Edit Product — ${p.name || 'EV Spare Part'}`;
+    bodyEl.innerHTML = `
+      <div style="background:#fef9c3;border:1px solid #fde047;color:#854d0e;padding:10px 12px;border-radius:8px;font-size:.8rem;margin-bottom:14px;">⚠️ Editing a product will set its status back to <strong>Pending Approval</strong> until Admin reviews and approves it.</div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Product Name *</label><input id="epName" class="form-input" value="${(p.name||'').replace(/"/g,'&quot;')}"/></div><div class="form-group"><label class="form-label">Brand</label><input id="epBrand" class="form-input" value="${(p.brand||'').replace(/"/g,'&quot;')}"/></div></div>
+      <div class="form-row cols-3"><div class="form-group"><label class="form-label">SKU *</label><input id="epSku" class="form-input" value="${(p.sku||'').replace(/"/g,'&quot;')}"/></div><div class="form-group"><label class="form-label">Category *</label><input id="epCat" class="form-input" value="${(p.category||'').replace(/"/g,'&quot;')}"/></div><div class="form-group"><label class="form-label">Warranty</label><input id="epWarranty" class="form-input" value="${(p.warranty||'').replace(/"/g,'&quot;')}"/></div></div>
+      <div class="form-row cols-3"><div class="form-group"><label class="form-label">MRP (₹)</label><input id="epMrp" type="number" class="form-input" value="${p.mrp || p.sellingPrice || 0}"/></div><div class="form-group"><label class="form-label">Selling Price (₹) *</label><input id="epSell" type="number" class="form-input" value="${p.sellingPrice || 0}"/></div><div class="form-group"><label class="form-label">Stock *</label><input id="epStock" type="number" class="form-input" value="${p.stock ?? 0}"/></div></div>
+      <div class="form-row full"><div class="form-group"><label class="form-label">Description</label><textarea id="epDesc" class="form-textarea">${p.description || ''}</textarea></div></div>
+    `;
+    footEl.innerHTML = `<button class="btn-draft" onclick="closeModal('productDetailModal')">Cancel</button><button class="btn-submit" onclick="saveEditedProduct('${p._id}')">Save &amp; Submit for Admin Approval</button>`;
+  }
+  openModal('productDetailModal');
+}
+
+async function saveEditedProduct(id){
+  const payload = {
+    name: document.getElementById('epName').value.trim(),
+    brand: document.getElementById('epBrand').value.trim(),
+    sku: document.getElementById('epSku').value.trim(),
+    category: document.getElementById('epCat').value.trim(),
+    warranty: document.getElementById('epWarranty').value.trim(),
+    mrp: Number(document.getElementById('epMrp').value) || 0,
+    sellingPrice: Number(document.getElementById('epSell').value) || 0,
+    stock: Number(document.getElementById('epStock').value) || 0,
+    description: document.getElementById('epDesc').value.trim()
+  };
+  if(!payload.name || !payload.sellingPrice){
+    showToast('Product Name and Selling Price are required','Validation','error');
+    return;
+  }
+  try {
+    await window.EVahanAPI.request('/vendor/products/' + id, {
+      method: 'PUT',
+      body: JSON.stringify(payload)
+    });
+    closeModal('productDetailModal');
+    showToast('Product updated and sent to Admin Panel for approval!','Pending Admin Approval','success');
+    await loadVendorProducts();
+  } catch(err){
+    showToast(err.message,'Error','error');
+  }
+}
+
+async function deleteVendorProduct(id){
+  if(!confirm('Delete this product permanently?')) return;
+  try {
+    await window.EVahanAPI.request('/vendor/products/' + id, { method: 'DELETE' });
+    showToast('Product deleted','Deleted','success');
+    await loadVendorProducts();
+  } catch(err){
+    showToast(err.message,'Error','error');
+  }
+}
+
 async function submitSpareProductToBackend(){
   const form = document.getElementById('page-add-product');
   const inputs = form ? form.querySelectorAll('input, select, textarea') : [];
-  const name = (inputs[0]?.value || '').trim() || 'EV Spare Part';
-  const sku = (inputs[1]?.value || '').trim() || ('SP-' + Date.now().toString().slice(-5));
-  const sellingPrice = Number(inputs[4]?.value) || 1499;
-  const stock = Number(inputs[6]?.value) || 10;
+  const name = (inputs[0]?.value || '').trim();
+  const brand = (inputs[1]?.value || '').trim();
+  const sku = (inputs[2]?.value || '').trim() || ('SP-' + Date.now().toString().slice(-5));
+  const catSel = form ? form.querySelector('select[onchange*="updateSpecFields"]') : null;
+  const category = (catSel && catSel.selectedIndex > 0) ? catSel.options[catSel.selectedIndex].text : 'EV Batteries';
+  const mrp = Number(document.getElementById('mrp')?.value) || Number(document.getElementById('sellPrice')?.value) || 1499;
+  const sellingPrice = Number(document.getElementById('sellPrice')?.value) || mrp || 1499;
+  const stockInput = form ? form.querySelector('input[placeholder="0"]') : null;
+  const stock = Number(stockInput?.value) || 10;
+  const desc = form ? (form.querySelector('textarea')?.value || '').trim() : '';
+  if(!name){
+    showToast('Please enter Product Name','Required','error');
+    return;
+  }
   if(window.EVahanAPI && window.EVahanAPI.token){
     try {
       await window.EVahanAPI.request('/vendor/products', {
         method:'POST',
-        body: JSON.stringify({ name, sku, category: 'Batteries', sellingPrice, mrp: sellingPrice, stock })
+        body: JSON.stringify({ name, brand, sku, category, sellingPrice, mrp, stock, description: desc })
       });
-      showToast('Product submitted to Admin Panel for approval!', 'Submitted for Approval', 'success');
+      showToast('Product submitted to Admin Panel for approval (Pending Approval)!', 'Submitted for Approval', 'success');
+      await loadVendorProducts();
       showPage('all-products', null);
       return;
     } catch(err){
