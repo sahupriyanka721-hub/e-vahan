@@ -919,7 +919,8 @@
   }
 
   function openAuthPage(notice = '', mode = 'login') {
-    if (state.user) { openDashboard('overview'); return; }
+    if (state.user && localStorage.getItem('evahan_jwt')) { openDashboard('overview'); return; }
+    state.user = null;
     const isSignup = mode === 'signup';
     const html = `
       ${notice ? `<div style="background:#fef9c3;border:1px solid #fde047;color:#854d0e;padding:9px 12px;border-radius:9px;font-size:.8rem;font-weight:600;margin-bottom:12px;">${notice}</div>` : ''}
@@ -930,6 +931,7 @@
           <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Email Address *</label><input id="suEmail" type="email" class="form-input" required placeholder="Enter email"/></div>
           <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Password *</label><input id="suPass" type="password" class="form-input" required placeholder="Create password"/></div>
           <label style="display:flex;gap:8px;font-size:.77rem;margin-bottom:12px;"><input type="checkbox" required checked/> I agree to transactional order &amp; booking updates.</label>
+          <div id="suAuthErr" style="color:#dc2626;font-size:.8rem;font-weight:600;margin-bottom:10px;display:none;"></div>
           <button type="submit" class="btn-primary-sm" style="width:100%;justify-content:center;padding:11px;">Create Account</button>
         </form>
         <div style="text-align:center;margin-top:14px;font-size:.82rem;color:var(--muted);">
@@ -939,6 +941,7 @@
         <form onsubmit="CustomerApp.handleAuth(event)">
           <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Email or Mobile *</label><input id="caId" class="form-input" required placeholder="Enter email or mobile"/></div>
           <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Password *</label><input id="caPass" type="password" class="form-input" required placeholder="Enter password"/></div>
+          <div id="caAuthErr" style="color:#dc2626;font-size:.8rem;font-weight:600;margin-bottom:10px;display:none;"></div>
           <button type="submit" class="btn-primary-sm" style="width:100%;justify-content:center;padding:11px;">Sign In</button>
         </form>
         <div style="text-align:center;margin-top:14px;font-size:.82rem;color:var(--muted);">
@@ -955,15 +958,25 @@
     const phone = document.getElementById('suPhone').value.trim();
     const email = document.getElementById('suEmail').value.trim();
     const password = document.getElementById('suPass').value;
-    if (window.EVahanAPI) {
-      try {
-        await window.EVahanAPI.register({ name, phone, email, password, role: 'customer' });
-      } catch (err) {
-        alert(err.message);
-        return;
-      }
+    const errEl = document.getElementById('suAuthErr');
+    if (errEl) { errEl.style.display = 'none'; errEl.textContent = ''; }
+    if (!window.EVahanAPI) {
+      if (errEl) { errEl.textContent = 'Registration service unavailable. Please try again.'; errEl.style.display = 'block'; }
+      return;
     }
-    state.user = { name, email, phone };
+    try {
+      const res = await window.EVahanAPI.register({ name, phone, email, password, role: 'customer' });
+      if (res && res.token) {
+        window.EVahanAPI.token = res.token;
+        localStorage.setItem('evahan_jwt', res.token);
+      } else {
+        await window.EVahanAPI.login(email || phone, password);
+      }
+      state.user = (res && res.user) ? res.user : { name, email, phone };
+    } catch (err) {
+      if (errEl) { errEl.textContent = err.message || 'Registration failed.'; errEl.style.display = 'block'; }
+      return;
+    }
     const targetTab = state.pendingDashboardTab || 'overview';
     delete state.pendingDashboardTab;
     saveState();
@@ -973,16 +986,24 @@
   async function handleAuth(e) {
     e.preventDefault();
     const id = document.getElementById('caId').value.trim();
-    const name = id.includes('@') ? id.split('@')[0] : 'Customer';
-    if (window.EVahanAPI) {
-      try {
-        const res = await window.EVahanAPI.login(id, document.getElementById('caPass').value);
-        state.user = res.user;
-      } catch (err) {
-        state.user = { name, email: id };
+    const password = document.getElementById('caPass').value;
+    const errEl = document.getElementById('caAuthErr');
+    if (errEl) { errEl.style.display = 'none'; errEl.textContent = ''; }
+    if (!window.EVahanAPI) {
+      if (errEl) { errEl.textContent = 'Authentication service unavailable. Please try again.'; errEl.style.display = 'block'; }
+      return;
+    }
+    try {
+      const res = await window.EVahanAPI.login(id, password);
+      if (!res || !res.token || !res.user) {
+        throw new Error('Account not registered or invalid credentials.');
       }
-    } else {
-      state.user = { name, email: id };
+      state.user = res.user;
+    } catch (err) {
+      state.user = null;
+      saveState();
+      if (errEl) { errEl.textContent = err.message || 'Invalid credentials or account not registered. Please Create Account first.'; errEl.style.display = 'block'; }
+      return;
     }
     const targetTab = state.pendingDashboardTab || 'overview';
     delete state.pendingDashboardTab;
@@ -991,9 +1012,11 @@
   }
 
   function openDashboard(tab = 'overview') {
-    if (!state.user) {
+    if (!state.user || !localStorage.getItem('evahan_jwt')) {
+      state.user = null;
+      saveState();
       state.pendingDashboardTab = tab;
-      openAuthPage('Please sign in to access your Customer Dashboard.');
+      openAuthPage('Please register or sign in to access your Customer Dashboard.');
       return;
     }
     let svcList = [];
