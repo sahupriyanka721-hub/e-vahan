@@ -438,10 +438,21 @@
     state.notifications.unshift({ id: 'CN-' + Date.now(), title: `Order ${order.id} Submitted`, msg: `${order.vehicleName} (${order.variant}) queued for Admin assignment.`, time: 'Just now', read: false });
     saveState();
     if (window.EVahanAPI) {
-      window.EVahanAPI.createCustomerRequest({
-        type: 'Vehicle Purchase Request', customerName: document.getElementById('poName').value,
-        customerPhone: document.getElementById('poPhone').value, pin: order.pin,
-        brand: order.vehicleName, model: order.variant, details: `${order.preference} • Color: ${order.color}`
+      window.EVahanAPI.request('/marketplace/orders', {
+        method: 'POST',
+        body: JSON.stringify({
+          orderType: 'Vehicle',
+          customerName: document.getElementById('poName').value,
+          customerPhone: document.getElementById('poPhone').value,
+          itemName: `${order.vehicleName} (${order.variant})`,
+          quantity: 1,
+          grossAmount: order.amount,
+          finalAmount: order.amount,
+          city: state.location.city,
+          pin: order.pin,
+          vendorId: VEHICLES.find(v => v.id === id)?.vendorId || '',
+          vendorName: VEHICLES.find(v => v.id === id)?.vendorName || ''
+        })
       }).catch(() => {});
     }
     document.getElementById('custFullViewBody').innerHTML = `
@@ -703,12 +714,35 @@
     openCartPage();
   }
 
-  function checkoutCart() {
-    const total = state.cart.reduce((a, ci) => a + (SPARE_PARTS.find(p => p.id === ci.id)?.price || 0) * ci.qty, 0);
-    const ord = { id: 'SO-' + Math.floor(10000 + Math.random() * 89999), items: [...state.cart], total, status: 'Order Placed (Sandbox Payment Pending)', date: new Date().toISOString().slice(0, 10) };
+  async function checkoutCart() {
+    const cartItems = [...state.cart];
+    const total = cartItems.reduce((a, ci) => a + (SPARE_PARTS.find(p => p.id === ci.id)?.price || 0) * ci.qty, 0);
+    const ord = { id: 'SO-' + Math.floor(10000 + Math.random() * 89999), items: cartItems, total, status: 'Order Placed (Pending Vendor)', date: new Date().toISOString().slice(0, 10) };
     state.spareOrders.unshift(ord);
     state.cart = [];
     saveState();
+    if (window.EVahanAPI && cartItems.length) {
+      const first = SPARE_PARTS.find(p => p.id === cartItems[0].id);
+      const itemSummary = cartItems.map(ci => `${SPARE_PARTS.find(p => p.id === ci.id)?.name || ci.id} (×${ci.qty})`).join(', ');
+      const totalQty = cartItems.reduce((a, ci) => a + (ci.qty || 1), 0);
+      await window.EVahanAPI.request('/marketplace/orders', {
+        method: 'POST',
+        body: JSON.stringify({
+          orderType: 'Spare Part',
+          customerName: state.user?.name || 'Customer',
+          customerPhone: state.user?.phone || '',
+          itemName: itemSummary,
+          sku: first?.sku || '',
+          quantity: totalQty,
+          grossAmount: total,
+          finalAmount: total,
+          city: state.location.city,
+          pin: state.location.pin,
+          vendorId: first?.vendorId || '',
+          vendorName: first?.vendor || ''
+        })
+      }).catch(() => {});
+    }
     document.getElementById('custFullViewBody').innerHTML = `<div style="text-align:center;padding:28px;"><div style="font-size:3rem;">📦</div><h3>Spare Parts Order #${ord.id}</h3><p style="color:var(--muted);margin:8px 0 16px;">Total: ₹${ord.total.toLocaleString('en-IN')} • Status: ${ord.status}</p><button class="btn-primary-sm" onclick="CustomerApp.openDashboard('spareOrders')">View in Dashboard</button></div>`;
   }
 
@@ -1296,6 +1330,7 @@
               topSpeed: 85, motorPower: 'BLDC / PMSM', capacity: '2 Riders', warranty: p.warranty || '3 Years',
               chargingType: 'Standard EV Charger', colors: ['Standard'], availability: p.stock > 0 ? 'In Stock' : 'Out of Stock',
               popular: 95, icon: p.category?.includes('Auto') ? '🛺' : '🛵',
+              vendorId: p.vendorId, vendorName: p.vendorName,
               variants: [{ name: 'Standard', price: p.sellingPrice, range: 130 }]
             });
           } else if (p.productType === 'spare_part' && !SPARE_PARTS.some(s => s.sku === p.sku)) {
@@ -1303,7 +1338,7 @@
               id: p.productCode || p._id, sku: p.sku || p.productCode, name: p.name,
               category: p.category || 'Batteries', brand: p.brand || 'Verified',
               price: p.sellingPrice, mrp: p.mrp || p.sellingPrice, stock: p.stock || 10,
-              warranty: p.warranty || '12 Months', returns: '7-Day Replacement', vendor: p.vendorName,
+              warranty: p.warranty || '12 Months', returns: '7-Day Replacement', vendor: p.vendorName, vendorId: p.vendorId,
               compatibleModels: p.compatibility || ['Universal EV'], specs: p.description || 'Verified Catalog Part', icon: '🔧'
             });
           }

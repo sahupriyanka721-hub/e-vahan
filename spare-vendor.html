@@ -1756,6 +1756,19 @@ function renderSpareOrdersAndKpis(){
   if(kpiVals[2]) kpiVals[2].textContent = '₹' + rev.toLocaleString('en-IN');
   if(kpiVals[3]) kpiVals[3].textContent = vendorProductsList.filter(p=>p.approvalStatus!=='Approved' && p.approvalStatus!=='Rejected').length;
 
+  const ordTabs = document.querySelectorAll('#page-orders .filter-tabs .ftab');
+  if(ordTabs.length >= 7){
+    ordTabs[0].textContent = `All Orders (${vendorOrdersList.length})`;
+    ordTabs[1].textContent = `New (${vendorOrdersList.filter(o=>o.status==='New Order'||o.status==='New').length})`;
+    ordTabs[2].textContent = `Processing (${vendorOrdersList.filter(o=>o.status==='Processing').length})`;
+    ordTabs[3].textContent = `Shipped (${vendorOrdersList.filter(o=>o.status==='Shipped'||o.status==='Dispatched').length})`;
+    ordTabs[4].textContent = `Delivered (${vendorOrdersList.filter(o=>o.status==='Delivered').length})`;
+    ordTabs[5].textContent = `Cancelled (${vendorOrdersList.filter(o=>o.status==='Cancelled').length})`;
+    ordTabs[6].textContent = `Returns (${vendorOrdersList.filter(o=>(o.status||'').includes('Return')).length})`;
+  }
+  const ordFoot = document.querySelector('#page-orders .table-footer span');
+  if(ordFoot) ordFoot.textContent = `Showing ${vendorOrdersList.length} of ${vendorOrdersList.length} orders`;
+
   const ordTb = document.querySelector('#page-orders tbody');
   if(ordTb){
     ordTb.innerHTML = vendorOrdersList.length ? vendorOrdersList.map(o => `<tr>

@@ -5,6 +5,7 @@ const CustomerRequest = require('../models/CustomerRequest');
 const ServiceBooking = require('../models/ServiceBooking');
 const ServiceCatalogue = require('../models/ServiceCatalogue');
 const { SupportTicket } = require('../models/CategoryAndTicket');
+const { Order } = require('../models/PlatformModules');
 const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
@@ -86,6 +87,87 @@ router.post('/requests', async (req, res) => {
       history: [{ actor: 'Customer Panel', action: 'Submitted to Central Admin Request Inbox' }]
     });
     res.status(201).json({ message: 'Request received by Admin Panel', request: doc });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Customer places a Spare Part or Vehicle Order -> creates real Order in MongoDB & routes to vendor
+router.post('/orders', async (req, res) => {
+  try {
+    const {
+      orderType = 'Spare Part',
+      customerName = 'Customer',
+      customerPhone = '',
+      itemName,
+      sku = '',
+      quantity = 1,
+      grossAmount = 0,
+      finalAmount = 0,
+      shippingAddress = '',
+      city = '',
+      pin = '',
+      vendorId = '',
+      vendorName = ''
+    } = req.body;
+    if (!itemName) return res.status(400).json({ error: 'itemName is required' });
+
+    let resolvedVendorId = vendorId || null;
+    let resolvedVendorName = vendorName || 'Unassigned';
+    if (!resolvedVendorId) {
+      const prod = await Product.findOne({
+        $or: [
+          ...(sku ? [{ sku }] : []),
+          { name: itemName }
+        ]
+      });
+      if (prod && prod.vendorId) {
+        resolvedVendorId = prod.vendorId;
+        resolvedVendorName = prod.vendorName || resolvedVendorName;
+      } else if (vendorName) {
+        const vUser = await User.findOne({
+          $or: [{ 'businessInfo.businessName': vendorName }, { name: vendorName }],
+          role: { $in: ['spare_vendor', 'vehicle_vendor'] }
+        });
+        if (vUser) {
+          resolvedVendorId = vUser._id;
+          resolvedVendorName = vUser.businessInfo?.businessName || vUser.name;
+        }
+      }
+    }
+
+    const orderId = (orderType === 'Vehicle' ? 'VO-' : 'SO-') + Date.now().toString().slice(-6);
+    const orderDoc = await Order.create({
+      orderId,
+      orderType,
+      customerName,
+      vendorId: resolvedVendorId,
+      vendorName: resolvedVendorName,
+      itemName,
+      quantity: Number(quantity) || 1,
+      grossAmount: Number(grossAmount || finalAmount) || 0,
+      finalAmount: Number(finalAmount || grossAmount) || 0,
+      paymentStatus: 'Pending',
+      status: 'New Order',
+      shippingAddress: [shippingAddress, city, pin].filter(Boolean).join(', ')
+    });
+
+    await CustomerRequest.create({
+      requestId: `REQ-${Date.now().toString().slice(-6)}`,
+      type: orderType === 'Vehicle' ? 'Vehicle Purchase Request' : 'Spare Parts Purchase Request',
+      customerName,
+      customerPhone,
+      city: city || '-',
+      pin: pin || '000000',
+      brand: itemName,
+      details: `Order ${orderId} • Qty ${quantity} • ₹${Number(finalAmount || grossAmount || 0).toLocaleString('en-IN')}`,
+      assignedToId: resolvedVendorId,
+      assignedToName: resolvedVendorName === 'Unassigned' ? '' : resolvedVendorName,
+      status: resolvedVendorId ? 'Assigned' : 'New',
+      history: [{ actor: 'Customer Panel', action: `Placed Order ${orderId}` }]
+    });
+
+    res.status(201).json({ message: 'Order created', order: orderDoc });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
