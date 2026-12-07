@@ -624,8 +624,15 @@ function renderTableView(title, dataKey, columns, filterOptions, rowBuilder, ext
 
 function viewRecord(key, id){
   const r = (DB[key]||[]).find(x=>x.id===id); if(!r) return;
-  const rows = Object.entries(r).map(([k,v])=>`<div style="display:grid;grid-template-columns:180px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:.86rem;"><strong style="text-transform:capitalize;color:var(--muted);">${k}</strong><div>${typeof v==='object'?JSON.stringify(v):v}</div></div>`).join('');
-  renderFullPageWrapper(`Record Details — ${id}`, `${rows}<div style="margin-top:18px;"><button class="btn-sm btn-primary" onclick="renderCurrentView()">Back to List</button></div>`);
+  const rows = Object.entries(r).filter(([k])=>k!=='_id').map(([k,v])=>`<div style="display:grid;grid-template-columns:180px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:.86rem;"><strong style="text-transform:capitalize;color:var(--muted);">${k}</strong><div>${typeof v==='object'?JSON.stringify(v):v}</div></div>`).join('');
+  let actions = '';
+  if(key==='settlements' && r.status!=='Paid') actions += `<button class="btn-sm btn-green" onclick="releaseSettlementPayout('${id}')">Release Payout (Mark Paid)</button> `;
+  if(key==='reviews') actions += `<button class="btn-sm btn-green" onclick="moderateReview('${id}','Published')">Publish</button> <button class="btn-sm btn-red" onclick="moderateReview('${id}','Hidden')">Hide</button> `;
+  if(['commissions','coupons','locations','primaryCats','categories','subCategories','adminUsers'].includes(key)){
+    actions += `<button class="btn-sm btn-outline" onclick="toggleSimpleStatus('${key}','${id}')">${r.status==='Active'?'Deactivate':'Activate'}</button> `;
+  }
+  if(!['auditLogs','payments'].includes(key)) actions += `<button class="btn-sm btn-red" onclick="deleteAdminRecord('${key}','${id}')">Delete</button> `;
+  renderFullPageWrapper(`Record Details — ${id}`, `${rows}<div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap;">${actions}<button class="btn-sm btn-primary" onclick="renderCurrentView()">Back to List</button></div>`);
 }
 
 function renderDashboardView(){
@@ -1206,22 +1213,177 @@ function renderCurrentView(){
   if(currentView==='svc-subcategory'){ renderTableView('Service Sub Categories','subCategories',[['id','ID'],['primaryName','Primary'],['categoryName','Category'],['name','Sub Category'],['price','Base Price'],['status','Status']],['Active','Inactive'],r=>`<tr><td>${r.id}</td><td>${r.primaryName}</td><td>${r.categoryName}</td><td><strong>${r.name}</strong></td><td>₹${r.price||0}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('subCategories','${r.id}')">View</button></td></tr>`,`<button class="btn-sm btn-primary" onclick="openCategoryForm('subcategory')">+ Add Sub Category</button>`); return; }
   if(currentView==='svc-request'){ renderTableView('Service Booking Requests','serviceRequests',[['id','Booking ID'],['customer','Customer'],['vehicle','Vehicle'],['service','Service'],['partner','Assigned Partner'],['time','Scheduled'],['status','Status']],['New Request','Assigned','Accepted','Service In Progress','Service Completed','Cancelled'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.customer}</td><td>${r.vehicle}</td><td>${r.service}</td><td>${r.partner}</td><td>${r.time}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openServiceBookingDetail('${r.id}')">View</button></td></tr>`); return; }
   if(currentView==='svc-history'){ renderTableView('Service Booking History','serviceHistory',[['id','Booking ID'],['customer','Customer'],['vehicle','Vehicle'],['service','Service'],['invoice','Invoice'],['status','Status']],['Service Completed','Closed','Cancelled'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.customer}</td><td>${r.vehicle}</td><td>${r.service}</td><td>${r.invoice}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openServiceBookingDetail('${r.id}')">View</button></td></tr>`,`<button class="btn-sm btn-outline" onclick="exportServiceHistoryCSV()">Export CSV</button> <button class="btn-sm btn-outline" onclick="window.print()">Print PDF</button>`); return; }
-  const map = {
-    'cust-list':['Customer List','customers'], 'cust-orders':['Customer Orders','orders'], 'cust-history':['Customer History','auditLogs'],
-    'veh-onboarding':['Vehicle Vendor Onboarding','vehOnboarding'], 'veh-list':['Vehicle Vendor List','vehVendors'], 'veh-payout':['Vehicle Vendor Payout','settlements'], 'veh-history':['Vehicle Vendor History','auditLogs'],
-    'spare-onboarding':['Spare Vendor Onboarding','spareOnboarding'], 'spare-list':['Spare Vendor List','spareVendors'], 'spare-payout':['Spare Vendor Payout','settlements'], 'spare-history':['Spare Vendor History','auditLogs'],
-    'svc-partners':['Service Partners','servicePartners'], 'veh-product':['Vehicle Management','vehProducts'], 'spare-product':['Spare Parts Management','spareProducts'],
-    'req-inbox':['Customer Requests','custRequests'], 'req-assign':['Request Assignment','custRequests'], 'quotations':['Quotation Management','custRequests'], 'test-drives':['Test Drive Management','custRequests'],
-    'svc-request':['Service Requests','serviceRequests'], 'svc-history':['Service History','serviceHistory'], 'spare-orders':['Spare Parts Orders','orders'], 'veh-orders':['Vehicle Orders','orders'],
-    'fin-payments':['Payment Management','payments'], 'fin-commissions':['Commission Management','commissions'], 'fin-settlements':['Settlement Management','settlements'], 'fin-coupons':['Offers & Coupons','coupons'],
-    'svc-primary':['Primary Category','primaryCats'], 'svc-category':['Category','categories'], 'svc-subcategory':['Sub Category','subCategories'],
-    'ops-locations':['Location & PIN Code Management','locations'], 'ops-reviews':['Reviews & Ratings','reviews'], 'ops-complaints':['Complaints & Disputes','complaints'],
-    'ops-notifications':['Notifications','notifications'], 'ops-cms':['CMS / Website Content','cmsPages'], 'sys-admins':['Admin Users & Permissions','adminUsers'],
-    'tickets':['Support Tickets','tickets'], 'sys-audit':['Audit Logs','auditLogs']
-  };
-  const cfg = map[currentView];
-  if(cfg) renderTableView(cfg[0], cfg[1], [['id','ID'],['status','Status']], ['Active','Approved','Pending','Open'], r=>`<tr><td><strong>${r.id}</strong></td><td>${statusBadge(r.status||r.approval)}</td><td><button class="act-btn" onclick="viewRecord('${cfg[1]}','${r.id}')">View</button></td></tr>`);
-  else renderFullPageWrapper(currentView.toUpperCase(), `<p style="color:var(--muted);font-size:.86rem;">Module shell ready — will be expanded in the next step.</p>`);
+
+  // STEP 6: FINANCE, OPERATIONS, CMS, TICKETS, REPORTS, ADMIN USERS, SETTINGS & AUDIT LOGS
+  if(currentView==='fin-payments'){ renderTableView('Payment Management','payments',[['id','Txn ID'],['type','Type'],['customer','Customer & Partner'],['gross','Gross'],['commission','Commission'],['net','Net Payable'],['status','Status']],['Initiated','Pending','Successful','Failed','Refunded'],r=>`<tr><td><strong>${r.id}</strong><br/><small>${r.date}</small></td><td>${r.type}</td><td><strong>${r.customer}</strong><br/><small>${r.partner}</small></td><td>₹${Number(r.gross||0).toLocaleString('en-IN')}</td><td>₹${Number(r.commission||0).toLocaleString('en-IN')}</td><td><strong>₹${Number(r.net||0).toLocaleString('en-IN')}</strong></td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('payments','${r.id}')">View</button></td></tr>`); return; }
+  if(currentView==='fin-commissions'){ renderTableView('Commission Management','commissions',[['id','Rule ID'],['scope','Scope'],['target','Target'],['rateValue','Rate'],['status','Status']],['Active','Inactive'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.scope}</td><td>${r.target}</td><td><strong>${r.rateType==='Percentage'?r.rateValue+'%':'₹'+r.rateValue}</strong></td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('commissions','${r.id}')">View</button></td></tr>`,`<button class="btn-sm btn-primary" onclick="openCreateCommission()">+ Add Commission Rule</button>`); return; }
+  if(currentView==='fin-settlements'){ renderTableView('Settlement Management','settlements',[['id','Settlement ID'],['vendor','Partner'],['amount','Payable'],['txn','UTR Ref'],['status','Status']],['Pending','Under Review','Approved','Processing','Paid','Rejected'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.vendor}</td><td><strong>₹${Number(r.amount||0).toLocaleString('en-IN')}</strong></td><td>${r.txn}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('settlements','${r.id}')">View</button></td></tr>`); return; }
+  if(currentView==='fin-coupons'){ renderTableView('Offers & Coupons','coupons',[['id','Code'],['category','Category'],['discountValue','Discount'],['status','Status']],['Active','Inactive'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.category}</td><td>${r.discountType==='Percentage'?r.discountValue+'%':'₹'+r.discountValue}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('coupons','${r.id}')">View</button></td></tr>`,`<button class="btn-sm btn-primary" onclick="openCreateCoupon()">+ Create Coupon</button>`); return; }
+  if(currentView==='ops-locations'){ renderTableView('Location & PIN Code Management','locations',[['id','PIN Code'],['city','City'],['state','State'],['status','Status']],['Active','Inactive'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.city}</td><td>${r.state}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('locations','${r.id}')">View</button></td></tr>`,`<button class="btn-sm btn-primary" onclick="openCreateLocation()">+ Add PIN Code</button>`); return; }
+  if(currentView==='ops-reviews'){ renderTableView('Reviews & Ratings Moderation','reviews',[['id','ID'],['target','Product / Partner'],['customer','Customer'],['rating','Rating'],['status','Status']],['Published','Hidden','Flagged'],r=>`<tr><td>${r.id}</td><td>${r.target}</td><td>${r.customer}</td><td>${r.rating} ★</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('reviews','${r.id}')">View</button></td></tr>`); return; }
+  if(currentView==='ops-complaints'){ renderTableView('Complaints & Disputes','complaints',[['id','ID'],['raisedBy','Raised By'],['category','Category'],['priority','Priority'],['status','Status']],['Open','Under Review','Escalated','Resolved','Closed'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.raisedBy}</td><td>${r.category}</td><td>${statusBadge(r.priority)}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openComplaintDetail('${r.id}')">View</button></td></tr>`); return; }
+  if(currentView==='ops-notifications'){ renderTableView('Notification Center','notifications',[['id','ID'],['audience','Audience'],['channel','Channel'],['title','Title'],['status','Status']],['Delivered'],r=>`<tr><td>${r.id}</td><td>${r.audience}</td><td>${r.channel}</td><td><strong>${r.title}</strong></td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('notifications','${r.id}')">View</button></td></tr>`,`<button class="btn-sm btn-primary" onclick="openSendNotification()">+ Send Notification</button>`); return; }
+  if(currentView==='ops-cms'){ renderTableView('CMS / Website Content','cmsPages',[['id','Slug'],['title','Title'],['section','Section'],['status','Status']],['Published','Draft'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.title}</td><td>${r.section}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('cmsPages','${r.id}')">View</button></td></tr>`,`<button class="btn-sm btn-primary" onclick="openCreateCms()">+ Edit / Add Content</button>`); return; }
+  if(currentView==='tickets'){ renderTableView('Support Tickets Helpdesk','tickets',[['id','Ticket ID'],['raisedBy','Raised By'],['subject','Subject'],['priority','Priority'],['agent','Agent'],['status','Status']],['Open','In Progress','Resolved','Closed'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.raisedBy}<br/><span class="badge b-gray">${r.role}</span></td><td>${r.subject}</td><td>${statusBadge(r.priority)}</td><td>${r.agent}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openTicketDetail('${r.id}')">View</button></td></tr>`); return; }
+  if(currentView==='sys-reports'){
+    document.getElementById('topbarTitle').textContent = 'Reports & Analytics';
+    const totRev = DB.payments.filter(x=>x.status==='Successful').reduce((a,b)=>a+(b.gross||0),0);
+    const totComm = DB.payments.filter(x=>x.status==='Successful').reduce((a,b)=>a+(b.commission||0),0);
+    document.getElementById('adminMainContent').innerHTML = `
+      <div class="card-box" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <strong>Platform Business, Customer, Vendor &amp; Request Reports</strong>
+        <div style="display:flex;gap:8px;"><button class="btn-sm btn-outline" onclick="exportPlatformReportCSV()">Export CSV</button><button class="btn-sm btn-primary" onclick="window.print()">Print PDF</button></div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-val">₹${totRev.toLocaleString('en-IN')}</div><div class="kpi-lbl">Total Revenue</div></div>
+        <div class="kpi-card"><div class="kpi-val">₹${totComm.toLocaleString('en-IN')}</div><div class="kpi-lbl">Platform Commission</div></div>
+        <div class="kpi-card"><div class="kpi-val">${DB.customers.length}</div><div class="kpi-lbl">Registered Customers</div></div>
+        <div class="kpi-card"><div class="kpi-val">${DB.vehVendors.length + DB.spareVendors.length + DB.servicePartners.length}</div><div class="kpi-lbl">Total Partners</div></div>
+        <div class="kpi-card"><div class="kpi-val">${DB.custRequests.length}</div><div class="kpi-lbl">Central Requests</div></div>
+        <div class="kpi-card"><div class="kpi-val">${DB.orders.length}</div><div class="kpi-lbl">Total Orders</div></div>
+      </div>`;
+    return;
+  }
+  if(currentView==='sys-admins'){ renderTableView('Admin Users & Permissions','adminUsers',[['id','Code'],['name','Name'],['email','Email'],['phone','Mobile'],['role','Role'],['status','Status']],['Active','Inactive'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.name}</td><td>${r.email}</td><td>${r.phone}</td><td><span class="badge b-blue">${r.role}</span></td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('adminUsers','${r.id}')">View</button></td></tr>`,`<button class="btn-sm btn-primary" onclick="openCreateAdminUser()">+ Create Admin User</button>`); return; }
+  if(currentView==='sys-settings'){
+    document.getElementById('topbarTitle').textContent = 'System Settings';
+    document.getElementById('adminMainContent').innerHTML = `
+      <div class="card-box" style="max-width:700px;">
+        <h3 style="margin-bottom:14px;">Platform Control &amp; Assignment Policy</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);gap:12px;">
+          <div><strong>Automatic Request Assignment</strong><div style="font-size:.78rem;color:var(--muted);">Default is OFF (Customer Request → Admin Review → Manual Assignment). Super Admin only.</div></div>
+          <select id="setAutoAssign" class="form-select"><option value="false" ${!DB.settings.autoAssignEnabled?'selected':''}>Disabled (Manual Admin Control)</option><option value="true" ${DB.settings.autoAssignEnabled?'selected':''}>Enabled</option></select>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);">
+          <div><strong>Vendor SLA Response Deadline (Hours)</strong></div>
+          <input id="setSlaHours" type="number" class="form-input" style="width:120px;" value="${DB.settings.slaHours||4}"/>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);">
+          <div><strong>Session Expiry Timeout (Minutes)</strong></div>
+          <input id="setSessionMins" type="number" class="form-input" style="width:120px;" value="${DB.settings.sessionTimeoutMins||60}"/>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-sm btn-primary" onclick="saveSystemSettings()">Save Settings</button>
+          <button class="btn-sm btn-green" onclick="loadSampleTestData()">Load Sample Test Data</button>
+        </div>
+      </div>`;
+    return;
+  }
+  if(currentView==='sys-audit'){ renderTableView('Immutable Audit Logs','auditLogs',[['id','Log ID'],['ts','Timestamp'],['actor','Actor'],['module','Module'],['action','Action'],['recordId','Record'],['details','Details']],['All'],r=>`<tr><td>${r.id}</td><td>${r.ts}</td><td><strong>${r.actor}</strong></td><td>${r.module}</td><td>${r.action}</td><td>${r.recordId}</td><td>${r.details}</td><td><button class="act-btn" onclick="viewRecord('auditLogs','${r.id}')">View</button></td></tr>`); return; }
+}
+
+// ── STEP 6 FULL-WINDOW HANDLERS ──
+async function toggleSimpleStatus(key, id){
+  const r = (DB[key]||[]).find(x=>x.id===id); if(!r) return;
+  r.status = r.status==='Active' ? 'Inactive' : 'Active';
+  const ep = { commissions:'commissions', coupons:'coupons', locations:'locations', adminUsers:'admin-users' }[key];
+  if(window.EVahanAPI?.token && r._id && ep){
+    const body = key==='adminUsers' ? { isActive: r.status==='Active' } : { status: r.status };
+    await window.EVahanAPI.request(`/admin/${ep}/${r._id}`, { method:'PATCH', body:JSON.stringify(body) }).catch(()=>{});
+  }
+  showToast(`${id} is now ${r.status}`); viewRecord(key, id);
+}
+async function moderateReview(id, status){
+  const r = DB.reviews.find(x=>x.id===id); if(!r) return;
+  r.status = status;
+  if(window.EVahanAPI?.token && r._id) await window.EVahanAPI.request(`/admin/reviews/${r._id}`, { method:'PATCH', body:JSON.stringify({ status }) }).catch(()=>{});
+  showToast(`Review ${id} marked ${status}`); viewRecord('reviews', id);
+}
+function openCreateCommission(){
+  renderFullPageWrapper('Add Commission Rule', `<form onsubmit="event.preventDefault();saveNewCommission()"><div class="grid-2" style="margin-bottom:12px;"><div><label style="font-size:.78rem;font-weight:700;">Scope *</label><select id="cmScope" class="form-select" style="width:100%;"><option>Vehicle Sales</option><option>Spare Parts Sales</option><option>Service Booking</option><option>Category-Based</option><option>Vendor-Specific</option></select></div><div><label style="font-size:.78rem;font-weight:700;">Target</label><input id="cmTarget" class="form-input" style="width:100%;" value="All"/></div><div><label style="font-size:.78rem;font-weight:700;">Rate Type</label><select id="cmType" class="form-select" style="width:100%;"><option>Percentage</option><option>Fixed</option></select></div><div><label style="font-size:.78rem;font-weight:700;">Value *</label><input id="cmVal" type="number" step="0.1" class="form-input" style="width:100%;" required/></div></div><button type="submit" class="btn-sm btn-primary">Save Rule</button></form>`);
+}
+async function saveNewCommission(){
+  const payload = { scope:document.getElementById('cmScope').value, targetName:document.getElementById('cmTarget').value, rateType:document.getElementById('cmType').value, rateValue:Number(document.getElementById('cmVal').value), effectiveDate:new Date().toISOString().slice(0,10) };
+  if(window.EVahanAPI?.token){ await window.EVahanAPI.request('/admin/commissions', { method:'POST', body:JSON.stringify(payload) }).catch(()=>{}); await syncAdminFromBackend(); }
+  showToast('Commission rule added'); openView('fin-commissions');
+}
+function openCreateCoupon(){
+  renderFullPageWrapper('Create Coupon / Offer', `<form onsubmit="event.preventDefault();saveNewCoupon()"><div class="grid-2" style="margin-bottom:12px;"><div><label style="font-size:.78rem;font-weight:700;">Code *</label><input id="cpCode" class="form-input" style="width:100%;text-transform:uppercase;" required placeholder="EVSAVE500"/></div><div><label style="font-size:.78rem;font-weight:700;">Category</label><select id="cpCat" class="form-select" style="width:100%;"><option>All</option><option>Vehicle</option><option>Spare Parts</option><option>Service</option></select></div><div><label style="font-size:.78rem;font-weight:700;">Discount Type</label><select id="cpType" class="form-select" style="width:100%;"><option>Percentage</option><option>Flat</option></select></div><div><label style="font-size:.78rem;font-weight:700;">Discount Value *</label><input id="cpVal" type="number" class="form-input" style="width:100%;" required/></div></div><button type="submit" class="btn-sm btn-primary">Create Coupon</button></form>`);
+}
+async function saveNewCoupon(){
+  const payload = { code:document.getElementById('cpCode').value.trim().toUpperCase(), category:document.getElementById('cpCat').value, discountType:document.getElementById('cpType').value, discountValue:Number(document.getElementById('cpVal').value) };
+  if(window.EVahanAPI?.token){ await window.EVahanAPI.request('/admin/coupons', { method:'POST', body:JSON.stringify(payload) }).catch(()=>{}); await syncAdminFromBackend(); }
+  showToast('Coupon created'); openView('fin-coupons');
+}
+function openCreateLocation(){
+  renderFullPageWrapper('Add PIN Code Coverage', `<form onsubmit="event.preventDefault();saveNewLocation()"><div class="grid-2" style="margin-bottom:12px;"><div><label style="font-size:.78rem;font-weight:700;">PIN Code *</label><input id="lcPin" maxlength="6" class="form-input" style="width:100%;" required/></div><div><label style="font-size:.78rem;font-weight:700;">City *</label><input id="lcCity" class="form-input" style="width:100%;" required/></div><div><label style="font-size:.78rem;font-weight:700;">State *</label><input id="lcState" class="form-input" style="width:100%;" required/></div></div><button type="submit" class="btn-sm btn-primary">Save PIN Code</button></form>`);
+}
+async function saveNewLocation(){
+  const payload = { pin:document.getElementById('lcPin').value.trim(), city:document.getElementById('lcCity').value.trim(), state:document.getElementById('lcState').value.trim() };
+  if(window.EVahanAPI?.token){ await window.EVahanAPI.request('/admin/locations', { method:'POST', body:JSON.stringify(payload) }).catch(()=>{}); await syncAdminFromBackend(); }
+  showToast('PIN code added'); openView('ops-locations');
+}
+function openComplaintDetail(id){
+  const c = DB.complaints.find(x=>x.id===id); if(!c) return;
+  renderFullPageWrapper(`Complaint & Dispute — ${c.id}`, `<div style="margin-bottom:12px;"><strong>${c.raisedBy}</strong> — ${c.category} ${statusBadge(c.status)}</div><div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;">Status</label><select id="cmpSt" class="form-select" style="width:100%;max-width:300px;">${['Open','Under Review','Escalated','Resolved','Closed'].map(s=>`<option ${c.status===s?'selected':''}>${s}</option>`).join('')}</select></div><div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;">Resolution / Notes</label><textarea id="cmpRes" class="form-input" style="width:100%;" rows="3"></textarea></div><button class="btn-sm btn-primary" onclick="saveComplaintUpdate('${c.id}')">Save Update</button>`);
+}
+async function saveComplaintUpdate(id){
+  const c = DB.complaints.find(x=>x.id===id); if(!c) return;
+  c.status = document.getElementById('cmpSt').value;
+  if(window.EVahanAPI?.token && c._id) await window.EVahanAPI.request(`/admin/complaints/${c._id}`, { method:'PATCH', body:JSON.stringify({ status:c.status, resolution:document.getElementById('cmpRes').value.trim() }) }).catch(()=>{});
+  showToast('Complaint updated'); openView('ops-complaints');
+}
+function openSendNotification(){
+  renderFullPageWrapper('Send Platform Notification', `<form onsubmit="event.preventDefault();sendNotificationBroadcast()"><div class="grid-2" style="margin-bottom:12px;"><div><label style="font-size:.78rem;font-weight:700;">Audience</label><select id="ntAud" class="form-select" style="width:100%;"><option>All Customers</option><option>Vehicle Vendors</option><option>Spare Parts Vendors</option><option>Service Partners</option><option>Selected Admin Users</option></select></div><div><label style="font-size:.78rem;font-weight:700;">Channel</label><select id="ntCh" class="form-select" style="width:100%;"><option>In-App</option><option>Email</option><option>SMS</option></select></div></div><div style="margin-bottom:10px;"><label style="font-size:.78rem;font-weight:700;">Title *</label><input id="ntTitle" class="form-input" style="width:100%;" required/></div><div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;">Message *</label><textarea id="ntMsg" class="form-input" style="width:100%;" rows="3" required></textarea></div><button type="submit" class="btn-sm btn-primary">Send Notification</button></form>`);
+}
+async function sendNotificationBroadcast(){
+  const payload = { audience:document.getElementById('ntAud').value, channel:document.getElementById('ntCh').value, title:document.getElementById('ntTitle').value.trim(), message:document.getElementById('ntMsg').value.trim() };
+  if(window.EVahanAPI?.token){ await window.EVahanAPI.request('/admin/notifications', { method:'POST', body:JSON.stringify(payload) }).catch(()=>{}); await syncAdminFromBackend(); }
+  showToast('Notification sent'); openView('ops-notifications');
+}
+function openCreateCms(){
+  renderFullPageWrapper('Manage Website CMS Content', `<form onsubmit="event.preventDefault();saveCmsPage()"><div class="grid-2" style="margin-bottom:12px;"><div><label style="font-size:.78rem;font-weight:700;">Slug *</label><input id="cmSlug" class="form-input" style="width:100%;" required placeholder="about-us / faqs / hero-banner"/></div><div><label style="font-size:.78rem;font-weight:700;">Title *</label><input id="cmTitle" class="form-input" style="width:100%;" required/></div><div><label style="font-size:.78rem;font-weight:700;">Section</label><select id="cmSec" class="form-select" style="width:100%;"><option>Homepage Banner</option><option>Policy</option><option>FAQ</option><option>Blog</option><option>General</option></select></div><div><label style="font-size:.78rem;font-weight:700;">SEO Title</label><input id="cmSeo" class="form-input" style="width:100%;"/></div></div><div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;">Content *</label><textarea id="cmBody" class="form-input" style="width:100%;" rows="4" required></textarea></div><button type="submit" class="btn-sm btn-primary">Publish CMS</button></form>`);
+}
+async function saveCmsPage(){
+  const payload = { slug:document.getElementById('cmSlug').value.trim(), title:document.getElementById('cmTitle').value.trim(), section:document.getElementById('cmSec').value, seoTitle:document.getElementById('cmSeo').value.trim(), content:document.getElementById('cmBody').value.trim(), status:'Published' };
+  if(window.EVahanAPI?.token){ await window.EVahanAPI.request('/admin/cms', { method:'POST', body:JSON.stringify(payload) }).catch(()=>{}); await syncAdminFromBackend(); }
+  showToast('CMS content published'); openView('ops-cms');
+}
+function openTicketDetail(id){
+  const t = DB.tickets.find(x=>x.id===id); if(!t) return;
+  renderFullPageWrapper(`Support Ticket ${t.id} — ${t.subject}`, `
+    <div style="margin-bottom:12px;"><strong>${t.raisedBy}</strong> (${t.role}) • ${statusBadge(t.priority)} ${statusBadge(t.status)}</div>
+    <div style="background:var(--bg);padding:12px;border-radius:10px;margin-bottom:12px;border:1px solid var(--border);">${(t.thread||[]).map(m=>`<div style="margin-bottom:6px;font-size:.83rem;"><strong>${m.from}:</strong> ${m.text}</div>`).join('')||'<div style="font-size:.82rem;color:var(--muted);">No replies yet.</div>'}</div>
+    <div style="margin-bottom:10px;"><label style="font-size:.78rem;font-weight:700;">Reply</label><textarea id="tktRep" class="form-input" style="width:100%;" rows="2"></textarea></div>
+    <div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;">Internal Notes</label><input id="tktNote" class="form-input" style="width:100%;" value="${t.notes||''}"/></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn-sm btn-primary" onclick="sendTktReply('${t.id}','In Progress')">Send Reply</button>
+      <button class="btn-sm btn-green" onclick="sendTktReply('${t.id}','Resolved')">Resolve</button>
+      <button class="btn-sm btn-red" onclick="deleteAdminRecord('tickets','${t.id}')">Delete</button>
+    </div>
+  `);
+}
+async function sendTktReply(id, status){
+  const t = DB.tickets.find(x=>x.id===id); if(!t) return;
+  const replyText = document.getElementById('tktRep').value.trim();
+  const internalNotes = document.getElementById('tktNote').value.trim();
+  if(replyText) t.thread.push({ from: currentAdminUser?.name||'Admin', text: replyText });
+  t.notes = internalNotes; t.status = status;
+  if(window.EVahanAPI?.token && t._id) await window.EVahanAPI.request(`/admin/tickets/${t._id}`, { method:'PATCH', body:JSON.stringify({ replyText, status, internalNotes }) }).catch(()=>{});
+  showToast(`Ticket ${id} updated (${status})`); openView('tickets');
+}
+function openCreateAdminUser(){
+  renderFullPageWrapper('Create Admin User (Super Admin Only)', `<form onsubmit="event.preventDefault();saveNewAdminUser()"><div class="grid-2" style="margin-bottom:12px;"><div><label style="font-size:.78rem;font-weight:700;">Name *</label><input id="auName" class="form-input" style="width:100%;" required/></div><div><label style="font-size:.78rem;font-weight:700;">Email *</label><input id="auEmail" type="email" class="form-input" style="width:100%;" required/></div><div><label style="font-size:.78rem;font-weight:700;">Mobile *</label><input id="auPhone" class="form-input" style="width:100%;" required/></div><div><label style="font-size:.78rem;font-weight:700;">Password *</label><input id="auPass" type="password" class="form-input" style="width:100%;" required/></div><div><label style="font-size:.78rem;font-weight:700;">Role *</label><select id="auRole" class="form-select" style="width:100%;"><option>Operations Admin</option><option>Vendor Management Admin</option><option>Product Approval Admin</option><option>Service Management Admin</option><option>Customer Support Admin</option><option>Finance Admin</option><option>Content Management Admin</option><option>Super Admin</option></select></div></div><button type="submit" class="btn-sm btn-primary">Create Admin User</button></form>`);
+}
+async function saveNewAdminUser(){
+  const payload = { name:document.getElementById('auName').value.trim(), email:document.getElementById('auEmail').value.trim(), phone:document.getElementById('auPhone').value.trim(), password:document.getElementById('auPass').value, role:document.getElementById('auRole').value };
+  if(window.EVahanAPI?.token){ try { await window.EVahanAPI.request('/admin/admin-users', { method:'POST', body:JSON.stringify(payload) }); await syncAdminFromBackend(); } catch(err){ showToast(err.message); return; } }
+  showToast('Admin user created'); openView('sys-admins');
+}
+async function saveSystemSettings(){
+  DB.settings.autoAssignEnabled = document.getElementById('setAutoAssign').value === 'true';
+  DB.settings.slaHours = Number(document.getElementById('setSlaHours').value) || 4;
+  DB.settings.sessionTimeoutMins = Number(document.getElementById('setSessionMins').value) || 60;
+  if(window.EVahanAPI?.token){
+    await window.EVahanAPI.request('/admin/settings', { method:'POST', body:JSON.stringify({ key:'autoAssignEnabled', value:DB.settings.autoAssignEnabled }) }).catch(()=>{});
+    await window.EVahanAPI.request('/admin/settings', { method:'POST', body:JSON.stringify({ key:'slaHours', value:DB.settings.slaHours }) }).catch(()=>{});
+    await window.EVahanAPI.request('/admin/settings', { method:'POST', body:JSON.stringify({ key:'sessionTimeoutMins', value:DB.settings.sessionTimeoutMins }) }).catch(()=>{});
+  }
+  showToast('System settings saved');
+}
+function exportPlatformReportCSV(){
+  const csv = ['Metric,Value', `Customers,${DB.customers.length}`, `Vehicle Vendors,${DB.vehVendors.length}`, `Spare Vendors,${DB.spareVendors.length}`, `Service Partners,${DB.servicePartners.length}`, `Central Requests,${DB.custRequests.length}`, `Orders,${DB.orders.length}`].join('\n');
+  const a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv); a.download = 'evahan-platform-report.csv'; a.click();
 }
 
 function showToast(msg){
