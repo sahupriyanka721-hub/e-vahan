@@ -1081,21 +1081,21 @@
           <button type="submit" class="btn-primary-sm">Save Address</button>
         </form>`;
     } else if (tab === 'orders') {
-      content = `<h3 style="margin-bottom:12px;color:var(--primary);">Vehicle Orders</h3>` + (state.vehicleOrders.map(o => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;"><strong>${o.id} — ${o.vehicleName}</strong><span>${o.status} • ${o.paymentStatus}</span></div>`).join('') || 'No vehicle orders yet.');
+      content = `<h3 style="margin-bottom:12px;color:var(--primary);">Vehicle Orders</h3>` + (state.vehicleOrders.map((o, idx) => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;cursor:pointer;" onclick="CustomerApp.openDashRecordDetail('orders',${idx})"><div><strong>${o.id} — ${o.vehicleName}</strong><div style="font-size:.76rem;color:var(--muted);">${o.variant || ''} • ${o.city || ''} ${o.pin || ''}</div></div><div style="display:flex;align-items:center;gap:8px;"><span>${o.status} • ${o.paymentStatus}</span><span class="badge-green">View</span></div></div>`).join('') || 'No vehicle orders yet.');
     } else if (tab === 'testdrives') {
-      content = `<h3 style="margin-bottom:12px;color:var(--primary);">Test Drives</h3>` + (state.testDrives.map(t => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;"><strong>${t.id} — ${t.vehicle}</strong><span>${t.date} ${t.slot} • ${t.status}</span></div>`).join('') || 'No test drive bookings yet.');
+      content = `<h3 style="margin-bottom:12px;color:var(--primary);">Test Drives</h3>` + (state.testDrives.map((t, idx) => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;cursor:pointer;" onclick="CustomerApp.openDashRecordDetail('testdrives',${idx})"><div><strong>${t.id} — ${t.vehicle}</strong><div style="font-size:.76rem;color:var(--muted);">${t.date} • ${t.slot} • ${t.city || ''} ${t.pin || ''}</div></div><div style="display:flex;align-items:center;gap:8px;"><span>${t.status}</span><span class="badge-green">View</span></div></div>`).join('') || 'No test drive bookings yet.');
     } else if (tab === 'quotations') {
-      content = `<h3 style="margin-bottom:12px;color:var(--primary);">Quotations</h3>` + (state.quotations.map(q => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;"><strong>${q.id} — ${q.vehicle} (×${q.qty})</strong><span>${q.status}</span></div>`).join('') || 'No quotation requests yet.');
+      content = `<h3 style="margin-bottom:12px;color:var(--primary);">Quotations</h3>` + (state.quotations.map((q, idx) => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;cursor:pointer;" onclick="CustomerApp.openDashRecordDetail('quotations',${idx})"><div><strong>${q.id} — ${q.vehicle} (×${q.qty})</strong><div style="font-size:.76rem;color:var(--muted);">${q.type || 'Individual'} • ${q.city || ''} ${q.pin || ''}</div></div><div style="display:flex;align-items:center;gap:8px;"><span>${q.status}</span><span class="badge-green">View</span></div></div>`).join('') || 'No quotation requests yet.');
     } else if (tab === 'spareOrders') {
-      content = `<h3 style="margin-bottom:12px;color:var(--primary);">Spare Orders</h3>` + (state.spareOrders.map(s => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;"><strong>${s.id}</strong><span>₹${s.total.toLocaleString('en-IN')} • ${s.status}</span></div>`).join('') || 'No spare parts orders yet.');
+      content = `<h3 style="margin-bottom:12px;color:var(--primary);">Spare Orders</h3>` + (state.spareOrders.map((s, idx) => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;cursor:pointer;" onclick="CustomerApp.openDashRecordDetail('spareOrders',${idx})"><div><strong>${s.id}</strong><div style="font-size:.76rem;color:var(--muted);">${(s.items || []).length} item(s) • ₹${s.total.toLocaleString('en-IN')}</div></div><div style="display:flex;align-items:center;gap:8px;"><span>${s.status}</span><span class="badge-green">View</span></div></div>`).join('') || 'No spare parts orders yet.');
     } else if (tab === 'services') {
-      content = `<h3 style="margin-bottom:12px;color:var(--primary);">Service Bookings</h3>` + (svcList.map(b => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;"><strong>${b.id} — ${b.serviceName}</strong><span>${b.preferredDate} • ${b.status}</span></div>`).join('') || 'No service bookings yet.');
+      content = `<h3 style="margin-bottom:12px;color:var(--primary);">Service Bookings</h3>` + (svcList.map((b, idx) => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;cursor:pointer;" onclick="CustomerApp.openDashRecordDetail('services',${idx})"><div><strong>${b.id} — ${b.serviceName}</strong><div style="font-size:.76rem;color:var(--muted);">${b.brand || ''} ${b.model || ''} • ${b.preferredDate || ''}</div></div><div style="display:flex;align-items:center;gap:8px;"><span>${b.status}</span><span class="badge-green">View</span></div></div>`).join('') || 'No service bookings yet.');
     } else if (tab === 'wishlist') {
       content = `<h3 style="margin-bottom:12px;color:var(--primary);">Wishlist</h3>` + (state.wishlist.map(id => { const v = VEHICLES.find(x => x.id === id); return v ? `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;"><strong>${v.name}</strong><button class="btn-outline-sm" onclick="CustomerApp.openVehicleDetail('${v.id}')">View</button></div>` : ''; }).join('') || 'Wishlist is empty.');
     } else if (tab === 'notifications') {
       content = `<h3 style="margin-bottom:12px;color:var(--primary);">Notifications</h3>` + state.notifications.map(n => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;"><div><strong>${n.title}</strong><div style="font-size:.76rem;color:var(--muted);">${n.msg}</div></div><span style="font-size:.74rem;color:var(--muted);">${n.time}</span></div>`).join('');
     } else if (tab === 'tickets') {
-      content = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h3 style="color:var(--primary);">Support Tickets</h3><button class="btn-primary-sm" onclick="CustomerApp.createTicket()">+ New Support Ticket</button></div>` + (state.tickets.map(t => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;"><strong>${t.id} — ${t.subject}</strong><span>${t.status}</span></div>`).join('') || 'No support tickets.');
+      content = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h3 style="color:var(--primary);">Support Tickets</h3><button class="btn-primary-sm" onclick="CustomerApp.createTicket()">+ New Support Ticket</button></div>` + (state.tickets.map((t, idx) => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;cursor:pointer;" onclick="CustomerApp.openDashRecordDetail('tickets',${idx})"><div><strong>${t.id} — ${t.subject}</strong><div style="font-size:.76rem;color:var(--muted);">${t.category || 'General'}</div></div><div style="display:flex;align-items:center;gap:8px;"><span>${t.status}</span><span class="badge-green">View</span></div></div>`).join('') || 'No support tickets.');
     }
 
     const html = `
@@ -1109,6 +1109,46 @@
       </div>
     `;
     openFullView('Customer Dashboard', `Account / ${tab}`, html, '1140px');
+  }
+
+  function openDashRecordDetail(tab, idx) {
+    let svcList = [];
+    try { svcList = JSON.parse(localStorage.getItem(SHARED_BOOKINGS_KEY) || '[]'); } catch (e) {}
+    const map = {
+      orders: { title: 'Vehicle Order Details', list: state.vehicleOrders },
+      testdrives: { title: 'Test Drive Booking Details', list: state.testDrives },
+      quotations: { title: 'Quotation Request Details', list: state.quotations },
+      spareOrders: { title: 'Spare Parts Order Details', list: state.spareOrders },
+      services: { title: 'Service Booking Details', list: svcList },
+      tickets: { title: 'Support Ticket Details', list: state.tickets }
+    };
+    const cfg = map[tab];
+    const item = cfg && cfg.list ? cfg.list[idx] : null;
+    if (!item) { openDashboard(tab); return; }
+    const skip = new Set(['items']);
+    const rows = Object.entries(item)
+      .filter(([k, v]) => !skip.has(k) && v !== undefined && v !== null && v !== '')
+      .map(([k, v]) => {
+        const label = k.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
+        const val = typeof v === 'object' ? JSON.stringify(v) : String(v);
+        return `<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;">
+          <div style="font-size:.72rem;color:var(--muted);font-weight:600;margin-bottom:3px;">${label}</div>
+          <div style="font-size:.9rem;font-weight:700;color:var(--text);word-break:break-word;">${val}</div>
+        </div>`;
+      }).join('');
+    const itemsHtml = Array.isArray(item.items) && item.items.length
+      ? `<div style="margin-top:16px;"><h4 style="color:var(--primary);margin-bottom:8px;">Ordered Items</h4>` +
+        item.items.map(it => `<div class="dash-row" style="background:var(--bg);border-radius:8px;margin-bottom:6px;"><strong>${it.name} (×${it.qty})</strong><span>₹${Number((it.price || 0) * (it.qty || 1)).toLocaleString('en-IN')}</span></div>`).join('') +
+        `</div>`
+      : '';
+    openFullView(cfg.title, `Account / ${tab} / ${item.id || ''}`, `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">${rows}</div>
+      ${itemsHtml}
+      <div style="margin-top:20px;display:flex;gap:10px;">
+        <button class="btn-primary-sm" onclick="CustomerApp.openDashboard('${tab}')"><i class="fas fa-arrow-left"></i> Back to ${tab}</button>
+        <button class="btn-outline-sm" onclick="CustomerApp.closeFullView()">Close</button>
+      </div>
+    `, '960px');
   }
 
   function createTicket() {
@@ -1237,7 +1277,7 @@
     openPurchaseFlow, submitVehicleOrder, openTestDrivePage, submitTestDrive, openQuotationPage, submitQuotation,
     openSparePartsPage, renderSpareCatalog, openSpareDetail, checkPartCompat, addToCart, openCartPage, updateCartQty, checkoutCart,
     openServiceBookingPage, submitDoorstepService, toggleCompare, openComparePage, toggleWishlist,
-    openLocationPage, lookupPinCity, lookupCityPin, saveLocation, openAuthPage, handleAuth, handleSignup, openDashboard, addAddress, deleteAddress, createTicket, submitTicketForm, logout,
+    openLocationPage, lookupPinCity, lookupCityPin, saveLocation, openAuthPage, handleAuth, handleSignup, openDashboard, openDashRecordDetail, addAddress, deleteAddress, createTicket, submitTicketForm, logout,
     runFinder, resetFinder, openEmiCalculator, calcEmi, handleGlobalSearch, openInfoPage
   };
 
