@@ -232,6 +232,35 @@
             </div>
             <div class="form-group"><label class="form-label">Return / Cancellation Policy</label><input id="vReturn" class="form-input" value="Booking refundable within 48 hours before dispatch"/></div>
           </div>
+          <div class="form-group" style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <label class="form-label">Available Variants (Variant Name, Color &amp; Price)</label>
+              <button type="button" class="btn-outline" style="padding:5px 10px;font-size:.75rem;" onclick="addVariantRow()"><i class="fas fa-plus"></i> Add Variant</button>
+            </div>
+            <div id="variantListRows" style="display:flex;flex-direction:column;gap:8px;">
+              <div class="var-row" style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:center;background:var(--bg);padding:8px;border-radius:10px;border:1px solid var(--border);">
+                <select class="form-select var-name">
+                  <option value="Standard">Standard</option>
+                  <option value="2.0 kWh">2.0 kWh</option>
+                  <option value="2.9 kWh">2.9 kWh</option>
+                  <option value="3.7 kWh Pro">3.7 kWh Pro</option>
+                  <option value="4.0 kWh">4.0 kWh</option>
+                  <option value="5.0 kWh Long Range">5.0 kWh Long Range</option>
+                  <option value="7.37 kWh">7.37 kWh</option>
+                </select>
+                <select class="form-select var-color">
+                  <option value="Space Grey">Space Grey</option>
+                  <option value="Matte White">Matte White</option>
+                  <option value="Cosmic Black">Cosmic Black</option>
+                  <option value="Electric Blue">Electric Blue</option>
+                  <option value="True Red">True Red</option>
+                  <option value="Forest Green">Forest Green</option>
+                </select>
+                <input type="number" class="form-input var-price" placeholder="Price (₹)"/>
+                <button type="button" class="btn-danger" style="padding:7px 10px;" onclick="if(document.querySelectorAll('#variantListRows .var-row').length>1) this.closest('.var-row').remove();">✕</button>
+              </div>
+            </div>
+          </div>
           <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Vehicle Description</label><textarea id="vDesc" class="form-textarea" rows="3" placeholder="Highlight key EV specs, subsidy eligibility, and showroom support..."></textarea></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button type="button" class="btn-outline" onclick="submitVehicle(event,'Draft')"><i class="fas fa-save"></i> Save as Draft</button>
@@ -709,22 +738,41 @@ function renderAll(){
     : '<p style="color:var(--muted);">No support tickets raised yet.</p>';
 }
 
+function addVariantRow(){
+  const wrap = document.getElementById('variantListRows');
+  if(!wrap) return;
+  const first = wrap.querySelector('.var-row');
+  if(!first) return;
+  const clone = first.cloneNode(true);
+  clone.querySelector('.var-price').value = '';
+  wrap.appendChild(clone);
+}
+
 async function submitVehicle(e, approvalStatus){
   if(e) e.preventDefault();
+  const baseSell = Number(document.getElementById('vSell').value) || 0;
+  const variantList = Array.from(document.querySelectorAll('#variantListRows .var-row')).map(row => ({
+    name: row.querySelector('.var-name')?.value || 'Standard',
+    color: row.querySelector('.var-color')?.value || 'Space Grey',
+    price: Number(row.querySelector('.var-price')?.value) || baseSell
+  }));
+  const varNames = [...new Set(variantList.map(v => v.name))].join(', ') || document.getElementById('vVariants').value.trim();
+  const varColors = [...new Set(variantList.map(v => v.color))].join(', ') || document.getElementById('vColors').value.trim();
   const payload = {
     brand: document.getElementById('vBrand').value.trim(),
     name: document.getElementById('vName').value.trim(),
     model: document.getElementById('vModel').value.trim(),
     category: document.getElementById('vCategory').value,
     sku: document.getElementById('vSku').value.trim(),
-    sellingPrice: Number(document.getElementById('vSell').value),
-    mrp: Number(document.getElementById('vMrp').value) || Number(document.getElementById('vSell').value),
+    sellingPrice: baseSell || (variantList[0]?.price || 0),
+    mrp: Number(document.getElementById('vMrp').value) || baseSell,
     stock: Number(document.getElementById('vStock').value) || 0,
     warranty: document.getElementById('vWarranty').value.trim(),
     description: document.getElementById('vDesc').value.trim(),
     approvalStatus,
     specs: {
-      variants: document.getElementById('vVariants').value.trim(),
+      variants: varNames,
+      variantList,
       bookingAmount: document.getElementById('vBookingAmt').value,
       battery: document.getElementById('vBattery').value.trim(),
       motor: document.getElementById('vMotor').value.trim(),
@@ -733,7 +781,7 @@ async function submitVehicle(e, approvalStatus){
       charging: document.getElementById('vCharge').value.trim(),
       capacity: document.getElementById('vCapacity').value.trim(),
       delivery: document.getElementById('vDelivery').value.trim(),
-      colors: document.getElementById('vColors').value.trim(),
+      colors: varColors,
       returnPolicy: document.getElementById('vReturn').value.trim()
     }
   };
@@ -767,6 +815,7 @@ function openVehModal(id, mode){
         <div><strong>Charging:</strong> ${sp.charging||'-'}</div>
       </div>
       <div style="margin-bottom:10px;"><strong>Description:</strong><p style="color:var(--muted);margin-top:4px;">${v.description||'-'}</p></div>
+      ${Array.isArray(sp.variantList) && sp.variantList.length ? `<div style="margin-bottom:12px;"><strong>Variant Breakdown (Name • Color • Price):</strong><div style="margin-top:6px;display:grid;gap:6px;">${sp.variantList.map(x=>`<div style="padding:8px 10px;background:var(--bg);border:1px solid var(--border);border-radius:8px;display:flex;justify-content:space-between;font-size:.82rem;"><span><strong>${x.name}</strong> • ${x.color}</span><strong>₹${Number(x.price||0).toLocaleString('en-IN')}</strong></div>`).join('')}</div></div>` : ''}
       ${v.adminRemarks ? `<div style="background:#fef9c3;padding:10px;border-radius:8px;font-size:.82rem;"><strong>Admin Remarks:</strong> ${v.adminRemarks}</div>` : ''}
     `;
   } else {

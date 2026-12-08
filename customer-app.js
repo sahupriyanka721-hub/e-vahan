@@ -1469,16 +1469,22 @@
             const parsedBatt = parseFloat(String(sp.battery || '').replace(/[^\d.]/g, '')) || 3.5;
             const parsedSpeed = parseInt(String(sp.maxSpeed || '').replace(/[^\d]/g, ''), 10) || 85;
             const parsedVars = String(sp.variants || '').split(',').map(s => s.trim()).filter(Boolean);
-            const variants = parsedVars.length
-              ? parsedVars.map(vn => ({ name: vn, price: p.sellingPrice, range: parsedRange }))
-              : [{ name: p.model || 'Standard', price: p.sellingPrice, range: parsedRange }];
+            const variantList = Array.isArray(sp.variantList) && sp.variantList.length ? sp.variantList : null;
+            const allColors = variantList
+              ? [...new Set([...variantList.map(x => x.color).filter(Boolean), ...parsedColors])]
+              : parsedColors;
+            const variants = variantList
+              ? variantList.map(x => ({ name: `${x.name} (${x.color})`, price: Number(x.price) || p.sellingPrice, range: parsedRange }))
+              : parsedVars.length
+                ? parsedVars.map(vn => ({ name: vn, price: p.sellingPrice, range: parsedRange }))
+                : [{ name: p.model || 'Standard', price: p.sellingPrice, range: parsedRange }];
             VEHICLES.unshift({
               id: p.productCode || p._id, name: p.name, brand: p.brand || 'EV Brand',
               category: p.category || 'Electric Scooter', usage: p.category?.includes('Cargo') || p.category?.includes('Loader') ? 'Commercial' : 'Personal',
               price: p.sellingPrice, exShowroom: p.sellingPrice, onRoadEst: p.mrp || Math.round(p.sellingPrice * 1.1),
               rangeKm: parsedRange, rangeNote: sp.range || 'Verified Catalog', batteryKwh: parsedBatt, chargingHrs: sp.charging || '4-5 hrs',
               topSpeed: parsedSpeed, motorPower: sp.motor || 'BLDC / PMSM', capacity: sp.capacity || '2 Riders', warranty: p.warranty || '3 Years',
-              chargingType: sp.charging || 'Standard EV Charger', colors: parsedColors.length ? parsedColors : ['Standard'],
+              chargingType: sp.charging || 'Standard EV Charger', colors: allColors.length ? allColors : ['Standard'],
               availability: p.stock > 0 ? 'In Stock' : 'Out of Stock',
               popular: 95, icon: p.category?.includes('Auto') ? '🛺' : '🛵',
               vendorId: p.vendorId, vendorName: p.vendorName,
