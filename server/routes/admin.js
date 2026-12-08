@@ -137,7 +137,7 @@ router.patch('/requests/:requestId/assign', async (req, res) => {
       module: 'Central Assignment',
       action: 'Assigned Request',
       recordId: requestDoc.requestId,
-      details: `Assigned to ${requestDoc.assignedToName}`
+      details: `Request ${requestDoc.requestId} (${requestDoc.type}) for Customer ${requestDoc.customerName} (${requestDoc.customerPhone || '-'}, PIN ${requestDoc.pin}) → Assigned to ${requestDoc.assignedToName} (${targetVendor.code || targetVendor.role})`
     });
 
     res.json({ message: 'Request assigned', request: requestDoc });
@@ -162,15 +162,32 @@ router.patch('/vendors/:id/status', async (req, res) => {
     }
     await vendor.save();
 
+    const sectionModule = vendor.role === 'vehicle_vendor'
+      ? 'Vehicle Vendor Onboarding'
+      : vendor.role === 'spare_vendor'
+        ? 'Spare Vendor Onboarding'
+        : 'Service Partner Management';
+    const biz = vendor.businessInfo?.businessName || vendor.name;
     await AuditLog.create({
       actorId: req.user._id,
       actorName: req.user.name,
       actorRole: req.user.role,
-      module: 'Vendor Management',
+      module: sectionModule,
       action: `Updated Partner Status → ${vendor.approvalStatus}`,
       recordId: vendor.code || vendor._id.toString(),
-      details: `${vendor.businessInfo?.businessName || vendor.name} active=${vendor.isActive}`
+      details: `Partner: ${biz} | Owner: ${vendor.name} | ID: ${vendor.code || 'Pending'} | Email: ${vendor.email} | Mobile: ${vendor.phone || '-'} | Status: ${vendor.approvalStatus} (Active: ${vendor.isActive})${rejectionReason ? ' | Remarks: ' + rejectionReason : ''}`
     });
+
+    await NotificationLog.create({
+      notifId: 'NTF-' + Date.now().toString().slice(-6),
+      audience: biz,
+      type: 'Partner Approval',
+      channel: 'In-App',
+      title: `Account Status: ${vendor.approvalStatus}`,
+      message: `Admin (${req.user.name}) updated ${biz} (${vendor.code || 'Pending'}) to ${vendor.approvalStatus}.${rejectionReason ? ' Remarks: ' + rejectionReason : ''}`,
+      sentBy: req.user.name,
+      status: 'Delivered'
+    }).catch(() => {});
 
     res.json({ message: 'Vendor status updated', vendor });
   } catch (err) {
@@ -202,8 +219,19 @@ router.patch('/products/:id/approval', async (req, res) => {
       module: 'Product Approval',
       action: `${product.approvalStatus} Product`,
       recordId: product.productCode,
-      details: `${product.name} (${product.productType})`
+      details: `Product: ${product.name} (${product.productType}) | Code: ${product.productCode} | SKU: ${product.sku || '-'} | Vendor: ${product.vendorName} | Price: INR ${product.sellingPrice} | Status: ${product.approvalStatus}${adminRemarks ? ' | Remarks: ' + adminRemarks : ''}`
     });
+
+    await NotificationLog.create({
+      notifId: 'NTF-' + Date.now().toString().slice(-6),
+      audience: product.vendorName,
+      type: 'Product Approval',
+      channel: 'In-App',
+      title: `Product ${product.approvalStatus}: ${product.name}`,
+      message: `Admin (${req.user.name}) marked ${product.name} (${product.productCode}) as ${product.approvalStatus}.${adminRemarks ? ' Remarks: ' + adminRemarks : ''}`,
+      sentBy: req.user.name,
+      status: 'Delivered'
+    }).catch(() => {});
 
     res.json({ message: 'Product approval updated', product });
   } catch (err) {
