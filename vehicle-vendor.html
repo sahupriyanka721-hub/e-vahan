@@ -68,6 +68,11 @@
     .modal-overlay.open{display:flex;}
     .modal-box{max-width:960px;width:92%;margin:28px auto 56px;background:white;border:1px solid var(--border);border-radius:16px;padding:24px;}
     .modal-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:16px;}
+    .chip-picker{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+    .chip-opt{padding:5px 10px;border-radius:50px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);font-size:.74rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .15s;}
+    .chip-opt:hover{border-color:var(--primary-mid);}
+    .chip-opt.selected{background:#dcfce7;border-color:#16A34A;color:#14532D;font-weight:700;}
+    .chip-dot{width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,0.18);display:inline-block;}
     .toast-box{position:fixed;bottom:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px;}
     .toast{background:var(--primary);color:white;padding:11px 16px;border-radius:10px;font-size:.82rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.18);}
     @media(max-width:920px){
@@ -178,7 +183,19 @@
               </select>
             </div>
             <div class="form-group"><label class="form-label">SKU / Code</label><input id="vSku" class="form-input" placeholder="e.g. EV-450X-26"/></div>
-            <div class="form-group"><label class="form-label">Available Variants (comma separated)</label><input id="vVariants" class="form-input" placeholder="e.g. 2.9 kWh, 3.7 kWh Pro"/></div>
+            <div class="form-group">
+              <label class="form-label">Available Variants (Click to Choose or Type)</label>
+              <input id="vVariants" class="form-input" placeholder="Choose below or type custom..." oninput="syncChips('vVarChips','vVariants')"/>
+              <div class="chip-picker" id="vVarChips">
+                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vVariants','Standard')">Standard</button>
+                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vVariants','2.0 kWh')">2.0 kWh</button>
+                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vVariants','2.9 kWh')">2.9 kWh</button>
+                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vVariants','3.7 kWh Pro')">3.7 kWh Pro</button>
+                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vVariants','4.0 kWh')">4.0 kWh</button>
+                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vVariants','7.37 kWh')">7.37 kWh</button>
+                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vVariants','Long Range')">Long Range</button>
+              </div>
+            </div>
           </div>
           <div class="form-grid-3">
             <div class="form-group"><label class="form-label">Ex-Showroom Price (₹) *</label><input id="vSell" type="number" class="form-input" required placeholder="149000"/></div>
@@ -201,7 +218,18 @@
             <div class="form-group"><label class="form-label">Delivery Coverage &amp; Time</label><input id="vDelivery" class="form-input" placeholder="e.g. Pune & PCMC • 5-7 Days"/></div>
           </div>
           <div class="form-grid">
-            <div class="form-group"><label class="form-label">Available Colors</label><input id="vColors" class="form-input" placeholder="e.g. Space Grey, Matte White, Cosmic Black"/></div>
+            <div class="form-group">
+              <label class="form-label">Available Colors (Click to Choose or Type)</label>
+              <input id="vColors" class="form-input" placeholder="Choose below or type custom..." oninput="syncChips('vColChips','vColors')"/>
+              <div class="chip-picker" id="vColChips">
+                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vColors','Space Grey')"><span class="chip-dot" style="background:#64748b"></span>Space Grey</button>
+                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vColors','Matte White')"><span class="chip-dot" style="background:#f8fafc"></span>Matte White</button>
+                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vColors','Cosmic Black')"><span class="chip-dot" style="background:#0f172a"></span>Cosmic Black</button>
+                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vColors','Electric Blue')"><span class="chip-dot" style="background:#2563eb"></span>Electric Blue</button>
+                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vColors','True Red')"><span class="chip-dot" style="background:#dc2626"></span>True Red</button>
+                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vColors','Forest Green')"><span class="chip-dot" style="background:#16a34a"></span>Forest Green</button>
+              </div>
+            </div>
             <div class="form-group"><label class="form-label">Return / Cancellation Policy</label><input id="vReturn" class="form-input" value="Booking refundable within 48 hours before dispatch"/></div>
           </div>
           <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Vehicle Description</label><textarea id="vDesc" class="form-textarea" rows="3" placeholder="Highlight key EV specs, subsidy eligibility, and showroom support..."></textarea></div>
@@ -420,6 +448,31 @@ function toast(msg){
   el.textContent = msg;
   document.getElementById('toastBox').appendChild(el);
   setTimeout(()=>el.remove(), 3200);
+}
+
+function toggleChipPick(btn, inputId, val){
+  const inp = document.getElementById(inputId);
+  if(!inp) return;
+  let items = inp.value.split(',').map(s=>s.trim()).filter(Boolean);
+  if(items.includes(val)){
+    items = items.filter(x=>x!==val);
+    btn.classList.remove('selected');
+  } else {
+    items.push(val);
+    btn.classList.add('selected');
+  }
+  inp.value = items.join(', ');
+}
+
+function syncChips(containerId, inputId){
+  const inp = document.getElementById(inputId);
+  const box = document.getElementById(containerId);
+  if(!inp || !box) return;
+  const items = inp.value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
+  box.querySelectorAll('.chip-opt').forEach(b=>{
+    const txt = b.textContent.trim().toLowerCase();
+    b.classList.toggle('selected', items.includes(txt));
+  });
 }
 
 function showPage(id, btn){
