@@ -1627,8 +1627,21 @@
     } catch(e){}
   }
 
-  // Init wizard with saved step & fields
+  // Init wizard with saved step & fields or ?role= query param
   restoreWizardDraft();
+  (function applyUrlRole(){
+    const q = new URLSearchParams(window.location.search);
+    const r = q.get('role');
+    if(r && ['vehicle','parts','service'].includes(r)){
+      selectedType = r;
+      document.querySelectorAll('.type-card').forEach(c=>c.classList.remove('selected'));
+      const tc = document.getElementById('tc-' + r);
+      if(tc) tc.classList.add('selected');
+      const lp = document.getElementById('loginPartnerPortal');
+      if(lp) lp.value = r;
+      if(window.location.hash === '#register' && currentStep === 1) currentStep = 2;
+    }
+  })();
   updateWizard();
   document.querySelectorAll('#step2 input, #step3 input, #step3 select, #step6 input').forEach(el => {
     el.addEventListener('input', saveWizardDraft);

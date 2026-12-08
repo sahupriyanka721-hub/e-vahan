@@ -528,7 +528,7 @@ function logoutVendor(){
   localStorage.removeItem('evahan_jwt');
   localStorage.removeItem('evahan_user');
   sessionStorage.removeItem('evahan_veh_view');
-  location.href = 'vendor.html#login-section';
+  location.reload();
 }
 
 function applyProfile(u){
@@ -1035,6 +1035,30 @@ function exportReportCSV(){
   a.click();
 }
 
+async function doVehicleVendorLogin(e){
+  e.preventDefault();
+  const id = document.getElementById('vvLogId').value.trim();
+  const pw = document.getElementById('vvLogPw').value;
+  const errEl = document.getElementById('vvLogErr');
+  errEl.style.display = 'none';
+  try {
+    const res = await window.EVahanAPI.login(id, pw);
+    const u = res?.user;
+    if(!u || u.role !== 'vehicle_vendor'){
+      throw new Error('This account is not registered as a Vehicle Vendor.');
+    }
+    if(u.approvalStatus !== 'Approved' || u.isActive === false){
+      throw new Error(`Account Status: ${u.approvalStatus || 'Pending Verification'}. Admin approval is required.`);
+    }
+    if(res.token) localStorage.setItem('evahan_partner_jwt', res.token);
+    localStorage.setItem('evahan_partner_user', JSON.stringify(u));
+    location.reload();
+  } catch(err){
+    errEl.textContent = err.message || 'Login failed';
+    errEl.style.display = 'block';
+  }
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   const token = localStorage.getItem('evahan_partner_jwt') || localStorage.getItem('evahan_jwt');
   let u = null;
@@ -1044,13 +1068,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('sidebar').style.display = 'none';
     const main = document.getElementById('mainArea');
     main.style.marginLeft = '0';
-    main.innerHTML = `<div style="max-width:540px;margin:70px auto;background:white;padding:36px;border-radius:18px;border:1px solid #e2e8f0;text-align:center;">
-      <div style="font-size:2.6rem;margin-bottom:10px;">🔒</div>
-      <h2 style="color:#14532D;margin-bottom:8px;">Vehicle Vendor Login Required</h2>
-      <p style="color:#647067;font-size:.9rem;margin-bottom:20px;">Please register and sign in with an Admin-approved Vehicle Vendor account to open this dashboard.</p>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-        <a href="vendor.html#login-section" class="btn-primary">Partner Sign In</a>
-        <a href="vendor.html#register" class="btn-outline">Register as Partner</a>
+    main.innerHTML = `<div style="max-width:440px;margin:60px auto;background:white;padding:32px;border-radius:18px;border:1px solid #e2e8f0;box-shadow:0 12px 36px rgba(13,46,114,0.1);">
+      <div style="text-align:center;margin-bottom:18px;">
+        <div style="font-size:2.2rem;margin-bottom:6px;">🛵</div>
+        <h2 style="color:#14532D;margin-bottom:4px;">Vehicle Vendor Sign In</h2>
+        <p style="color:#647067;font-size:.84rem;">Sign in directly with your Vehicle Vendor credentials</p>
+      </div>
+      <form onsubmit="doVehicleVendorLogin(event)">
+        <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Registered Email or Mobile *</label><input id="vvLogId" class="form-input" required placeholder="Enter email or mobile"/></div>
+        <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Password *</label><input id="vvLogPw" type="password" class="form-input" required placeholder="Enter password"/></div>
+        <div id="vvLogErr" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;padding:9px 12px;border-radius:8px;font-size:.8rem;margin-bottom:10px;"></div>
+        <button type="submit" class="btn-primary" style="width:100%;justify-content:center;padding:11px;">Sign In to Vehicle Vendor Dashboard</button>
+      </form>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap;">
+        <a href="vendor.html?role=vehicle#register" class="btn-outline">Register as Vehicle Vendor</a>
         <a href="index.html" class="btn-outline">Back to Home</a>
       </div>
     </div>`;
