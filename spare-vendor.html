@@ -1795,6 +1795,34 @@ function renderSpareOrdersAndKpis(){
       </td>
     </tr>`).join('') : `<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--text-mid);">No customer spare parts orders assigned yet.</td></tr>`;
   }
+
+  const notifWrap = document.querySelector('#page-notifications .notif-list');
+  const notifs = Array.isArray(vendorDashboardData.notifications) ? vendorDashboardData.notifications : [];
+  if(notifWrap){
+    notifWrap.innerHTML = notifs.length ? notifs.map((n, idx) => `
+      <div class="notif-item unread" style="cursor:pointer;" onclick="openSpareNotifModal(${idx})">
+        <div class="notif-icon" style="background:#f0fdf4">🔔</div>
+        <div style="flex:1;"><div class="notif-title">${n.title || 'Admin Notification'}</div><div class="notif-desc">${n.message || ''}</div><div class="notif-time">${(n.createdAt||'').slice(0,16).replace('T',' ')} • By ${n.sentBy || 'Admin'}</div></div>
+        <span class="badge badge-green">View Full Info</span>
+      </div>`).join('') : '<div style="padding:28px;text-align:center;color:var(--text-mid);">No notifications from Admin yet.</div>';
+  }
+}
+
+function openSpareNotifModal(idx){
+  const n = (vendorDashboardData.notifications || [])[idx];
+  if(!n) return;
+  document.getElementById('prodModalTitle').textContent = `Notification Details — ${n.notifId || 'Update'}`;
+  document.getElementById('prodModalBody').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px;">
+      <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);"><div style="font-size:.72rem;color:var(--text-mid);">Title</div><strong>${n.title || '-'}</strong></div>
+      <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);"><div style="font-size:.72rem;color:var(--text-mid);">Type &amp; Channel</div><strong>${n.type || 'Update'} • ${n.channel || 'In-App'}</strong></div>
+      <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);"><div style="font-size:.72rem;color:var(--text-mid);">Sent By</div><strong>${n.sentBy || 'Admin'}</strong></div>
+      <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);"><div style="font-size:.72rem;color:var(--text-mid);">Date &amp; Time</div><strong>${(n.createdAt||'').slice(0,16).replace('T',' ') || '-'}</strong></div>
+    </div>
+    <div style="background:var(--bg);padding:16px;border-radius:12px;border:1px solid var(--border);"><div style="font-size:.75rem;color:var(--text-mid);margin-bottom:6px;font-weight:700;">FULL MESSAGE</div><div style="font-size:.92rem;line-height:1.6;">${n.message || '-'}</div></div>
+  `;
+  document.getElementById('prodModalFooter').innerHTML = `<button class="btn-submit" onclick="closeModal('productDetailModal')">Close</button>`;
+  openModal('productDetailModal');
 }
 
 async function updateSpareOrderStatus(orderId, status){

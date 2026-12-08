@@ -665,7 +665,11 @@ function renderTableView(title, dataKey, columns, filterOptions, rowBuilder, ext
 
 function viewRecord(key, id){
   const r = (DB[key]||[]).find(x=>x.id===id); if(!r) return;
-  const rows = Object.entries(r).filter(([k])=>k!=='_id').map(([k,v])=>`<div style="display:grid;grid-template-columns:180px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:.86rem;"><strong style="text-transform:capitalize;color:var(--muted);">${k}</strong><div>${typeof v==='object'?JSON.stringify(v):v}</div></div>`).join('');
+  const tiles = Object.entries(r).filter(([k])=>k!=='_id' && k!=='thread').map(([k,v])=>{
+    const label = k.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase());
+    const val = k==='status' ? statusBadge(v) : (typeof v==='object' ? JSON.stringify(v) : (v || '-'));
+    return `<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;"><div style="font-size:.71rem;color:var(--muted);font-weight:600;text-transform:uppercase;margin-bottom:4px;">${label}</div><div style="font-size:.87rem;font-weight:700;word-break:break-word;">${val}</div></div>`;
+  }).join('');
   let actions = '';
   if(key==='settlements' && r.status!=='Paid') actions += `<button class="btn-sm btn-green" onclick="releaseSettlementPayout('${id}')">Release Payout (Mark Paid)</button> `;
   if(key==='reviews') actions += `<button class="btn-sm btn-green" onclick="moderateReview('${id}','Published')">Publish</button> <button class="btn-sm btn-red" onclick="moderateReview('${id}','Hidden')">Hide</button> `;
@@ -673,7 +677,10 @@ function viewRecord(key, id){
     actions += `<button class="btn-sm btn-outline" onclick="toggleSimpleStatus('${key}','${id}')">${r.status==='Active'?'Deactivate':'Activate'}</button> `;
   }
   if(!['auditLogs','payments'].includes(key)) actions += `<button class="btn-sm btn-red" onclick="deleteAdminRecord('${key}','${id}')">Delete</button> `;
-  renderFullPageWrapper(`Record Details — ${id}`, `${rows}<div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap;">${actions}<button class="btn-sm btn-primary" onclick="renderCurrentView()">Back to List</button></div>`);
+  renderFullPageWrapper(`Full Record Details — ${id}`, `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:18px;">${tiles}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">${actions}<button class="btn-sm btn-primary" onclick="renderCurrentView()"><i class="fas fa-arrow-left"></i> Back to List</button></div>
+  `);
 }
 
 function renderDashboardView(){

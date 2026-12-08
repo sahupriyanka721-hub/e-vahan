@@ -644,11 +644,11 @@ function renderAll(){
     : '<p style="color:var(--muted);">No customer reviews yet.</p>';
 
   document.getElementById('notifList').innerHTML = DB.notifications.length
-    ? DB.notifications.map(n=>`<div style="padding:12px 0;border-bottom:1px solid var(--border);"><strong>${n.title}</strong><div style="font-size:.82rem;color:var(--muted);margin-top:3px;">${n.message}</div></div>`).join('')
+    ? DB.notifications.map((n,idx)=>`<div style="padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;" onclick="openNotifDetail(${idx})"><div><strong>${n.title}</strong><div style="font-size:.82rem;color:var(--muted);margin-top:3px;">${n.message}</div><div style="font-size:.72rem;color:var(--muted);margin-top:2px;">By ${n.sentBy||'Admin'} • ${(n.createdAt||'').slice(0,16).replace('T',' ')}</div></div><span class="badge b-green">View Full Info</span></div>`).join('')
     : '<p style="color:var(--muted);">No notifications yet.</p>';
 
   document.getElementById('tktList').innerHTML = DB.tickets.length
-    ? DB.tickets.map(t=>`<div style="padding:12px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;"><div><strong>${t.ticketId} — ${t.subject}</strong><div style="font-size:.76rem;color:var(--muted);">${t.category}</div></div><span class="badge ${badgeCls(t.status)}">${t.status}</span></div>`).join('')
+    ? DB.tickets.map((t,idx)=>`<div style="padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;" onclick="openTicketDetailModal(${idx})"><div><strong>${t.ticketId} — ${t.subject}</strong><div style="font-size:.76rem;color:var(--muted);">${t.category} • Priority: ${t.priority||'Medium'}</div></div><div style="display:flex;gap:8px;align-items:center;"><span class="badge ${badgeCls(t.status)}">${t.status}</span><span class="badge b-blue">View</span></div></div>`).join('')
     : '<p style="color:var(--muted);">No support tickets raised yet.</p>';
 }
 
@@ -785,6 +785,39 @@ function viewReqHistory(reqId){
     </div>
     <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);margin-bottom:14px;"><strong>Quotation / Notes:</strong><div style="margin-top:4px;font-size:.84rem;">${r.internalNotes || r.details || '-'}</div></div>
     <div><strong>Activity Timeline:</strong><div style="margin-top:6px;">${hist}</div></div>
+  `;
+  document.getElementById('vehModal').classList.add('open');
+}
+
+function openNotifDetail(idx){
+  const n = DB.notifications[idx]; if(!n) return;
+  document.getElementById('vehModalTitle').textContent = `Notification Details — ${n.notifId || 'Update'}`;
+  document.getElementById('vehModalBody').innerHTML = `
+    <div class="form-grid" style="margin-bottom:14px;">
+      <div><strong>Title:</strong> ${n.title}</div>
+      <div><strong>Sent By:</strong> ${n.sentBy || 'Admin'}</div>
+      <div><strong>Type &amp; Channel:</strong> ${n.type || 'Announcement'} • ${n.channel || 'In-App'}</div>
+      <div><strong>Date &amp; Time:</strong> ${(n.createdAt||'').slice(0,16).replace('T',' ') || '-'}</div>
+    </div>
+    <div style="background:var(--bg);padding:14px;border-radius:10px;border:1px solid var(--border);"><strong>Full Message:</strong><div style="margin-top:6px;line-height:1.6;">${n.message}</div></div>
+  `;
+  document.getElementById('vehModal').classList.add('open');
+}
+
+function openTicketDetailModal(idx){
+  const t = DB.tickets[idx]; if(!t) return;
+  document.getElementById('vehModalTitle').textContent = `Support Ticket — ${t.ticketId}`;
+  const threadHtml = (t.thread||[]).map(m=>`<div style="padding:8px 10px;background:var(--bg);border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:.82rem;"><strong>${m.from||'User'}:</strong> ${m.text||''}</div>`).join('');
+  document.getElementById('vehModalBody').innerHTML = `
+    <div class="form-grid" style="margin-bottom:14px;">
+      <div><strong>Ticket ID:</strong> ${t.ticketId}</div>
+      <div><strong>Status:</strong> <span class="badge ${badgeCls(t.status)}">${t.status}</span></div>
+      <div><strong>Category:</strong> ${t.category}</div>
+      <div><strong>Priority:</strong> ${t.priority || 'Medium'}</div>
+      <div><strong>Subject:</strong> ${t.subject}</div>
+      <div><strong>Assigned Agent:</strong> ${t.assignedAgent || 'Support Admin'}</div>
+    </div>
+    <div style="margin-bottom:10px;"><strong>Conversation Thread:</strong><div style="margin-top:6px;">${threadHtml || '-'}</div></div>
   `;
   document.getElementById('vehModal').classList.add('open');
 }
