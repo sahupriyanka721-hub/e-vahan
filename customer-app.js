@@ -241,6 +241,7 @@
         </div>
       `;
     }).join('');
+    renderCompareTray();
   }
 
   function renderSparePartsPreview(list = SPARE_PARTS.slice(0, 6)) {
@@ -830,6 +831,38 @@
   }
 
   // ── 8. COMPARISON, LOCATION, AUTH & 14-TAB CUSTOMER DASHBOARD ──
+  function renderCompareTray() {
+    const list = state.compare.map(id => VEHICLES.find(v => v.id === id)).filter(Boolean);
+    const hdrCompareBtn = document.querySelector('button[onclick*="openComparePage"]');
+    if (hdrCompareBtn) hdrCompareBtn.textContent = list.length ? `Compare Selected EVs (${list.length})` : 'Compare Selected EVs';
+    let tray = document.getElementById('evCompareTray');
+    if (!list.length) {
+      if (tray) tray.remove();
+      return;
+    }
+    if (!tray) {
+      tray = document.createElement('div');
+      tray.id = 'evCompareTray';
+      tray.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:900;background:#14532D;color:white;padding:12px 18px;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,0.28);display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:94vw;width:max-content;';
+      document.body.appendChild(tray);
+    }
+    const chips = list.map(v => `<span style="background:rgba(255,255,255,0.14);padding:5px 10px;border-radius:50px;font-size:.78rem;font-weight:600;display:inline-flex;align-items:center;gap:6px;">${v.name} <button onclick="CustomerApp.toggleCompare('${v.id}')" style="background:none;border:none;color:#fca5a5;cursor:pointer;font-weight:800;">✕</button></span>`).join('');
+    tray.innerHTML = `
+      <span style="font-size:.8rem;font-weight:700;color:#B7F34A;">Compare (${list.length}/4):</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">${chips}</div>
+      <div style="display:flex;gap:8px;margin-left:auto;">
+        <button onclick="CustomerApp.openComparePage()" style="padding:8px 16px;border-radius:9px;border:none;background:#B7F34A;color:#14532D;font-size:.82rem;font-weight:800;cursor:pointer;">Show Comparison (${list.length})</button>
+        <button onclick="CustomerApp.clearCompare()" style="padding:8px 12px;border-radius:9px;border:1px solid rgba(255,255,255,0.3);background:transparent;color:white;font-size:.78rem;font-weight:600;cursor:pointer;">Clear</button>
+      </div>
+    `;
+  }
+
+  function clearCompare() {
+    state.compare = [];
+    saveState();
+    renderFeaturedVehicles();
+  }
+
   function toggleCompare(id) {
     if (state.compare.includes(id)) state.compare = state.compare.filter(x => x !== id);
     else if (state.compare.length < 4) state.compare.push(id);
@@ -841,16 +874,21 @@
   function openComparePage() {
     const list = state.compare.map(id => VEHICLES.find(v => v.id === id)).filter(Boolean);
     const rows = [
+      ['Brand', v => v.brand],
       ['Category', v => v.category],
       ['Ex-Showroom Price', v => '₹' + v.exShowroom.toLocaleString('en-IN')],
+      ['On-Road Estimate', v => '₹' + (v.onRoadEst || v.exShowroom).toLocaleString('en-IN')],
       ['Range', v => `${v.rangeKm} km (${v.rangeNote})`],
       ['Battery Capacity', v => `${v.batteryKwh} kWh`],
-      ['Charging Time', v => v.chargingHrs],
+      ['Charging Time & Type', v => `${v.chargingHrs} • ${v.chargingType || '-'}`],
       ['Top Speed', v => `${v.topSpeed} km/h`],
       ['Motor Power', v => v.motorPower],
       ['Capacity', v => v.capacity],
       ['Warranty', v => v.warranty],
-      ['Availability', v => v.availability]
+      ['Available Variants', v => (v.variants || []).map(x => `${x.name} (₹${Number(x.price||0).toLocaleString('en-IN')})`).join(', ') || 'Standard'],
+      ['Colors', v => (v.colors || []).join(', ') || 'Standard'],
+      ['Availability', v => v.availability],
+      ['Actions', v => `<div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn-primary-sm" style="padding:6px 10px;font-size:.74rem;" onclick="CustomerApp.openVehicleDetail('${v.id}')">Details</button><button class="btn-soft-sm" onclick="CustomerApp.openQuotationPage('${v.id}')">Quotation</button><button class="btn-soft-sm" onclick="CustomerApp.openTestDrivePage('${v.id}')">Test Drive</button></div>`]
     ];
     const html = list.length ? `
       <div style="overflow-x:auto;">
@@ -860,7 +898,7 @@
         </table>
       </div>
     ` : '<p>Select up to 4 EVs using "+ Compare" to compare them side by side.</p>';
-    openFullView('Compare Electric Vehicles (Up to 4)', 'Compare EVs', html, '1040px');
+    openFullView('Compare Electric Vehicles (Up to 4)', 'Compare EVs', html, '1120px');
   }
 
   function toggleWishlist(id) {
@@ -1413,7 +1451,7 @@
     openFullView, closeFullView, openVehicleListing, renderListingResults, openVehicleDetail, updateVariantPrice,
     openPurchaseFlow, submitVehicleOrder, openTestDrivePage, submitTestDrive, openQuotationPage, submitQuotation,
     openSparePartsPage, renderSpareCatalog, openSpareDetail, checkPartCompat, addToCart, openCartPage, updateCartQty, checkoutCart,
-    openServiceBookingPage, submitDoorstepService, toggleCompare, openComparePage, toggleWishlist,
+    openServiceBookingPage, submitDoorstepService, toggleCompare, clearCompare, openComparePage, toggleWishlist,
     openLocationPage, lookupPinCity, lookupCityPin, saveLocation, openAuthPage, handleAuth, handleSignup, openDashboard, openDashRecordDetail, decideQuotation, addAddress, deleteAddress, createTicket, submitTicketForm, logout,
     runFinder, resetFinder, openEmiCalculator, calcEmi, handleGlobalSearch, openInfoPage
   };
