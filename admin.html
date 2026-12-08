@@ -1382,10 +1382,10 @@ function renderCurrentView(){
   // STEP 4: VENDOR MANAGEMENT, SERVICE PARTNERS & PRODUCT APPROVAL
   if(currentView==='all-vendors'){
     DB._allVendors = [
-      ...DB.vehVendors.map(v=>({ _id:v._id, src:'vehVendors', id:v.id, name:v.dealer, owner:v.owner, phone:v.phone, email:v.email, address:`${v.address}, ${v.city}, ${v.state} ${v.pin}`, role:'Vehicle Vendor', city:v.city, approval:v.approval, status:v.status })),
-      ...DB.spareVendors.map(v=>({ _id:v._id, src:'spareVendors', id:v.id, name:v.store, owner:v.owner, phone:v.phone, email:v.email, address:`${v.address}, ${v.city}, ${v.state} ${v.pin}`, role:'Spare Vendor', city:v.city, approval:v.approval, status:v.status })),
-      ...DB.servicePartners.map(p=>({ _id:p._id, src:'servicePartners', id:p.id, name:p.partner, owner:p.owner, phone:p.phone, email:p.email, address:`${p.address}, ${p.city}, ${p.state} ${p.pin}`, role:'Service Partner', city:p.city, approval:p.approval, status:p.status }))
-    ];
+      ...DB.vehVendors.map(v=>({ _id:v._id, src:'vehVendors', id:v.id, name:v.dealer, owner:v.owner, phone:v.phone, email:v.email, address:`${v.address}, ${v.city}, ${v.state} ${v.pin}`, role:'Vehicle Vendor', city:v.city, date:v.date||'', approval:v.approval, status:v.status })),
+      ...DB.spareVendors.map(v=>({ _id:v._id, src:'spareVendors', id:v.id, name:v.store, owner:v.owner, phone:v.phone, email:v.email, address:`${v.address}, ${v.city}, ${v.state} ${v.pin}`, role:'Spare Vendor', city:v.city, date:v.date||'', approval:v.approval, status:v.status })),
+      ...DB.servicePartners.map(p=>({ _id:p._id, src:'servicePartners', id:p.id, name:p.partner, owner:p.owner, phone:p.phone, email:p.email, address:`${p.address}, ${p.city}, ${p.state} ${p.pin}`, role:'Service Partner', city:p.city, date:p.date||'', approval:p.approval, status:p.status }))
+    ].sort((a,b)=>(b.date||'').localeCompare(a.date||'') || String(b._id||'').localeCompare(String(a._id||'')));
     renderTableView('All Vendors & Service Partners','_allVendors',[['id','ID'],['name','Business & Owner'],['phone','Contact (Mobile & Email)'],['address','Address'],['role','Role'],['approval','Approval'],['status','Status']],['Approved','Pending Verification','Active','Suspended','Blocked'],r=>`<tr><td>${partnerIdCell(r)}</td><td><strong>${r.name}</strong><br/><small>${r.owner}</small></td><td>${r.phone}<br/><small>${r.email}</small></td><td style="max-width:200px;"><small>${r.address}</small></td><td><span class="badge b-blue">${r.role}</span></td><td>${statusBadge(r.approval)}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewPartnerDetail('${r.src}','${r.id}')">View</button></td></tr>`);
     return;
   }
