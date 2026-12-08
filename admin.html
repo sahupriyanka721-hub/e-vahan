@@ -235,12 +235,18 @@
       <button class="sb-link" data-roles="Super Admin,Operations Admin,Customer Support Admin" data-view="req-inbox" onclick="openView('req-inbox',this)"><i class="fas fa-inbox"></i><span class="sb-text">Customer Requests</span></button>
 
       <!-- 12. Quotation Management -->
-      <button class="sb-link" data-roles="Super Admin,Operations Admin" data-view="quotations" onclick="openView('quotations',this)"><i class="fas fa-file-invoice-dollar"></i><span class="sb-text">Quotation Management</span></button>
+      <!-- 12. Order Management (Collapsible 4-Page Group) -->
+      <div class="sb-item" data-roles="Super Admin,Operations Admin">
+        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-shopping-bag"></i><span class="sb-text">Order Management</span><i class="fas fa-chevron-down sb-caret"></i></button>
+        <div class="sb-sub">
+          <button class="sb-sub-btn" data-view="test-drives" onclick="openView('test-drives',this)">Test Drive Request</button>
+          <button class="sb-sub-btn" data-view="quotations" onclick="openView('quotations',this)">Quotation Request</button>
+          <button class="sb-sub-btn" data-view="spare-orders" onclick="openView('spare-orders',this)">Spare Order</button>
+          <button class="sb-sub-btn" data-view="veh-orders" onclick="openView('veh-orders',this)">New Vehicle Order</button>
+        </div>
+      </div>
 
-      <!-- 13. Test Drive Management -->
-      <button class="sb-link" data-roles="Super Admin,Operations Admin" data-view="test-drives" onclick="openView('test-drives',this)"><i class="fas fa-calendar-check"></i><span class="sb-text">Test Drive Management</span></button>
-
-      <!-- 14. Service Booking Management -->
+      <!-- 13. Service Booking Management -->
       <div class="sb-item" data-roles="Super Admin,Service Management Admin,Operations Admin">
         <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-tools"></i><span class="sb-text">Service Booking Management</span><i class="fas fa-chevron-down sb-caret"></i></button>
         <div class="sb-sub">
@@ -248,12 +254,6 @@
           <button class="sb-sub-btn" data-view="svc-history" onclick="openView('svc-history',this)">Service History</button>
         </div>
       </div>
-
-      <!-- 15. Spare Parts Orders -->
-      <button class="sb-link" data-roles="Super Admin,Operations Admin" data-view="spare-orders" onclick="openView('spare-orders',this)"><i class="fas fa-box-open"></i><span class="sb-text">Spare Parts Orders</span></button>
-
-      <!-- 16. Vehicle Orders -->
-      <button class="sb-link" data-roles="Super Admin,Operations Admin" data-view="veh-orders" onclick="openView('veh-orders',this)"><i class="fas fa-shopping-bag"></i><span class="sb-text">Vehicle Orders</span></button>
 
       <!-- 17. Payment Management -->
       <button class="sb-link" data-roles="Super Admin,Finance Admin" data-view="fin-payments" onclick="openView('fin-payments',this)"><i class="fas fa-credit-card"></i><span class="sb-text">Payment Management</span></button>
@@ -934,26 +934,42 @@ async function updateRequestStatusOnly(reqId, forcedStatus = ''){
 
 function openOrderDetail(id){
   const o = DB.orders.find(x=>x.id===id); if(!o) return;
-  const statuses = ['New','Payment Pending','Payment Confirmed','Assigned to Vendor','Vendor Accepted','Processing','Packed','Ready for Delivery','Dispatched','Shipped','Delivered','Cancelled','Return Requested','Return Approved','Refund Pending','Refunded','Closed'];
+  const statuses = ['New Order','New','Payment Pending','Payment Confirmed','Assigned to Vendor','Vendor Accepted','Processing','Packed','Ready for Delivery','Dispatched','Shipped','Delivered','Cancelled','Return Requested','Return Approved','Refund Pending','Refunded','Closed'];
+  const vendors = (o.orderType === 'Vehicle' ? DB.vehVendors : DB.spareVendors)
+    .filter(v=>v.status==='Active' && v.approval==='Approved')
+    .map(v=>({ _id:v._id, name: v.dealer || v.store, label:`${v.id} — ${v.dealer || v.store} (${v.city})` }));
   renderFullPageWrapper(`${o.orderType} Order — ${o.id}`, `
     <div class="grid-2" style="margin-bottom:16px;">
-      <div class="card-box" style="margin:0;font-size:.85rem;line-height:1.75;">
-        <strong style="display:block;margin-bottom:8px;color:var(--primary);">Order &amp; Payment Details</strong>
+      <div class="card-box" style="margin:0;font-size:.85rem;line-height:1.8;">
+        <strong style="display:block;margin-bottom:8px;color:var(--primary);">Order, Customer &amp; Payment Details</strong>
         <div><strong>Order ID:</strong> ${o.id} • <strong>Date:</strong> ${o.date||'-'}</div>
-        <div><strong>Customer:</strong> ${o.customer}</div>
-        <div><strong>Item:</strong> ${o.item}</div>
-        <div><strong>Vendor:</strong> ${o.vendor}</div>
+        <div><strong>Customer:</strong> ${o.customer} • <strong>Mobile:</strong> ${o.phone||'-'}</div>
+        <div><strong>Shipping Address:</strong> ${o.address||'-'}</div>
+        <div><strong>Item &amp; Qty:</strong> ${o.item} (×${o.qty||1})</div>
+        <div><strong>Assigned Vendor:</strong> ${o.vendor}</div>
         <div><strong>Final Amount:</strong> ₹${Number(o.amount||0).toLocaleString('en-IN')}</div>
         <div><strong>Payment Status:</strong> ${statusBadge(o.paymentStatus)}</div>
+        <div><strong>Order Status:</strong> ${statusBadge(o.status)}</div>
       </div>
       <div class="card-box" style="margin:0;">
-        <strong style="display:block;margin-bottom:8px;color:var(--primary);">Manage Order Status</strong>
-        <div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Order Status</label>
+        <strong style="display:block;margin-bottom:8px;color:var(--primary);">Manual Vendor Assignment &amp; Order Control</strong>
+        <div style="margin-bottom:10px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Assign / Reassign Approved Vendor</label>
+          <select id="ordVendSel" class="form-select" style="width:100%;">
+            <option value="">-- Keep Current (${o.vendor}) --</option>
+            ${vendors.map(v=>`<option value="${v._id}" data-name="${v.name}" ${o.vendor===v.name?'selected':''}>${v.label}</option>`).join('')}
+          </select>
+        </div>
+        <div style="margin-bottom:10px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Payment Verification Status</label>
+          <select id="ordPaySel" class="form-select" style="width:100%;">
+            ${['Pending','Payment Confirmed','Paid','Refunded'].map(p=>`<option ${o.paymentStatus===p?'selected':''}>${p}</option>`).join('')}
+          </select>
+        </div>
+        <div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Order / Delivery Status</label>
           <select id="ordStSel" class="form-select" style="width:100%;">
             ${statuses.map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}
           </select>
         </div>
-        <button class="btn-sm btn-primary" onclick="saveOrderUpdate('${o.id}')">Save Status</button>
+        <button class="btn-sm btn-primary" onclick="saveOrderUpdate('${o.id}')">Save Order &amp; Assignment</button>
       </div>
     </div>
   `);
@@ -961,12 +977,19 @@ function openOrderDetail(id){
 
 async function saveOrderUpdate(id){
   const o = DB.orders.find(x=>x.id===id); if(!o) return;
-  o.status = document.getElementById('ordStSel').value;
+  const vSel = document.getElementById('ordVendSel');
+  const vendorId = vSel?.value || '';
+  const vendorName = vendorId ? (vSel.options[vSel.selectedIndex]?.dataset?.name || '') : o.vendor;
+  const paymentStatus = document.getElementById('ordPaySel')?.value || o.paymentStatus;
+  const status = document.getElementById('ordStSel').value;
+  o.status = status; o.paymentStatus = paymentStatus; if(vendorName) o.vendor = vendorName;
   if(window.EVahanAPI?.token && o._id){
-    await window.EVahanAPI.request(`/admin/orders/${o._id}`, { method:'PATCH', body:JSON.stringify({ status: o.status }) }).catch(()=>{});
+    const body = { status, paymentStatus };
+    if(vendorId){ body.vendorId = vendorId; body.vendorName = vendorName; }
+    await window.EVahanAPI.request(`/admin/orders/${o._id}`, { method:'PATCH', body:JSON.stringify(body) }).catch(()=>{});
   }
-  showToast(`Order ${id} updated to ${o.status}`);
-  renderCurrentView();
+  showToast(`Order ${id} updated`);
+  openOrderDetail(id);
 }
 
 // ── STEP 4: VENDOR, SERVICE PARTNER & MANDATORY PRODUCT APPROVAL HANDLERS ──
@@ -1348,22 +1371,22 @@ function renderCurrentView(){
   if(currentView==='req-assign') renderTableView('Central Request Assignment','custRequests',[['id','Req ID'],['type','Type'],['customer','Customer, Email & Mobile'],['city','Location'],['vehicle','Details'],['assignedTo','Assigned To'],['status','Status']],['New','Under Review','Ready for Assignment','Reassignment Required','Assigned'],r=>`<tr><td><strong>${r.id}</strong><br/><small>${r.date||''}</small></td><td>${r.type}</td><td><strong>${r.customer}</strong><br/><small>${r.phone} • ${r.email}</small></td><td>${r.city}<br/><small>PIN ${r.pin}</small></td><td><strong>${r.vehicle}</strong><br/><small>${r.details||''}</small></td><td>${r.assignedTo}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openRequestDetail('${r.id}')">View</button></td></tr>`);
   if(currentView==='test-drives'){
     DB._testDrives = DB.custRequests.filter(r=>r.type==='Test Drive Request');
-    renderTableView('Test Drive Management','_testDrives',[['id','Req ID'],['customer','Customer, Email & Mobile'],['city','Location'],['vehicle','Vehicle & Slot'],['assignedTo','Assigned Vendor'],['status','Status']],['New','Assigned','Accepted by Vendor','Completed','Cancelled'],r=>`<tr><td><strong>${r.id}</strong><br/><small>${r.date||''}</small></td><td><strong>${r.customer}</strong><br/><small>${r.phone} • ${r.email}</small></td><td>${r.city}<br/><small>PIN ${r.pin}</small></td><td><strong>${r.vehicle}</strong><br/><small>${r.details||''}</small></td><td>${r.assignedTo}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openRequestDetail('${r.id}')">View</button></td></tr>`);
+    renderTableView('Test Drive Request','_testDrives',[['id','Req ID'],['customer','Customer, Email & Mobile'],['city','Location'],['vehicle','Vehicle & Slot'],['assignedTo','Assigned Vendor'],['status','Status']],['New','Assigned','Accepted by Vendor','Completed','Cancelled'],r=>`<tr><td><strong>${r.id}</strong><br/><small>${r.date||''}</small></td><td><strong>${r.customer}</strong><br/><small>${r.phone} • ${r.email}</small></td><td>${r.city}<br/><small>PIN ${r.pin}</small></td><td><strong>${r.vehicle}</strong><br/><small>${r.details||''}</small></td><td>${r.assignedTo}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openRequestDetail('${r.id}')">View</button></td></tr>`);
     return;
   }
   if(currentView==='quotations'){
     DB._quotations = DB.custRequests.filter(r=>r.type==='Vehicle Quotation Request');
-    renderTableView('Quotation Management','_quotations',[['id','Req ID'],['customer','Customer, Email & Mobile'],['city','Location'],['vehicle','Vehicle / Quote Details'],['assignedTo','Assigned Vendor'],['status','Status']],['New','Assigned','In Progress','Completed','Cancelled'],r=>`<tr><td><strong>${r.id}</strong><br/><small>${r.date||''}</small></td><td><strong>${r.customer}</strong><br/><small>${r.phone} • ${r.email}</small></td><td>${r.city}<br/><small>PIN ${r.pin}</small></td><td><strong>${r.vehicle}</strong><br/><small>${r.notes || r.details || ''}</small></td><td>${r.assignedTo}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openRequestDetail('${r.id}')">View</button></td></tr>`);
+    renderTableView('Quotation Request','_quotations',[['id','Req ID'],['customer','Customer, Email & Mobile'],['city','Location'],['vehicle','Vehicle / Quote Details'],['assignedTo','Assigned Vendor'],['status','Status']],['New','Assigned','In Progress','Completed','Cancelled'],r=>`<tr><td><strong>${r.id}</strong><br/><small>${r.date||''}</small></td><td><strong>${r.customer}</strong><br/><small>${r.phone} • ${r.email}</small></td><td>${r.city}<br/><small>PIN ${r.pin}</small></td><td><strong>${r.vehicle}</strong><br/><small>${r.notes || r.details || ''}</small></td><td>${r.assignedTo}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openRequestDetail('${r.id}')">View</button></td></tr>`);
     return;
   }
   if(currentView==='veh-orders'){
     DB._vehOrders = DB.orders.filter(o=>o.orderType==='Vehicle');
-    renderTableView('Vehicle Orders','_vehOrders',[['id','Order ID'],['customer','Customer & Contact'],['item','Vehicle & Qty'],['vendor','Vendor'],['amount','Amount'],['paymentStatus','Payment'],['status','Status']],['New','Confirmed','Assigned to Vendor','Dispatched','Delivered','Cancelled','Refunded'],r=>`<tr><td><strong>${r.id}</strong><br/><small>${r.date||''}</small></td><td><strong>${r.customer}</strong><br/><small>${r.phone} • ${r.address}</small></td><td>${r.item} (×${r.qty||1})</td><td>${r.vendor}</td><td>₹${Number(r.amount||0).toLocaleString('en-IN')}</td><td>${statusBadge(r.paymentStatus)}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openOrderDetail('${r.id}')">View</button></td></tr>`);
+    renderTableView('New Vehicle Order','_vehOrders',[['id','Order ID'],['customer','Customer & Contact'],['item','Vehicle & Qty'],['vendor','Vendor'],['amount','Amount'],['paymentStatus','Payment'],['status','Status']],['New Order','New','Confirmed','Assigned to Vendor','Dispatched','Delivered','Cancelled','Refunded'],r=>`<tr><td><strong>${r.id}</strong><br/><small>${r.date||''}</small></td><td><strong>${r.customer}</strong><br/><small>${r.phone} • ${r.address}</small></td><td>${r.item} (×${r.qty||1})</td><td>${r.vendor}</td><td>₹${Number(r.amount||0).toLocaleString('en-IN')}</td><td>${statusBadge(r.paymentStatus)}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openOrderDetail('${r.id}')">View</button></td></tr>`);
     return;
   }
   if(currentView==='spare-orders'){
     DB._spareOrders = DB.orders.filter(o=>o.orderType==='Spare Part');
-    renderTableView('Spare Parts Orders','_spareOrders',[['id','Order ID'],['customer','Customer & Contact'],['item','Spare Part & Qty'],['vendor','Vendor'],['amount','Amount'],['paymentStatus','Payment'],['status','Status']],['New','Confirmed','Packed','Shipped','Delivered','Return Requested','Refunded'],r=>`<tr><td><strong>${r.id}</strong><br/><small>${r.date||''}</small></td><td><strong>${r.customer}</strong><br/><small>${r.phone} • ${r.address}</small></td><td>${r.item} (×${r.qty||1})</td><td>${r.vendor}</td><td>₹${Number(r.amount||0).toLocaleString('en-IN')}</td><td>${statusBadge(r.paymentStatus)}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openOrderDetail('${r.id}')">View</button></td></tr>`);
+    renderTableView('Spare Order','_spareOrders',[['id','Order ID'],['customer','Customer & Contact'],['item','Spare Part & Qty'],['vendor','Vendor'],['amount','Amount'],['paymentStatus','Payment'],['status','Status']],['New Order','New','Confirmed','Packed','Shipped','Delivered','Return Requested','Refunded'],r=>`<tr><td><strong>${r.id}</strong><br/><small>${r.date||''}</small></td><td><strong>${r.customer}</strong><br/><small>${r.phone} • ${r.address}</small></td><td>${r.item} (×${r.qty||1})</td><td>${r.vendor}</td><td>₹${Number(r.amount||0).toLocaleString('en-IN')}</td><td>${statusBadge(r.paymentStatus)}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openOrderDetail('${r.id}')">View</button></td></tr>`);
     return;
   }
   if(currentView==='req-inbox'||currentView==='req-assign') return;
