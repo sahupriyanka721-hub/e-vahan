@@ -294,6 +294,7 @@
           <button class="sb-sub-btn" data-view="rep-vehicle-sales" onclick="openView('rep-vehicle-sales',this)">Vehicle Sale Reports</button>
           <button class="sb-sub-btn" data-view="rep-service" onclick="openView('rep-service',this)">Service Report</button>
           <button class="sb-sub-btn" data-view="rep-customer-growth" onclick="openView('rep-customer-growth',this)">Customer Growth Report</button>
+          <button class="sb-sub-btn" data-roles="Super Admin,Finance Admin" data-view="rep-commission" onclick="openView('rep-commission',this)">Commission Report</button>
         </div>
       </div>
 
@@ -914,6 +915,24 @@ async function submitRequestAssignment(reqId){
       if(res?.request?.assignedToName) assignedName = res.request.assignedToName;
       if(Array.isArray(res?.request?.history)) r.history = res.request.history;
     } catch(err){ showToast(err.message); return; }
+  } else if(cfg.type === 'commission'){
+    const allPartnerNames = [...new Set([
+      ...DB.vehVendors.map(v=>v.dealer),
+      ...DB.spareVendors.map(v=>v.store),
+      ...DB.servicePartners.map(p=>p.partner)
+    ])].filter(Boolean);
+    specificHtml = `
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Module / Source Type</label>
+        <select id="rfModType" class="form-select" style="width:100%;"><option value="">All Modules</option>${['Vehicle Order','Spare Parts Order','Service Booking'].map(s=>`<option ${qp.get('moduleType')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Vendor / Partner</label>
+        <select id="rfVendor" class="form-select" style="width:100%;"><option value="">All Partners</option>${allPartnerNames.map(n=>`<option value="${n}" ${qp.get('vendor')===n?'selected':''}>${n}</option>`).join('')}</select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Category</label>
+        <input id="rfCategory" class="form-input" style="width:100%;" placeholder="Vehicle, Spare, Service..." value="${qp.get('category')||''}"/></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Commission Type</label>
+        <select id="rfCommType" class="form-select" style="width:100%;"><option value="">All</option><option value="Fixed" ${qp.get('commissionType')==='Fixed'?'selected':''}>Fixed</option><option value="Percentage" ${qp.get('commissionType')==='Percentage'?'selected':''}>Percentage-Based</option></select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Settlement Status</label>
+        <select id="rfStlSt" class="form-select" style="width:100%;"><option value="">All</option>${['Pending','Earned','Settled/Paid','Refund Adjusted'].map(s=>`<option ${qp.get('settlementStatus')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+    `;
   } else {
     r.history = [...(r.history||[]), { actor: `${currentAdminUser?.name||'Admin'} (${currentAdminUser?.role||'Super Admin'})`, action: `Assigned to ${assignedName}` }];
   }
@@ -932,6 +951,24 @@ async function updateRequestStatusOnly(reqId, forcedStatus = ''){
       const res = await window.EVahanAPI.request(`/admin/requests/${reqId}/status`, { method:'PATCH', body:JSON.stringify({ status, priority, internalNotes, reason: internalNotes }) });
       if(Array.isArray(res?.request?.history)) r.history = res.request.history;
     } catch(err){ showToast(err.message); return; }
+  } else if(cfg.type === 'commission'){
+    const allPartnerNames = [...new Set([
+      ...DB.vehVendors.map(v=>v.dealer),
+      ...DB.spareVendors.map(v=>v.store),
+      ...DB.servicePartners.map(p=>p.partner)
+    ])].filter(Boolean);
+    specificHtml = `
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Module / Source Type</label>
+        <select id="rfModType" class="form-select" style="width:100%;"><option value="">All Modules</option>${['Vehicle Order','Spare Parts Order','Service Booking'].map(s=>`<option ${qp.get('moduleType')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Vendor / Partner</label>
+        <select id="rfVendor" class="form-select" style="width:100%;"><option value="">All Partners</option>${allPartnerNames.map(n=>`<option value="${n}" ${qp.get('vendor')===n?'selected':''}>${n}</option>`).join('')}</select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Category</label>
+        <input id="rfCategory" class="form-input" style="width:100%;" placeholder="Vehicle, Spare, Service..." value="${qp.get('category')||''}"/></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Commission Type</label>
+        <select id="rfCommType" class="form-select" style="width:100%;"><option value="">All</option><option value="Fixed" ${qp.get('commissionType')==='Fixed'?'selected':''}>Fixed</option><option value="Percentage" ${qp.get('commissionType')==='Percentage'?'selected':''}>Percentage-Based</option></select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Settlement Status</label>
+        <select id="rfStlSt" class="form-select" style="width:100%;"><option value="">All</option>${['Pending','Earned','Settled/Paid','Refund Adjusted'].map(s=>`<option ${qp.get('settlementStatus')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+    `;
   } else {
     r.history = [...(r.history||[]), { actor: `${currentAdminUser?.name||'Admin'} (${currentAdminUser?.role||'Super Admin'})`, action: `Status updated to ${status}${internalNotes ? ' — ' + internalNotes : ''}` }];
   }
@@ -1303,6 +1340,24 @@ async function saveCategoryNode(level){
   if(window.EVahanAPI?.token){
     await window.EVahanAPI.request('/admin/categories', { method:'POST', body:JSON.stringify(payload) }).catch(()=>{});
     await syncAdminFromBackend();
+  } else if(cfg.type === 'commission'){
+    const allPartnerNames = [...new Set([
+      ...DB.vehVendors.map(v=>v.dealer),
+      ...DB.spareVendors.map(v=>v.store),
+      ...DB.servicePartners.map(p=>p.partner)
+    ])].filter(Boolean);
+    specificHtml = `
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Module / Source Type</label>
+        <select id="rfModType" class="form-select" style="width:100%;"><option value="">All Modules</option>${['Vehicle Order','Spare Parts Order','Service Booking'].map(s=>`<option ${qp.get('moduleType')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Vendor / Partner</label>
+        <select id="rfVendor" class="form-select" style="width:100%;"><option value="">All Partners</option>${allPartnerNames.map(n=>`<option value="${n}" ${qp.get('vendor')===n?'selected':''}>${n}</option>`).join('')}</select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Category</label>
+        <input id="rfCategory" class="form-input" style="width:100%;" placeholder="Vehicle, Spare, Service..." value="${qp.get('category')||''}"/></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Commission Type</label>
+        <select id="rfCommType" class="form-select" style="width:100%;"><option value="">All</option><option value="Fixed" ${qp.get('commissionType')==='Fixed'?'selected':''}>Fixed</option><option value="Percentage" ${qp.get('commissionType')==='Percentage'?'selected':''}>Percentage-Based</option></select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Settlement Status</label>
+        <select id="rfStlSt" class="form-select" style="width:100%;"><option value="">All</option>${['Pending','Earned','Settled/Paid','Refund Adjusted'].map(s=>`<option ${qp.get('settlementStatus')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+    `;
   } else {
     const id = 'CAT-' + Date.now().toString().slice(-4);
     if(level==='primary') DB.primaryCats.push({ id, name:payload.name, icon:payload.icon, order:payload.displayOrder, status:'Active' });
@@ -1602,7 +1657,8 @@ function renderDynamicReportView(viewId){
     'rep-spare-sales': { type:'spare-sales', title:'Spare Part Sale Report' },
     'rep-vehicle-sales': { type:'vehicle-sales', title:'Vehicle Sale Reports' },
     'rep-service': { type:'service', title:'Service Report' },
-    'rep-customer-growth': { type:'customer-growth', title:'Customer Growth Report' }
+    'rep-customer-growth': { type:'customer-growth', title:'Customer Growth Report' },
+    'rep-commission': { type:'commission', title:'Commission Report' }
   };
   const cfg = map[viewId] || map['rep-spare-sales'];
   document.getElementById('topbarTitle').textContent = cfg.title;
@@ -1649,6 +1705,24 @@ function renderDynamicReportView(viewId){
         <select id="rfSubCat" class="form-select" style="width:100%;"><option value="">All</option>${DB.subCategories.map(c=>`<option value="${c.name}" ${qp.get('subCategory')===c.name?'selected':''}>${c.name}</option>`).join('')}</select></div>
       <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Service Status</label>
         <select id="rfSvcSt" class="form-select" style="width:100%;"><option value="">All</option>${['Completed','Cancelled','Disputed','In Progress'].map(s=>`<option ${qp.get('serviceStatus')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+    `;
+  } else if(cfg.type === 'commission'){
+    const allPartnerNames = [...new Set([
+      ...DB.vehVendors.map(v=>v.dealer),
+      ...DB.spareVendors.map(v=>v.store),
+      ...DB.servicePartners.map(p=>p.partner)
+    ])].filter(Boolean);
+    specificHtml = `
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Module / Source Type</label>
+        <select id="rfModType" class="form-select" style="width:100%;"><option value="">All Modules</option>${['Vehicle Order','Spare Parts Order','Service Booking'].map(s=>`<option ${qp.get('moduleType')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Vendor / Partner</label>
+        <select id="rfVendor" class="form-select" style="width:100%;"><option value="">All Partners</option>${allPartnerNames.map(n=>`<option value="${n}" ${qp.get('vendor')===n?'selected':''}>${n}</option>`).join('')}</select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Category</label>
+        <input id="rfCategory" class="form-input" style="width:100%;" placeholder="Vehicle, Spare, Service..." value="${qp.get('category')||''}"/></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Commission Type</label>
+        <select id="rfCommType" class="form-select" style="width:100%;"><option value="">All</option><option value="Fixed" ${qp.get('commissionType')==='Fixed'?'selected':''}>Fixed</option><option value="Percentage" ${qp.get('commissionType')==='Percentage'?'selected':''}>Percentage-Based</option></select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Settlement Status</label>
+        <select id="rfStlSt" class="form-select" style="width:100%;"><option value="">All</option>${['Pending','Earned','Settled/Paid','Refund Adjusted'].map(s=>`<option ${qp.get('settlementStatus')===s?'selected':''}>${s}</option>`).join('')}</select></div>
     `;
   } else {
     specificHtml = `
@@ -1733,7 +1807,8 @@ async function fetchFilteredReport(reportType){
     vendor:'rfVendor', category: reportType==='service'?'rfCat':'rfCategory', brand:'rfBrand',
     orderStatus:'rfOrdSt', paymentStatus:'rfPaySt', vehicleType:'rfVehType', brandModel:'rfBrandModel',
     partner:'rfPartner', serviceType:'rfSvcType', primaryCat:'rfPriCat', subCategory:'rfSubCat', serviceStatus:'rfSvcSt',
-    customerStatus:'rfCustSt', customerType:'rfCustType', source:'rfSource', hasActivity:'rfHasAct'
+    customerStatus:'rfCustSt', customerType:'rfCustType', source:'rfSource', hasActivity:'rfHasAct',
+    moduleType:'rfModType', commissionType:'rfCommType', settlementStatus:'rfStlSt'
   };
   Object.entries(mapIds).forEach(([k, elId]) => { const v = val(elId); if(v && v!=='all') params.set(k, v); });
   window.history.replaceState({}, '', `${window.location.pathname}${params.toString()?'?'+params.toString():''}`);
@@ -1743,7 +1818,7 @@ async function fetchFilteredReport(reportType){
     lastReportData = { rows: data.rows || [], reportType };
     const kpiEntries = Object.entries(data.summary || {}).map(([k, v]) => {
       const lbl = k.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
-      const disp = k.toLowerCase().includes('rev') ? ('₹' + Number(v||0).toLocaleString('en-IN')) : v;
+      const disp = (k.toLowerCase().includes('rev') || k.toLowerCase().includes('comm')) ? ('₹' + Number(v||0).toLocaleString('en-IN')) : v;
       return `<div class="kpi-card"><div class="kpi-val">${disp}</div><div class="kpi-lbl">${lbl}</div></div>`;
     }).join('');
     document.getElementById('repKpis').innerHTML = kpiEntries;
@@ -1772,7 +1847,25 @@ async function fetchFilteredReport(reportType){
     if(trendEl){
       if(!pts.length){
         trendEl.innerHTML = '<div style="color:var(--muted);font-size:.82rem;padding:24px;text-align:center;">No date trend data for selected filters.</div>';
-      } else {
+      } else if(cfg.type === 'commission'){
+    const allPartnerNames = [...new Set([
+      ...DB.vehVendors.map(v=>v.dealer),
+      ...DB.spareVendors.map(v=>v.store),
+      ...DB.servicePartners.map(p=>p.partner)
+    ])].filter(Boolean);
+    specificHtml = `
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Module / Source Type</label>
+        <select id="rfModType" class="form-select" style="width:100%;"><option value="">All Modules</option>${['Vehicle Order','Spare Parts Order','Service Booking'].map(s=>`<option ${qp.get('moduleType')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Vendor / Partner</label>
+        <select id="rfVendor" class="form-select" style="width:100%;"><option value="">All Partners</option>${allPartnerNames.map(n=>`<option value="${n}" ${qp.get('vendor')===n?'selected':''}>${n}</option>`).join('')}</select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Category</label>
+        <input id="rfCategory" class="form-input" style="width:100%;" placeholder="Vehicle, Spare, Service..." value="${qp.get('category')||''}"/></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Commission Type</label>
+        <select id="rfCommType" class="form-select" style="width:100%;"><option value="">All</option><option value="Fixed" ${qp.get('commissionType')==='Fixed'?'selected':''}>Fixed</option><option value="Percentage" ${qp.get('commissionType')==='Percentage'?'selected':''}>Percentage-Based</option></select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Settlement Status</label>
+        <select id="rfStlSt" class="form-select" style="width:100%;"><option value="">All</option>${['Pending','Earned','Settled/Paid','Refund Adjusted'].map(s=>`<option ${qp.get('settlementStatus')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+    `;
+  } else {
         const W = 380, H = 145, pad = 22;
         const maxY = Math.max(1, ...pts.map(p=>p[1]));
         const coords = pts.map((p,i) => {

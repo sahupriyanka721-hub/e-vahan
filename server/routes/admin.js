@@ -596,8 +596,13 @@ router.get('/reports/:reportType', async (req, res) => {
       vendor = '', category = '', brand = '', orderStatus = '', paymentStatus = '',
       vehicleType = '', brandModel = '', partner = '', serviceType = '',
       primaryCat = '', subCategory = '', serviceStatus = '',
-      customerStatus = '', customerType = '', source = '', hasActivity = ''
+      customerStatus = '', customerType = '', source = '', hasActivity = '',
+      moduleType = '', commissionType = '', settlementStatus = ''
     } = req.query;
+
+    if (reportType === 'commission' && !['Super Admin', 'Finance Admin'].includes(req.user?.role)) {
+      return res.status(403).json({ error: 'Access denied: Super Admin or Finance Admin required for Commission Report' });
+    }
 
     const now = new Date();
     let dateFrom = null;
@@ -784,6 +789,104 @@ router.get('/reports/:reportType', async (req, res) => {
           { label: 'Blocked', value: rows.length - activeCount },
           { label: 'Repeat', value: repeatCount },
           { label: 'With Orders/Reqs', value: withActivity }
+        ],
+        rows
+      });
+    }
+
+    if (reportType === 'commission') {
+      const [payments, settlements, rules, orders, bookings] = await Promise.all([
+        PaymentTransaction.find().sort({ createdAt: -1 }),
+        Settlement.find(),
+        CommissionRule.find(),
+        Order.find(),
+        ServiceBooking.find()
+      ]);
+      const ordMap = new Map(orders.map(o => [o.orderId, o]));
+      const bkMap = new Map(bookings.map(b => [b.bookingId, b]));
+      const stlByPartner = new Map(settlements.map(s => [String(s.partnerName || '').toLowerCase(), s]));
+
+      const allRows = payments.map(p => {
+        const refOrd = ordMap.get(p.refId);
+        const refBk = bkMap.get(p.refId);
+        const modType = (p.paymentType || '').toLowerCase().includes('service') || refBk
+          ? 'Service Booking'
+          : (refOrd?.orderType === 'Spare Part' || (p.paymentType || '').toLowerCase().includes('spare'))
+            ? 'Spare Parts Order'
+            : 'Vehicle Order';
+        const matchRule = rules.find(r =>
+          (r.targetName && r.targetName === p.partnerName) ||
+          (modType === 'Vehicle Order' && r.scope === 'Vehicle Sales') ||
+          (modType === 'Spare Parts Order' && r.scope === 'Spare Parts Sales') ||
+          (modType === 'Service Booking' && r.scope === 'Service Booking')
+        );
+        const commType = matchRule?.rateType || 'Percentage';
+        const gross = Number(p.grossAmount || 0);
+        const commAmt = Number(p.commissionAmount || 0);
+        const rateText = matchRule
+          ? (matchRule.rateType === 'Fixed' ? `₹${matchRule.rateValue} Fixed` : `${matchRule.rateValue}%`)
+          : (gross > 0 ? `${Math.round((commAmt / gross) * 1000) / 10}%` : 'Standard');
+        const stl = stlByPartner.get(String(p.partnerName || '').toLowerCase());
+        const stlStatus = p.status === 'Refunded'
+          ? 'Refund Adjusted'
+          : stl?.status === 'Paid'
+            ? 'Settled/Paid'
+            : p.status === 'Successful'
+              ? 'Earned'
+              : 'Pending';
+        const loc = refOrd?.shippingAddress || (refBk ? `${refBk.address || ''} ${refBk.pin || ''}`.trim() : '-');
+        return {
+          txnId: p.txnId,
+          refId: p.refId || '-',
+          date: (p.createdAt || '').toISOString().slice(0, 10),
+          createdAt: p.createdAt,
+          moduleType: modType,
+          partner: p.partnerName || '-',
+          category: refBk?.serviceName || refOrd?.orderType || modType,
+          grossAmount: gross,
+          appliedRule: rateText,
+          commissionType: commType,
+          commissionAmount: commAmt,
+          taxGst: Number(p.taxAmount || 0),
+          netPayable: Number(p.netPayable || Math.max(0, gross - commAmt)),
+          settlementStatus: stlStatus,
+          location: loc || '-'
+        };
+      });
+
+      const rows = allRows.filter(r => {
+        if (!inDateRange(r.createdAt)) return false;
+        if (city && !matchText(r.location, city)) return false;
+        if (pin && !matchText(r.location, pin)) return false;
+        if (moduleType && r.moduleType !== moduleType) return false;
+        if (vendor && !matchText(r.partner, vendor)) return false;
+        if (category && !matchText(r.category, category)) return false;
+        if (commissionType && r.commissionType !== commissionType) return false;
+        if (settlementStatus && r.settlementStatus !== settlementStatus) return false;
+        if (search && !matchText(`${r.txnId} ${r.refId} ${r.partner} ${r.category}`, search)) return false;
+        return true;
+      });
+
+      const totalComm = rows.reduce((s, r) => s + r.commissionAmount, 0);
+      const pendingComm = rows.filter(r => r.settlementStatus === 'Pending' || r.settlementStatus === 'Earned').reduce((s, r) => s + r.commissionAmount, 0);
+      const settledComm = rows.filter(r => r.settlementStatus === 'Settled/Paid').reduce((s, r) => s + r.commissionAmount, 0);
+      const vehComm = rows.filter(r => r.moduleType === 'Vehicle Order').reduce((s, r) => s + r.commissionAmount, 0);
+      const spareComm = rows.filter(r => r.moduleType === 'Spare Parts Order').reduce((s, r) => s + r.commissionAmount, 0);
+      const svcComm = rows.filter(r => r.moduleType === 'Service Booking').reduce((s, r) => s + r.commissionAmount, 0);
+
+      return res.json({
+        summary: {
+          totalCommissionEarned: totalComm,
+          pendingCommission: pendingComm,
+          settledCommission: settledComm,
+          vehicleCommission: vehComm,
+          sparePartsCommission: spareComm,
+          serviceCommission: svcComm
+        },
+        chart: [
+          { label: 'Vehicle Order', value: vehComm },
+          { label: 'Spare Parts', value: spareComm },
+          { label: 'Service Booking', value: svcComm }
         ],
         rows
       });
