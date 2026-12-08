@@ -1694,7 +1694,10 @@ function renderDynamicReportView(viewId){
       </div>
     </div>
     <div class="kpi-grid" id="repKpis"></div>
-    <div class="card-box" style="margin-bottom:16px;"><strong style="display:block;margin-bottom:8px;">Visual Breakdown</strong><div class="bars-wrap" id="repChart"></div></div>
+    <div class="grid-2" style="margin-bottom:16px;" id="repChartGrid">
+      <div class="card-box" style="margin:0;"><strong style="display:block;margin-bottom:10px;color:var(--primary);">Status / Category Bar Graph</strong><div id="repChart"></div></div>
+      <div class="card-box" style="margin:0;"><strong style="display:block;margin-bottom:10px;color:var(--primary);">Date-Wise Trend Graph</strong><div id="repTrendChart"></div></div>
+    </div>
     <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;" id="repTable"></table></div></div>
   `;
   fetchFilteredReport(cfg.type);
@@ -1745,11 +1748,50 @@ async function fetchFilteredReport(reportType){
     }).join('');
     document.getElementById('repKpis').innerHTML = kpiEntries;
     const ch = Array.isArray(data.chart) ? data.chart : [];
+    const totalCh = ch.reduce((s,x)=>s+(x.value||0),0) || 1;
     const maxV = Math.max(1, ...ch.map(x=>x.value||0));
+    const barColors = ['#14532D','#16A34A','#2563EB','#D97706','#DC2626','#7C3AED'];
     document.getElementById('repChart').innerHTML = ch.length
-      ? ch.map(x=>`<div class="bar-col"><div class="bar" style="height:${Math.max(14, Math.round((x.value/maxV)*100))}px;background:#14532D;"></div><span class="bar-lbl">${x.label} (${x.value})</span></div>`).join('')
-      : '<div style="color:var(--muted);font-size:.82rem;">No chart data for selected filters.</div>';
+      ? `<div style="display:flex;align-items:flex-end;gap:14px;height:175px;padding:18px 8px 6px;overflow-x:auto;">${ch.map((x,i)=>{
+          const h = Math.max(18, Math.round(((x.value||0)/maxV)*115));
+          const pct = Math.round(((x.value||0)/totalCh)*100);
+          const col = barColors[i % barColors.length];
+          return `<div style="flex:1;min-width:68px;display:flex;flex-direction:column;align-items:center;gap:5px;">
+            <span style="font-size:.73rem;font-weight:800;color:${col};">${x.value} (${pct}%)</span>
+            <div style="width:36px;height:${h}px;background:${col};border-radius:8px 8px 2px 2px;transition:height .25s;"></div>
+            <span style="font-size:.71rem;color:var(--muted);text-align:center;line-height:1.2;">${x.label}</span>
+          </div>`;
+        }).join('')}</div>`
+      : '<div style="color:var(--muted);font-size:.82rem;padding:24px;text-align:center;">No bar chart data for selected filters.</div>';
+
     const rows = data.rows || [];
+    const byDate = {};
+    rows.forEach(r => { const d = r.date || 'Today'; byDate[d] = (byDate[d] || 0) + 1; });
+    const pts = Object.entries(byDate).sort((a,b)=>a[0].localeCompare(b[0])).slice(-10);
+    const trendEl = document.getElementById('repTrendChart');
+    if(trendEl){
+      if(!pts.length){
+        trendEl.innerHTML = '<div style="color:var(--muted);font-size:.82rem;padding:24px;text-align:center;">No date trend data for selected filters.</div>';
+      } else {
+        const W = 380, H = 145, pad = 22;
+        const maxY = Math.max(1, ...pts.map(p=>p[1]));
+        const coords = pts.map((p,i) => {
+          const x = pts.length === 1 ? W/2 : pad + (i*(W - pad*2))/(pts.length - 1);
+          const y = H - pad - ((p[1]/maxY)*(H - pad*2));
+          return { x: Math.round(x), y: Math.round(y), lbl: p[0], val: p[1] };
+        });
+        const linePts = coords.map(c=>`${c.x},${c.y}`).join(' ');
+        const areaPts = `${coords[0].x},${H-pad} ${linePts} ${coords[coords.length-1].x},${H-pad}`;
+        trendEl.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:175px;display:block;">
+            <defs><linearGradient id="evTrendGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#16A34A" stop-opacity="0.32"/><stop offset="100%" stop-color="#16A34A" stop-opacity="0.02"/></linearGradient></defs>
+            <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#e2e8f0" stroke-width="1"/>
+            <polygon points="${areaPts}" fill="url(#evTrendGrad)"/>
+            ${coords.length > 1 ? `<polyline fill="none" stroke="#14532D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${linePts}"/>` : ''}
+            ${coords.map(c=>`<circle cx="${c.x}" cy="${c.y}" r="4.5" fill="#16A34A" stroke="white" stroke-width="1.5"/><text x="${c.x}" y="${c.y-9}" text-anchor="middle" font-size="10" font-weight="700" fill="#14532D">${c.val}</text><text x="${c.x}" y="${H-6}" text-anchor="middle" font-size="9" fill="#64748B">${c.lbl.slice(5)}</text>`).join('')}
+          </svg>`;
+      }
+    }
     const tbl = document.getElementById('repTable');
     if(!rows.length){
       tbl.innerHTML = '<tr><td style="padding:24px;text-align:center;color:var(--muted);">No records match the active filters.</td></tr>';
