@@ -331,6 +331,7 @@
         <i class="fas fa-search" style="color:var(--muted);font-size:.8rem;"></i>
         <input id="globalSearchIn" placeholder="Global search..." oninput="handleGlobalSearch(this.value)"/>
       </div>
+      <button class="btn-sm btn-outline" onclick="loadSampleTestData()" title="Load Sample Demo Data"><i class="fas fa-database"></i> Load Sample Data</button>
       <button class="icon-btn" onclick="syncAdminFromBackend(true)" title="Refresh Live Data"><i class="fas fa-sync-alt"></i></button>
       <button class="icon-btn" onclick="openView('req-inbox')" title="Unassigned Requests"><i class="fas fa-bell"></i><span class="icon-dot" id="topbarBellCount">0</span></button>
       <button class="icon-btn" onclick="toggleTheme()" title="Light / Dark Mode"><i class="fas fa-moon" id="themeIcon"></i></button>

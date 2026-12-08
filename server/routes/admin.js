@@ -506,26 +506,33 @@ router.post('/seed-demo', requireRole('Super Admin'), async (req, res) => {
     ]);
 
     await safeInsert(Order, 'orderId', [
-      { orderId: 'ORD-5001', orderType: 'Vehicle', customerId: cust2._id, customerName: 'Sneha Kulkarni', customerPhone: '+91 97654 22190', vendorId: vv._id, vendorName: 'GreenWheel EV Dealership', itemName: 'Mahindra Treo Zor Cargo', variant: 'Standard', quantity: 1, grossAmount: 315000, tax: 15750, finalAmount: 330750, paymentStatus: 'Successful', deliveryAddress: 'Andheri West, Mumbai - 400053', status: 'Confirmed' },
-      { orderId: 'ORD-5002', orderType: 'Spare Part', customerId: cust1._id, customerName: 'Rohan Patil', customerPhone: '+91 98230 11420', vendorId: sv._id, vendorName: 'SpeedParts Pvt. Ltd.', itemName: '60V 30Ah LiFePO4 Battery', variant: 'OEM', quantity: 1, grossAmount: 18500, finalAmount: 18500, paymentStatus: 'Successful', deliveryAddress: 'Kothrud, Pune - 411038', status: 'Shipped' }
+      { orderId: 'ORD-5001', orderType: 'Vehicle', customerId: cust2._id, customerName: 'Sneha Kulkarni', customerPhone: '+91 97654 22190', vendorId: vv._id, vendorName: 'GreenWheel EV Dealership', itemName: 'Mahindra Treo Zor Cargo', variant: 'Standard', quantity: 1, grossAmount: 315000, tax: 15750, finalAmount: 330750, paymentStatus: 'Successful', shippingAddress: 'Andheri West, Mumbai - 400053', status: 'Confirmed' },
+      { orderId: 'ORD-5002', orderType: 'Spare Part', customerId: cust1._id, customerName: 'Rohan Patil', customerPhone: '+91 98230 11420', vendorId: sv._id, vendorName: 'SpeedParts Pvt. Ltd.', itemName: '60V 30Ah LiFePO4 Battery', variant: 'OEM', quantity: 1, grossAmount: 18500, finalAmount: 18500, paymentStatus: 'Successful', shippingAddress: 'Kothrud, Pune - 411038', status: 'Shipped' },
+      { orderId: 'ORD-5003', orderType: 'Vehicle', customerId: cust1._id, customerName: 'Rohan Patil', customerPhone: '+91 98230 11420', vendorId: vv._id, vendorName: 'GreenWheel EV Dealership', itemName: 'Ather 450X Apex', variant: '3.7 kWh Pro', quantity: 1, grossAmount: 189000, tax: 9450, finalAmount: 198450, paymentStatus: 'Paid', shippingAddress: 'Kothrud, Pune - 411038', status: 'Delivered' },
+      { orderId: 'ORD-5004', orderType: 'Spare Part', customerId: cust2._id, customerName: 'Sneha Kulkarni', customerPhone: '+91 97654 22190', vendorId: sv._id, vendorName: 'SpeedParts Pvt. Ltd.', itemName: '72V 100A Sine-Wave Controller', variant: 'Pro', quantity: 2, grossAmount: 11800, finalAmount: 11800, paymentStatus: 'Paid', shippingAddress: 'Andheri West, Mumbai - 400053', status: 'Delivered' }
     ]);
 
     await safeInsert(ServiceBooking, 'bookingId', [
-      { bookingId: 'BK-2026-901', requestId: 'REQ-9103', customerId: cust1._id, customerName: 'Rohan Patil', phone: '+91 98230 11420', address: 'Kothrud, Pune', pin: '411038', vehicleType: 'Electric Scooter', brand: 'Ola', model: 'S1 Pro', regNo: 'MH12EV9090', serviceName: '24-Point Doorstep Servicing', serviceCategory: 'General Servicing', problem: 'Brake noise', preferredDate: '2026-12-08', timeSlot: '10:00 AM', serviceType: 'Home Service', partnerId: sp._id, partnerName: 'VoltCare EV Service Hub', status: 'Assigned' }
+      { bookingId: 'BK-2026-901', requestId: 'REQ-9103', customerId: cust1._id, customerName: 'Rohan Patil', phone: '+91 98230 11420', address: 'Kothrud, Pune', pin: '411038', vehicleType: 'Electric Scooter', brand: 'Ola', model: 'S1 Pro', regNo: 'MH12EV9090', serviceName: '24-Point Doorstep Servicing', serviceCategory: 'General Servicing', problem: 'Brake noise', preferredDate: '2026-12-08', timeSlot: '10:00 AM', serviceType: 'Home Service', partnerId: sp._id, partnerName: 'VoltCare EV Service Hub', status: 'Assigned' },
+      { bookingId: 'BK-2026-902', requestId: 'REQ-9104', customerId: cust2._id, customerName: 'Sneha Kulkarni', phone: '+91 97654 22190', address: 'Andheri West, Mumbai', pin: '400053', vehicleType: 'Electric Scooter', brand: 'Ather', model: '450X', regNo: 'MH02EV4421', serviceName: 'Battery Health & BMS Calibration', serviceCategory: 'Battery Diagnostics', problem: 'Range check & calibration', preferredDate: '2026-12-07', timeSlot: '02:00 PM', serviceType: 'Workshop Service', partnerId: sp._id, partnerName: 'VoltCare EV Service Hub', estimate: { total: 2400 }, status: 'Service Completed' }
     ]);
 
     await safeInsert(PaymentTransaction, 'txnId', [
       { txnId: 'TXN-99501', refId: 'ORD-5001', paymentType: 'Vehicle Purchase Payment', customerName: 'Sneha Kulkarni', partnerName: 'GreenWheel EV Dealership', grossAmount: 330750, taxAmount: 15750, commissionAmount: 14883, gatewayFee: 1200, netPayable: 314667, method: 'NetBanking', gateway: 'Razorpay', gatewayVerified: true, status: 'Successful' },
-      { txnId: 'TXN-99502', refId: 'ORD-5002', paymentType: 'Spare Parts Payment', customerName: 'Rohan Patil', partnerName: 'SpeedParts Pvt. Ltd.', grossAmount: 18500, taxAmount: 0, commissionAmount: 1850, gatewayFee: 370, netPayable: 16280, method: 'UPI', gateway: 'Razorpay', gatewayVerified: true, status: 'Successful' }
+      { txnId: 'TXN-99502', refId: 'ORD-5002', paymentType: 'Spare Parts Payment', customerName: 'Rohan Patil', partnerName: 'SpeedParts Pvt. Ltd.', grossAmount: 18500, taxAmount: 0, commissionAmount: 1850, gatewayFee: 370, netPayable: 16280, method: 'UPI', gateway: 'Razorpay', gatewayVerified: true, status: 'Successful' },
+      { txnId: 'TXN-99503', refId: 'BK-2026-902', paymentType: 'Service Booking Payment', customerName: 'Sneha Kulkarni', partnerName: 'VoltCare EV Service Hub', grossAmount: 2400, taxAmount: 360, commissionAmount: 360, gatewayFee: 48, netPayable: 1992, method: 'UPI', gateway: 'Razorpay', gatewayVerified: true, status: 'Successful' },
+      { txnId: 'TXN-99504', refId: 'ORD-5003', paymentType: 'Vehicle Purchase Payment', customerName: 'Rohan Patil', partnerName: 'GreenWheel EV Dealership', grossAmount: 198450, taxAmount: 9450, commissionAmount: 8930, gatewayFee: 900, netPayable: 188620, method: 'Card', gateway: 'Razorpay', gatewayVerified: true, status: 'Successful' }
     ]);
 
     await safeInsert(Settlement, 'settlementId', [
-      { settlementId: 'STL-2026-51', partnerId: sv._id, partnerName: 'SpeedParts Pvt. Ltd.', bankMasked: 'ICICI ••••4412', amount: 16280, status: 'Pending' }
+      { settlementId: 'STL-2026-51', partnerId: sv._id, partnerName: 'SpeedParts Pvt. Ltd.', bankMasked: 'ICICI ••••4412', amount: 16280, status: 'Pending' },
+      { settlementId: 'STL-2026-52', partnerId: vv._id, partnerName: 'GreenWheel EV Dealership', bankMasked: 'HDFC ••••8821', amount: 188620, utrReference: 'UTR2026120801', status: 'Paid' }
     ]);
 
     await safeInsert(CommissionRule, 'ruleId', [
       { ruleId: 'COM-101', scope: 'Vehicle Sales', targetName: 'All', rateType: 'Percentage', rateValue: 4.5, effectiveDate: '2026-12-01', status: 'Active' },
-      { ruleId: 'COM-102', scope: 'Spare Parts Sales', targetName: 'All', rateType: 'Percentage', rateValue: 10, effectiveDate: '2026-12-01', status: 'Active' }
+      { ruleId: 'COM-102', scope: 'Spare Parts Sales', targetName: 'All', rateType: 'Percentage', rateValue: 10, effectiveDate: '2026-12-01', status: 'Active' },
+      { ruleId: 'COM-103', scope: 'Service Booking', targetName: 'All', rateType: 'Percentage', rateValue: 15, effectiveDate: '2026-12-01', status: 'Active' }
     ]);
 
     await safeInsert(Coupon, 'code', [
