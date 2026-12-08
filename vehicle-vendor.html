@@ -184,17 +184,17 @@
             </div>
             <div class="form-group"><label class="form-label">SKU / Code</label><input id="vSku" class="form-input" placeholder="e.g. EV-450X-26"/></div>
             <div class="form-group">
-              <label class="form-label">Available Variants (Click to Choose or Type)</label>
-              <input id="vVariants" class="form-input" placeholder="Choose below or type custom..." oninput="syncChips('vVarChips','vVariants')"/>
-              <div class="chip-picker" id="vVarChips">
-                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vVariants','Standard')">Standard</button>
-                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vVariants','2.0 kWh')">2.0 kWh</button>
-                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vVariants','2.9 kWh')">2.9 kWh</button>
-                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vVariants','3.7 kWh Pro')">3.7 kWh Pro</button>
-                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vVariants','4.0 kWh')">4.0 kWh</button>
-                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vVariants','7.37 kWh')">7.37 kWh</button>
-                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vVariants','Long Range')">Long Range</button>
-              </div>
+              <label class="form-label">Available Variants *</label>
+              <select id="vVariants" class="form-select">
+                <option value="Standard">Standard</option>
+                <option value="2.0 kWh">2.0 kWh</option>
+                <option value="2.9 kWh">2.9 kWh</option>
+                <option value="3.7 kWh Pro">3.7 kWh Pro</option>
+                <option value="4.0 kWh">4.0 kWh</option>
+                <option value="5.0 kWh Long Range">5.0 kWh Long Range</option>
+                <option value="7.37 kWh">7.37 kWh</option>
+                <option value="2.9 kWh, 3.7 kWh Pro">2.9 kWh &amp; 3.7 kWh Pro</option>
+              </select>
             </div>
           </div>
           <div class="form-grid-3">
@@ -219,16 +219,16 @@
           </div>
           <div class="form-grid">
             <div class="form-group">
-              <label class="form-label">Available Colors (Click to Choose or Type)</label>
-              <input id="vColors" class="form-input" placeholder="Choose below or type custom..." oninput="syncChips('vColChips','vColors')"/>
-              <div class="chip-picker" id="vColChips">
-                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vColors','Space Grey')"><span class="chip-dot" style="background:#64748b"></span>Space Grey</button>
-                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vColors','Matte White')"><span class="chip-dot" style="background:#f8fafc"></span>Matte White</button>
-                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vColors','Cosmic Black')"><span class="chip-dot" style="background:#0f172a"></span>Cosmic Black</button>
-                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vColors','Electric Blue')"><span class="chip-dot" style="background:#2563eb"></span>Electric Blue</button>
-                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vColors','True Red')"><span class="chip-dot" style="background:#dc2626"></span>True Red</button>
-                <button type="button" class="chip-opt" onclick="toggleChipPick(this,'vColors','Forest Green')"><span class="chip-dot" style="background:#16a34a"></span>Forest Green</button>
-              </div>
+              <label class="form-label">Available Colors *</label>
+              <select id="vColors" class="form-select">
+                <option value="Space Grey">Space Grey</option>
+                <option value="Matte White">Matte White</option>
+                <option value="Cosmic Black">Cosmic Black</option>
+                <option value="Electric Blue">Electric Blue</option>
+                <option value="True Red">True Red</option>
+                <option value="Forest Green">Forest Green</option>
+                <option value="Space Grey, Matte White, Cosmic Black">Space Grey, Matte White &amp; Cosmic Black</option>
+              </select>
             </div>
             <div class="form-group"><label class="form-label">Return / Cancellation Policy</label><input id="vReturn" class="form-input" value="Booking refundable within 48 hours before dispatch"/></div>
           </div>
@@ -777,8 +777,8 @@ function openVehModal(id, mode){
           <div class="form-group"><label class="form-label">Brand *</label><input id="evBrand" class="form-input" value="${v.brand||''}" required/></div>
           <div class="form-group"><label class="form-label">Ex-Showroom Price (₹) *</label><input id="evSell" type="number" class="form-input" value="${v.sellingPrice||0}" required/></div>
           <div class="form-group"><label class="form-label">Stock *</label><input id="evStock" type="number" class="form-input" value="${v.stock??0}" required/></div>
-          <div class="form-group"><label class="form-label">Available Variants (comma separated)</label><input id="evVariants" class="form-input" value="${sp.variants||''}" placeholder="e.g. 2.9 kWh, 3.7 kWh Pro"/></div>
-          <div class="form-group"><label class="form-label">Available Colors (comma separated)</label><input id="evColors" class="form-input" value="${sp.colors||''}" placeholder="e.g. Space Grey, Matte White"/></div>
+          <div class="form-group"><label class="form-label">Available Variants</label><select id="evVariants" class="form-select">${['Standard','2.0 kWh','2.9 kWh','3.7 kWh Pro','4.0 kWh','5.0 kWh Long Range','7.37 kWh','2.9 kWh, 3.7 kWh Pro'].map(x=>`<option value="${x}" ${sp.variants===x?'selected':''}>${x}</option>`).join('')}</select></div>
+          <div class="form-group"><label class="form-label">Available Colors</label><select id="evColors" class="form-select">${['Space Grey','Matte White','Cosmic Black','Electric Blue','True Red','Forest Green','Space Grey, Matte White, Cosmic Black'].map(x=>`<option value="${x}" ${sp.colors===x?'selected':''}>${x}</option>`).join('')}</select></div>
         </div>
         <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Description</label><textarea id="evDesc" class="form-textarea" rows="3">${v.description||''}</textarea></div>
         <button type="submit" class="btn-primary">Save &amp; Submit for Admin Approval</button>
