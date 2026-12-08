@@ -590,14 +590,22 @@ function renderAll(){
     </td>
   </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">No test drive bookings assigned yet.</td></tr>';
 
-  document.getElementById('qtTbody').innerHTML = qts.length ? qts.map(r=>`<tr>
-    <td><strong>${r.requestId}</strong></td>
-    <td><strong>${r.customerName}</strong><br/><small>${r.customerPhone||''}</small></td>
-    <td>${r.brand||''} ${r.model||''}<br/><small>${r.details||''}</small></td>
-    <td>${r.city||'-'}, ${r.pin||'-'}</td>
-    <td><span class="badge ${badgeCls(r.status)}">${r.status}</span></td>
-    <td><button class="btn-primary" style="padding:5px 10px;font-size:.75rem;" onclick="openQuoteModal('${r.requestId}')">Prepare Quotation</button></td>
-  </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">No quotation requests assigned yet.</td></tr>';
+  document.getElementById('qtTbody').innerHTML = qts.length ? qts.map(r=>{
+    const accepted = (r.internalNotes||'').includes('[Customer Accepted]') || (r.history||[]).some(h=>(h.action||'').includes('Accepted Quotation'));
+    const rejected = (r.internalNotes||'').includes('[Customer Rejected]') || (r.history||[]).some(h=>(h.action||'').includes('Rejected Quotation'));
+    const custBadge = accepted ? '<span class="badge b-green">✅ Accepted by Customer</span>' : rejected ? '<span class="badge b-red">❌ Rejected by Customer</span>' : `<span class="badge ${badgeCls(r.status)}">${r.status}</span>`;
+    return `<tr>
+      <td><strong>${r.requestId}</strong></td>
+      <td><strong>${r.customerName}</strong><br/><small>${r.customerPhone||''}</small></td>
+      <td>${r.brand||''} ${r.model||''}<br/><small style="color:var(--muted);">${r.internalNotes || r.details || ''}</small></td>
+      <td>${r.city||'-'}, ${r.pin||'-'}</td>
+      <td>${custBadge}</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn-outline" style="padding:5px 9px;font-size:.74rem;" onclick="viewReqHistory('${r.requestId}')">View Details</button>
+        ${accepted ? '' : `<button class="btn-primary" style="padding:5px 10px;font-size:.75rem;" onclick="openQuoteModal('${r.requestId}')">Prepare Quotation</button>`}
+      </td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">No quotation requests assigned yet.</td></tr>';
 
   document.getElementById('enqTbody').innerHTML = enqs.length ? enqs.map(r=>`<tr>
     <td><strong>${r.requestId}</strong></td>
@@ -762,6 +770,23 @@ async function updateOrderStatus(orderId, status){
 async function updateReqStatus(reqId, status){
   try { await window.EVahanAPI.request(`/vendor/requests/${reqId}/status`, { method:'PATCH', body:JSON.stringify({ status }) }); toast(`Request ${reqId} marked ${status}`); await loadAllData(); }
   catch(err){ toast(err.message); }
+}
+
+function viewReqHistory(reqId){
+  const r = DB.requests.find(x=>x.requestId===reqId); if(!r) return;
+  document.getElementById('vehModalTitle').textContent = `Quotation & History — ${reqId}`;
+  const hist = (r.history||[]).map(h=>`<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:.82rem;"><strong>${h.actor||'System'}</strong>: ${h.action||''}</div>`).join('') || '<div style="color:var(--muted);">No history yet.</div>';
+  document.getElementById('vehModalBody').innerHTML = `
+    <div class="form-grid" style="margin-bottom:14px;">
+      <div><strong>Customer:</strong> ${r.customerName} (${r.customerPhone||'-'})</div>
+      <div><strong>Location:</strong> ${r.city||'-'}, PIN ${r.pin||'-'}</div>
+      <div><strong>Vehicle:</strong> ${r.brand||''} ${r.model||''}</div>
+      <div><strong>Status:</strong> <span class="badge ${badgeCls(r.status)}">${r.status}</span></div>
+    </div>
+    <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);margin-bottom:14px;"><strong>Quotation / Notes:</strong><div style="margin-top:4px;font-size:.84rem;">${r.internalNotes || r.details || '-'}</div></div>
+    <div><strong>Activity Timeline:</strong><div style="margin-top:6px;">${hist}</div></div>
+  `;
+  document.getElementById('vehModal').classList.add('open');
 }
 
 function openQuoteModal(reqId){

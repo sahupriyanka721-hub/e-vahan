@@ -5,7 +5,7 @@ const CustomerRequest = require('../models/CustomerRequest');
 const ServiceBooking = require('../models/ServiceBooking');
 const ServiceCatalogue = require('../models/ServiceCatalogue');
 const { SupportTicket } = require('../models/CategoryAndTicket');
-const { Order } = require('../models/PlatformModules');
+const { Order, NotificationLog } = require('../models/PlatformModules');
 const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
@@ -274,14 +274,30 @@ router.patch('/requests/:requestId/customer-decision', requireAuth, async (req, 
     const { decision, note } = req.body;
     const doc = await CustomerRequest.findOne({ requestId: req.params.requestId });
     if (!doc) return res.status(404).json({ error: 'Request not found' });
-    const nextStatus = decision === 'Rejected' ? 'Cancelled' : 'Completed';
-    doc.status = nextStatus;
+    const isRejected = decision === 'Rejected';
+    doc.status = isRejected ? 'Cancelled' : 'Completed';
+    const decisionText = `${isRejected ? 'Rejected' : 'Accepted'} Quotation${note ? ' — ' + note : ''}`;
+    doc.internalNotes = `${doc.internalNotes ? doc.internalNotes + ' | ' : ''}[Customer ${isRejected ? 'Rejected' : 'Accepted'}]`;
     doc.history.push({
       actor: `${req.user.name} (Customer)`,
-      action: `${decision === 'Rejected' ? 'Rejected' : 'Accepted'} Quotation${note ? ' — ' + note : ''}`
+      action: decisionText
     });
     await doc.save();
-    res.json({ message: `Quotation ${decision === 'Rejected' ? 'rejected' : 'accepted'}`, request: doc });
+
+    if (doc.assignedToName) {
+      await NotificationLog.create({
+        notifId: 'NTF-' + Date.now().toString().slice(-6),
+        audience: doc.assignedToName,
+        type: 'Quotation Decision',
+        channel: 'In-App',
+        title: `Quotation ${isRejected ? 'Rejected' : 'Accepted'} by ${req.user.name}`,
+        message: `Customer ${req.user.name} ${isRejected ? 'rejected' : 'accepted'} quotation ${doc.requestId} (${doc.brand || ''} ${doc.model || ''}).`,
+        sentBy: req.user.name,
+        status: 'Delivered'
+      }).catch(() => {});
+    }
+
+    res.json({ message: `Quotation ${isRejected ? 'rejected' : 'accepted'}`, request: doc });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
