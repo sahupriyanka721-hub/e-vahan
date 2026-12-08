@@ -527,7 +527,7 @@ function renderAll(){
 
   document.getElementById('vehTbody').innerHTML = prods.length ? prods.map(v=>`<tr>
     <td><strong>${v.productCode||'-'}</strong></td>
-    <td><strong>${v.name}</strong><br/><small style="color:var(--muted);">${v.brand||''}</small></td>
+    <td><strong>${v.name}</strong><br/><small style="color:var(--muted);">${v.brand||''}${v.specs?.variants?' • Variants: '+v.specs.variants:''}${v.specs?.colors?' • Colors: '+v.specs.colors:''}</small></td>
     <td>${v.category||'-'}</td>
     <td>₹${Number(v.sellingPrice||0).toLocaleString('en-IN')}</td>
     <td>${v.stock ?? 0}</td>
@@ -543,10 +543,14 @@ function renderAll(){
   </tr>`).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px;">No vehicles listed yet.</td></tr>';
 
   const catMap = {};
-  prods.forEach(p=>{ catMap[p.category||'Other'] = (catMap[p.category||'Other']||0) + 1; });
+  prods.forEach(p=>{
+    const c = p.category || 'Other';
+    if(!catMap[c]) catMap[c] = [];
+    catMap[c].push(`${p.name} (${p.specs?.variants || 'Standard'} • ${p.specs?.colors || 'Standard'})`);
+  });
   document.getElementById('catSummary').innerHTML = Object.keys(catMap).length
-    ? Object.entries(catMap).map(([c,n])=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);"><strong>${c}</strong><span class="badge b-green">${n} Vehicles</span></div>`).join('')
-    : '<p style="color:var(--muted);">Add vehicles to see category & variant breakdown.</p>';
+    ? Object.entries(catMap).map(([c,items])=>`<div style="padding:12px 0;border-bottom:1px solid var(--border);"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><strong>${c}</strong><span class="badge b-green">${items.length} Vehicles</span></div><div style="font-size:.8rem;color:var(--muted);">${items.join(' | ')}</div></div>`).join('')
+    : '<p style="color:var(--muted);">Add vehicles to see category, variant &amp; color breakdown.</p>';
 
   document.getElementById('invTbody').innerHTML = prods.length ? prods.map(v=>`<tr>
     <td><strong>${v.productCode||'-'}</strong></td>
@@ -705,6 +709,9 @@ function openVehModal(id, mode){
         <div><strong>Battery:</strong> ${sp.battery||'-'}</div>
         <div><strong>Range:</strong> ${sp.range||'-'}</div>
         <div><strong>Motor:</strong> ${sp.motor||'-'}</div>
+        <div><strong>Available Variants:</strong> ${sp.variants||'Standard'}</div>
+        <div><strong>Available Colors:</strong> ${sp.colors||'Standard'}</div>
+        <div><strong>Charging:</strong> ${sp.charging||'-'}</div>
       </div>
       <div style="margin-bottom:10px;"><strong>Description:</strong><p style="color:var(--muted);margin-top:4px;">${v.description||'-'}</p></div>
       ${v.adminRemarks ? `<div style="background:#fef9c3;padding:10px;border-radius:8px;font-size:.82rem;"><strong>Admin Remarks:</strong> ${v.adminRemarks}</div>` : ''}
@@ -717,6 +724,8 @@ function openVehModal(id, mode){
           <div class="form-group"><label class="form-label">Brand *</label><input id="evBrand" class="form-input" value="${v.brand||''}" required/></div>
           <div class="form-group"><label class="form-label">Ex-Showroom Price (₹) *</label><input id="evSell" type="number" class="form-input" value="${v.sellingPrice||0}" required/></div>
           <div class="form-group"><label class="form-label">Stock *</label><input id="evStock" type="number" class="form-input" value="${v.stock??0}" required/></div>
+          <div class="form-group"><label class="form-label">Available Variants (comma separated)</label><input id="evVariants" class="form-input" value="${sp.variants||''}" placeholder="e.g. 2.9 kWh, 3.7 kWh Pro"/></div>
+          <div class="form-group"><label class="form-label">Available Colors (comma separated)</label><input id="evColors" class="form-input" value="${sp.colors||''}" placeholder="e.g. Space Grey, Matte White"/></div>
         </div>
         <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Description</label><textarea id="evDesc" class="form-textarea" rows="3">${v.description||''}</textarea></div>
         <button type="submit" class="btn-primary">Save &amp; Submit for Admin Approval</button>
@@ -728,6 +737,12 @@ function openVehModal(id, mode){
 
 async function saveVehEdit(e, id){
   e.preventDefault();
+  const orig = DB.products.find(x=>String(x._id)===String(id));
+  const nextSpecs = {
+    ...(orig?.specs || {}),
+    variants: document.getElementById('evVariants').value.trim(),
+    colors: document.getElementById('evColors').value.trim()
+  };
   try {
     await window.EVahanAPI.request('/vendor/products/' + id, {
       method:'PUT',
@@ -736,7 +751,8 @@ async function saveVehEdit(e, id){
         brand: document.getElementById('evBrand').value.trim(),
         sellingPrice: Number(document.getElementById('evSell').value),
         stock: Number(document.getElementById('evStock').value),
-        description: document.getElementById('evDesc').value.trim()
+        description: document.getElementById('evDesc').value.trim(),
+        specs: nextSpecs
       })
     });
     document.getElementById('vehModal').classList.remove('open');

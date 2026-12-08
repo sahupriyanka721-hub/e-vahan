@@ -1463,16 +1463,26 @@
       if (Array.isArray(data.products) && data.products.length) {
         data.products.forEach(p => {
           if (p.productType === 'vehicle' && !VEHICLES.some(v => v.name === p.name)) {
+            const sp = p.specs || {};
+            const parsedColors = String(sp.colors || '').split(',').map(s => s.trim()).filter(Boolean);
+            const parsedRange = parseInt(String(sp.range || '').replace(/[^\d]/g, ''), 10) || 130;
+            const parsedBatt = parseFloat(String(sp.battery || '').replace(/[^\d.]/g, '')) || 3.5;
+            const parsedSpeed = parseInt(String(sp.maxSpeed || '').replace(/[^\d]/g, ''), 10) || 85;
+            const parsedVars = String(sp.variants || '').split(',').map(s => s.trim()).filter(Boolean);
+            const variants = parsedVars.length
+              ? parsedVars.map(vn => ({ name: vn, price: p.sellingPrice, range: parsedRange }))
+              : [{ name: p.model || 'Standard', price: p.sellingPrice, range: parsedRange }];
             VEHICLES.unshift({
               id: p.productCode || p._id, name: p.name, brand: p.brand || 'EV Brand',
-              category: p.category || 'Electric Scooter', usage: 'Personal',
-              price: p.sellingPrice, exShowroom: p.sellingPrice, onRoadEst: Math.round(p.sellingPrice * 1.1),
-              rangeKm: 130, rangeNote: 'Verified Catalog', batteryKwh: 3.5, chargingHrs: '4-5 hrs',
-              topSpeed: 85, motorPower: 'BLDC / PMSM', capacity: '2 Riders', warranty: p.warranty || '3 Years',
-              chargingType: 'Standard EV Charger', colors: ['Standard'], availability: p.stock > 0 ? 'In Stock' : 'Out of Stock',
+              category: p.category || 'Electric Scooter', usage: p.category?.includes('Cargo') || p.category?.includes('Loader') ? 'Commercial' : 'Personal',
+              price: p.sellingPrice, exShowroom: p.sellingPrice, onRoadEst: p.mrp || Math.round(p.sellingPrice * 1.1),
+              rangeKm: parsedRange, rangeNote: sp.range || 'Verified Catalog', batteryKwh: parsedBatt, chargingHrs: sp.charging || '4-5 hrs',
+              topSpeed: parsedSpeed, motorPower: sp.motor || 'BLDC / PMSM', capacity: sp.capacity || '2 Riders', warranty: p.warranty || '3 Years',
+              chargingType: sp.charging || 'Standard EV Charger', colors: parsedColors.length ? parsedColors : ['Standard'],
+              availability: p.stock > 0 ? 'In Stock' : 'Out of Stock',
               popular: 95, icon: p.category?.includes('Auto') ? '🛺' : '🛵',
               vendorId: p.vendorId, vendorName: p.vendorName,
-              variants: [{ name: 'Standard', price: p.sellingPrice, range: 130 }]
+              variants
             });
           } else if (p.productType === 'spare_part' && !SPARE_PARTS.some(s => s.sku === p.sku)) {
             SPARE_PARTS.unshift({
