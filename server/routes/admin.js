@@ -587,4 +587,212 @@ router.delete('/tickets/:id', async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
+// Dynamic Filtered Reports & Analytics
+router.get('/reports/:reportType', async (req, res) => {
+  try {
+    const { reportType } = req.params;
+    const {
+      range = 'all', startDate = '', endDate = '', city = '', pin = '', search = '',
+      vendor = '', category = '', brand = '', orderStatus = '', paymentStatus = '',
+      vehicleType = '', brandModel = '', partner = '', serviceType = '',
+      primaryCat = '', subCategory = '', serviceStatus = '',
+      customerStatus = '', customerType = '', source = '', hasActivity = ''
+    } = req.query;
+
+    const now = new Date();
+    let dateFrom = null;
+    let dateTo = null;
+    if (range === 'today') {
+      dateFrom = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    } else if (range === '7d') {
+      dateFrom = new Date(now.getTime() - 7 * 86400000);
+    } else if (range === '30d') {
+      dateFrom = new Date(now.getTime() - 30 * 86400000);
+    } else if (range === 'month') {
+      dateFrom = new Date(now.getFullYear(), now.getMonth(), 1);
+    } else if (range === 'custom') {
+      if (startDate) dateFrom = new Date(startDate);
+      if (endDate) { dateTo = new Date(endDate); dateTo.setHours(23, 59, 59, 999); }
+    }
+
+    const inDateRange = (d) => {
+      if (!dateFrom && !dateTo) return true;
+      const dt = new Date(d);
+      if (Number.isNaN(dt.getTime())) return true;
+      if (dateFrom && dt < dateFrom) return false;
+      if (dateTo && dt > dateTo) return false;
+      return true;
+    };
+    const matchText = (hay, needle) => !needle || String(hay || '').toLowerCase().includes(String(needle).toLowerCase());
+
+    if (reportType === 'spare-sales' || reportType === 'vehicle-sales') {
+      const targetOrderType = reportType === 'spare-sales' ? 'Spare Part' : 'Vehicle';
+      const [orders, products] = await Promise.all([
+        Order.find({ orderType: targetOrderType }).sort({ createdAt: -1 }),
+        Product.find({ productType: reportType === 'spare-sales' ? 'spare_part' : 'vehicle' })
+      ]);
+      const prodByName = new Map(products.map(p => [String(p.name || '').toLowerCase(), p]));
+      const rows = orders.filter(o => {
+        if (!inDateRange(o.createdAt)) return false;
+        const prod = prodByName.get(String(o.itemName || '').toLowerCase());
+        const addr = o.shippingAddress || '';
+        if (city && !matchText(addr, city)) return false;
+        if (pin && !matchText(addr, pin)) return false;
+        if (vendor && !matchText(o.vendorName, vendor)) return false;
+        if (orderStatus && o.status !== orderStatus) return false;
+        if (paymentStatus && o.paymentStatus !== paymentStatus) return false;
+        if (reportType === 'spare-sales') {
+          if (category && !matchText(prod?.category || o.itemName, category)) return false;
+          if (brand && !matchText(prod?.brand || o.itemName, brand)) return false;
+        } else {
+          if (vehicleType && !matchText(prod?.category || prod?.vehicleType || o.itemName, vehicleType)) return false;
+          if (brandModel && !matchText(`${prod?.brand || ''} ${prod?.model || ''} ${o.itemName || ''}`, brandModel)) return false;
+        }
+        if (search && !matchText(`${o.orderId} ${o.customerName} ${o.vendorName} ${o.itemName} ${addr}`, search)) return false;
+        return true;
+      });
+      const totalRev = rows.filter(r => r.status !== 'Cancelled').reduce((s, r) => s + Number(r.finalAmount || 0), 0);
+      const delivered = rows.filter(r => r.status === 'Delivered').length;
+      const cancelled = rows.filter(r => r.status === 'Cancelled').length;
+      const statusCounts = {};
+      rows.forEach(r => { statusCounts[r.status || 'New'] = (statusCounts[r.status || 'New'] || 0) + 1; });
+      return res.json({
+        summary: {
+          totalOrders: rows.length,
+          totalRevenue: totalRev,
+          deliveredOrders: delivered,
+          cancelledOrders: cancelled
+        },
+        chart: Object.entries(statusCounts).map(([label, value]) => ({ label, value })),
+        rows: rows.map(o => ({
+          id: o.orderId,
+          date: (o.createdAt || '').toISOString().slice(0, 10),
+          customer: o.customerName,
+          vendor: o.vendorName || 'Unassigned',
+          item: o.itemName,
+          qty: o.quantity || 1,
+          amount: o.finalAmount || 0,
+          paymentStatus: o.paymentStatus || 'Pending',
+          status: o.status || 'New',
+          location: o.shippingAddress || '-'
+        }))
+      });
+    }
+
+    if (reportType === 'service') {
+      const [bookings, catNodes] = await Promise.all([
+        ServiceBooking.find().sort({ createdAt: -1 }),
+        ServiceCategoryNode.find()
+      ]);
+      const rows = bookings.filter(b => {
+        if (!inDateRange(b.createdAt)) return false;
+        if (city && !matchText(b.address, city)) return false;
+        if (pin && !matchText(b.pin, pin)) return false;
+        if (partner && !matchText(b.partnerName, partner)) return false;
+        if (serviceType && !matchText(b.serviceType, serviceType)) return false;
+        if (primaryCat && !matchText(b.serviceName, primaryCat)) return false;
+        if (category && !matchText(b.serviceName, category)) return false;
+        if (subCategory && !matchText(b.serviceName, subCategory)) return false;
+        if (serviceStatus && !matchText(b.status, serviceStatus)) return false;
+        if (search && !matchText(`${b.bookingId} ${b.customerName} ${b.partnerName} ${b.serviceName} ${b.brand} ${b.model} ${b.pin}`, search)) return false;
+        return true;
+      });
+      const completed = rows.filter(r => (r.status || '').includes('Completed')).length;
+      const cancelled = rows.filter(r => (r.status || '').includes('Cancelled')).length;
+      const estTotal = rows.reduce((s, r) => s + Number(r.estimate?.total || 0), 0);
+      const statusCounts = {};
+      rows.forEach(r => { statusCounts[r.status || 'New'] = (statusCounts[r.status || 'New'] || 0) + 1; });
+      return res.json({
+        summary: {
+          totalBookings: rows.length,
+          completedJobs: completed,
+          cancelledJobs: cancelled,
+          serviceRevenue: estTotal
+        },
+        chart: Object.entries(statusCounts).map(([label, value]) => ({ label, value })),
+        categories: catNodes,
+        rows: rows.map(b => ({
+          id: b.bookingId,
+          date: b.preferredDate || (b.createdAt || '').toISOString().slice(0, 10),
+          customer: b.customerName,
+          phone: b.phone || '-',
+          partner: b.partnerName || 'Unassigned',
+          service: b.serviceName,
+          serviceType: b.serviceType || 'Home Service',
+          pin: b.pin || '-',
+          amount: b.estimate?.total || 0,
+          status: b.status || 'New Request'
+        }))
+      });
+    }
+
+    if (reportType === 'customer-growth') {
+      const [customers, orders, reqs] = await Promise.all([
+        User.find({ role: 'customer' }).select('-passwordHash').sort({ createdAt: -1 }),
+        Order.find(),
+        CustomerRequest.find()
+      ]);
+      const enriched = customers.map(c => {
+        const ordCount = orders.filter(o => String(o.customerId || '') === String(c._id) || o.customerName === c.name).length;
+        const reqCount = reqs.filter(r => String(r.customerId || '') === String(c._id) || r.customerEmail === c.email || r.customerName === c.name).length;
+        const totalActivity = ordCount + reqCount;
+        const custStatus = c.isActive === false ? 'Blocked' : 'Active';
+        const custType = totalActivity > 1 ? 'Repeat' : 'New';
+        const regSource = c.businessInfo?.source || 'Web Marketplace';
+        const cCity = c.businessInfo?.city || reqs.find(r => r.customerName === c.name)?.city || '-';
+        const cPin = c.businessInfo?.pin || reqs.find(r => r.customerName === c.name)?.pin || '-';
+        return {
+          id: c.code || c._id.toString().slice(-6).toUpperCase(),
+          name: c.name,
+          email: c.email,
+          phone: c.phone || '-',
+          city: cCity,
+          pin: cPin,
+          custStatus,
+          custType,
+          source: regSource,
+          ordersCount: ordCount,
+          requestsCount: reqCount,
+          hasActivity: totalActivity > 0 ? 'Yes' : 'No',
+          createdAt: c.createdAt,
+          date: (c.createdAt || '').toISOString().slice(0, 10)
+        };
+      });
+      const rows = enriched.filter(c => {
+        if (!inDateRange(c.createdAt)) return false;
+        if (city && !matchText(c.city, city)) return false;
+        if (pin && !matchText(c.pin, pin)) return false;
+        if (customerStatus && c.custStatus !== customerStatus) return false;
+        if (customerType && c.custType !== customerType) return false;
+        if (source && !matchText(c.source, source)) return false;
+        if (hasActivity && c.hasActivity !== hasActivity) return false;
+        if (search && !matchText(`${c.id} ${c.name} ${c.email} ${c.phone} ${c.city}`, search)) return false;
+        return true;
+      });
+      const activeCount = rows.filter(r => r.custStatus === 'Active').length;
+      const repeatCount = rows.filter(r => r.custType === 'Repeat').length;
+      const withActivity = rows.filter(r => r.hasActivity === 'Yes').length;
+      return res.json({
+        summary: {
+          totalCustomers: rows.length,
+          activeCustomers: activeCount,
+          repeatCustomers: repeatCount,
+          customersWithActivity: withActivity
+        },
+        chart: [
+          { label: 'Active', value: activeCount },
+          { label: 'Blocked', value: rows.length - activeCount },
+          { label: 'Repeat', value: repeatCount },
+          { label: 'With Orders/Reqs', value: withActivity }
+        ],
+        rows
+      });
+    }
+
+    res.status(400).json({ error: 'Invalid report type' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 module.exports = router;

@@ -286,7 +286,18 @@
       <!-- 24. Complaints and Disputes -->
       <button class="sb-link" data-roles="Super Admin,Customer Support Admin,Operations Admin" data-view="ops-complaints" onclick="openView('ops-complaints',this)"><i class="fas fa-exclamation-triangle"></i><span class="sb-text">Complaints and Disputes</span></button>
 
-      <!-- Notifications -->
+      <!-- 25. Reports & Analytics (Collapsible 4-Report Group) -->
+      <div class="sb-item" data-roles="Super Admin,Finance Admin,Operations Admin">
+        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-chart-bar"></i><span class="sb-text">Reports &amp; Analytics</span><i class="fas fa-chevron-down sb-caret"></i></button>
+        <div class="sb-sub">
+          <button class="sb-sub-btn" data-view="rep-spare-sales" onclick="openView('rep-spare-sales',this)">Spare Part Sale Report</button>
+          <button class="sb-sub-btn" data-view="rep-vehicle-sales" onclick="openView('rep-vehicle-sales',this)">Vehicle Sale Reports</button>
+          <button class="sb-sub-btn" data-view="rep-service" onclick="openView('rep-service',this)">Service Report</button>
+          <button class="sb-sub-btn" data-view="rep-customer-growth" onclick="openView('rep-customer-growth',this)">Customer Growth Report</button>
+        </div>
+      </div>
+
+      <!-- 26. Notifications -->
       <button class="sb-link" data-roles="Super Admin,Operations Admin,Customer Support Admin" data-view="ops-notifications" onclick="openView('ops-notifications',this)"><i class="fas fa-bell"></i><span class="sb-text">Notifications</span></button>
 
       <!-- 27. CMS / Website Content -->
@@ -1443,23 +1454,8 @@ function renderCurrentView(){
   if(currentView==='ops-notifications'){ renderTableView('Notification Center','notifications',[['id','ID'],['audience','Audience'],['channel','Channel'],['title','Title'],['status','Status']],['Delivered'],r=>`<tr><td>${r.id}</td><td>${r.audience}</td><td>${r.channel}</td><td><strong>${r.title}</strong></td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('notifications','${r.id}')">View</button></td></tr>`,`<button class="btn-sm btn-primary" onclick="openSendNotification()">+ Send Notification</button>`); return; }
   if(currentView==='ops-cms'){ renderTableView('CMS / Website Content','cmsPages',[['id','Slug'],['title','Title'],['section','Section'],['status','Status']],['Published','Draft'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.title}</td><td>${r.section}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('cmsPages','${r.id}')">View</button></td></tr>`,`<button class="btn-sm btn-primary" onclick="openCreateCms()">+ Edit / Add Content</button>`); return; }
   if(currentView==='tickets'){ renderTableView('Support Tickets Helpdesk','tickets',[['id','Ticket ID'],['raisedBy','Raised By'],['subject','Subject'],['priority','Priority'],['agent','Agent'],['status','Status']],['Open','In Progress','Resolved','Closed'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.raisedBy}<br/><span class="badge b-gray">${r.role}</span></td><td>${r.subject}</td><td>${statusBadge(r.priority)}</td><td>${r.agent}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openTicketDetail('${r.id}')">View</button></td></tr>`); return; }
-  if(currentView==='sys-reports'){
-    document.getElementById('topbarTitle').textContent = 'Reports & Analytics';
-    const totRev = DB.payments.filter(x=>x.status==='Successful').reduce((a,b)=>a+(b.gross||0),0);
-    const totComm = DB.payments.filter(x=>x.status==='Successful').reduce((a,b)=>a+(b.commission||0),0);
-    document.getElementById('adminMainContent').innerHTML = `
-      <div class="card-box" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <strong>Platform Business, Customer, Vendor &amp; Request Reports</strong>
-        <div style="display:flex;gap:8px;"><button class="btn-sm btn-outline" onclick="exportPlatformReportCSV()">Export CSV</button><button class="btn-sm btn-primary" onclick="window.print()">Print PDF</button></div>
-      </div>
-      <div class="kpi-grid">
-        <div class="kpi-card"><div class="kpi-val">₹${totRev.toLocaleString('en-IN')}</div><div class="kpi-lbl">Total Revenue</div></div>
-        <div class="kpi-card"><div class="kpi-val">₹${totComm.toLocaleString('en-IN')}</div><div class="kpi-lbl">Platform Commission</div></div>
-        <div class="kpi-card"><div class="kpi-val">${DB.customers.length}</div><div class="kpi-lbl">Registered Customers</div></div>
-        <div class="kpi-card"><div class="kpi-val">${DB.vehVendors.length + DB.spareVendors.length + DB.servicePartners.length}</div><div class="kpi-lbl">Total Partners</div></div>
-        <div class="kpi-card"><div class="kpi-val">${DB.custRequests.length}</div><div class="kpi-lbl">Central Requests</div></div>
-        <div class="kpi-card"><div class="kpi-val">${DB.orders.length}</div><div class="kpi-lbl">Total Orders</div></div>
-      </div>`;
+  if(currentView.startsWith('rep-')){
+    renderDynamicReportView(currentView);
     return;
   }
   if(currentView==='sys-admins'){ renderTableView('Admin Users & Permissions','adminUsers',[['id','Code'],['name','Name'],['email','Email'],['phone','Mobile'],['role','Role'],['status','Status']],['Active','Inactive'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.name}</td><td>${r.email}</td><td>${r.phone}</td><td><span class="badge b-blue">${r.role}</span></td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('adminUsers','${r.id}')">View</button></td></tr>`,`<button class="btn-sm btn-primary" onclick="openCreateAdminUser()">+ Create Admin User</button>`); return; }
@@ -1599,10 +1595,184 @@ async function saveSystemSettings(){
   }
   showToast('System settings saved');
 }
-function exportPlatformReportCSV(){
-  const csv = ['Metric,Value', `Customers,${DB.customers.length}`, `Vehicle Vendors,${DB.vehVendors.length}`, `Spare Vendors,${DB.spareVendors.length}`, `Service Partners,${DB.servicePartners.length}`, `Central Requests,${DB.custRequests.length}`, `Orders,${DB.orders.length}`].join('\n');
-  const a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv); a.download = 'evahan-platform-report.csv'; a.click();
+let lastReportData = { rows: [], reportType: '' };
+
+function renderDynamicReportView(viewId){
+  const map = {
+    'rep-spare-sales': { type:'spare-sales', title:'Spare Part Sale Report' },
+    'rep-vehicle-sales': { type:'vehicle-sales', title:'Vehicle Sale Reports' },
+    'rep-service': { type:'service', title:'Service Report' },
+    'rep-customer-growth': { type:'customer-growth', title:'Customer Growth Report' }
+  };
+  const cfg = map[viewId] || map['rep-spare-sales'];
+  document.getElementById('topbarTitle').textContent = cfg.title;
+  const qp = new URLSearchParams(window.location.search);
+
+  let specificHtml = '';
+  if(cfg.type === 'spare-sales'){
+    specificHtml = `
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Spare Vendor</label>
+        <select id="rfVendor" class="form-select" style="width:100%;"><option value="">All Vendors</option>${DB.spareVendors.map(v=>`<option value="${v.store}" ${qp.get('vendor')===v.store?'selected':''}>${v.store}</option>`).join('')}</select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Category</label>
+        <input id="rfCategory" class="form-input" style="width:100%;" placeholder="Batteries, Chargers..." value="${qp.get('category')||''}"/></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Brand</label>
+        <input id="rfBrand" class="form-input" style="width:100%;" placeholder="Brand..." value="${qp.get('brand')||''}"/></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Order Status</label>
+        <select id="rfOrdSt" class="form-select" style="width:100%;"><option value="">All</option>${['New Order','Processing','Delivered','Cancelled','Return Requested','Refunded'].map(s=>`<option ${qp.get('orderStatus')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Payment Status</label>
+        <select id="rfPaySt" class="form-select" style="width:100%;"><option value="">All</option>${['Paid','Pending','Refunded'].map(s=>`<option ${qp.get('paymentStatus')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+    `;
+  } else if(cfg.type === 'vehicle-sales'){
+    specificHtml = `
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Vehicle Vendor</label>
+        <select id="rfVendor" class="form-select" style="width:100%;"><option value="">All Vendors</option>${DB.vehVendors.map(v=>`<option value="${v.dealer}" ${qp.get('vendor')===v.dealer?'selected':''}>${v.dealer}</option>`).join('')}</select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Vehicle Type</label>
+        <select id="rfVehType" class="form-select" style="width:100%;"><option value="">All Types</option>${['Electric Scooter','Electric Passenger Auto','Electric Cargo Auto','Electric Loader'].map(s=>`<option ${qp.get('vehicleType')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Brand &amp; Model</label>
+        <input id="rfBrandModel" class="form-input" style="width:100%;" placeholder="Ather, Ola, Treo..." value="${qp.get('brandModel')||''}"/></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Order Status</label>
+        <select id="rfOrdSt" class="form-select" style="width:100%;"><option value="">All</option>${['New Order','Confirmed','Dispatched','Delivered','Cancelled'].map(s=>`<option ${qp.get('orderStatus')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Payment Status</label>
+        <select id="rfPaySt" class="form-select" style="width:100%;"><option value="">All</option>${['Paid','Pending','Refunded'].map(s=>`<option ${qp.get('paymentStatus')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+    `;
+  } else if(cfg.type === 'service'){
+    specificHtml = `
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Service Partner</label>
+        <select id="rfPartner" class="form-select" style="width:100%;"><option value="">All Partners</option>${DB.servicePartners.map(p=>`<option value="${p.partner}" ${qp.get('partner')===p.partner?'selected':''}>${p.partner}</option>`).join('')}</select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Service Type</label>
+        <select id="rfSvcType" class="form-select" style="width:100%;"><option value="">All</option>${['Home Service','Workshop Service','Emergency'].map(s=>`<option ${qp.get('serviceType')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Primary Category</label>
+        <select id="rfPriCat" class="form-select" style="width:100%;" onchange="cascadeReportCats()"><option value="">All</option>${DB.primaryCats.map(c=>`<option value="${c.name}" ${qp.get('primaryCat')===c.name?'selected':''}>${c.name}</option>`).join('')}</select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Category</label>
+        <select id="rfCat" class="form-select" style="width:100%;" onchange="cascadeReportSubCats()"><option value="">All</option>${DB.categories.map(c=>`<option value="${c.name}" ${qp.get('category')===c.name?'selected':''}>${c.name}</option>`).join('')}</select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Sub Category</label>
+        <select id="rfSubCat" class="form-select" style="width:100%;"><option value="">All</option>${DB.subCategories.map(c=>`<option value="${c.name}" ${qp.get('subCategory')===c.name?'selected':''}>${c.name}</option>`).join('')}</select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Service Status</label>
+        <select id="rfSvcSt" class="form-select" style="width:100%;"><option value="">All</option>${['Completed','Cancelled','Disputed','In Progress'].map(s=>`<option ${qp.get('serviceStatus')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+    `;
+  } else {
+    specificHtml = `
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Customer Status</label>
+        <select id="rfCustSt" class="form-select" style="width:100%;"><option value="">All</option>${['Active','Blocked'].map(s=>`<option ${qp.get('customerStatus')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Customer Type</label>
+        <select id="rfCustType" class="form-select" style="width:100%;"><option value="">All</option>${['New','Repeat'].map(s=>`<option ${qp.get('customerType')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Registration Source</label>
+        <select id="rfSource" class="form-select" style="width:100%;"><option value="">All Sources</option><option value="Web Marketplace">Web Marketplace</option><option value="Admin Panel">Admin Panel</option></select></div>
+      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Has Orders / Requests</label>
+        <select id="rfHasAct" class="form-select" style="width:100%;"><option value="">All</option><option value="Yes" ${qp.get('hasActivity')==='Yes'?'selected':''}>Yes</option><option value="No" ${qp.get('hasActivity')==='No'?'selected':''}>No</option></select></div>
+    `;
+  }
+
+  document.getElementById('adminMainContent').innerHTML = `
+    <div class="card-box" style="margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+        <strong style="color:var(--primary);font-size:.98rem;">${cfg.title} — Filter Bar</strong>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-sm btn-primary" onclick="fetchFilteredReport('${cfg.type}')"><i class="fas fa-filter"></i> Apply Filters</button>
+          <button class="btn-sm btn-outline" onclick="resetReportFilters('${viewId}')">Reset</button>
+          <button class="btn-sm btn-outline" onclick="exportFilteredReportCSV()"><i class="fas fa-download"></i> Export CSV</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;">
+        <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Date Range</label>
+          <select id="rfRange" class="form-select" style="width:100%;" onchange="document.getElementById('rfCustomDates').style.display=this.value==='custom'?'contents':'none'">
+            <option value="all">All Time</option>
+            <option value="today" ${qp.get('range')==='today'?'selected':''}>Today</option>
+            <option value="7d" ${qp.get('range')==='7d'?'selected':''}>Last 7 Days</option>
+            <option value="30d" ${qp.get('range')==='30d'?'selected':''}>Last 30 Days</option>
+            <option value="month" ${qp.get('range')==='month'?'selected':''}>This Month</option>
+            <option value="custom" ${qp.get('range')==='custom'?'selected':''}>Custom Start-End</option>
+          </select></div>
+        <div id="rfCustomDates" style="display:${qp.get('range')==='custom'?'contents':'none'};">
+          <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Start Date</label><input id="rfStart" type="date" class="form-input" style="width:100%;" value="${qp.get('startDate')||''}"/></div>
+          <div><label class="form-label" style="font-size:.73rem;font-weight:700;">End Date</label><input id="rfEnd" type="date" class="form-input" style="width:100%;" value="${qp.get('endDate')||''}"/></div>
+        </div>
+        <div><label class="form-label" style="font-size:.73rem;font-weight:700;">City / State</label><input id="rfCity" class="form-input" style="width:100%;" placeholder="City or State..." value="${qp.get('city')||''}"/></div>
+        <div><label class="form-label" style="font-size:.73rem;font-weight:700;">PIN Code</label><input id="rfPin" class="form-input" style="width:100%;" maxlength="6" placeholder="PIN..." value="${qp.get('pin')||''}"/></div>
+        <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Search</label><input id="rfSearch" class="form-input" style="width:100%;" placeholder="ID, Name, Item..." value="${qp.get('search')||''}"/></div>
+        ${specificHtml}
+      </div>
+    </div>
+    <div class="kpi-grid" id="repKpis"></div>
+    <div class="card-box" style="margin-bottom:16px;"><strong style="display:block;margin-bottom:8px;">Visual Breakdown</strong><div class="bars-wrap" id="repChart"></div></div>
+    <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;" id="repTable"></table></div></div>
+  `;
+  fetchFilteredReport(cfg.type);
 }
+
+function cascadeReportCats(){
+  const pri = document.getElementById('rfPriCat')?.value || '';
+  const catSel = document.getElementById('rfCat');
+  if(!catSel) return;
+  const list = pri ? DB.categories.filter(c=>c.primaryName===pri) : DB.categories;
+  catSel.innerHTML = `<option value="">All</option>` + list.map(c=>`<option value="${c.name}">${c.name}</option>`).join('');
+  cascadeReportSubCats();
+}
+
+function cascadeReportSubCats(){
+  const cat = document.getElementById('rfCat')?.value || '';
+  const subSel = document.getElementById('rfSubCat');
+  if(!subSel) return;
+  const list = cat ? DB.subCategories.filter(c=>c.categoryName===cat) : DB.subCategories;
+  subSel.innerHTML = `<option value="">All</option>` + list.map(c=>`<option value="${c.name}">${c.name}</option>`).join('');
+}
+
+function resetReportFilters(viewId){
+  window.history.replaceState({}, '', window.location.pathname);
+  renderDynamicReportView(viewId);
+}
+
+async function fetchFilteredReport(reportType){
+  const params = new URLSearchParams();
+  const val = (id) => (document.getElementById(id)?.value || '').trim();
+  const mapIds = {
+    range:'rfRange', startDate:'rfStart', endDate:'rfEnd', city:'rfCity', pin:'rfPin', search:'rfSearch',
+    vendor:'rfVendor', category: reportType==='service'?'rfCat':'rfCategory', brand:'rfBrand',
+    orderStatus:'rfOrdSt', paymentStatus:'rfPaySt', vehicleType:'rfVehType', brandModel:'rfBrandModel',
+    partner:'rfPartner', serviceType:'rfSvcType', primaryCat:'rfPriCat', subCategory:'rfSubCat', serviceStatus:'rfSvcSt',
+    customerStatus:'rfCustSt', customerType:'rfCustType', source:'rfSource', hasActivity:'rfHasAct'
+  };
+  Object.entries(mapIds).forEach(([k, elId]) => { const v = val(elId); if(v && v!=='all') params.set(k, v); });
+  window.history.replaceState({}, '', `${window.location.pathname}${params.toString()?'?'+params.toString():''}`);
+
+  try {
+    const data = await window.EVahanAPI.request(`/admin/reports/${reportType}?${params.toString()}`);
+    lastReportData = { rows: data.rows || [], reportType };
+    const kpiEntries = Object.entries(data.summary || {}).map(([k, v]) => {
+      const lbl = k.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
+      const disp = k.toLowerCase().includes('rev') ? ('₹' + Number(v||0).toLocaleString('en-IN')) : v;
+      return `<div class="kpi-card"><div class="kpi-val">${disp}</div><div class="kpi-lbl">${lbl}</div></div>`;
+    }).join('');
+    document.getElementById('repKpis').innerHTML = kpiEntries;
+    const ch = Array.isArray(data.chart) ? data.chart : [];
+    const maxV = Math.max(1, ...ch.map(x=>x.value||0));
+    document.getElementById('repChart').innerHTML = ch.length
+      ? ch.map(x=>`<div class="bar-col"><div class="bar" style="height:${Math.max(14, Math.round((x.value/maxV)*100))}px;background:#14532D;"></div><span class="bar-lbl">${x.label} (${x.value})</span></div>`).join('')
+      : '<div style="color:var(--muted);font-size:.82rem;">No chart data for selected filters.</div>';
+    const rows = data.rows || [];
+    const tbl = document.getElementById('repTable');
+    if(!rows.length){
+      tbl.innerHTML = '<tr><td style="padding:24px;text-align:center;color:var(--muted);">No records match the active filters.</td></tr>';
+      return;
+    }
+    const cols = Object.keys(rows[0]).filter(k=>k!=='createdAt');
+    tbl.innerHTML = `<thead><tr>${cols.map(c=>`<th>${c.replace(/([A-Z])/g,' $1').toUpperCase()}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${c==='status'||c==='paymentStatus'||c==='custStatus'?statusBadge(r[c]):(r[c]??'-')}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  } catch(err){ showToast(err.message); }
+}
+
+function exportFilteredReportCSV(){
+  const rows = lastReportData.rows || [];
+  if(!rows.length){ showToast('No filtered rows to export'); return; }
+  const cols = Object.keys(rows[0]).filter(k=>k!=='createdAt');
+  const csv = [cols.join(','), ...rows.map(r=>cols.map(c=>`"${String(r[c]??'').replace(/"/g,'""')}"`).join(','))].join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = `evahan-${lastReportData.reportType||'report'}.csv`;
+  a.click();
+}
+
+function exportPlatformReportCSV(){ exportFilteredReportCSV(); }
 
 function showToast(msg){
   const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
