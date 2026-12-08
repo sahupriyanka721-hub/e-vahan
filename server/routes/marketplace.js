@@ -268,4 +268,23 @@ router.get('/my-data', requireAuth, async (req, res) => {
   }
 });
 
+// Customer Accepts or Rejects a Vendor-Prepared Quotation / Request
+router.patch('/requests/:requestId/customer-decision', requireAuth, async (req, res) => {
+  try {
+    const { decision, note } = req.body;
+    const doc = await CustomerRequest.findOne({ requestId: req.params.requestId });
+    if (!doc) return res.status(404).json({ error: 'Request not found' });
+    const nextStatus = decision === 'Rejected' ? 'Cancelled' : 'Completed';
+    doc.status = nextStatus;
+    doc.history.push({
+      actor: `${req.user.name} (Customer)`,
+      action: `${decision === 'Rejected' ? 'Rejected' : 'Accepted'} Quotation${note ? ' — ' + note : ''}`
+    });
+    await doc.save();
+    res.json({ message: `Quotation ${decision === 'Rejected' ? 'rejected' : 'accepted'}`, request: doc });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 module.exports = router;

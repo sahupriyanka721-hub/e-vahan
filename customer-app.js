@@ -537,30 +537,53 @@
     openFullView('Get a Personalised EV Quotation', 'Get a Quotation', html, '780px');
   }
 
-  function submitQuotation(e) {
+  async function submitQuotation(e) {
     e.preventDefault();
     const v = VEHICLES.find(x => x.id === document.getElementById('qtVehicle').value) || VEHICLES[0];
     const qty = Number(document.getElementById('qtQty').value) || 1;
+    const customerName = document.getElementById('qtName').value.trim();
+    const phone = document.getElementById('qtPhone').value.trim();
+    const pin = document.getElementById('qtPin').value.trim();
+    const buyerType = document.getElementById('qtBuyer').value;
+    const financeRequired = document.getElementById('qtFinance').value;
     const qt = {
       id: 'QT-' + Math.floor(1000 + Math.random() * 8999),
-      vehicle: v.name, qty, indicativeTotal: v.exShowroom * qty,
+      requestId: '',
+      customerName,
+      phone,
+      email: state.user?.email || '',
+      city: state.location.city,
+      pin,
+      buyerType,
+      financeRequired,
+      brand: v.brand,
+      vehicle: v.name,
+      qty,
+      indicativeTotal: v.exShowroom * qty,
+      assignedVendor: 'Awaiting Admin Assignment',
+      vendorQuote: '',
       status: 'Submitted (Awaiting Vendor Final Quote)',
       date: new Date().toISOString().slice(0, 10)
     };
+    if (window.EVahanAPI) {
+      try {
+        const res = await window.EVahanAPI.createCustomerRequest({
+          type: 'Vehicle Quotation Request', customerName,
+          customerPhone: phone, customerEmail: state.user?.email || '',
+          city: state.location.city, pin,
+          brand: v.brand, model: v.name, details: `Qty: ${qty}, Buyer: ${buyerType}, Finance: ${financeRequired}`
+        });
+        if (res?.request?.requestId) qt.requestId = res.request.requestId;
+      } catch (err) {}
+    }
     state.quotations.unshift(qt);
     saveState();
-    if (window.EVahanAPI) {
-      window.EVahanAPI.createCustomerRequest({
-        type: 'Vehicle Quotation Request', customerName: document.getElementById('qtName').value,
-        customerPhone: document.getElementById('qtPhone').value, pin: document.getElementById('qtPin').value,
-        brand: v.brand, model: v.name, details: `Qty: ${qty}, Buyer: ${document.getElementById('qtBuyer').value}`
-      }).catch(() => {});
-    }
     document.getElementById('custFullViewBody').innerHTML = `
       <div style="background:var(--bg);padding:20px;border-radius:14px;border:1px solid var(--border);">
-        <h3>Quotation Request #${qt.id}</h3>
+        <h3>Quotation Request #${qt.id} ${qt.requestId ? `(${qt.requestId})` : ''}</h3>
         <p style="color:var(--muted);font-size:.85rem;margin:6px 0 12px;">Status: <strong>${qt.status}</strong></p>
-        <div><strong>Vehicle:</strong> ${qt.vehicle} × ${qt.qty}</div>
+        <div><strong>Customer:</strong> ${qt.customerName} (${qt.phone}) • <strong>PIN:</strong> ${qt.pin}</div>
+        <div><strong>Vehicle:</strong> ${qt.brand} ${qt.vehicle} × ${qt.qty} • <strong>Buyer:</strong> ${qt.buyerType}</div>
         <div><strong>Indicative Ex-Showroom Estimate:</strong> ₹${qt.indicativeTotal.toLocaleString('en-IN')} <span style="font-size:.76rem;color:var(--muted);">(Final quote prepared by assigned vendor)</span></div>
         <div style="margin-top:16px;display:flex;gap:10px;">
           <button class="btn-outline-sm" onclick="window.print()">Print Estimate</button>
@@ -1057,13 +1080,52 @@
     openDashboard(targetTab);
   }
 
-  function openDashboard(tab = 'overview') {
+  async function openDashboard(tab = 'overview') {
     if (!isValidCustomerSession(state.user)) {
       state.user = null;
       saveState();
       state.pendingDashboardTab = tab;
       openAuthPage('Please register or sign in to access your Customer Dashboard.');
       return;
+    }
+    if (window.EVahanAPI) {
+      const custToken = localStorage.getItem('evahan_customer_jwt') || localStorage.getItem('evahan_jwt');
+      if (custToken) window.EVahanAPI.token = custToken;
+      try {
+        const my = await window.EVahanAPI.request('/marketplace/my-data');
+        if (Array.isArray(my?.requests)) {
+          my.requests.filter(r => r.type === 'Vehicle Quotation Request').forEach(r => {
+            const match = state.quotations.find(q => (q.requestId && q.requestId === r.requestId) || (q.vehicle === (r.model || '') && q.date === (r.createdAt || '').slice(0, 10)));
+            if (match) {
+              match.requestId = r.requestId;
+              match.status = r.status || match.status;
+              match.assignedVendor = r.assignedToName || match.assignedVendor || 'Awaiting Admin Assignment';
+              match.vendorQuote = r.internalNotes || match.vendorQuote || '';
+              match.history = r.history || match.history || [];
+            } else {
+              state.quotations.unshift({
+                id: r.requestId,
+                requestId: r.requestId,
+                customerName: r.customerName,
+                phone: r.customerPhone || '',
+                email: r.customerEmail || '',
+                city: r.city || '',
+                pin: r.pin || '',
+                brand: r.brand || '',
+                vehicle: r.model || r.brand || 'EV Quotation',
+                qty: 1,
+                indicativeTotal: 0,
+                assignedVendor: r.assignedToName || 'Awaiting Admin Assignment',
+                vendorQuote: r.internalNotes || '',
+                status: r.status || 'New',
+                history: r.history || [],
+                date: (r.createdAt || '').slice(0, 10)
+              });
+            }
+          });
+          saveState();
+        }
+      } catch (e) {}
     }
     let svcList = [];
     try { svcList = JSON.parse(localStorage.getItem(SHARED_BOOKINGS_KEY) || '[]'); } catch (e) {}
@@ -1162,7 +1224,7 @@
     const cfg = map[tab];
     const item = cfg && cfg.list ? cfg.list[idx] : null;
     if (!item) { openDashboard(tab); return; }
-    const skip = new Set(['items']);
+    const skip = new Set(['items', 'history']);
     const rows = Object.entries(item)
       .filter(([k, v]) => !skip.has(k) && v !== undefined && v !== null && v !== '')
       .map(([k, v]) => {
@@ -1178,14 +1240,52 @@
         item.items.map(it => `<div class="dash-row" style="background:var(--bg);border-radius:8px;margin-bottom:6px;"><strong>${it.name} (×${it.qty})</strong><span>₹${Number((it.price || 0) * (it.qty || 1)).toLocaleString('en-IN')}</span></div>`).join('') +
         `</div>`
       : '';
+    const histHtml = Array.isArray(item.history) && item.history.length
+      ? `<div style="margin-top:16px;"><h4 style="color:var(--primary);margin-bottom:8px;">Status &amp; Activity History</h4>` +
+        item.history.map(h => `<div class="dash-row" style="background:var(--bg);border-radius:8px;margin-bottom:6px;"><strong>${h.actor || 'System'}</strong><span>${h.action || ''}</span></div>`).join('') +
+        `</div>`
+      : '';
+    const canAcceptQuote = tab === 'quotations' && !['Accepted by Customer', 'Completed', 'Cancelled'].includes(item.status);
+    const quoteActionsHtml = tab === 'quotations'
+      ? `<button class="btn-outline-sm" onclick="window.print()"><i class="fas fa-print"></i> Print / Save PDF</button>` +
+        (canAcceptQuote
+          ? `<button class="btn-primary-sm" onclick="CustomerApp.decideQuotation(${idx},'Accepted')"><i class="fas fa-check"></i> Accept Quotation</button>
+             <button class="btn-outline-sm" style="color:#dc2626;border-color:#fecaca;" onclick="CustomerApp.decideQuotation(${idx},'Rejected')">Reject Quotation</button>`
+          : '')
+      : '';
     openFullView(cfg.title, `Account / ${tab} / ${item.id || ''}`, `
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">${rows}</div>
       ${itemsHtml}
-      <div style="margin-top:20px;display:flex;gap:10px;">
+      ${histHtml}
+      <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;">
         <button class="btn-primary-sm" onclick="CustomerApp.openDashboard('${tab}')"><i class="fas fa-arrow-left"></i> Back to ${tab}</button>
+        ${quoteActionsHtml}
         <button class="btn-outline-sm" onclick="CustomerApp.closeFullView()">Close</button>
       </div>
     `, '960px');
+  }
+
+  async function decideQuotation(idx, decision) {
+    const qt = state.quotations[idx];
+    if (!qt) return;
+    if (window.EVahanAPI && qt.requestId) {
+      const custToken = localStorage.getItem('evahan_customer_jwt') || localStorage.getItem('evahan_jwt');
+      if (custToken) window.EVahanAPI.token = custToken;
+      try {
+        await window.EVahanAPI.request(`/marketplace/requests/${qt.requestId}/customer-decision`, {
+          method: 'PATCH',
+          body: JSON.stringify({ decision })
+        });
+      } catch (err) {
+        alert(err.message);
+        return;
+      }
+    }
+    qt.status = decision === 'Rejected' ? 'Rejected by Customer' : 'Accepted by Customer';
+    qt.history = [...(qt.history || []), { actor: state.user?.name || 'Customer', action: `${decision} Quotation` }];
+    saveState();
+    showToast(`Quotation ${qt.id} ${decision.toLowerCase()}!`);
+    openDashRecordDetail('quotations', idx);
   }
 
   function createTicket() {
@@ -1314,7 +1414,7 @@
     openPurchaseFlow, submitVehicleOrder, openTestDrivePage, submitTestDrive, openQuotationPage, submitQuotation,
     openSparePartsPage, renderSpareCatalog, openSpareDetail, checkPartCompat, addToCart, openCartPage, updateCartQty, checkoutCart,
     openServiceBookingPage, submitDoorstepService, toggleCompare, openComparePage, toggleWishlist,
-    openLocationPage, lookupPinCity, lookupCityPin, saveLocation, openAuthPage, handleAuth, handleSignup, openDashboard, openDashRecordDetail, addAddress, deleteAddress, createTicket, submitTicketForm, logout,
+    openLocationPage, lookupPinCity, lookupCityPin, saveLocation, openAuthPage, handleAuth, handleSignup, openDashboard, openDashRecordDetail, decideQuotation, addAddress, deleteAddress, createTicket, submitTicketForm, logout,
     runFinder, resetFinder, openEmiCalculator, calcEmi, handleGlobalSearch, openInfoPage
   };
 
