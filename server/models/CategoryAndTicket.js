@@ -1,12 +1,13 @@
 const mongoose = require('mongoose');
 
 const serviceCategoryNodeSchema = new mongoose.Schema({
-  level: { type: String, enum: ['primary', 'category', 'subcategory'], required: true },
+  level: { type: String, enum: ['primary', 'category', 'subcategory', 'brand'], required: true },
   name: { type: String, required: true },
   icon: { type: String, default: '⚡' },
   displayOrder: { type: Number, default: 1 },
   parentPrimary: { type: String, default: '' },
   parentCategory: { type: String, default: '' },
+  parentSubCategory: { type: String, default: '' },
   description: { type: String, default: '' },
   basePrice: { type: Number, default: 599 },
   estimatedTime: { type: String, default: '60 mins' },

@@ -274,6 +274,7 @@
           <button class="sb-sub-btn" data-view="svc-primary" onclick="openView('svc-primary',this)">Primary Category</button>
           <button class="sb-sub-btn" data-view="svc-category" onclick="openView('svc-category',this)">Category</button>
           <button class="sb-sub-btn" data-view="svc-subcategory" onclick="openView('svc-subcategory',this)">Sub Category</button>
+          <button class="sb-sub-btn" data-view="svc-brand" onclick="openView('svc-brand',this)">Brand</button>
         </div>
       </div>
 
@@ -358,7 +359,7 @@ let currentAdminUser = { name: 'Super Admin', role: 'Super Admin' };
 const DB = {
   customers: [], vehOnboarding: [], vehVendors: [], vehProducts: [], vehPayouts: [], vehHistory: [],
   spareOnboarding: [], spareVendors: [], spareProducts: [], sparePayouts: [], spareHistory: [],
-  servicePartners: [], primaryCats: [], categories: [], subCategories: [], serviceRequests: [], serviceHistory: [],
+  servicePartners: [], primaryCats: [], categories: [], subCategories: [], brands: [], serviceRequests: [], serviceHistory: [],
   custRequests: [], custOrders: [], custHistory: [], orders: [], payments: [], commissions: [],
   settlements: [], coupons: [], locations: [], reviews: [], complaints: [], notifications: [],
   cmsPages: [], adminUsers: [], auditLogs: [], tickets: [],
@@ -554,6 +555,7 @@ async function syncAdminFromBackend(notify = false){
       DB.primaryCats = data.categories.filter(c=>c.level==='primary').map(c=>({ _id:c._id, id:c._id.slice(-6), name:c.name, icon:c.icon, order:c.displayOrder, status:c.status }));
       DB.categories = data.categories.filter(c=>c.level==='category').map(c=>({ _id:c._id, id:c._id.slice(-6), primaryName:c.parentPrimary, name:c.name, status:c.status }));
       DB.subCategories = data.categories.filter(c=>c.level==='subcategory').map(c=>({ _id:c._id, id:c._id.slice(-6), primaryName:c.parentPrimary, categoryName:c.parentCategory, name:c.name, price:c.basePrice, status:c.status }));
+      DB.brands = data.categories.filter(c=>c.level==='brand').map(c=>({ _id:c._id, id:c._id.slice(-6), primaryName:c.parentPrimary, categoryName:c.parentCategory, subCategoryName:c.parentSubCategory||'-', name:c.name, description:c.description||'-', status:c.status }));
     }
     if(notify) showToast('Live data synced');
     if(!isDetailViewOpen || notify) renderCurrentView();
@@ -685,7 +687,7 @@ function viewRecord(key, id){
   let actions = '';
   if(key==='settlements' && r.status!=='Paid') actions += `<button class="btn-sm btn-green" onclick="releaseSettlementPayout('${id}')">Release Payout (Mark Paid)</button> `;
   if(key==='reviews') actions += `<button class="btn-sm btn-green" onclick="moderateReview('${id}','Published')">Publish</button> <button class="btn-sm btn-red" onclick="moderateReview('${id}','Hidden')">Hide</button> `;
-  if(['commissions','coupons','locations','primaryCats','categories','subCategories','adminUsers'].includes(key)){
+  if(['commissions','coupons','locations','primaryCats','categories','subCategories','brands','adminUsers'].includes(key)){
     actions += `<button class="btn-sm btn-outline" onclick="toggleSimpleStatus('${key}','${id}')">${r.status==='Active'?'Deactivate':'Activate'}</button> `;
   }
   if(!['auditLogs','payments'].includes(key)) actions += `<button class="btn-sm btn-red" onclick="deleteAdminRecord('${key}','${id}')">Delete</button> `;
@@ -1258,7 +1260,7 @@ async function deleteAdminRecord(key, id){
     customers:'vendors', vehOnboarding:'vendors', vehVendors:'vendors',
     spareOnboarding:'vendors', spareVendors:'vendors', servicePartners:'vendors',
     vehProducts:'products', spareProducts:'products',
-    primaryCats:'categories', categories:'categories', subCategories:'categories',
+    primaryCats:'categories', categories:'categories', subCategories:'categories', brands:'categories',
     commissions:'commissions', coupons:'coupons', locations:'locations',
     cmsPages:'cms', tickets:'tickets'
   };
@@ -1336,15 +1338,16 @@ async function toggleCustomerBlock(id){
 }
 
 function openCategoryForm(level){
-  const label = level==='primary'?'Primary Category':(level==='category'?'Category':'Sub Category');
+  const label = level==='primary'?'Primary Category':(level==='category'?'Category':(level==='brand'?'Brand':'Sub Category'));
   renderFullPageWrapper(`Add ${label}`, `
     <form onsubmit="event.preventDefault();saveCategoryNode('${level}')">
       <div class="grid-2" style="margin-bottom:12px;">
-        ${level!=='primary'?`<div><label style="font-size:.78rem;font-weight:700;">Parent Primary Category *</label><select id="catParentPri" class="form-select" style="width:100%;" required>${DB.primaryCats.map(p=>`<option>${p.name}</option>`).join('') || '<option>Two-Wheeler EV Service</option><option>Three-Wheeler EV Auto Service</option>'}</select></div>`:''}
-        ${level==='subcategory'?`<div><label style="font-size:.78rem;font-weight:700;">Parent Category *</label><select id="catParentCat" class="form-select" style="width:100%;" required>${DB.categories.map(c=>`<option>${c.name}</option>`).join('') || '<option>General Maintenance</option><option>Battery & BMS Care</option>'}</select></div>`:''}
-        <div><label style="font-size:.78rem;font-weight:700;">${label} Name *</label><input id="catNameIn" class="form-input" style="width:100%;" required/></div>
+        ${level!=='primary'?`<div><label style="font-size:.78rem;font-weight:700;">Parent Primary Category *</label><select id="catParentPri" class="form-select" style="width:100%;" required>${DB.primaryCats.map(p=>`<option>${p.name}</option>`).join('') || '<option>Electric Vehicles</option><option>EV Spare Parts</option><option>Two-Wheeler EV Service</option>'}</select></div>`:''}
+        ${(level==='subcategory' || level==='brand')?`<div><label style="font-size:.78rem;font-weight:700;">Parent Category *</label><select id="catParentCat" class="form-select" style="width:100%;" required>${DB.categories.map(c=>`<option>${c.name}</option>`).join('') || '<option>Electric Scooter</option><option>EV Batteries</option><option>General Maintenance</option>'}</select></div>`:''}
+        ${level==='brand'?`<div><label style="font-size:.78rem;font-weight:700;">Parent Sub Category</label><select id="catParentSub" class="form-select" style="width:100%;"><option value="">All / Optional</option>${DB.subCategories.map(s=>`<option>${s.name}</option>`).join('')}</select></div>`:''}
+        <div><label style="font-size:.78rem;font-weight:700;">${label} Name *</label><input id="catNameIn" class="form-input" style="width:100%;" required placeholder="${level==='brand'?'e.g. Ather Energy, Ola Electric, Exide':''}"/></div>
         ${level==='primary'?`<div><label style="font-size:.78rem;font-weight:700;">Icon (Emoji)</label><input id="catIconIn" class="form-input" style="width:100%;" value="🔧"/></div><div><label style="font-size:.78rem;font-weight:700;">Display Order</label><input id="catOrderIn" type="number" class="form-input" style="width:100%;" value="1"/></div>`:''}
-        ${level==='category'?`<div><label style="font-size:.78rem;font-weight:700;">Description</label><input id="catDescIn" class="form-input" style="width:100%;"/></div>`:''}
+        ${(level==='category' || level==='brand')?`<div><label style="font-size:.78rem;font-weight:700;">Description</label><input id="catDescIn" class="form-input" style="width:100%;"/></div>`:''}
         ${level==='subcategory'?`<div><label style="font-size:.78rem;font-weight:700;">Base Price (₹)</label><input id="catPriceIn" type="number" class="form-input" style="width:100%;" value="499"/></div><div><label style="font-size:.78rem;font-weight:700;">Estimated Time</label><input id="catTimeIn" class="form-input" style="width:100%;" value="60 mins"/></div>`:''}
       </div>
       <div style="display:flex;gap:8px;">
@@ -1361,6 +1364,7 @@ async function saveCategoryNode(level){
     name: document.getElementById('catNameIn').value.trim(),
     parentPrimary: document.getElementById('catParentPri')?.value || '',
     parentCategory: document.getElementById('catParentCat')?.value || '',
+    parentSubCategory: document.getElementById('catParentSub')?.value || '',
     icon: document.getElementById('catIconIn')?.value || '🔧',
     displayOrder: Number(document.getElementById('catOrderIn')?.value || 1),
     description: document.getElementById('catDescIn')?.value || '',
@@ -1371,31 +1375,14 @@ async function saveCategoryNode(level){
   if(window.EVahanAPI?.token){
     await window.EVahanAPI.request('/admin/categories', { method:'POST', body:JSON.stringify(payload) }).catch(()=>{});
     await syncAdminFromBackend();
-  } else if(cfg.type === 'commission'){
-    const allPartnerNames = [...new Set([
-      ...DB.vehVendors.map(v=>v.dealer),
-      ...DB.spareVendors.map(v=>v.store),
-      ...DB.servicePartners.map(p=>p.partner)
-    ])].filter(Boolean);
-    specificHtml = `
-      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Module / Source Type</label>
-        <select id="rfModType" class="form-select" style="width:100%;"><option value="">All Modules</option>${['Vehicle Order','Spare Parts Order','Service Booking'].map(s=>`<option ${qp.get('moduleType')===s?'selected':''}>${s}</option>`).join('')}</select></div>
-      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Vendor / Partner</label>
-        <select id="rfVendor" class="form-select" style="width:100%;"><option value="">All Partners</option>${allPartnerNames.map(n=>`<option value="${n}" ${qp.get('vendor')===n?'selected':''}>${n}</option>`).join('')}</select></div>
-      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Category</label>
-        <input id="rfCategory" class="form-input" style="width:100%;" placeholder="Vehicle, Spare, Service..." value="${qp.get('category')||''}"/></div>
-      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Commission Type</label>
-        <select id="rfCommType" class="form-select" style="width:100%;"><option value="">All</option><option value="Fixed" ${qp.get('commissionType')==='Fixed'?'selected':''}>Fixed</option><option value="Percentage" ${qp.get('commissionType')==='Percentage'?'selected':''}>Percentage-Based</option></select></div>
-      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Settlement Status</label>
-        <select id="rfStlSt" class="form-select" style="width:100%;"><option value="">All</option>${['Pending','Earned','Settled/Paid','Refund Adjusted'].map(s=>`<option ${qp.get('settlementStatus')===s?'selected':''}>${s}</option>`).join('')}</select></div>
-    `;
   } else {
     const id = 'CAT-' + Date.now().toString().slice(-4);
     if(level==='primary') DB.primaryCats.push({ id, name:payload.name, icon:payload.icon, order:payload.displayOrder, status:'Active' });
     if(level==='category') DB.categories.push({ id, primaryName:payload.parentPrimary, name:payload.name, status:'Active' });
     if(level==='subcategory') DB.subCategories.push({ id, primaryName:payload.parentPrimary, categoryName:payload.parentCategory, name:payload.name, price:payload.basePrice, status:'Active' });
+    if(level==='brand') DB.brands.push({ id, primaryName:payload.parentPrimary, categoryName:payload.parentCategory, subCategoryName:payload.parentSubCategory||'-', name:payload.name, description:payload.description||'-', status:'Active' });
   }
-  showToast('Category saved');
+  showToast('Saved successfully');
   renderCurrentView();
 }
 
@@ -1526,6 +1513,7 @@ function renderCurrentView(){
   if(currentView==='svc-primary'){ renderTableView('Primary Service Categories','primaryCats',[['id','ID'],['icon','Icon'],['name','Primary Category'],['order','Order'],['status','Status']],['Active','Inactive'],r=>`<tr><td>${r.id}</td><td style="font-size:1.2rem;">${r.icon||'🔧'}</td><td><strong>${r.name}</strong></td><td>${r.order||1}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('primaryCats','${r.id}')">View</button></td></tr>`,`<button class="btn-sm btn-primary" onclick="openCategoryForm('primary')">+ Add Primary Category</button>`); return; }
   if(currentView==='svc-category'){ renderTableView('Service Categories','categories',[['id','ID'],['primaryName','Primary Category'],['name','Category Name'],['status','Status']],['Active','Inactive'],r=>`<tr><td>${r.id}</td><td>${r.primaryName}</td><td><strong>${r.name}</strong></td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('categories','${r.id}')">View</button></td></tr>`,`<button class="btn-sm btn-primary" onclick="openCategoryForm('category')">+ Add Category</button>`); return; }
   if(currentView==='svc-subcategory'){ renderTableView('Service Sub Categories','subCategories',[['id','ID'],['primaryName','Primary'],['categoryName','Category'],['name','Sub Category'],['price','Base Price'],['status','Status']],['Active','Inactive'],r=>`<tr><td>${r.id}</td><td>${r.primaryName}</td><td>${r.categoryName}</td><td><strong>${r.name}</strong></td><td>₹${r.price||0}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('subCategories','${r.id}')">View</button></td></tr>`,`<button class="btn-sm btn-primary" onclick="openCategoryForm('subcategory')">+ Add Sub Category</button>`); return; }
+  if(currentView==='svc-brand'){ renderTableView('Brands Management','brands',[['id','ID'],['primaryName','Primary Category'],['categoryName','Category'],['subCategoryName','Sub Category'],['name','Brand Name'],['status','Status']],['Active','Inactive'],r=>`<tr><td>${r.id}</td><td>${r.primaryName}</td><td>${r.categoryName}</td><td>${r.subCategoryName||'-'}</td><td><strong>${r.name}</strong></td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('brands','${r.id}')">View</button></td></tr>`,`<button class="btn-sm btn-primary" onclick="openCategoryForm('brand')">+ Add Brand</button>`); return; }
   if(currentView==='svc-request'){ renderTableView('Service Booking Requests','serviceRequests',[['id','Booking ID'],['customer','Customer, Phone & Address'],['vehicle','Vehicle'],['service','Service'],['partner','Assigned Partner'],['time','Scheduled'],['status','Status']],['New Request','Assigned','Accepted','Service In Progress','Service Completed','Cancelled'],r=>`<tr><td><strong>${r.id}</strong></td><td><strong>${r.customer}</strong><br/><small>${r.phone} • ${r.address}, PIN ${r.pin}</small></td><td>${r.vehicle}</td><td>${r.service}</td><td>${r.partner}</td><td>${r.time}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openServiceBookingDetail('${r.id}')">View</button></td></tr>`); return; }
   if(currentView==='svc-history'){ renderTableView('Service Booking History','serviceHistory',[['id','Booking ID'],['customer','Customer, Phone & Address'],['vehicle','Vehicle'],['service','Service'],['invoice','Invoice'],['status','Status']],['Service Completed','Closed','Cancelled'],r=>`<tr><td><strong>${r.id}</strong></td><td><strong>${r.customer}</strong><br/><small>${r.phone} • ${r.address}, PIN ${r.pin}</small></td><td>${r.vehicle}</td><td>${r.service}</td><td>${r.invoice}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openServiceBookingDetail('${r.id}')">View</button></td></tr>`,`<button class="btn-sm btn-outline" onclick="exportServiceHistoryCSV()">Export CSV</button> <button class="btn-sm btn-outline" onclick="window.print()">Print PDF</button>`); return; }
 
