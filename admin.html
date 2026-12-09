@@ -198,6 +198,7 @@
         <div class="sb-sub">
           <button class="sb-sub-btn" data-view="cust-list" onclick="openView('cust-list',this)">Customer List</button>
           <button class="sb-sub-btn" data-view="cust-orders" onclick="openView('cust-orders',this)">Customer Orders</button>
+          <button class="sb-sub-btn" data-view="req-inbox" onclick="openView('req-inbox',this)">Customer Requests</button>
         </div>
       </div>
 
@@ -231,10 +232,6 @@
       <!-- 9. Spare Parts Management -->
       <button class="sb-link" data-roles="Super Admin,Product Approval Admin,Operations Admin" data-view="spare-product" onclick="openView('spare-product',this)"><i class="fas fa-wrench"></i><span class="sb-text">Spare Parts Management</span></button>
 
-      <!-- 10. Customer Requests & Assignment -->
-      <button class="sb-link" data-roles="Super Admin,Operations Admin,Customer Support Admin" data-view="req-inbox" onclick="openView('req-inbox',this)"><i class="fas fa-inbox"></i><span class="sb-text">Customer Requests</span></button>
-
-      <!-- 12. Quotation Management -->
       <!-- 12. Order Management (Collapsible 4-Page Group) -->
       <div class="sb-item" data-roles="Super Admin,Operations Admin">
         <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-shopping-bag"></i><span class="sb-text">Order Management</span><i class="fas fa-chevron-down sb-caret"></i></button>
