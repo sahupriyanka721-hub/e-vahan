@@ -209,6 +209,7 @@
           <button class="sb-sub-btn" data-view="veh-onboarding" onclick="openView('veh-onboarding',this)">Vehicle Vendor Onboarding</button>
           <button class="sb-sub-btn" data-view="veh-list" onclick="openView('veh-list',this)">Vehicle Vendor List</button>
           <button class="sb-sub-btn" data-view="veh-product" onclick="openView('veh-product',this)">Vehicle Management</button>
+          <button class="sb-sub-btn" data-view="veh-settlements" onclick="openView('veh-settlements',this)">Vehicle Vendor Settlements</button>
         </div>
       </div>
 
@@ -2132,34 +2133,71 @@ function exportFilteredReportCSV(){
 function exportPlatformReportCSV(){ exportFilteredReportCSV(); }
 
 let lastVehSettlementRows = [];
+let selectedVehSettlements = new Set();
 function renderVehicleSettlementsView(){
-  document.getElementById('topbarTitle').textContent = 'Vehicle Vendor Payment Settlement';
+  document.getElementById('topbarTitle').textContent = 'Vehicle Vendor Settlements';
   const q = new URLSearchParams(window.location.search);
+  selectedVehSettlements.clear();
   const vendorOpts = (DB.vehVendors||[]).map(v=>`<option value="${v.dealer}" ${q.get('vendor')===v.dealer?'selected':''}>${v.dealer}</option>`).join('');
   document.getElementById('adminMainContent').innerHTML = `
     <div class="card-box" style="margin-bottom:14px;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-        <h3 style="margin:0;font-size:1rem;">Vehicle Vendor Payment Settlement — Filter Bar</h3>
+        <h3 style="margin:0;font-size:1rem;">Vehicle Vendor Settlements — Filter &amp; Search</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn-sm btn-primary" onclick="fetchVehicleSettlements(true)"><i class="fas fa-filter"></i> Apply Filters</button>
           <button class="btn-sm btn-outline" onclick="window.history.replaceState({},'',window.location.pathname);renderVehicleSettlementsView();">Reset</button>
           <button class="btn-sm btn-outline" onclick="exportVehicleSettlementsCSV()"><i class="fas fa-download"></i> Export CSV</button>
+          <button class="btn-sm btn-outline" onclick="window.print()"><i class="fas fa-file-pdf"></i> Consolidated PDF</button>
         </div>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;">
+        <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Search (Vendor / ID / UTR)</label><input id="vsSearch" class="form-input" style="width:100%;" placeholder="VSTL / EVV / UTR..." value="${q.get('search')||''}"/></div>
         <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Vehicle Vendor</label><select id="vsVendor" class="form-select" style="width:100%;"><option value="">All Vendors</option>${vendorOpts}</select></div>
-        <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Settlement Status</label><select id="vsStatus" class="form-select" style="width:100%;"><option value="">All</option>${['Pending','Under Review','Approved','Processing','Paid','Rejected','On Hold'].map(s=>`<option ${q.get('status')===s?'selected':''}>${s}</option>`).join('')}</select></div>
-        <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Date Range</label><select id="vsRange" class="form-select" style="width:100%;" onchange="document.getElementById('vsCustomDates').style.display=this.value==='custom'?'flex':'none'"><option value="all">All Time</option><option value="today">Today</option><option value="7d">Last 7 Days</option><option value="30d">Last 30 Days</option><option value="month">This Month</option><option value="custom">Custom</option></select></div>
+        <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Settlement Cycle</label><select id="vsRange" class="form-select" style="width:100%;" onchange="document.getElementById('vsCustomDates').style.display=this.value==='custom'?'flex':'none'"><option value="all">All Cycles</option><option value="7d">Weekly</option><option value="30d">Monthly</option><option value="custom">Custom Date Range</option></select></div>
         <div id="vsCustomDates" style="display:none;gap:6px;align-items:end;"><input id="vsStart" type="date" class="form-input" style="width:100%;"/><input id="vsEnd" type="date" class="form-input" style="width:100%;"/></div>
-        <div><label class="form-label" style="font-size:.73rem;font-weight:700;">City</label><input id="vsCity" class="form-input" style="width:100%;" placeholder="City..." value="${q.get('city')||''}"/></div>
-        <div><label class="form-label" style="font-size:.73rem;font-weight:700;">PIN Code</label><input id="vsPin" class="form-input" style="width:100%;" placeholder="PIN..." value="${q.get('pin')||''}"/></div>
-        <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Search (ID / Order / UTR)</label><input id="vsSearch" class="form-input" style="width:100%;" placeholder="VSTL / ORD / UTR..." value="${q.get('search')||''}"/></div>
+        <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Payout Status</label><select id="vsStatus" class="form-select" style="width:100%;"><option value="">All</option>${['Pending','Under Review','Approved','Processing','Paid','On Hold','Rejected'].map(s=>`<option ${q.get('status')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+        <div><label class="form-label" style="font-size:.73rem;font-weight:700;">City / PIN</label><input id="vsCity" class="form-input" style="width:100%;" placeholder="City..." value="${q.get('city')||''}"/></div>
       </div>
     </div>
-    <div id="vsKpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:14px;"></div>
+    <div id="vsKpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px;"></div>
+    <div id="vsBulkBar" style="display:none;background:#14532D;color:#fff;padding:10px 16px;border-radius:12px;margin-bottom:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <span id="vsBulkCount" style="font-weight:700;font-size:.86rem;">0 selected</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-sm" style="background:#B7F34A;color:#14532D;font-weight:800;border:none;" onclick="bulkApproveVehSettlements()">Approve Selected</button>
+        <button class="btn-sm btn-outline" style="color:#fff;border-color:rgba(255,255,255,.4);" onclick="exportVehicleSettlementsCSV()">Generate Bank NEFT/CSV</button>
+      </div>
+    </div>
     <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;" id="vsTable"></table></div></div>
   `;
   fetchVehicleSettlements(false);
+}
+
+function toggleVehStlSelect(id, checked){
+  if(checked) selectedVehSettlements.add(id); else selectedVehSettlements.delete(id);
+  const bar = document.getElementById('vsBulkBar');
+  if(bar){
+    bar.style.display = selectedVehSettlements.size ? 'flex' : 'none';
+    document.getElementById('vsBulkCount').textContent = `${selectedVehSettlements.size} settlement(s) selected`;
+  }
+}
+
+function toggleAllVehStl(checked){
+  selectedVehSettlements.clear();
+  if(checked) lastVehSettlementRows.forEach(r=>selectedVehSettlements.add(r.settlementId));
+  fetchVehicleSettlements(false);
+  toggleVehStlSelect('', false);
+}
+
+async function bulkApproveVehSettlements(){
+  let ok = 0;
+  for(const id of selectedVehSettlements){
+    const r = lastVehSettlementRows.find(x=>x.settlementId===id);
+    if(!r || r.bankStatus!=='Verified') continue;
+    try { await window.EVahanAPI.request(`/admin/vehicle-settlements/${id}/status`, { method:'PATCH', body:JSON.stringify({ status:'Approved', adminRemarks:'Bulk Approved', snapshot:r }) }); ok++; } catch(_){}
+  }
+  showToast(`Bulk approved ${ok} verified settlement(s)`);
+  selectedVehSettlements.clear();
+  renderVehicleSettlementsView();
 }
 
 async function fetchVehicleSettlements(notify=false){
@@ -2191,18 +2229,18 @@ async function fetchVehicleSettlements(notify=false){
 
     const tbl = document.getElementById('vsTable');
     if(!lastVehSettlementRows.length){ tbl.innerHTML = '<tr><td style="padding:18px;text-align:center;color:var(--muted);">No vehicle vendor settlements found for selected filters.</td></tr>'; return; }
-    tbl.innerHTML = `<thead><tr style="background:var(--bg);text-align:left;"><th style="padding:10px;">Settlement ID</th><th style="padding:10px;">Vehicle Vendor &amp; Business</th><th style="padding:10px;">Orders</th><th style="padding:10px;">Gross Sales</th><th style="padding:10px;">Commission</th><th style="padding:10px;">Refund Adj.</th><th style="padding:10px;">Net Payable</th><th style="padding:10px;">Bank Status</th><th style="padding:10px;">Status</th><th style="padding:10px;">Date</th></tr></thead><tbody>` +
-      lastVehSettlementRows.map(r=>`<tr style="cursor:pointer;" onclick="openVehicleSettlementDetail('${r.settlementId}')">
-        <td style="padding:10px;"><strong>${r.settlementId}</strong></td>
-        <td style="padding:10px;"><strong>${r.businessName}</strong><br/><small style="color:var(--muted);">${r.vendorName} • ${r.city}</small></td>
-        <td style="padding:10px;">${r.ordersCount}</td>
-        <td style="padding:10px;">${fmt(r.grossSales)}</td>
-        <td style="padding:10px;">${fmt(r.commissionDeducted)}</td>
-        <td style="padding:10px;">${fmt(r.refundAdjustments)}</td>
-        <td style="padding:10px;"><strong style="color:var(--primary);">${fmt(r.netPayable)}</strong></td>
-        <td style="padding:10px;"><span class="badge ${r.bankStatus==='Verified'?'b-green':'b-red'}">${r.bankStatus}</span></td>
-        <td style="padding:10px;">${statusBadge(r.status)}</td>
-        <td style="padding:10px;"><small>${r.paymentDate||r.requestedDate||'-'}</small></td>
+    tbl.innerHTML = `<thead><tr style="background:var(--bg);text-align:left;"><th style="padding:10px;"><input type="checkbox" onchange="toggleAllVehStl(this.checked)"/></th><th style="padding:10px;">Settlement ID</th><th style="padding:10px;">Vehicle Vendor &amp; Business</th><th style="padding:10px;">Orders</th><th style="padding:10px;">Gross Sales</th><th style="padding:10px;">Deductions</th><th style="padding:10px;">Net Payable</th><th style="padding:10px;">Bank Status</th><th style="padding:10px;">Status</th><th style="padding:10px;">Date</th></tr></thead><tbody>` +
+      lastVehSettlementRows.map(r=>`<tr style="cursor:pointer;">
+        <td style="padding:10px;" onclick="event.stopPropagation()"><input type="checkbox" ${selectedVehSettlements.has(r.settlementId)?'checked':''} onchange="toggleVehStlSelect('${r.settlementId}',this.checked)"/></td>
+        <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')"><strong>${r.settlementId}</strong></td>
+        <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')"><strong>${r.businessName}</strong><br/><small style="color:var(--muted);">${r.vendorName} • ${r.city}</small></td>
+        <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')">${r.ordersCount}</td>
+        <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')">${fmt(r.grossSales)}</td>
+        <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')">${fmt(Number(r.commissionDeducted||0)+Number(r.refundAdjustments||0))}</td>
+        <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')"><strong style="color:var(--primary);">${fmt(r.netPayable)}</strong></td>
+        <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')"><span class="badge ${r.bankStatus==='Verified'?'b-green':'b-red'}">${r.bankStatus}</span></td>
+        <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')">${statusBadge(r.status)}</td>
+        <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')"><small>${r.paymentDate||r.requestedDate||'-'}</small></td>
       </tr>`).join('') + '</tbody>';
   } catch(err){ showToast(err.message || 'Failed to load settlements'); }
 }
