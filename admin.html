@@ -1978,7 +1978,7 @@ function renderDynamicReportView(viewId){
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
         <strong style="color:var(--primary);font-size:.98rem;">${cfg.title} — Filter Bar</strong>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn-sm btn-primary" onclick="fetchFilteredReport('${cfg.type}')"><i class="fas fa-filter"></i> Apply Filters</button>
+          <button class="btn-sm btn-primary" onclick="fetchFilteredReport('${cfg.type}', true)"><i class="fas fa-filter"></i> Apply Filters</button>
           <button class="btn-sm btn-outline" onclick="resetReportFilters('${viewId}')">Reset</button>
           <button class="btn-sm btn-outline" onclick="exportFilteredReportCSV()"><i class="fas fa-download"></i> Export CSV</button>
         </div>
@@ -2035,7 +2035,7 @@ function resetReportFilters(viewId){
   renderDynamicReportView(viewId);
 }
 
-async function fetchFilteredReport(reportType){
+async function fetchFilteredReport(reportType, notify = false){
   const params = new URLSearchParams();
   const val = (id) => (document.getElementById(id)?.value || '').trim();
   const mapIds = {
@@ -2046,11 +2046,12 @@ async function fetchFilteredReport(reportType){
     customerStatus:'rfCustSt', customerType:'rfCustType', source:'rfSource', hasActivity:'rfHasAct',
     moduleType:'rfModType', commissionType:'rfCommType', settlementStatus:'rfStlSt'
   };
-  Object.entries(mapIds).forEach(([k, elId]) => { const v = val(elId); if(v && v!=='all') params.set(k, v); });
+  Object.entries(mapIds).forEach(([k, elId]) => { const v = val(elId); if(v && v.toLowerCase()!=='all') params.set(k, v); });
   window.history.replaceState({}, '', `${window.location.pathname}${params.toString()?'?'+params.toString():''}`);
 
   try {
     const data = await window.EVahanAPI.request(`/admin/reports/${reportType}?${params.toString()}`);
+    if(notify) showToast(`Filters applied (${(data.rows||[]).length} record${(data.rows||[]).length===1?'':'s'})`);
     lastReportData = { rows: data.rows || [], reportType };
     const kpiEntries = Object.entries(data.summary || {}).map(([k, v]) => {
       const lbl = k.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
