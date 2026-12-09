@@ -224,9 +224,6 @@
         </div>
       </div>
 
-      <!-- 6. Service Partner Management -->
-      <button class="sb-link" data-roles="Super Admin,Service Management Admin,Vendor Management Admin" data-view="svc-partners" onclick="openView('svc-partners',this)"><i class="fas fa-user-cog"></i><span class="sb-text">Service Partner Management</span></button>
-
       <!-- 7. Product Approval -->
       <button class="sb-link" data-roles="Super Admin,Product Approval Admin" data-view="all-product-approval" onclick="openView('all-product-approval',this)"><i class="fas fa-check-double"></i><span class="sb-text">Product Approval</span></button>
 
@@ -245,6 +242,7 @@
       <div class="sb-item" data-roles="Super Admin,Service Management Admin,Operations Admin">
         <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-tools"></i><span class="sb-text">Service Booking Management</span><i class="fas fa-chevron-down sb-caret"></i></button>
         <div class="sb-sub">
+          <button class="sb-sub-btn" data-view="svc-partners" onclick="openView('svc-partners',this)">Service Partner Management</button>
           <button class="sb-sub-btn" data-view="svc-request" onclick="openView('svc-request',this)">Service Requests</button>
           <button class="sb-sub-btn" data-view="svc-history" onclick="openView('svc-history',this)">Service History</button>
           <button class="sb-sub-btn" data-view="svc-settlements" onclick="openView('svc-settlements',this)">Service Partner Payment Statement</button>
