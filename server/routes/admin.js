@@ -536,7 +536,14 @@ router.post('/seed-demo', requireRole('Super Admin'), async (req, res) => {
     ]);
 
     await safeInsert(Coupon, 'code', [
-      { code: 'EVGREEN500', category: 'Spare Parts', discountType: 'Flat', discountValue: 500, minOrderValue: 5000, usageLimit: 200, usedCount: 12, status: 'Active' }
+      { code: 'EVGREEN500', offerType: 'Coupon', title: 'EV Spare Parts Welcome Offer', category: 'Spare Parts', discountType: 'Flat', discountValue: 500, minOrderValue: 5000, startDate: '2026-12-01', endDate: '2026-12-31', usageLimit: 200, usedCount: 12, status: 'Active' },
+      { code: 'FLASH1000', offerType: 'Flash Sale', title: 'Weekend EV Flash Sale', category: 'Vehicle', discountType: 'Flat', discountValue: 1000, minOrderValue: 50000, startDate: '2026-12-09', endDate: '2026-12-16', usageLimit: 50, usedCount: 8, status: 'Active' }
+    ]);
+
+    await safeInsert(Settlement, 'settlementId', [
+      { settlementId: 'VSTL-2026-101', settlementType: 'vehicle_vendor', partnerId: vv._id, partnerName: 'GreenWheel EV Dealership', bankMasked: 'XXXXXX4421', grossSales: 165000, commissionDeducted: 8250, refundAdjustments: 0, activeHolds: 0, ordersCount: 1, orderIds: ['ORD-5001'], amount: 156750, status: 'Pending', timeline: [{ status: 'Pending', actor: 'System', remarks: 'Generated from delivered vehicle orders' }] },
+      { settlementId: 'SSTL-2026-201', settlementType: 'spare_vendor', partnerId: sv._id, partnerName: 'SpeedParts Pvt. Ltd.', bankMasked: 'XXXXXX8810', grossSales: 18500, commissionDeducted: 1480, refundAdjustments: 0, activeHolds: 0, ordersCount: 1, orderIds: ['ORD-5002'], amount: 17020, status: 'Pending', timeline: [{ status: 'Pending', actor: 'System', remarks: 'Generated from delivered spare parts orders' }] },
+      { settlementId: 'STM-2026-301', settlementType: 'service_partner', partnerId: sp._id, partnerName: 'VoltCare EV Service Hub', bankMasked: 'XXXXXX3392', grossSales: 2499, commissionDeducted: 250, refundAdjustments: 0, activeHolds: 0, ordersCount: 1, orderIds: ['BK-2026-901'], amount: 2179, status: 'Pending', timeline: [{ status: 'Pending', actor: 'System', remarks: 'Generated from completed service bookings' }] }
     ]);
 
     await safeInsert(LocationPin, 'pin', [
