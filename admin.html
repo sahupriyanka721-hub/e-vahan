@@ -220,6 +220,7 @@
           <button class="sb-sub-btn" data-view="spare-onboarding" onclick="openView('spare-onboarding',this)">Spare Vendor Onboarding</button>
           <button class="sb-sub-btn" data-view="spare-list" onclick="openView('spare-list',this)">Spare Vendor List</button>
           <button class="sb-sub-btn" data-view="spare-product" onclick="openView('spare-product',this)">Spare Parts Management</button>
+          <button class="sb-sub-btn" data-view="spare-settlements" onclick="openView('spare-settlements',this)">Spare Parts Vendor Payment Settlement</button>
         </div>
       </div>
 
@@ -1652,6 +1653,7 @@ function renderCurrentView(){
     renderTableView('All Vendors & Service Partners','_allVendors',[['id','ID'],['name','Business & Owner'],['phone','Contact (Mobile & Email)'],['address','Address'],['role','Role'],['approval','Approval'],['status','Status']],['Approved','Pending Verification','Active','Suspended','Blocked'],r=>`<tr><td>${partnerIdCell(r)}</td><td><strong>${r.name}</strong><br/><small>${r.owner}</small></td><td>${r.phone}<br/><small>${r.email}</small></td><td style="max-width:200px;"><small>${r.address}</small></td><td><span class="badge b-blue">${r.role}</span></td><td>${statusBadge(r.approval)}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewPartnerDetail('${r.src}','${r.id}')">View</button></td></tr>`);
     return;
   }
+  if(currentView==='spare-settlements'){ renderSpareSettlementsView(); return; }
   if(currentView==='veh-settlements'){ renderVehicleSettlementsView(); return; }
   if(currentView==='veh-onboarding'){ renderTableView('Vehicle Vendor Onboarding','vehOnboarding',[['id','ID'],['dealer','Dealership & Owner'],['phone','Mobile & Email'],['city','Address & City'],['date','Applied'],['status','Status']],['Pending Verification','Under Review','Approved','Rejected','Documents Required'],r=>`<tr><td>${partnerIdCell(r)}</td><td><strong>${r.dealer}</strong><br/><small>${r.owner}</small></td><td>${r.phone}<br/><small>${r.email}</small></td><td>${r.address}, ${r.city}<br/><small>${r.state} • PIN ${r.pin}</small></td><td>${r.date}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewPartnerDetail('vehOnboarding','${r.id}')">View</button></td></tr>`); return; }
   if(currentView==='veh-list'){ renderTableView('Vehicle Vendor List','vehVendors',[['id','ID'],['dealer','Dealership & Owner'],['phone','Mobile & Email'],['city','Address & City'],['approval','Approval'],['status','Status']],['Active','Suspended','Approved'],r=>`<tr><td>${partnerIdCell(r)}</td><td><strong>${r.dealer}</strong><br/><small>${r.owner}</small></td><td>${r.phone}<br/><small>${r.email}</small></td><td>${r.address}, ${r.city}<br/><small>${r.state} • PIN ${r.pin}</small></td><td>${statusBadge(r.approval)}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewPartnerDetail('vehVendors','${r.id}')">View</button></td></tr>`); return; }
@@ -2304,6 +2306,173 @@ function exportVehicleSettlementsCSV(){
   const cols = ['settlementId','businessName','vendorName','ordersCount','grossSales','commissionDeducted','refundAdjustments','netPayable','bankStatus','status','utrReference','paymentDate'];
   const csv = [cols.join(','), ...lastVehSettlementRows.map(r=>cols.map(c=>`"${String(r[c]??'').replace(/"/g,'""')}"`).join(','))].join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download = 'vehicle-vendor-settlements.csv'; a.click();
+}
+
+let lastSpareSettlementRows = [];
+function renderSpareSettlementsView(){
+  document.getElementById('topbarTitle').textContent = 'Spare Parts Vendor Payment Settlement';
+  const q = new URLSearchParams(window.location.search);
+  const vendorOpts = (DB.spareVendors||[]).map(v=>`<option value="${v.store}" ${q.get('vendor')===v.store?'selected':''}>${v.store}</option>`).join('');
+  document.getElementById('adminMainContent').innerHTML = `
+    <div class="card-box" style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:1rem;">Spare Parts Vendor Payment Settlement — Filter Bar</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-sm btn-primary" onclick="fetchSpareSettlements(true)"><i class="fas fa-filter"></i> Apply Filters</button>
+          <button class="btn-sm btn-outline" onclick="window.history.replaceState({},'',window.location.pathname);renderSpareSettlementsView();">Reset</button>
+          <button class="btn-sm btn-outline" onclick="exportSpareSettlementsCSV()"><i class="fas fa-download"></i> Export CSV</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;">
+        <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Spare Parts Vendor</label><select id="ssVendor" class="form-select" style="width:100%;"><option value="">All Vendors</option>${vendorOpts}</select></div>
+        <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Settlement Status</label><select id="ssStatus" class="form-select" style="width:100%;"><option value="">All</option>${['Pending','Under Review','Approved','Processing','Paid','Rejected','On Hold'].map(s=>`<option ${q.get('status')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+        <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Date Range</label><select id="ssRange" class="form-select" style="width:100%;" onchange="document.getElementById('ssCustomDates').style.display=this.value==='custom'?'flex':'none'"><option value="all">All Time</option><option value="today">Today</option><option value="7d">Last 7 Days</option><option value="30d">Last 30 Days</option><option value="month">This Month</option><option value="custom">Custom</option></select></div>
+        <div id="ssCustomDates" style="display:none;gap:6px;align-items:end;"><input id="ssStart" type="date" class="form-input" style="width:100%;"/><input id="ssEnd" type="date" class="form-input" style="width:100%;"/></div>
+        <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Spare Category</label><input id="ssCat" class="form-input" style="width:100%;" placeholder="Batteries, Chargers..." value="${q.get('category')||''}"/></div>
+        <div><label class="form-label" style="font-size:.73rem;font-weight:700;">City</label><input id="ssCity" class="form-input" style="width:100%;" placeholder="City..." value="${q.get('city')||''}"/></div>
+        <div><label class="form-label" style="font-size:.73rem;font-weight:700;">PIN Code</label><input id="ssPin" class="form-input" style="width:100%;" placeholder="PIN..." value="${q.get('pin')||''}"/></div>
+        <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Search (ID / Order / UTR)</label><input id="ssSearch" class="form-input" style="width:100%;" placeholder="SSTL / SO / UTR..." value="${q.get('search')||''}"/></div>
+      </div>
+    </div>
+    <div id="ssKpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:14px;"></div>
+    <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;" id="ssTable"></table></div></div>
+  `;
+  fetchSpareSettlements(false);
+}
+
+async function fetchSpareSettlements(notify=false){
+  const params = new URLSearchParams();
+  const g = id => (document.getElementById(id)?.value || '').trim();
+  if(g('ssVendor')) params.set('vendor', g('ssVendor'));
+  if(g('ssStatus')) params.set('status', g('ssStatus'));
+  if(g('ssRange') && g('ssRange')!=='all') params.set('range', g('ssRange'));
+  if(g('ssStart')) params.set('startDate', g('ssStart'));
+  if(g('ssEnd')) params.set('endDate', g('ssEnd'));
+  if(g('ssCat')) params.set('category', g('ssCat'));
+  if(g('ssCity')) params.set('city', g('ssCity'));
+  if(g('ssPin')) params.set('pin', g('ssPin'));
+  if(g('ssSearch')) params.set('search', g('ssSearch'));
+  window.history.replaceState({}, '', `${window.location.pathname}${params.toString()?'?'+params.toString():''}`);
+  try {
+    const data = await window.EVahanAPI.request(`/admin/spare-settlements?${params.toString()}`);
+    lastSpareSettlementRows = data.rows || [];
+    if(notify) showToast(`Filters applied (${lastSpareSettlementRows.length} settlement${lastSpareSettlementRows.length===1?'':'s'})`);
+    const s = data.summary || {};
+    const fmt = n => `₹${Number(n||0).toLocaleString('en-IN')}`;
+    document.getElementById('ssKpis').innerHTML = [
+      [fmt(s.pendingAmount), `Pending (${s.pendingCount||0})`],
+      [fmt(s.approvedAmount), 'Approved / Ready to Pay'],
+      [fmt(s.processingAmount), 'Processing'],
+      [fmt(s.paidAmount), 'Paid (Selected Period)'],
+      [fmt(s.totalCommissionDeducted), 'Spare Commission Deducted'],
+      [fmt(s.totalRefundAdjustments), 'Return / Refund Adjustments']
+    ].map(([v,l])=>`<div class="kpi-card"><div class="kpi-val">${v}</div><div class="kpi-lbl">${l}</div></div>`).join('');
+
+    const tbl = document.getElementById('ssTable');
+    if(!lastSpareSettlementRows.length){ tbl.innerHTML = '<tr><td style="padding:18px;text-align:center;color:var(--muted);">No spare parts vendor settlements found for selected filters.</td></tr>'; return; }
+    tbl.innerHTML = `<thead><tr style="background:var(--bg);text-align:left;"><th style="padding:10px;">Settlement ID</th><th style="padding:10px;">Spare Vendor &amp; Business</th><th style="padding:10px;">Orders</th><th style="padding:10px;">Gross Sales</th><th style="padding:10px;">Commission</th><th style="padding:10px;">Return/Refund</th><th style="padding:10px;">Net Payable</th><th style="padding:10px;">Bank Status</th><th style="padding:10px;">Status</th><th style="padding:10px;">Date</th></tr></thead><tbody>` +
+      lastSpareSettlementRows.map(r=>`<tr style="cursor:pointer;" onclick="openSpareSettlementDetail('${r.settlementId}')">
+        <td style="padding:10px;"><strong>${r.settlementId}</strong></td>
+        <td style="padding:10px;"><strong>${r.businessName}</strong><br/><small style="color:var(--muted);">${r.vendorName} • ${r.city}</small></td>
+        <td style="padding:10px;">${r.ordersCount}</td>
+        <td style="padding:10px;">${fmt(r.grossSales)}</td>
+        <td style="padding:10px;">${fmt(r.commissionDeducted)}</td>
+        <td style="padding:10px;">${fmt(r.refundAdjustments)}</td>
+        <td style="padding:10px;"><strong style="color:var(--primary);">${fmt(r.netPayable)}</strong></td>
+        <td style="padding:10px;"><span class="badge ${r.bankStatus==='Verified'?'b-green':'b-red'}">${r.bankStatus}</span></td>
+        <td style="padding:10px;">${statusBadge(r.status)}</td>
+        <td style="padding:10px;"><small>${r.paymentDate||r.requestedDate||'-'}</small></td>
+      </tr>`).join('') + '</tbody>';
+  } catch(err){ showToast(err.message || 'Failed to load spare settlements'); }
+}
+
+function openSpareSettlementDetail(stlId){
+  const r = lastSpareSettlementRows.find(x=>x.settlementId===stlId); if(!r) return;
+  const fmt = n => `₹${Number(n||0).toLocaleString('en-IN')}`;
+  const hero = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:18px 20px;background:linear-gradient(135deg,rgba(20,83,45,.1),rgba(22,163,74,.03));border:1px solid var(--border);border-radius:14px;margin-bottom:16px;">
+    <div>
+      <div style="font-size:.72rem;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">SPARE PARTS VENDOR SETTLEMENT</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <h3 style="margin:0;font-size:1.18rem;font-weight:800;">${r.businessName}</h3>
+        <span class="badge b-blue">${r.settlementId}</span>
+        <span class="badge ${r.bankStatus==='Verified'?'b-green':'b-red'}">Bank: ${r.bankStatus}</span>
+        ${statusBadge(r.status)}
+      </div>
+      <div style="font-size:.82rem;color:var(--muted);margin-top:5px;">Vendor: <strong>${r.vendorName}</strong> • Orders: <strong>${r.ordersCount}</strong> • Date: <strong>${r.paymentDate||r.requestedDate}</strong></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div style="text-align:right;margin-right:8px;"><div style="font-size:.7rem;color:var(--muted);font-weight:700;">NET PAYABLE</div><div style="font-size:1.35rem;font-weight:800;color:var(--primary);">${fmt(r.netPayable)}</div></div>
+      <button class="btn-sm btn-outline" onclick="window.print()"><i class="fas fa-file-pdf"></i> PDF Receipt</button>
+      <button class="btn-sm btn-primary" onclick="renderSpareSettlementsView()"><i class="fas fa-arrow-left"></i> Back to List</button>
+    </div>
+  </div>`;
+
+  const bankGrid = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;">
+    ${formatDetailField('accountHolder', r.bankDetails?.accountHolder||'-')}
+    ${formatDetailField('bankName', r.bankDetails?.bankName||'-')}
+    ${formatDetailField('accountNumber', r.bankDetails?.maskedAccount||'-')}
+    ${formatDetailField('ifscCode', r.bankDetails?.ifsc||'-')}
+    ${formatDetailField('upiId', r.bankDetails?.upiId||'-')}
+    ${formatDetailField('bankKycStatus', r.bankStatus)}
+  </div>`;
+
+  const calcGrid = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+    ${formatDetailField('grossSpareSales', fmt(r.grossSales))}
+    ${formatDetailField('spareCommission', fmt(r.commissionDeducted))}
+    ${formatDetailField('returnRefundAdjustments', fmt(r.refundAdjustments))}
+    ${formatDetailField('activeHolds', fmt(r.activeHolds))}
+    ${formatDetailField('netPayable', fmt(r.netPayable))}
+  </div>`;
+
+  const ordTable = `<div style="overflow-x:auto;border:1px solid var(--border);border-radius:10px;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:8px 10px;">Order ID</th><th style="padding:8px 10px;">Part Name / SKU</th><th style="padding:8px 10px;">Qty</th><th style="padding:8px 10px;">Customer</th><th style="padding:8px 10px;">Date</th><th style="padding:8px 10px;">Gross</th><th style="padding:8px 10px;">Commission</th><th style="padding:8px 10px;">Return/Adj</th><th style="padding:8px 10px;">Net</th></tr></thead><tbody>${(r.ordersBreakdown||[]).map(o=>`<tr><td style="padding:8px 10px;"><strong>${o.orderId}</strong></td><td style="padding:8px 10px;">${o.itemName}<br/><small style="color:var(--muted);">${o.sku}</small></td><td style="padding:8px 10px;">${o.qty||1}</td><td style="padding:8px 10px;">${o.customerName}</td><td style="padding:8px 10px;">${o.date}</td><td style="padding:8px 10px;">${fmt(o.grossAmount)}</td><td style="padding:8px 10px;">${fmt(o.commissionAmount)} (${o.commissionRate})</td><td style="padding:8px 10px;">${fmt(o.adjustment)}</td><td style="padding:8px 10px;"><strong>${fmt(o.netContribution)}</strong></td></tr>`).join('') || '<tr><td colspan="9" style="padding:12px;text-align:center;color:var(--muted);">No orders linked.</td></tr>'}</tbody></table></div>`;
+
+  const payoutHtml = `
+    <div class="grid-2" style="margin-bottom:12px;">
+      <div><label style="font-size:.78rem;font-weight:700;">Settlement Status *</label><select id="vsUpdSt" class="form-select" style="width:100%;">${['Pending','Under Review','Approved','Processing','Paid','Rejected','On Hold'].map(s=>`<option ${r.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div><label style="font-size:.78rem;font-weight:700;">Active Holds (₹)</label><input id="vsUpdHolds" type="number" class="form-input" style="width:100%;" value="${r.activeHolds||0}"/></div>
+      <div><label style="font-size:.78rem;font-weight:700;">Payment Mode (Required for Paid)</label><select id="vsUpdMode" class="form-select" style="width:100%;"><option value="">-- Select Mode --</option>${['NEFT','RTGS','IMPS','UPI','Gateway'].map(m=>`<option ${r.paymentMode===m?'selected':''}>${m}</option>`).join('')}</select></div>
+      <div><label style="font-size:.78rem;font-weight:700;">UTR / Transaction Reference *</label><input id="vsUpdUtr" class="form-input" style="width:100%;" value="${r.utrReference||''}" placeholder="UTR12345678"/></div>
+      <div><label style="font-size:.78rem;font-weight:700;">Payment Date *</label><input id="vsUpdDate" type="date" class="form-input" style="width:100%;" value="${r.paymentDate||new Date().toISOString().slice(0,10)}"/></div>
+      <div><label style="font-size:.78rem;font-weight:700;">Payment Proof Upload (Image/PDF) *</label><input type="file" accept="image/*,.pdf" class="form-input" style="width:100%;padding:6px;" onchange="handleSettlementProofUpload(this)"/><input type="hidden" id="vsProofIn" value="${r.paymentProof||''}"/><div id="vsProofPrev" style="margin-top:6px;">${r.paymentProof?`<img src="${r.paymentProof}" style="max-height:70px;border-radius:8px;border:1px solid var(--border);"/>`:''}</div></div>
+    </div>
+    <div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;">Admin Remarks</label><textarea id="vsUpdRem" class="form-input" style="width:100%;" rows="2">${r.adminRemarks||''}</textarea></div>
+    <button class="btn-sm btn-primary" onclick="submitSpareSettlementUpdate('${r.settlementId}')">Save Settlement Update</button>
+    <div style="margin-top:14px;"><strong style="font-size:.82rem;">Status Timeline</strong>${(r.timeline||[]).map(t=>`<div style="font-size:.8rem;padding:6px 0;border-bottom:1px solid var(--border);"><strong>${t.status}</strong> by ${t.actor||'Admin'} <small style="color:var(--muted);">(${(t.at||'').slice(0,10)})</small> — ${t.remarks||''}</div>`).join('') || '<div style="font-size:.8rem;color:var(--muted);margin-top:4px;">No status transitions recorded yet.</div>'}</div>
+  `;
+
+  renderFullPageWrapper(`Spare Parts Settlement — ${r.settlementId}`, `
+    ${hero}
+    ${renderDetailSection(1, 'fa-university', 'Spare Parts Vendor & Verified Bank Details', bankGrid)}
+    ${renderDetailSection(2, 'fa-calculator', 'Settlement Calculation Summary', calcGrid)}
+    ${renderDetailSection(3, 'fa-wrench', 'Spare Parts Orders Breakdown', ordTable)}
+    ${renderDetailSection(4, 'fa-money-check-alt', 'Payout Control, Payment Proof & Timeline', payoutHtml)}
+  `);
+}
+
+async function submitSpareSettlementUpdate(stlId){
+  const r = lastSpareSettlementRows.find(x=>x.settlementId===stlId);
+  const payload = {
+    status: document.getElementById('vsUpdSt').value,
+    activeHolds: Number(document.getElementById('vsUpdHolds').value||0),
+    paymentMode: document.getElementById('vsUpdMode').value,
+    utrReference: document.getElementById('vsUpdUtr').value.trim(),
+    paymentDate: document.getElementById('vsUpdDate').value,
+    paymentProof: document.getElementById('vsProofIn').value,
+    adminRemarks: document.getElementById('vsUpdRem').value.trim(),
+    snapshot: r
+  };
+  try {
+    await window.EVahanAPI.request(`/admin/spare-settlements/${stlId}/status`, { method:'PATCH', body:JSON.stringify(payload) });
+    showToast(`Settlement ${stlId} updated to ${payload.status}`);
+    renderSpareSettlementsView();
+  } catch(err){ showToast(err.message); }
+}
+
+function exportSpareSettlementsCSV(){
+  if(!lastSpareSettlementRows.length){ showToast('No data to export'); return; }
+  const cols = ['settlementId','businessName','vendorName','ordersCount','grossSales','commissionDeducted','refundAdjustments','netPayable','bankStatus','status','utrReference','paymentDate'];
+  const csv = [cols.join(','), ...lastSpareSettlementRows.map(r=>cols.map(c=>`"${String(r[c]??'').replace(/"/g,'""')}"`).join(','))].join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download = 'spare-vendor-settlements.csv'; a.click();
 }
 
 function showToast(msg){

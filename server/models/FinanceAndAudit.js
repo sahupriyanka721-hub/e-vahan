@@ -19,7 +19,7 @@ const paymentTransactionSchema = new mongoose.Schema({
 
 const settlementSchema = new mongoose.Schema({
   settlementId: { type: String, unique: true, required: true },
-  settlementType: { type: String, enum: ['general', 'vehicle_vendor'], default: 'general' },
+  settlementType: { type: String, enum: ['general', 'vehicle_vendor', 'spare_vendor'], default: 'general' },
   partnerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   partnerName: String,
   bankMasked: String,
