@@ -33,6 +33,8 @@ const commissionRuleSchema = new mongoose.Schema({
 
 const couponSchema = new mongoose.Schema({
   code: { type: String, unique: true, uppercase: true, required: true },
+  offerType: { type: String, enum: ['Coupon', 'Flash Sale'], default: 'Coupon' },
+  title: { type: String, default: '' },
   category: { type: String, default: 'All' },
   discountType: { type: String, enum: ['Percentage', 'Flat'], default: 'Percentage' },
   discountValue: { type: Number, required: true },

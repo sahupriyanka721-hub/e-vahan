@@ -370,7 +370,7 @@ router.delete('/commissions/:id', requireRole('Finance Admin'), async (req, res)
 router.post('/coupons', async (req, res) => {
   try {
     const doc = await Coupon.create(req.body);
-    await AuditLog.create({ actorId: req.user._id, actorName: req.user.name, actorRole: req.user.role, module: 'Offers & Coupons', action: 'Created Coupon', recordId: doc.code, details: `${doc.discountValue} ${doc.discountType}` });
+    await AuditLog.create({ actorId: req.user._id, actorName: req.user.name, actorRole: req.user.role, module: 'Offers & Coupons', action: `Created ${doc.offerType || 'Coupon'}`, recordId: doc.code, details: `${doc.discountValue} ${doc.discountType} (${doc.startDate || '-'} to ${doc.endDate || '-'})` });
     res.status(201).json({ coupon: doc });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
