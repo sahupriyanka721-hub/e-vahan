@@ -35,6 +35,7 @@ const userSchema = new mongoose.Schema({
   },
   rejectionReason: { type: String, default: '' },
   isActive: { type: Boolean, default: true },
+  profilePhoto: { type: String, default: '' },
   businessInfo: {
     businessName: String,
     businessType: String,

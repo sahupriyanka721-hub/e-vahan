@@ -454,13 +454,13 @@ router.post('/settings', requireRole('Super Admin'), async (req, res) => {
 // Admin Users & Role Management (Super Admin Only)
 router.post('/admin-users', requireRole('Super Admin'), async (req, res) => {
   try {
-    const { name, email, phone, password, role } = req.body;
+    const { name, email, phone, password, role, profilePhoto } = req.body;
     if (!ADMIN_ROLES.includes(role)) return res.status(400).json({ error: 'Invalid admin role' });
     const passwordHash = await bcrypt.hash(password || 'Admin@123', 10);
     const code = 'ADM-' + Date.now().toString().slice(-5);
-    const user = await User.create({ code, name, email, phone, passwordHash, role, approvalStatus: 'Approved', isActive: true });
+    const user = await User.create({ code, name, email, phone, passwordHash, role, profilePhoto: profilePhoto || '', approvalStatus: 'Approved', isActive: true });
     await AuditLog.create({ actorId: req.user._id, actorName: req.user.name, actorRole: req.user.role, module: 'Admin Users', action: 'Created Admin User', recordId: code, details: `${name} (${role})` });
-    res.status(201).json({ adminUser: { _id: user._id, code: user.code, name: user.name, email: user.email, phone: user.phone, role: user.role, isActive: user.isActive } });
+    res.status(201).json({ adminUser: { _id: user._id, code: user.code, name: user.name, email: user.email, phone: user.phone, role: user.role, profilePhoto: user.profilePhoto, isActive: user.isActive } });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 router.patch('/admin-users/:id', requireRole('Super Admin'), async (req, res) => {

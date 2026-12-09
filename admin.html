@@ -548,7 +548,7 @@ async function syncAdminFromBackend(notify = false){
     if(Array.isArray(data.complaints)) DB.complaints = data.complaints.map(c=>({ _id:c._id, id:c.complaintId, raisedBy:c.raisedBy, category:c.category, priority:c.priority, status:c.status }));
     if(Array.isArray(data.notifications)) DB.notifications = data.notifications.map(n=>({ _id:n._id, id:n.notifId, audience:n.audience, title:n.title, channel:n.channel, status:n.status }));
     if(Array.isArray(data.cmsPages)) DB.cmsPages = data.cmsPages.map(p=>({ _id:p._id, id:p.slug, title:p.title, section:p.section, status:p.status }));
-    if(Array.isArray(data.adminUsers)) DB.adminUsers = data.adminUsers.map(u=>({ _id:u._id, id:u.code||u._id.slice(-6), name:u.name, email:u.email, phone:u.phone, role:u.role, status:u.isActive?'Active':'Inactive' }));
+    if(Array.isArray(data.adminUsers)) DB.adminUsers = data.adminUsers.map(u=>({ _id:u._id, id:u.code||u._id.slice(-6), name:u.name, email:u.email, phone:u.phone, role:u.role, profilePhoto:u.profilePhoto||'', status:u.isActive?'Active':'Inactive' }));
     if(Array.isArray(data.tickets)) DB.tickets = data.tickets.map(t=>({ _id:t._id, id:t.ticketId, raisedBy:t.raisedBy, role:t.role, subject:t.subject, category:t.category, priority:t.priority, agent:t.assignedAgent, status:t.status, thread:t.thread||[], notes:t.internalNotes||'' }));
     if(Array.isArray(data.auditLogs)) DB.auditLogs = data.auditLogs.map(a=>({ _id:a._id, id:a._id.slice(-6).toUpperCase(), ts:(a.createdAt||'').slice(0,16).replace('T',' '), actor:a.actorName, actorRole:a.actorRole||'Admin', module:a.module||'-', action:a.action, recordId:a.recordId||'-', details:a.details||'-' }));
     if(Array.isArray(data.categories)){
@@ -681,7 +681,7 @@ function viewRecord(key, id){
   const r = (DB[key]||[]).find(x=>x.id===id); if(!r) return;
   const tiles = Object.entries(r).filter(([k])=>k!=='_id' && k!=='thread').map(([k,v])=>{
     const label = k.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase());
-    const val = k==='status' ? statusBadge(v) : (typeof v==='object' ? JSON.stringify(v) : (v || '-'));
+    const val = k==='status' ? statusBadge(v) : ((k==='profilePhoto'||k==='icon') && typeof v==='string' && (v.startsWith('data:image')||v.startsWith('http'))) ? `<img src="${v}" style="width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--border);"/>` : (typeof v==='object' ? JSON.stringify(v) : (v || '-'));
     return `<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;"><div style="font-size:.71rem;color:var(--muted);font-weight:600;text-transform:uppercase;margin-bottom:4px;">${label}</div><div style="font-size:.87rem;font-weight:700;word-break:break-word;">${val}</div></div>`;
   }).join('');
   let actions = '';
@@ -1530,7 +1530,7 @@ function renderCurrentView(){
     renderDynamicReportView(currentView);
     return;
   }
-  if(currentView==='sys-admins'){ renderTableView('Admin Users & Permissions','adminUsers',[['id','Code'],['name','Name'],['email','Email'],['phone','Mobile'],['role','Role'],['status','Status']],['Active','Inactive'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.name}</td><td>${r.email}</td><td>${r.phone}</td><td><span class="badge b-blue">${r.role}</span></td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('adminUsers','${r.id}')">View</button></td></tr>`,`<button class="btn-sm btn-primary" onclick="openCreateAdminUser()">+ Create Admin User</button>`); return; }
+  if(currentView==='sys-admins'){ renderTableView('Admin Users & Permissions','adminUsers',[['id','Code'],['name','Name'],['email','Email'],['phone','Mobile'],['role','Role'],['status','Status']],['Active','Inactive'],r=>{ const av = r.profilePhoto ? `<img src="${r.profilePhoto}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid var(--border);"/>` : `<span style="width:32px;height:32px;border-radius:50%;background:var(--primary);color:white;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.78rem;">${(r.name||'A').slice(0,1).toUpperCase()}</span>`; return `<tr><td><strong>${r.id}</strong></td><td><div style="display:flex;align-items:center;gap:8px;">${av}<span>${r.name}</span></div></td><td>${r.email}</td><td>${r.phone}</td><td><span class="badge b-blue">${r.role}</span></td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('adminUsers','${r.id}')">View</button></td></tr>`; },`<button class="btn-sm btn-primary" onclick="openCreateAdminUser()">+ Create Admin User</button>`); return; }
   if(currentView==='sys-settings'){
     document.getElementById('topbarTitle').textContent = 'System Settings';
     document.getElementById('adminMainContent').innerHTML = `
@@ -1648,11 +1648,25 @@ async function sendTktReply(id, status){
   if(window.EVahanAPI?.token && t._id) await window.EVahanAPI.request(`/admin/tickets/${t._id}`, { method:'PATCH', body:JSON.stringify({ replyText, status, internalNotes }) }).catch(()=>{});
   showToast(`Ticket ${id} updated (${status})`); openView('tickets');
 }
+function handleAdminPhotoUpload(input){
+  const file = input.files && input.files[0];
+  if(!file) return;
+  if(file.size > 2 * 1024 * 1024){ showToast('Profile photo must be under 2MB'); input.value=''; return; }
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const val = e.target.result;
+    const hid = document.getElementById('auPhotoIn');
+    const prev = document.getElementById('auPhotoPreview');
+    if(hid) hid.value = val;
+    if(prev) prev.innerHTML = `<img src="${val}" style="width:48px;height:48px;object-fit:cover;border-radius:50%;border:1px solid var(--border);background:white;"/>`;
+  };
+  reader.readAsDataURL(file);
+}
 function openCreateAdminUser(){
-  renderFullPageWrapper('Create Admin User (Super Admin Only)', `<form onsubmit="event.preventDefault();saveNewAdminUser()"><div class="grid-2" style="margin-bottom:12px;"><div><label style="font-size:.78rem;font-weight:700;">Name *</label><input id="auName" class="form-input" style="width:100%;" required/></div><div><label style="font-size:.78rem;font-weight:700;">Email *</label><input id="auEmail" type="email" class="form-input" style="width:100%;" required/></div><div><label style="font-size:.78rem;font-weight:700;">Mobile *</label><input id="auPhone" class="form-input" style="width:100%;" required/></div><div><label style="font-size:.78rem;font-weight:700;">Password *</label><input id="auPass" type="password" class="form-input" style="width:100%;" required/></div><div><label style="font-size:.78rem;font-weight:700;">Role *</label><select id="auRole" class="form-select" style="width:100%;"><option>Operations Admin</option><option>Vendor Management Admin</option><option>Product Approval Admin</option><option>Service Management Admin</option><option>Customer Support Admin</option><option>Finance Admin</option><option>Content Management Admin</option><option>Super Admin</option></select></div></div><button type="submit" class="btn-sm btn-primary">Create Admin User</button></form>`);
+  renderFullPageWrapper('Create Admin User (Super Admin Only)', `<form onsubmit="event.preventDefault();saveNewAdminUser()"><div class="grid-2" style="margin-bottom:12px;"><div><label style="font-size:.78rem;font-weight:700;">Name *</label><input id="auName" class="form-input" style="width:100%;" required/></div><div><label style="font-size:.78rem;font-weight:700;">Email *</label><input id="auEmail" type="email" class="form-input" style="width:100%;" required/></div><div><label style="font-size:.78rem;font-weight:700;">Mobile *</label><input id="auPhone" class="form-input" style="width:100%;" required/></div><div><label style="font-size:.78rem;font-weight:700;">Password *</label><input id="auPass" type="password" class="form-input" style="width:100%;" required/></div><div><label style="font-size:.78rem;font-weight:700;">Role *</label><select id="auRole" class="form-select" style="width:100%;"><option>Operations Admin</option><option>Vendor Management Admin</option><option>Product Approval Admin</option><option>Service Management Admin</option><option>Customer Support Admin</option><option>Finance Admin</option><option>Content Management Admin</option><option>Super Admin</option></select></div><div><label style="font-size:.78rem;font-weight:700;">Profile Photo (PNG, JPG, SVG, WEBP)</label><div style="display:flex;align-items:center;gap:10px;"><input type="file" accept="image/*" class="form-input" style="width:100%;padding:6px;" onchange="handleAdminPhotoUpload(this)"/><div id="auPhotoPreview" style="width:48px;height:48px;min-width:48px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--border);border-radius:50%;font-size:1.1rem;color:var(--muted);"><i class="fas fa-user"></i></div></div><input type="hidden" id="auPhotoIn" value=""/></div></div><button type="submit" class="btn-sm btn-primary">Create Admin User</button></form>`);
 }
 async function saveNewAdminUser(){
-  const payload = { name:document.getElementById('auName').value.trim(), email:document.getElementById('auEmail').value.trim(), phone:document.getElementById('auPhone').value.trim(), password:document.getElementById('auPass').value, role:document.getElementById('auRole').value };
+  const payload = { name:document.getElementById('auName').value.trim(), email:document.getElementById('auEmail').value.trim(), phone:document.getElementById('auPhone').value.trim(), password:document.getElementById('auPass').value, role:document.getElementById('auRole').value, profilePhoto:(document.getElementById('auPhotoIn')?.value||'') };
   if(window.EVahanAPI?.token){ try { await window.EVahanAPI.request('/admin/admin-users', { method:'POST', body:JSON.stringify(payload) }); await syncAdminFromBackend(); } catch(err){ showToast(err.message); return; } }
   showToast('Admin user created'); openView('sys-admins');
 }
