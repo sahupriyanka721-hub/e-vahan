@@ -905,4 +905,282 @@ router.get('/reports/:reportType', async (req, res) => {
   }
 });
 
+// Vehicle Vendor Payment Settlement (Finance Admin / Super Admin)
+router.get('/vehicle-settlements', requireRole('Finance Admin'), async (req, res) => {
+  try {
+    const { vendor = '', status = '', range = 'all', startDate = '', endDate = '', city = '', pin = '', search = '' } = req.query;
+    const [vehVendors, vehOrders, rules, existingSettlements] = await Promise.all([
+      User.find({ role: 'vehicle_vendor' }).select('-passwordHash'),
+      Order.find({ orderType: 'Vehicle' }).sort({ createdAt: -1 }),
+      CommissionRule.find({ status: 'Active' }),
+      Settlement.find({ settlementType: 'vehicle_vendor' }).sort({ createdAt: -1 })
+    ]);
+
+    const vehRule = rules.find(r => (r.scope || '').toLowerCase().includes('vehicle'));
+    const commRate = vehRule ? Number(vehRule.rateValue || 5) : 5;
+    const isFixedComm = vehRule?.rateType === 'Fixed';
+
+    const vendorMap = new Map();
+    vehVendors.forEach(v => {
+      vendorMap.set(String(v._id), v);
+      if (v.businessInfo?.businessName) vendorMap.set(v.businessInfo.businessName.toLowerCase(), v);
+      if (v.name) vendorMap.set(v.name.toLowerCase(), v);
+    });
+
+    const stlById = new Map(existingSettlements.map(s => [s.settlementId, s]));
+    const groupedOrders = new Map();
+    vehOrders.forEach(o => {
+      const key = String(o.vendorId || o.vendorName || 'Unassigned');
+      if (!groupedOrders.has(key)) groupedOrders.set(key, []);
+      groupedOrders.get(key).push(o);
+    });
+
+    // Ensure every existing vehicle_vendor settlement is included, plus live computed ones
+    const rowsMap = new Map();
+    existingSettlements.forEach(s => {
+      const v = vendorMap.get(String(s.partnerId)) || vendorMap.get(String(s.partnerName || '').toLowerCase()) || {};
+      const bankVerified = v.approvalStatus === 'Approved' && Boolean(v.bankDetails?.maskedAccount);
+      const vOrders = (s.orderIds?.length ? vehOrders.filter(o => s.orderIds.includes(o.orderId)) : (groupedOrders.get(String(s.partnerId)) || []));
+      const breakdown = vOrders.map(o => {
+        const gross = Number(o.finalAmount || 0);
+        const comm = isFixedComm ? commRate : Math.round((gross * commRate) / 100);
+        const adj = ['Cancelled', 'Refunded'].includes(o.status) ? gross : 0;
+        return {
+          orderId: o.orderId,
+          itemName: o.itemName,
+          customerName: o.customerName,
+          date: (o.createdAt || '').toISOString().slice(0, 10),
+          grossAmount: gross,
+          commissionRate: isFixedComm ? `₹${commRate}` : `${commRate}%`,
+          commissionAmount: comm,
+          adjustment: adj,
+          netContribution: Math.max(0, gross - comm - adj),
+          status: o.status
+        };
+      });
+      rowsMap.set(s.settlementId, {
+        _id: s._id,
+        settlementId: s.settlementId,
+        partnerId: s.partnerId || v._id || '',
+        vendorName: v.name || s.partnerName || '-',
+        businessName: v.businessInfo?.businessName || s.partnerName || '-',
+        city: v.businessInfo?.city || '-',
+        pin: v.businessInfo?.primaryPin || '-',
+        ordersCount: s.ordersCount || breakdown.length,
+        grossSales: Number(s.grossSales || 0),
+        commissionDeducted: Number(s.commissionDeducted || 0),
+        refundAdjustments: Number(s.refundAdjustments || 0),
+        activeHolds: Number(s.activeHolds || 0),
+        netPayable: Number(s.amount || 0),
+        bankStatus: bankVerified ? 'Verified' : 'Unverified',
+        bankDetails: {
+          accountHolder: v.bankDetails?.accountHolder || v.name || '-',
+          bankName: v.bankDetails?.bankName || '-',
+          maskedAccount: v.bankDetails?.maskedAccount || s.bankMasked || 'Not Provided',
+          ifsc: v.bankDetails?.ifsc || '-',
+          upiId: v.bankDetails?.upiId || '-'
+        },
+        status: s.status || 'Pending',
+        requestedDate: (s.createdAt || new Date()).toISOString().slice(0, 10),
+        paymentMode: s.paymentMode || '',
+        utrReference: s.utrReference || '',
+        paymentDate: s.paymentDate || '',
+        paymentProof: s.paymentProof || '',
+        adminRemarks: s.adminRemarks || '',
+        timeline: s.timeline || [],
+        ordersBreakdown: breakdown
+      });
+    });
+
+    // Add computed settlements for vendors with Vehicle Orders not yet in Settlement collection
+    let idx = 1;
+    groupedOrders.forEach((vOrders, key) => {
+      const v = vendorMap.get(key) || vendorMap.get(key.toLowerCase()) || {};
+      const stlId = `VSTL-${String(v.code || key).replace(/[^A-Z0-9]/gi, '').slice(-6).toUpperCase()}-${idx++}`;
+      const alreadyHas = Array.from(rowsMap.values()).some(r => String(r.partnerId) === String(v._id) || r.businessName.toLowerCase() === String(vOrders[0]?.vendorName || '').toLowerCase());
+      if (alreadyHas) return;
+
+      let gross = 0, comm = 0, refunds = 0;
+      const breakdown = vOrders.map(o => {
+        const g = Number(o.finalAmount || 0);
+        const isRefund = ['Cancelled', 'Refunded'].includes(o.status);
+        const c = isRefund ? 0 : (isFixedComm ? commRate : Math.round((g * commRate) / 100));
+        const adj = isRefund ? g : 0;
+        if (!isRefund) gross += g;
+        comm += c;
+        refunds += adj;
+        return {
+          orderId: o.orderId,
+          itemName: o.itemName,
+          customerName: o.customerName,
+          date: (o.createdAt || '').toISOString().slice(0, 10),
+          grossAmount: g,
+          commissionRate: isFixedComm ? `₹${commRate}` : `${commRate}%`,
+          commissionAmount: c,
+          adjustment: adj,
+          netContribution: Math.max(0, g - c - adj),
+          status: o.status
+        };
+      });
+      const netPayable = Math.max(0, gross - comm - refunds);
+      const bankVerified = v.approvalStatus === 'Approved' && Boolean(v.bankDetails?.maskedAccount);
+      rowsMap.set(stlId, {
+        settlementId: stlId,
+        partnerId: v._id || '',
+        vendorName: v.name || vOrders[0]?.vendorName || 'Unassigned',
+        businessName: v.businessInfo?.businessName || vOrders[0]?.vendorName || 'Unassigned',
+        city: v.businessInfo?.city || '-',
+        pin: v.businessInfo?.primaryPin || '-',
+        ordersCount: breakdown.length,
+        grossSales: gross,
+        commissionDeducted: comm,
+        refundAdjustments: refunds,
+        activeHolds: 0,
+        netPayable,
+        bankStatus: bankVerified ? 'Verified' : 'Unverified',
+        bankDetails: {
+          accountHolder: v.bankDetails?.accountHolder || v.name || '-',
+          bankName: v.bankDetails?.bankName || '-',
+          maskedAccount: v.bankDetails?.maskedAccount || 'Not Provided',
+          ifsc: v.bankDetails?.ifsc || '-',
+          upiId: v.bankDetails?.upiId || '-'
+        },
+        status: 'Pending',
+        requestedDate: new Date().toISOString().slice(0, 10),
+        paymentMode: '',
+        utrReference: '',
+        paymentDate: '',
+        paymentProof: '',
+        adminRemarks: '',
+        timeline: [],
+        ordersBreakdown: breakdown
+      });
+    });
+
+    const now = new Date();
+    const inRange = (dStr) => {
+      if (!range || range === 'all') return true;
+      const d = new Date(dStr);
+      if (isNaN(d.getTime())) return true;
+      if (range === 'today') return d.toDateString() === now.toDateString();
+      if (range === '7d') return (now - d) <= 7 * 86400000;
+      if (range === '30d') return (now - d) <= 30 * 86400000;
+      if (range === 'month') return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+      if (range === 'custom') {
+        if (startDate && d < new Date(startDate)) return false;
+        if (endDate && d > new Date(endDate + 'T23:59:59')) return false;
+      }
+      return true;
+    };
+
+    const matchTxt = (a, b) => String(a || '').toLowerCase().includes(String(b || '').trim().toLowerCase());
+    const rows = Array.from(rowsMap.values()).filter(r => {
+      if (!inRange(r.paymentDate || r.requestedDate)) return false;
+      if (vendor && !matchTxt(`${r.vendorName} ${r.businessName}`, vendor)) return false;
+      if (status && r.status !== status) return false;
+      if (city && !matchTxt(r.city, city)) return false;
+      if (pin && !matchTxt(r.pin, pin)) return false;
+      if (search && !matchTxt(`${r.settlementId} ${r.utrReference} ${r.businessName} ${r.ordersBreakdown.map(o => o.orderId).join(' ')}`, search)) return false;
+      return true;
+    });
+
+    const sum = (arr, k) => arr.reduce((s, x) => s + Number(x[k] || 0), 0);
+    const pendingRows = rows.filter(r => ['Pending', 'Under Review', 'On Hold'].includes(r.status));
+    res.json({
+      summary: {
+        pendingAmount: sum(pendingRows, 'netPayable'),
+        pendingCount: pendingRows.length,
+        approvedAmount: sum(rows.filter(r => r.status === 'Approved'), 'netPayable'),
+        processingAmount: sum(rows.filter(r => r.status === 'Processing'), 'netPayable'),
+        paidAmount: sum(rows.filter(r => r.status === 'Paid'), 'netPayable'),
+        totalCommissionDeducted: sum(rows, 'commissionDeducted'),
+        totalRefundAdjustments: sum(rows, 'refundAdjustments')
+      },
+      vendors: vehVendors.map(v => ({ _id: v._id, name: v.businessInfo?.businessName || v.name })),
+      rows
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.patch('/vehicle-settlements/:id/status', requireRole('Finance Admin'), async (req, res) => {
+  try {
+    const { status, paymentMode, utrReference, paymentDate, paymentProof, adminRemarks, activeHolds, snapshot } = req.body;
+    const validStatuses = ['Pending', 'Under Review', 'Approved', 'Processing', 'Paid', 'Rejected', 'On Hold'];
+    if (!validStatuses.includes(status)) return res.status(400).json({ error: 'Invalid settlement status' });
+
+    let doc = await Settlement.findOne({ settlementId: req.params.id });
+    const partnerId = doc?.partnerId || snapshot?.partnerId || null;
+    const vendor = partnerId ? await User.findById(partnerId) : null;
+    const bankVerified = vendor ? (vendor.approvalStatus === 'Approved' && Boolean(vendor.bankDetails?.maskedAccount)) : (snapshot?.bankStatus === 'Verified');
+
+    if (['Approved', 'Paid'].includes(status) && !bankVerified) {
+      return res.status(400).json({ error: 'Cannot approve or pay settlement: Vehicle Vendor Bank Account / KYC is Unverified.' });
+    }
+    if (status === 'Paid') {
+      if (!paymentMode || !utrReference || !paymentDate || !paymentProof) {
+        return res.status(400).json({ error: 'Marking Paid requires Payment Mode, UTR Reference, Payment Date, and Payment Proof upload.' });
+      }
+    }
+
+    const oldStatus = doc?.status || 'Pending';
+    const holds = activeHolds !== undefined ? Number(activeHolds || 0) : Number(doc?.activeHolds ?? snapshot?.activeHolds ?? 0);
+    const gross = Number(doc?.grossSales ?? snapshot?.grossSales ?? 0);
+    const comm = Number(doc?.commissionDeducted ?? snapshot?.commissionDeducted ?? 0);
+    const refunds = Number(doc?.refundAdjustments ?? snapshot?.refundAdjustments ?? 0);
+    const netPayable = Math.max(0, gross - comm - refunds - holds);
+
+    const timelineEntry = { status, actor: req.user.name, remarks: adminRemarks || `Status changed from ${oldStatus} to ${status}`, at: new Date() };
+    if (!doc) {
+      doc = await Settlement.create({
+        settlementId: req.params.id,
+        settlementType: 'vehicle_vendor',
+        partnerId: partnerId || undefined,
+        partnerName: snapshot?.businessName || snapshot?.vendorName || 'Vehicle Vendor',
+        bankMasked: snapshot?.bankDetails?.maskedAccount || '',
+        grossSales: gross,
+        commissionDeducted: comm,
+        refundAdjustments: refunds,
+        activeHolds: holds,
+        ordersCount: snapshot?.ordersCount || 0,
+        orderIds: (snapshot?.ordersBreakdown || []).map(o => o.orderId),
+        amount: netPayable,
+        paymentMode: paymentMode || '',
+        utrReference: utrReference || '',
+        paymentDate: paymentDate || '',
+        paymentProof: paymentProof || '',
+        adminRemarks: adminRemarks || '',
+        status,
+        timeline: [timelineEntry]
+      });
+    } else {
+      doc.status = status;
+      doc.activeHolds = holds;
+      doc.amount = netPayable;
+      if (paymentMode) doc.paymentMode = paymentMode;
+      if (utrReference) doc.utrReference = utrReference;
+      if (paymentDate) doc.paymentDate = paymentDate;
+      if (paymentProof) doc.paymentProof = paymentProof;
+      if (adminRemarks !== undefined) doc.adminRemarks = adminRemarks;
+      doc.timeline.push(timelineEntry);
+      await doc.save();
+    }
+
+    await AuditLog.create({
+      actorId: req.user._id,
+      actorName: req.user.name,
+      actorRole: req.user.role,
+      module: 'Vehicle Vendor Settlement',
+      action: `Status ${oldStatus} -> ${status}`,
+      recordId: doc.settlementId,
+      details: `Net Payable: ₹${netPayable} | UTR: ${doc.utrReference || '-'} | Remarks: ${adminRemarks || '-'}`
+    });
+
+    res.json({ settlement: doc });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 module.exports = router;

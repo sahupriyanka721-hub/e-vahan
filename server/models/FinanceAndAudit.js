@@ -19,12 +19,24 @@ const paymentTransactionSchema = new mongoose.Schema({
 
 const settlementSchema = new mongoose.Schema({
   settlementId: { type: String, unique: true, required: true },
+  settlementType: { type: String, enum: ['general', 'vehicle_vendor'], default: 'general' },
   partnerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   partnerName: String,
   bankMasked: String,
+  grossSales: { type: Number, default: 0 },
+  commissionDeducted: { type: Number, default: 0 },
+  refundAdjustments: { type: Number, default: 0 },
+  activeHolds: { type: Number, default: 0 },
+  ordersCount: { type: Number, default: 0 },
+  orderIds: [String],
   amount: Number,
+  paymentMode: { type: String, default: '' },
   utrReference: { type: String, default: '' },
-  status: { type: String, enum: ['Pending', 'Under Review', 'Approved', 'Processing', 'Paid', 'Rejected', 'On Hold'], default: 'Pending' }
+  paymentDate: { type: String, default: '' },
+  paymentProof: { type: String, default: '' },
+  adminRemarks: { type: String, default: '' },
+  status: { type: String, enum: ['Pending', 'Under Review', 'Approved', 'Processing', 'Paid', 'Rejected', 'On Hold'], default: 'Pending' },
+  timeline: [{ status: String, actor: String, remarks: String, at: { type: Date, default: Date.now } }]
 }, { timestamps: true });
 
 const auditLogSchema = new mongoose.Schema({
