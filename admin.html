@@ -1246,20 +1246,32 @@ function openProductReview(key, id){
   const title = p.name || `${p.make} ${p.model}`.trim();
   const fieldCard = (lbl, val) => `<div style="background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:12px 14px;"><div style="font-size:.7rem;color:var(--muted);font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:5px;">${lbl}</div><div style="font-size:.92rem;font-weight:700;color:var(--text);line-height:1.45;word-break:break-word;">${val || '-'}</div></div>`;
 
-  const hero = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:18px 20px;background:linear-gradient(135deg,rgba(15,118,110,.09),rgba(15,118,110,.02));border:1px solid var(--border);border-radius:14px;margin-bottom:16px;">
+  const sell = Number(p.price||0);
+  const mrp = Number(p.mrp||0);
+  const discAmt = mrp > sell ? (mrp - sell) : 0;
+  const discPct = mrp > sell ? Math.round((discAmt / mrp) * 100) : 0;
+  const prodReviews = (DB.reviews||[]).filter(rv => (rv.target||'').toLowerCase().includes((title||'').toLowerCase()) || (rv.target||'').toLowerCase().includes((p.vendor||'').toLowerCase()));
+  const avgRating = prodReviews.length ? (prodReviews.reduce((a,b)=>a+Number(b.rating||0),0)/prodReviews.length).toFixed(1) : (p.specs?.rating || 'No ratings yet');
+  const ratingText = prodReviews.length ? `★ ${avgRating} (${prodReviews.length} Review${prodReviews.length>1?'s':''})` : (p.specs?.rating ? `★ ${p.specs.rating}` : 'No ratings yet');
+
+  const hero = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:18px 20px;background:linear-gradient(135deg,rgba(15,118,110,.1),rgba(15,118,110,.02));border:1px solid var(--border);border-radius:14px;margin-bottom:16px;">
     <div>
-      <div style="font-size:.72rem;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">${key==='vehProducts'?'ELECTRIC VEHICLE LISTING':'SPARE PART LISTING'}</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+        <span style="font-size:.72rem;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:.06em;">${key==='vehProducts'?'ELECTRIC VEHICLE LISTING':'SPARE PART LISTING'}</span>
+        <span class="badge b-green" style="font-size:.76rem;"><i class="fas fa-store"></i> Vendor: ${p.vendor||'-'}</span>
+      </div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h3 style="margin:0;font-size:1.18rem;font-weight:800;">${title}</h3>
+        <h3 style="margin:0;font-size:1.2rem;font-weight:800;">${p.brand||p.make||''} ${title}</h3>
         <span class="badge b-blue">${p.id}</span>
         ${statusBadge(p.approval)}
         <span class="badge ${p.approval==='Approved'&&p.active?'b-green':'b-gray'}">${p.approval==='Approved'&&p.active?'Live on Storefront':'Hidden from Storefront'}</span>
       </div>
-      <div style="font-size:.82rem;color:var(--muted);margin-top:5px;">Vendor: <strong>${p.vendor||'-'}</strong> • Category: <strong>${p.category||'-'}</strong> • Submitted: <strong>${p.createdAt||'-'}</strong></div>
+      <div style="font-size:.82rem;color:var(--muted);margin-top:6px;">Category: <strong>${p.category||'-'}</strong> • Rating: <strong style="color:#d97706;">${ratingText}</strong> • Submitted: <strong>${p.createdAt||'-'}</strong></div>
     </div>
     <div style="text-align:right;">
       <div style="font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;">Selling Price</div>
-      <div style="font-size:1.35rem;font-weight:800;color:var(--primary);">₹${Number(p.price||0).toLocaleString('en-IN')}</div>
+      <div style="font-size:1.4rem;font-weight:800;color:var(--primary);">₹${sell.toLocaleString('en-IN')}</div>
+      ${discAmt > 0 ? `<div style="font-size:.76rem;color:#15803d;font-weight:700;">MRP ₹${mrp.toLocaleString('en-IN')} • ${discPct}% OFF (Save ₹${discAmt.toLocaleString('en-IN')})</div>` : ''}
     </div>
   </div>`;
 
@@ -1275,15 +1287,37 @@ function openProductReview(key, id){
   </div>`;
 
   const pricingGrid = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
-    ${fieldCard('Selling Price (₹)', `₹${Number(p.price||0).toLocaleString('en-IN')}`)}
-    ${fieldCard('MRP / On-Road Est. (₹)', p.mrp ? `₹${Number(p.mrp).toLocaleString('en-IN')}` : '-')}
+    ${fieldCard('Selling Price (₹)', `₹${sell.toLocaleString('en-IN')}`)}
+    ${fieldCard('MRP / On-Road Est. (₹)', mrp ? `₹${mrp.toLocaleString('en-IN')}` : '-')}
+    ${fieldCard('Discount & Savings', discAmt > 0 ? `${discPct}% OFF (Save ₹${discAmt.toLocaleString('en-IN')})` : 'No Discount')}
+    ${fieldCard('Customer Rating', ratingText)}
     ${fieldCard('Available Stock', p.stock!==undefined ? `${p.stock} Units` : '-')}
     ${fieldCard('Warranty Details', p.warranty||'-')}
     ${fieldCard('Compatibility', Array.isArray(p.compatibility)&&p.compatibility.length ? p.compatibility.join(', ') : '-')}
     ${fieldCard('Storefront Visibility', p.approval==='Approved'&&p.active ? 'Visible to Customers' : 'Hidden until Approved')}
   </div>`;
 
-  const specEntries = (p.specs && typeof p.specs === 'object') ? Object.entries(p.specs).filter(([,v])=>v!==undefined && v!==null && v!=='') : [];
+  const rawVariants = p.specs?.variants;
+  let variantsTableHtml = '';
+  if(Array.isArray(rawVariants) && rawVariants.length){
+    const rows = rawVariants.map((v, idx)=>{
+      if(typeof v === 'object' && v !== null){
+        return `<tr><td>${idx+1}</td><td><strong>${v.name||v.variant||'-'}</strong></td><td>${v.color||'-'}</td><td><strong>${v.price ? '₹'+Number(v.price).toLocaleString('en-IN') : '-'}</strong></td></tr>`;
+      }
+      return `<tr><td>${idx+1}</td><td><strong>${v}</strong></td><td>-</td><td>-</td></tr>`;
+    }).join('');
+    variantsTableHtml = `<div style="margin-bottom:14px;">
+      <div style="font-size:.76rem;font-weight:800;color:var(--primary);text-transform:uppercase;margin-bottom:8px;">Available Variants (Table View)</div>
+      <div style="overflow-x:auto;border:1px solid var(--border);border-radius:10px;">
+        <table style="width:100%;border-collapse:collapse;font-size:.84rem;">
+          <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px 12px;">#</th><th style="padding:9px 12px;">Variant Name</th><th style="padding:9px 12px;">Color</th><th style="padding:9px 12px;">Price (₹)</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>`;
+  }
+
+  const specEntries = (p.specs && typeof p.specs === 'object') ? Object.entries(p.specs).filter(([k,v])=>k!=='variants' && v!==undefined && v!==null && v!=='') : [];
   const specCards = specEntries.map(([k,v])=>{
     const lbl = k.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase());
     const val = Array.isArray(v) ? v.map(item => typeof item==='object' ? Object.values(item).filter(Boolean).join(' • ') : item).join('<br/>') : (typeof v==='object' ? Object.entries(v).map(([sk,sv])=>`${sk}: ${sv}`).join(', ') : v);
@@ -1293,8 +1327,8 @@ function openProductReview(key, id){
     ? `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">${p.images.map(src=>`<img src="${src}" style="width:92px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--border);background:#fff;"/>`).join('')}</div>`
     : '';
   const descHtml = p.description ? `<div style="margin-top:12px;">${fieldCard('Product Description', p.description)}</div>` : '';
-  const specSectionBody = (specCards || descHtml || imgHtml)
-    ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">${specCards}</div>${descHtml}${imgHtml}`
+  const specSectionBody = (variantsTableHtml || specCards || descHtml || imgHtml)
+    ? `${variantsTableHtml}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">${specCards}</div>${descHtml}${imgHtml}`
     : `<div style="font-size:.85rem;color:var(--muted);padding:10px;background:var(--bg);border-radius:10px;border:1px dashed var(--border);">No additional technical specifications or variants were provided by the vendor.</div>`;
 
   const histHtml = Array.isArray(p.approvalHistory) && p.approvalHistory.length
