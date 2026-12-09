@@ -677,13 +677,43 @@ function renderTableView(title, dataKey, columns, filterOptions, rowBuilder, ext
   });
 }
 
+function renderDetailSection(stepNum, icon, title, bodyHtml){
+  return `<div style="background:var(--surface,#fff);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:14px;box-shadow:0 2px 10px rgba(15,23,42,.04);">
+    <div style="display:flex;align-items:center;gap:10px;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--border);">
+      <span style="background:var(--primary);color:#fff;font-size:.7rem;font-weight:800;padding:4px 10px;border-radius:999px;letter-spacing:.04em;text-transform:uppercase;">Step ${stepNum}</span>
+      <i class="fas ${icon}" style="color:var(--primary);font-size:.95rem;"></i>
+      <h4 style="margin:0;font-size:.96rem;font-weight:800;color:var(--text);letter-spacing:-.01em;">${title}</h4>
+    </div>
+    ${bodyHtml}
+  </div>`;
+}
+
+function formatDetailField(k, v){
+  const label = k.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase());
+  const moneyKeys = ['gross','commission','net','amount','price','minOrderValue','discountValue'];
+  let val;
+  if(k==='status' || k==='approval' || k==='priority') val = statusBadge(v);
+  else if((k==='profilePhoto'||k==='icon') && typeof v==='string' && (v.startsWith('data:image')||v.startsWith('http'))) val = `<img src="${v}" style="width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--border);"/>`;
+  else if(k==='discountValue') val = String(v ?? '-');
+  else if(moneyKeys.includes(k) && v!==undefined && v!==null && v!=='' && !isNaN(Number(v))) val = `₹${Number(v).toLocaleString('en-IN')}`;
+  else if(typeof v==='object' && v!==null) val = Object.entries(v).map(([sk,sv])=>`<div><strong>${sk}:</strong> ${sv||'-'}</div>`).join('') || '-';
+  else val = (v!==undefined && v!==null && v!=='') ? v : '-';
+  return `<div style="background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:12px 14px;">
+    <div style="font-size:.7rem;color:var(--muted);font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:5px;">${label}</div>
+    <div style="font-size:.92rem;font-weight:700;color:var(--text);line-height:1.45;word-break:break-word;">${val}</div>
+  </div>`;
+}
+
 function viewRecord(key, id){
   const r = (DB[key]||[]).find(x=>x.id===id); if(!r) return;
-  const tiles = Object.entries(r).filter(([k])=>k!=='_id' && k!=='thread').map(([k,v])=>{
-    const label = k.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase());
-    const val = k==='status' ? statusBadge(v) : ((k==='profilePhoto'||k==='icon') && typeof v==='string' && (v.startsWith('data:image')||v.startsWith('http'))) ? `<img src="${v}" style="width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--border);"/>` : (typeof v==='object' ? JSON.stringify(v) : (v || '-'));
-    return `<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;"><div style="font-size:.71rem;color:var(--muted);font-weight:600;text-transform:uppercase;margin-bottom:4px;">${label}</div><div style="font-size:.87rem;font-weight:700;word-break:break-word;">${val}</div></div>`;
-  }).join('');
+  const entries = Object.entries(r).filter(([k])=>k!=='_id' && k!=='thread');
+  const step1Keys = ['id','code','name','title','offerType','type','scope','target','category','role','section','audience','channel','raisedBy','customer','partner','vendor','email','phone','profilePhoto','icon','status'];
+  const step2Keys = ['gross','commission','net','amount','price','discountType','discountValue','rateType','rateValue','minOrderValue','usageLimit','startDate','endDate','date','rating','city','state','txn','displayOrder','agent'];
+  const s1 = entries.filter(([k])=>step1Keys.includes(k));
+  const s2 = entries.filter(([k])=>step2Keys.includes(k));
+  const s3 = entries.filter(([k])=>!step1Keys.includes(k) && !step2Keys.includes(k));
+  const grid = list => `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;">${list.map(([k,v])=>formatDetailField(k, k==='discountValue'&&r.discountType==='Percentage'?`${v}%`:v)).join('')}</div>`;
+
   let actions = '';
   if(key==='settlements' && r.status!=='Paid') actions += `<button class="btn-sm btn-green" onclick="releaseSettlementPayout('${id}')">Release Payout (Mark Paid)</button> `;
   if(key==='reviews') actions += `<button class="btn-sm btn-green" onclick="moderateReview('${id}','Published')">Publish</button> <button class="btn-sm btn-red" onclick="moderateReview('${id}','Hidden')">Hide</button> `;
@@ -691,10 +721,26 @@ function viewRecord(key, id){
     actions += `<button class="btn-sm btn-outline" onclick="toggleSimpleStatus('${key}','${id}')">${r.status==='Active'?'Deactivate':'Activate'}</button> `;
   }
   if(!['auditLogs','payments'].includes(key)) actions += `<button class="btn-sm btn-red" onclick="deleteAdminRecord('${key}','${id}')">Delete</button> `;
-  renderFullPageWrapper(`Full Record Details — ${id}`, `
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:18px;">${tiles}</div>
+
+  const hero = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:16px 20px;background:linear-gradient(135deg,rgba(15,118,110,.08),rgba(15,118,110,.02));border:1px solid var(--border);border-radius:14px;margin-bottom:16px;">
+    <div>
+      <div style="font-size:.72rem;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">${key.replace(/([A-Z])/g,' $1').toUpperCase()} RECORD</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <h3 style="margin:0;font-size:1.15rem;font-weight:800;">${r.name || r.title || r.customer || r.vendor || r.id}</h3>
+        <span class="badge b-blue">${id}</span>
+        ${r.status ? statusBadge(r.status) : ''}
+      </div>
+    </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">${actions}<button class="btn-sm btn-primary" onclick="renderCurrentView()"><i class="fas fa-arrow-left"></i> Back to List</button></div>
-  `);
+  </div>`;
+
+  let sections = hero;
+  let step = 1;
+  if(s1.length) sections += renderDetailSection(step++, 'fa-id-card', 'Primary & Identity Information', grid(s1));
+  if(s2.length) sections += renderDetailSection(step++, 'fa-calendar-check', 'Financials, Schedule & Configuration', grid(s2));
+  if(s3.length) sections += renderDetailSection(step++, 'fa-layer-group', 'Additional Details & Metadata', grid(s3));
+
+  renderFullPageWrapper(`Full Record Details — ${id}`, sections);
 }
 
 function renderDashboardView(){
@@ -1191,14 +1237,11 @@ async function togglePartnerActive(key, id){
 function openProductReview(key, id){
   const p = (DB[key]||[]).find(x=>x.id===id); if(!p) return;
   const title = p.name || `${p.make} ${p.model}`;
-  renderFullPageWrapper(`Product Verification & Approval — ${title}`, `
-    <div style="margin-bottom:14px;font-size:.86rem;line-height:1.75;">
-      <div><strong>Product ID:</strong> ${p.id} • <strong>Vendor:</strong> ${p.vendor||'-'}</div>
-      <div><strong>Category:</strong> ${p.category||'-'} ${p.sku?`• <strong>SKU:</strong> ${p.sku}`:''}</div>
-      <div><strong>Price:</strong> ₹${Number(p.price||0).toLocaleString('en-IN')} ${p.stock!==undefined?`• <strong>Stock:</strong> ${p.stock}`:''}</div>
-      <div><strong>Current Approval Status:</strong> ${statusBadge(p.approval)} • <strong>Visible to Customers:</strong> ${p.approval==='Approved'&&p.active?'Yes':'No (Hidden until Approved)'}</div>
-    </div>
-    <div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Verification Remarks / Compatibility Note</label><textarea id="prodVerifyNote" class="form-input" style="width:100%;" rows="3" placeholder="Enter remarks for vendor or compatibility check notes..."></textarea></div>
+  const overviewFields = [['Product ID',p.id],['Vendor',p.vendor||'-'],['Category',p.category||'-'],['SKU',p.sku||'-'],['Price',p.price],['Stock',p.stock!==undefined?p.stock:'-'],['Visible to Customers',p.approval==='Approved'&&p.active?'Yes (Live)':'No (Hidden until Approved)'],['Approval Status',p.approval]].map(([k,v])=>formatDetailField(k.replace(/\s+/g,'').replace(/^./,c=>c.toLowerCase()), v)).join('');
+  const extraEntries = Object.entries(p).filter(([k])=>!['_id','id','name','make','model','vendor','category','sku','price','stock','approval','active'].includes(k));
+  const specGrid = extraEntries.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">${extraEntries.map(([k,v])=>formatDetailField(k,v)).join('')}</div>` : '<div style="font-size:.84rem;color:var(--muted);">No additional specification fields recorded.</div>';
+  const decisionHtml = `
+    <div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Verification Remarks / Compatibility Note</label><textarea id="prodVerifyNote" class="form-input" style="width:100%;" rows="3" placeholder="Enter remarks for vendor or compatibility check notes..."></textarea></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
       ${p.approval==='Approved'
         ? `<span class="badge b-green" style="padding:7px 12px;font-size:.78rem;">✅ Already Approved</span>
@@ -1209,7 +1252,12 @@ function openProductReview(key, id){
              <button class="btn-sm btn-outline" onclick="this.disabled=true;submitProductDecision('${key}','${id}','Changes Required',false)">Request Changes</button>
              <button class="btn-sm btn-red" onclick="this.disabled=true;submitProductDecision('${key}','${id}','Rejected',false)">Reject</button>`}
       <button class="btn-sm btn-red" onclick="this.disabled=true;deleteAdminRecord('${key}','${id}')">Delete</button>
-    </div>
+      <button class="btn-sm btn-primary" onclick="renderCurrentView()"><i class="fas fa-arrow-left"></i> Back to List</button>
+    </div>`;
+  renderFullPageWrapper(`Product Verification & Approval — ${title}`, `
+    ${renderDetailSection(1, 'fa-box-open', 'Product & Vendor Overview', `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">${overviewFields}</div>`)}
+    ${renderDetailSection(2, 'fa-cogs', 'Technical Specifications & Variants', specGrid)}
+    ${renderDetailSection(3, 'fa-shield-alt', 'Admin Verification & Approval Decision', decisionHtml)}
   `);
 }
 
@@ -1606,7 +1654,23 @@ async function saveNewLocation(){
 }
 function openComplaintDetail(id){
   const c = DB.complaints.find(x=>x.id===id); if(!c) return;
-  renderFullPageWrapper(`Complaint & Dispute — ${c.id}`, `<div style="margin-bottom:12px;"><strong>${c.raisedBy}</strong> — ${c.category} ${statusBadge(c.status)}</div><div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;">Status</label><select id="cmpSt" class="form-select" style="width:100%;max-width:300px;">${['Open','Under Review','Escalated','Resolved','Closed'].map(s=>`<option ${c.status===s?'selected':''}>${s}</option>`).join('')}</select></div><div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;">Resolution / Notes</label><textarea id="cmpRes" class="form-input" style="width:100%;" rows="3"></textarea></div><button class="btn-sm btn-primary" onclick="saveComplaintUpdate('${c.id}')">Save Update</button>`);
+  const infoGrid = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+    ${formatDetailField('complaintId', c.id)}
+    ${formatDetailField('raisedBy', c.raisedBy)}
+    ${formatDetailField('category', c.category)}
+    ${formatDetailField('priority', c.priority)}
+    ${formatDetailField('status', c.status)}
+  </div>`;
+  const actionHtml = `<div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Update Status</label><select id="cmpSt" class="form-select" style="width:100%;max-width:320px;">${['Open','Under Review','Escalated','Resolved','Closed'].map(s=>`<option ${c.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+    <div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Resolution / Action Notes</label><textarea id="cmpRes" class="form-input" style="width:100%;" rows="3" placeholder="Enter investigation findings or resolution notes..."></textarea></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn-sm btn-primary" onclick="saveComplaintUpdate('${c.id}')">Save Update</button>
+      <button class="btn-sm btn-outline" onclick="openView('ops-complaints')">Back to List</button>
+    </div>`;
+  renderFullPageWrapper(`Complaint & Dispute — ${c.id}`, `
+    ${renderDetailSection(1, 'fa-exclamation-triangle', 'Complaint Overview & Party Details', infoGrid)}
+    ${renderDetailSection(2, 'fa-gavel', 'Admin Investigation & Resolution', actionHtml)}
+  `);
 }
 async function saveComplaintUpdate(id){
   const c = DB.complaints.find(x=>x.id===id); if(!c) return;
@@ -1632,16 +1696,29 @@ async function saveCmsPage(){
 }
 function openTicketDetail(id){
   const t = DB.tickets.find(x=>x.id===id); if(!t) return;
-  renderFullPageWrapper(`Support Ticket ${t.id} — ${t.subject}`, `
-    <div style="margin-bottom:12px;"><strong>${t.raisedBy}</strong> (${t.role}) • ${statusBadge(t.priority)} ${statusBadge(t.status)}</div>
-    <div style="background:var(--bg);padding:12px;border-radius:10px;margin-bottom:12px;border:1px solid var(--border);">${(t.thread||[]).map(m=>`<div style="margin-bottom:6px;font-size:.83rem;"><strong>${m.from}:</strong> ${m.text}</div>`).join('')||'<div style="font-size:.82rem;color:var(--muted);">No replies yet.</div>'}</div>
-    <div style="margin-bottom:10px;"><label style="font-size:.78rem;font-weight:700;">Reply</label><textarea id="tktRep" class="form-input" style="width:100%;" rows="2"></textarea></div>
-    <div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;">Internal Notes</label><input id="tktNote" class="form-input" style="width:100%;" value="${t.notes||''}"/></div>
+  const infoGrid = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+    ${formatDetailField('ticketId', t.id)}
+    ${formatDetailField('raisedBy', t.raisedBy)}
+    ${formatDetailField('role', t.role)}
+    ${formatDetailField('category', t.category||'-')}
+    ${formatDetailField('subject', t.subject)}
+    ${formatDetailField('priority', t.priority)}
+    ${formatDetailField('assignedAgent', t.agent||'-')}
+    ${formatDetailField('status', t.status)}
+  </div>`;
+  const threadHtml = `<div style="display:flex;flex-direction:column;gap:8px;">${(t.thread||[]).map(m=>`<div style="background:var(--bg);padding:10px 14px;border-radius:10px;border:1px solid var(--border);font-size:.85rem;"><strong style="color:var(--primary);">${m.from}:</strong> ${m.text}</div>`).join('')||'<div style="font-size:.84rem;color:var(--muted);">No replies yet.</div>'}</div>`;
+  const replyHtml = `<div style="margin-bottom:10px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Reply to User</label><textarea id="tktRep" class="form-input" style="width:100%;" rows="3" placeholder="Type your response..."></textarea></div>
+    <div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Internal Admin Notes</label><input id="tktNote" class="form-input" style="width:100%;" value="${t.notes||''}"/></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn-sm btn-primary" onclick="sendTktReply('${t.id}','In Progress')">Send Reply</button>
-      <button class="btn-sm btn-green" onclick="sendTktReply('${t.id}','Resolved')">Resolve</button>
+      <button class="btn-sm btn-green" onclick="sendTktReply('${t.id}','Resolved')">Resolve Ticket</button>
       <button class="btn-sm btn-red" onclick="deleteAdminRecord('tickets','${t.id}')">Delete</button>
-    </div>
+      <button class="btn-sm btn-outline" onclick="openView('tickets')">Back to List</button>
+    </div>`;
+  renderFullPageWrapper(`Support Ticket ${t.id} — ${t.subject}`, `
+    ${renderDetailSection(1, 'fa-ticket-alt', 'Ticket Summary & Requester Details', infoGrid)}
+    ${renderDetailSection(2, 'fa-comments', 'Conversation Thread', threadHtml)}
+    ${renderDetailSection(3, 'fa-reply', 'Reply & Resolution Controls', replyHtml)}
   `);
 }
 async function sendTktReply(id, status){
