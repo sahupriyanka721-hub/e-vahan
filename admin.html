@@ -528,8 +528,9 @@ async function syncAdminFromBackend(notify = false){
       if(bell) bell.textContent = DB.custRequests.filter(r=>r.assignedTo==='Unassigned').length;
     }
     if(Array.isArray(data.bookings)){
-      DB.serviceRequests = data.bookings.filter(b=>!['Service Completed','Closed','Cancelled'].includes(b.status)).map(b=>({ _id:b._id, id:b.bookingId, customer:b.customerName, phone:b.phone||'-', address:b.address||'-', pin:b.pin||'-', vehicle:`${b.brand||''} ${b.model||''}`, service:b.serviceName, partner:b.partnerName||'Unassigned', time:`${b.preferredDate} ${b.timeSlot}`, status:b.status }));
-      DB.serviceHistory = data.bookings.filter(b=>['Service Completed','Closed','Cancelled'].includes(b.status)).map(b=>({ _id:b._id, id:b.bookingId, customer:b.customerName, phone:b.phone||'-', address:b.address||'-', pin:b.pin||'-', vehicle:`${b.brand||''} ${b.model||''}`, service:b.serviceName, invoice:`₹${b.estimate?.total||0}`, status:b.status }));
+      const mapBooking = b => ({ _id:b._id, id:b.bookingId, customer:b.customerName, phone:b.phone||'-', email:b.email||'-', address:b.address||'-', city:b.city||'-', pin:b.pin||'-', vehicle:`${b.brand||''} ${b.model||''}`.trim()||'-', service:b.serviceName, serviceType:b.serviceType||'Home Service', partner:b.partnerName||'Unassigned', time:`${b.preferredDate||''} ${b.timeSlot||''}`.trim()||'-', notes:b.notes||'-', invoice:`₹${b.estimate?.total||0}`, estimateTotal:b.estimate?.total||0, date:(b.createdAt||'').slice(0,10), status:b.status });
+      DB.serviceRequests = data.bookings.filter(b=>!['Service Completed','Closed','Cancelled'].includes(b.status)).map(mapBooking);
+      DB.serviceHistory = data.bookings.filter(b=>['Service Completed','Closed','Cancelled'].includes(b.status)).map(mapBooking);
     }
     if(Array.isArray(data.orders)) DB.orders = data.orders.map(o=>({ _id:o._id, id:o.orderId, orderType:o.orderType, customer:o.customerName, phone:o.customerPhone||'-', address:o.shippingAddress||'-', item:o.itemName, qty:o.quantity||1, vendor:o.vendorName||'Unassigned', amount:o.finalAmount||0, paymentStatus:o.paymentStatus, status:o.status, date:(o.createdAt||'').slice(0,10) }));
     if(Array.isArray(data.payments)) DB.payments = data.payments.map(p=>({ _id:p._id, id:p.txnId, type:p.paymentType, customer:p.customerName, partner:p.partnerName, gross:p.grossAmount||0, commission:p.commissionAmount||0, net:p.netPayable||0, status:p.status, date:(p.createdAt||'').slice(0,10) }));
@@ -1529,36 +1530,65 @@ function openServiceBookingDetail(id){
   const s = [...DB.serviceRequests, ...DB.serviceHistory].find(x=>x.id===id); if(!s) return;
   const partners = DB.servicePartners.filter(p=>p.approval==='Approved' && p.status==='Active');
   const statuses = ['New Request','Under Review','Ready for Assignment','Assigned','Accepted','Technician Assigned','Confirmed','On The Way','Reached Location','Service In Progress','Estimate Submitted','Customer Approval Pending','Service Completed','Payment Pending','Closed','Cancelled','Disputed'];
-  renderFullPageWrapper(`Service Booking — ${s.id}`, `
-    <div class="grid-2" style="margin-bottom:14px;">
-      <div class="card-box" style="margin:0;font-size:.85rem;line-height:1.75;">
-        <strong style="display:block;margin-bottom:8px;color:var(--primary);">Booking Details</strong>
-        <div><strong>Customer:</strong> ${s.customer}</div>
-        <div><strong>Vehicle:</strong> ${s.vehicle}</div>
-        <div><strong>Service:</strong> ${s.service}</div>
-        <div><strong>Scheduled:</strong> ${s.time||'-'}</div>
-        <div><strong>Assigned Partner:</strong> ${s.partner||'Unassigned'}</div>
-        <div><strong>Status:</strong> ${statusBadge(s.status)}</div>
+
+  const hero = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:18px 20px;background:linear-gradient(135deg,rgba(15,118,110,.09),rgba(15,118,110,.02));border:1px solid var(--border);border-radius:14px;margin-bottom:16px;">
+    <div>
+      <div style="font-size:.72rem;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">${s.serviceType||'EV SERVICE BOOKING'}</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <h3 style="margin:0;font-size:1.18rem;font-weight:800;">${s.service}</h3>
+        <span class="badge b-blue">${s.id}</span>
+        ${statusBadge(s.status)}
       </div>
-      <div class="card-box" style="margin:0;">
-        <strong style="display:block;margin-bottom:8px;color:var(--primary);">Assign Partner &amp; Update Status</strong>
-        <div style="margin-bottom:10px;"><label style="font-size:.78rem;font-weight:700;">Approved Service Partner</label>
-          <select id="svcPartnerSel" class="form-select" style="width:100%;">
-            <option value="">-- Select Service Partner --</option>
-            ${partners.map(p=>`<option value="${p._id||''}|${p.partner}" ${s.partner===p.partner?'selected':''}>${p.partner} (PIN ${p.pin})</option>`).join('')}
-          </select>
-        </div>
-        <div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;">Booking Status</label>
-          <select id="svcStatusSel" class="form-select" style="width:100%;">
-            ${statuses.map(st=>`<option ${s.status===st?'selected':''}>${st}</option>`).join('')}
-          </select>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn-sm btn-primary" onclick="saveServiceBookingUpdate('${s.id}')">Save Update</button>
-          <button class="btn-sm btn-red" onclick="deleteAdminRecord('serviceRequests','${s.id}')">Delete</button>
-        </div>
+      <div style="font-size:.82rem;color:var(--muted);margin-top:5px;">Customer: <strong>${s.customer}</strong> • Vehicle: <strong>${s.vehicle}</strong> • Partner: <strong>${s.partner||'Unassigned'}</strong></div>
+    </div>
+    <button class="btn-sm btn-primary" onclick="renderCurrentView()"><i class="fas fa-arrow-left"></i> Back to List</button>
+  </div>`;
+
+  const custGrid = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+    ${formatDetailField('customerName', s.customer)}
+    ${formatDetailField('mobileNumber', s.phone||'-')}
+    ${formatDetailField('emailAddress', s.email||'-')}
+    ${formatDetailField('cityAndPin', `${s.city||'-'}, PIN ${s.pin||'-'}`)}
+    <div style="grid-column:1/-1;">${formatDetailField('serviceAddress', s.address||'-')}</div>
+  </div>`;
+
+  const svcGrid = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+    ${formatDetailField('bookingId', s.id)}
+    ${formatDetailField('vehicle', s.vehicle||'-')}
+    ${formatDetailField('serviceName', s.service||'-')}
+    ${formatDetailField('serviceType', s.serviceType||'Home Service')}
+    ${formatDetailField('scheduledSlot', s.time||'-')}
+    ${formatDetailField('assignedPartner', s.partner||'Unassigned')}
+    ${formatDetailField('estimateOrInvoice', s.invoice || (s.estimateTotal?`₹${Number(s.estimateTotal).toLocaleString('en-IN')}`:'Pending'))}
+    ${formatDetailField('bookedOn', s.date||'-')}
+    <div style="grid-column:1/-1;">${formatDetailField('customerNotesOrIssue', s.notes||'-')}</div>
+  </div>`;
+
+  const assignHtml = `
+    <div class="grid-2" style="margin-bottom:12px;">
+      <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Approved Service Partner</label>
+        <select id="svcPartnerSel" class="form-select" style="width:100%;">
+          <option value="">-- Select Service Partner --</option>
+          ${partners.map(p=>`<option value="${p._id||''}|${p.partner}" ${s.partner===p.partner?'selected':''}>${p.partner} (PIN ${p.pin})</option>`).join('')}
+        </select>
+      </div>
+      <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Booking Status</label>
+        <select id="svcStatusSel" class="form-select" style="width:100%;">
+          ${statuses.map(st=>`<option ${s.status===st?'selected':''}>${st}</option>`).join('')}
+        </select>
       </div>
     </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn-sm btn-primary" onclick="saveServiceBookingUpdate('${s.id}')">Save Update</button>
+      <button class="btn-sm btn-red" onclick="deleteAdminRecord('serviceRequests','${s.id}')">Delete</button>
+      <button class="btn-sm btn-outline" onclick="renderCurrentView()">Back to List</button>
+    </div>`;
+
+  renderFullPageWrapper(`Service Booking — ${s.id}`, `
+    ${hero}
+    ${renderDetailSection(1, 'fa-user', 'Customer & Service Location Details', custGrid)}
+    ${renderDetailSection(2, 'fa-tools', 'Vehicle, Service & Estimate Details', svcGrid)}
+    ${renderDetailSection(3, 'fa-user-cog', 'Assign Partner & Update Status', assignHtml)}
   `);
 }
 
