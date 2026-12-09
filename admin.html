@@ -207,6 +207,7 @@
         <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-store"></i><span class="sb-text">Vehicle Vendor Management</span><i class="fas fa-chevron-down sb-caret"></i></button>
         <div class="sb-sub">
           <button class="sb-sub-btn" data-view="veh-onboarding" onclick="openView('veh-onboarding',this)">Vehicle Vendor Onboarding</button>
+          <button class="sb-sub-btn" data-view="veh-product" onclick="openView('veh-product',this)">Vehicle Management</button>
         </div>
       </div>
 
@@ -224,9 +225,6 @@
 
       <!-- 7. Product Approval -->
       <button class="sb-link" data-roles="Super Admin,Product Approval Admin" data-view="all-product-approval" onclick="openView('all-product-approval',this)"><i class="fas fa-check-double"></i><span class="sb-text">Product Approval</span></button>
-
-      <!-- 8. Vehicle Management -->
-      <button class="sb-link" data-roles="Super Admin,Product Approval Admin,Operations Admin" data-view="veh-product" onclick="openView('veh-product',this)"><i class="fas fa-motorcycle"></i><span class="sb-text">Vehicle Management</span></button>
 
       <!-- 9. Spare Parts Management -->
       <button class="sb-link" data-roles="Super Admin,Product Approval Admin,Operations Admin" data-view="spare-product" onclick="openView('spare-product',this)"><i class="fas fa-wrench"></i><span class="sb-text">Spare Parts Management</span></button>
