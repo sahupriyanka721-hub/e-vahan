@@ -887,75 +887,88 @@ function openRequestDetail(reqId){
   const statuses = ['New','Under Review','Pending Information','Ready for Assignment','Assigned','Accepted by Vendor','Rejected by Vendor','Reassignment Required','In Progress','Customer Approval Pending','Completed','Cancelled','Closed','Disputed'];
   const prevReqs = DB.custRequests.filter(x=>x.customer===r.customer && x.id!==r.id);
 
+  const hero = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:18px 20px;background:linear-gradient(135deg,rgba(15,118,110,.09),rgba(15,118,110,.02));border:1px solid var(--border);border-radius:14px;margin-bottom:16px;">
+    <div>
+      <div style="font-size:.72rem;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">${r.type}</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <h3 style="margin:0;font-size:1.15rem;font-weight:800;">${r.customer} — ${r.vehicle||r.id}</h3>
+        <span class="badge b-blue">${r.id}</span>
+        ${statusBadge(r.status)}
+        ${statusBadge(r.priority||'Normal')}
+      </div>
+      <div style="font-size:.82rem;color:var(--muted);margin-top:5px;"><strong>Recommended Handler:</strong> ${recLabel} • <strong>Assigned:</strong> ${r.assignedTo}</div>
+    </div>
+    <button class="btn-sm btn-primary" onclick="renderCurrentView()"><i class="fas fa-arrow-left"></i> Back to List</button>
+  </div>`;
+
+  const custGrid = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+    ${formatDetailField('customerName', r.customer)}
+    ${formatDetailField('mobileNumber', r.phone)}
+    ${formatDetailField('emailAddress', r.email)}
+    ${formatDetailField('cityAndPin', `${r.city}, PIN ${r.pin}`)}
+    ${formatDetailField('submittedOn', r.date||'-')}
+    ${formatDetailField('previousRequests', `${prevReqs.length} Request(s)`)}
+  </div>`;
+
+  const reqGrid = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+    ${formatDetailField('requestType', r.type)}
+    ${formatDetailField('vehicleOrService', r.vehicle||'-')}
+    ${formatDetailField('priority', r.priority||'Normal')}
+    ${formatDetailField('assignedPartner', r.assignedTo)}
+    <div style="grid-column:1/-1;">${formatDetailField('scheduleAndCustomerNotes', r.details||'-')}</div>
+    ${r.notes ? `<div style="grid-column:1/-1;">${formatDetailField('quotationOrInternalNotes', r.notes)}</div>` : ''}
+  </div>`;
+
+  const assignHtml = `
+    <p style="font-size:.8rem;color:var(--muted);margin-bottom:12px;">Admin controls who receives this request. Choose an Approved &amp; Active partner below and click <strong>Assign / Reassign</strong>.</p>
+    <div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Approved &amp; Active Partner (Manual Control)</label>
+      <select id="reqAssignVendor" class="form-select" style="width:100%;">
+        <option value="">-- Select Eligible Vendor / Partner --</option>
+        ${recommended.length ? `<optgroup label="Recommended for ${r.type}">${recommended.map(e=>`<option value="${e._id||''}" ${(String(r.assignedToId)===String(e._id) || r.assignedTo===e.name)?'selected':''}>${e.label}</option>`).join('')}</optgroup>` : ''}
+        ${others.length ? `<optgroup label="Other Approved Partners">${others.map(e=>`<option value="${e._id||''}" ${(String(r.assignedToId)===String(e._id) || r.assignedTo===e.name)?'selected':''}>${e.label}</option>`).join('')}</optgroup>` : ''}
+      </select>
+    </div>
+    <div class="grid-2" style="margin-bottom:12px;">
+      <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Priority Level</label>
+        <select id="reqAssignPrio" class="form-select" style="width:100%;">
+          ${['Low','Normal','High','Urgent'].map(p=>`<option ${r.priority===p?'selected':''}>${p}</option>`).join('')}
+        </select>
+      </div>
+      <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Workflow Status</label>
+        <select id="reqAssignStatus" class="form-select" style="width:100%;">
+          ${statuses.map(s=>`<option ${r.status===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:5px;">Internal Remarks / Reassignment or Close Reason</label><textarea id="reqAssignNotes" class="form-input" style="width:100%;" rows="2" placeholder="Add assignment instructions or remarks...">${r.notes||''}</textarea></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+      <button class="btn-sm btn-primary" onclick="submitRequestAssignment('${r.id}')">Assign / Reassign</button>
+      <button class="btn-sm btn-outline" onclick="updateRequestStatusOnly('${r.id}')">Update Status</button>
+      <button class="btn-sm btn-red" onclick="updateRequestStatusOnly('${r.id}','Cancelled')">Cancel Request</button>
+    </div>
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:.76rem;color:var(--muted);line-height:1.55;">
+      <div>• <strong>Assign / Reassign:</strong> Routes request to selected partner &amp; sets status to <em>Assigned</em>.</div>
+      <div>• <strong>Update Status:</strong> Saves Priority, Workflow Status &amp; Remarks without changing partner.</div>
+      <div>• <strong>Cancel Request:</strong> Marks request as <em>Cancelled</em> with your reason in history.</div>
+    </div>`;
+
+  const historyHtml = `<div class="grid-2">
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:12px 14px;">
+      <strong style="display:block;margin-bottom:8px;font-size:.86rem;">Assignment &amp; Status History</strong>
+      ${(r.history||[]).map(h=>`<div style="font-size:.8rem;padding:6px 0;border-bottom:1px solid var(--border);"><strong>${h.actor}</strong>: ${h.action}</div>`).join('') || '<div style="font-size:.8rem;color:var(--muted);">No history entries yet.</div>'}
+    </div>
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:12px 14px;">
+      <strong style="display:block;margin-bottom:8px;font-size:.86rem;">Previous Requests by ${r.customer} (${prevReqs.length})</strong>
+      ${prevReqs.slice(0,5).map(p=>`<div style="font-size:.8rem;padding:6px 0;border-bottom:1px solid var(--border);cursor:pointer;" onclick="openRequestDetail('${p.id}')"><strong>${p.id}</strong> — ${p.type} (${p.status})</div>`).join('') || '<div style="font-size:.8rem;color:var(--muted);">No previous requests.</div>'}
+    </div>
+  </div>`;
+
   renderFullPageWrapper(`Request Review & Assignment — ${r.id}`, `
-    <div style="background:#f0fdf4;border:1px solid #bbf7d0;color:#14532D;padding:12px 16px;border-radius:12px;margin-bottom:16px;font-size:.84rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-      <div><strong>Recommended Handler:</strong> ${recLabel}</div>
-      <div><strong>Request ID:</strong> ${r.id} • ${statusBadge(r.status)}</div>
-    </div>
-
-    <div class="grid-2" style="margin-bottom:16px;">
-      <div class="card-box" style="margin:0;">
-        <strong style="display:block;margin-bottom:10px;color:var(--primary);font-size:.95rem;">Customer &amp; Request Information</strong>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.82rem;">
-          <div style="background:var(--bg);padding:9px 11px;border-radius:8px;border:1px solid var(--border);"><div style="color:var(--muted);font-size:.72rem;">Request Type</div><strong>${r.type}</strong></div>
-          <div style="background:var(--bg);padding:9px 11px;border-radius:8px;border:1px solid var(--border);"><div style="color:var(--muted);font-size:.72rem;">Submitted On</div><strong>${r.date||'-'}</strong></div>
-          <div style="background:var(--bg);padding:9px 11px;border-radius:8px;border:1px solid var(--border);"><div style="color:var(--muted);font-size:.72rem;">Customer Name</div><strong>${r.customer}</strong></div>
-          <div style="background:var(--bg);padding:9px 11px;border-radius:8px;border:1px solid var(--border);"><div style="color:var(--muted);font-size:.72rem;">Mobile Number</div><strong>${r.phone}</strong></div>
-          <div style="background:var(--bg);padding:9px 11px;border-radius:8px;border:1px solid var(--border);"><div style="color:var(--muted);font-size:.72rem;">Email Address</div><strong>${r.email}</strong></div>
-          <div style="background:var(--bg);padding:9px 11px;border-radius:8px;border:1px solid var(--border);"><div style="color:var(--muted);font-size:.72rem;">City &amp; PIN</div><strong>${r.city}, PIN ${r.pin}</strong></div>
-          <div style="background:var(--bg);padding:9px 11px;border-radius:8px;border:1px solid var(--border);grid-column:span 2;"><div style="color:var(--muted);font-size:.72rem;">Vehicle / Product / Service</div><strong>${r.vehicle||'-'}</strong></div>
-          <div style="background:var(--bg);padding:9px 11px;border-radius:8px;border:1px solid var(--border);grid-column:span 2;"><div style="color:var(--muted);font-size:.72rem;">Schedule / Customer Notes</div><strong>${r.details||'-'}</strong></div>
-          <div style="background:var(--bg);padding:9px 11px;border-radius:8px;border:1px solid var(--border);"><div style="color:var(--muted);font-size:.72rem;">Priority</div><strong>${r.priority||'Normal'}</strong></div>
-          <div style="background:var(--bg);padding:9px 11px;border-radius:8px;border:1px solid var(--border);"><div style="color:var(--muted);font-size:.72rem;">Currently Assigned To</div><strong style="color:${r.assignedTo==='Unassigned'?'#b45309':'#14532D'};">${r.assignedTo}</strong></div>
-        </div>
-      </div>
-
-      <div class="card-box" style="margin:0;">
-        <strong style="display:block;margin-bottom:6px;color:var(--primary);font-size:.95rem;">Manual Vendor / Service Partner Assignment</strong>
-        <p style="font-size:.78rem;color:var(--muted);margin-bottom:12px;">Admin controls who receives this request. Choose an Approved &amp; Active partner below and click <strong>Assign / Reassign</strong>.</p>
-        <div style="margin-bottom:10px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Approved &amp; Active Partner (Manual Control)</label>
-          <select id="reqAssignVendor" class="form-select" style="width:100%;">
-            <option value="">-- Select Eligible Vendor / Partner --</option>
-            ${recommended.length ? `<optgroup label="Recommended for ${r.type}">${recommended.map(e=>`<option value="${e._id||''}" ${(String(r.assignedToId)===String(e._id) || r.assignedTo===e.name)?'selected':''}>${e.label}</option>`).join('')}</optgroup>` : ''}
-            ${others.length ? `<optgroup label="Other Approved Partners">${others.map(e=>`<option value="${e._id||''}" ${(String(r.assignedToId)===String(e._id) || r.assignedTo===e.name)?'selected':''}>${e.label}</option>`).join('')}</optgroup>` : ''}
-          </select>
-        </div>
-        <div class="grid-2" style="margin-bottom:10px;">
-          <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Priority Level</label>
-            <select id="reqAssignPrio" class="form-select" style="width:100%;">
-              ${['Low','Normal','High','Urgent'].map(p=>`<option ${r.priority===p?'selected':''}>${p}</option>`).join('')}
-            </select>
-          </div>
-          <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Workflow Status</label>
-            <select id="reqAssignStatus" class="form-select" style="width:100%;">
-              ${statuses.map(s=>`<option ${r.status===s?'selected':''}>${s}</option>`).join('')}
-            </select>
-          </div>
-        </div>
-        <div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Internal Remarks / Reassignment or Close Reason</label><textarea id="reqAssignNotes" class="form-input" style="width:100%;" rows="2" placeholder="Add assignment instructions or remarks...">${r.notes||''}</textarea></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-          <button class="btn-sm btn-primary" onclick="submitRequestAssignment('${r.id}')">Assign / Reassign</button>
-          <button class="btn-sm btn-outline" onclick="updateRequestStatusOnly('${r.id}')">Update Status</button>
-          <button class="btn-sm btn-red" onclick="updateRequestStatusOnly('${r.id}','Cancelled')">Cancel Request</button>
-        </div>
-        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:9px;padding:9px 11px;font-size:.75rem;color:var(--muted);line-height:1.5;">
-          <div>• <strong>Assign / Reassign:</strong> Routes request to selected partner &amp; sets status to <em>Assigned</em>.</div>
-          <div>• <strong>Update Status:</strong> Saves Priority, Workflow Status &amp; Remarks without changing partner.</div>
-          <div>• <strong>Cancel Request:</strong> Marks request as <em>Cancelled</em> with your reason in history.</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="grid-2">
-      <div class="card-box" style="margin:0;">
-        <strong style="display:block;margin-bottom:8px;">Assignment &amp; Status History</strong>
-        ${(r.history||[]).map(h=>`<div style="font-size:.8rem;padding:6px 0;border-bottom:1px solid var(--border);"><strong>${h.actor}</strong>: ${h.action}</div>`).join('') || '<div style="font-size:.8rem;color:var(--muted);">No history entries yet.</div>'}
-      </div>
-      <div class="card-box" style="margin:0;">
-        <strong style="display:block;margin-bottom:8px;">Previous Requests by ${r.customer} (${prevReqs.length})</strong>
-        ${prevReqs.slice(0,5).map(p=>`<div style="font-size:.8rem;padding:6px 0;border-bottom:1px solid var(--border);cursor:pointer;" onclick="openRequestDetail('${p.id}')"><strong>${p.id}</strong> — ${p.type} (${p.status})</div>`).join('') || '<div style="font-size:.8rem;color:var(--muted);">No previous requests.</div>'}
-      </div>
-    </div>
+    ${hero}
+    ${renderDetailSection(1, 'fa-user', 'Customer & Contact Information', custGrid)}
+    ${renderDetailSection(2, 'fa-file-alt', 'Request, Vehicle & Quotation Details', reqGrid)}
+    ${renderDetailSection(3, 'fa-user-check', 'Manual Vendor / Service Partner Assignment', assignHtml)}
+    ${renderDetailSection(4, 'fa-history', 'Request Timeline & Customer History', historyHtml)}
   `);
 }
 
