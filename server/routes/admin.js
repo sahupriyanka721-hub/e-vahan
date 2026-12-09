@@ -1447,4 +1447,255 @@ router.patch('/spare-settlements/:id/status', requireRole('Finance Admin'), asyn
   }
 });
 
+// Service Partner Payment Statement & Settlement (Finance Admin / Super Admin)
+router.get('/service-settlements', requireRole('Finance Admin'), async (req, res) => {
+  try {
+    const { search = '', range = 'all', startDate = '', endDate = '', status = '', category = '' } = req.query;
+    const [partners, bookings, rules, existingSettlements] = await Promise.all([
+      User.find({ role: 'service_partner' }).select('-passwordHash'),
+      ServiceBooking.find().sort({ createdAt: -1 }),
+      CommissionRule.find({ status: 'Active' }),
+      Settlement.find({ settlementType: 'service_partner' }).sort({ createdAt: -1 })
+    ]);
+
+    const svcRule = rules.find(r => (r.scope || '').toLowerCase().includes('service'));
+    const commPct = svcRule ? Number(svcRule.rateValue || 10) : 10;
+
+    const partnerMap = new Map();
+    partners.forEach(p => {
+      partnerMap.set(String(p._id), p);
+      if (p.businessInfo?.businessName) partnerMap.set(p.businessInfo.businessName.toLowerCase(), p);
+      if (p.name) partnerMap.set(p.name.toLowerCase(), p);
+    });
+
+    const groupedBookings = new Map();
+    bookings.forEach(b => {
+      const key = String(b.partnerId || b.partnerName || 'Unassigned');
+      if (!groupedBookings.has(key)) groupedBookings.set(key, []);
+      groupedBookings.get(key).push(b);
+    });
+
+    const buildJobs = (list) => list.map(b => {
+      const amt = Number(b.estimate?.total || 499);
+      return {
+        bookingId: b.bookingId,
+        vehicleType: `${b.brand || ''} ${b.model || ''}`.trim() || 'EV',
+        serviceName: b.serviceName || 'EV Service',
+        serviceType: b.serviceType || 'Repair & Maintenance',
+        date: b.preferredDate || (b.createdAt || '').toISOString().slice(0, 10),
+        amount: amt,
+        status: b.status
+      };
+    });
+
+    const calcLedger = (gross, holds = 0) => {
+      const platformFee = Math.round((gross * commPct) / 100);
+      const gstOnFee = Math.round(platformFee * 0.18);
+      const tdsDeducted = Math.round(gross * 0.01);
+      const totalDeductions = platformFee + gstOnFee + tdsDeducted + Number(holds || 0);
+      const netPayable = Math.max(0, gross - totalDeductions);
+      return { platformFee, gstOnFee, tdsDeducted, totalDeductions, netPayable };
+    };
+
+    const rowsMap = new Map();
+    existingSettlements.forEach(s => {
+      const p = partnerMap.get(String(s.partnerId)) || partnerMap.get(String(s.partnerName || '').toLowerCase()) || {};
+      const bankVerified = p.approvalStatus === 'Approved' && Boolean(p.bankDetails?.maskedAccount);
+      const list = s.orderIds?.length ? bookings.filter(b => s.orderIds.includes(b.bookingId)) : (groupedBookings.get(String(s.partnerId)) || []);
+      const jobsBreakdown = buildJobs(list);
+      const gross = Number(s.grossSales || jobsBreakdown.reduce((a, b) => a + b.amount, 0));
+      const ledger = calcLedger(gross, s.activeHolds || 0);
+      rowsMap.set(s.settlementId, {
+        _id: s._id,
+        statementId: s.settlementId,
+        partnerId: s.partnerId || p._id || '',
+        partnerCode: p.code || 'EVP-1000',
+        partnerName: p.name || s.partnerName || '-',
+        businessName: p.businessInfo?.businessName || s.partnerName || '-',
+        city: p.businessInfo?.city || '-',
+        gstin: p.businessInfo?.gstNumber || '-',
+        pan: p.businessInfo?.panNumber || '-',
+        bankStatus: bankVerified ? 'Verified' : 'Unverified',
+        bankDetails: {
+          accountHolder: p.bankDetails?.accountHolder || p.name || '-',
+          bankName: p.bankDetails?.bankName || '-',
+          maskedAccount: p.bankDetails?.maskedAccount || s.bankMasked || 'Not Provided',
+          ifsc: p.bankDetails?.ifsc || '-',
+          upiId: p.bankDetails?.upiId || '-'
+        },
+        jobsCount: s.ordersCount || jobsBreakdown.length,
+        grossAmount: gross,
+        commPct,
+        ...ledger,
+        activeHolds: Number(s.activeHolds || 0),
+        status: s.status || 'Pending',
+        periodDate: (s.createdAt || new Date()).toISOString().slice(0, 10),
+        paymentMode: s.paymentMode || '',
+        utrReference: s.utrReference || '',
+        paymentDate: s.paymentDate || '',
+        adminRemarks: s.adminRemarks || '',
+        timeline: s.timeline || [],
+        jobsBreakdown
+      });
+    });
+
+    let idx = 1;
+    groupedBookings.forEach((list, key) => {
+      const p = partnerMap.get(key) || partnerMap.get(key.toLowerCase()) || {};
+      const stmId = `STM-2026-${String(idx++).padStart(3, '0')}`;
+      const alreadyHas = Array.from(rowsMap.values()).some(r => String(r.partnerId) === String(p._id) || r.businessName.toLowerCase() === String(list[0]?.partnerName || '').toLowerCase());
+      if (alreadyHas) return;
+      const jobsBreakdown = buildJobs(list);
+      const gross = jobsBreakdown.reduce((a, b) => a + b.amount, 0);
+      const ledger = calcLedger(gross, 0);
+      const bankVerified = p.approvalStatus === 'Approved' && Boolean(p.bankDetails?.maskedAccount);
+      rowsMap.set(stmId, {
+        statementId: stmId,
+        partnerId: p._id || '',
+        partnerCode: p.code || 'EVP-1000',
+        partnerName: p.name || list[0]?.partnerName || 'Unassigned',
+        businessName: p.businessInfo?.businessName || list[0]?.partnerName || 'Unassigned',
+        city: p.businessInfo?.city || '-',
+        gstin: p.businessInfo?.gstNumber || '-',
+        pan: p.businessInfo?.panNumber || '-',
+        bankStatus: bankVerified ? 'Verified' : 'Unverified',
+        bankDetails: {
+          accountHolder: p.bankDetails?.accountHolder || p.name || '-',
+          bankName: p.bankDetails?.bankName || '-',
+          maskedAccount: p.bankDetails?.maskedAccount || 'Not Provided',
+          ifsc: p.bankDetails?.ifsc || '-',
+          upiId: p.bankDetails?.upiId || '-'
+        },
+        jobsCount: jobsBreakdown.length,
+        grossAmount: gross,
+        commPct,
+        ...ledger,
+        activeHolds: 0,
+        status: 'Pending',
+        periodDate: new Date().toISOString().slice(0, 10),
+        paymentMode: '',
+        utrReference: '',
+        paymentDate: '',
+        adminRemarks: '',
+        timeline: [],
+        jobsBreakdown
+      });
+    });
+
+    const now = new Date();
+    const inRange = (dStr) => {
+      if (!range || range === 'all') return true;
+      const d = new Date(dStr);
+      if (isNaN(d.getTime())) return true;
+      if (range === 'week') return (now - d) <= 7 * 86400000;
+      if (range === 'month') return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+      if (range === 'last_month') {
+        const lm = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        return d.getMonth() === lm.getMonth() && d.getFullYear() === lm.getFullYear();
+      }
+      if (range === 'custom') {
+        if (startDate && d < new Date(startDate)) return false;
+        if (endDate && d > new Date(endDate + 'T23:59:59')) return false;
+      }
+      return true;
+    };
+
+    const matchTxt = (a, b) => String(a || '').toLowerCase().includes(String(b || '').trim().toLowerCase());
+    const rows = Array.from(rowsMap.values()).filter(r => {
+      if (!inRange(r.paymentDate || r.periodDate)) return false;
+      if (status && r.status !== status) return false;
+      if (category && !r.jobsBreakdown.some(j => matchTxt(`${j.serviceType} ${j.serviceName}`, category))) return false;
+      if (search && !matchTxt(`${r.statementId} ${r.partnerCode} ${r.partnerName} ${r.businessName} ${r.utrReference}`, search)) return false;
+      return true;
+    });
+
+    const sum = (arr, k) => arr.reduce((s, x) => s + Number(x[k] || 0), 0);
+    const pendingRows = rows.filter(r => ['Pending', 'On Hold', 'Under Review'].includes(r.status));
+    res.json({
+      summary: {
+        totalGrossEarnings: sum(rows, 'grossAmount'),
+        totalDeductions: sum(rows, 'totalDeductions'),
+        netPayableAmount: sum(rows, 'netPayable'),
+        pendingCount: pendingRows.length
+      },
+      rows
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.patch('/service-settlements/:id/status', requireRole('Finance Admin'), async (req, res) => {
+  try {
+    const { status, paymentMode, utrReference, paymentDate, adminRemarks, activeHolds, snapshot } = req.body;
+    const validStatuses = ['Pending', 'Under Review', 'Approved', 'Processing', 'Paid', 'Rejected', 'On Hold'];
+    if (!validStatuses.includes(status)) return res.status(400).json({ error: 'Invalid status' });
+
+    let doc = await Settlement.findOne({ settlementId: req.params.id });
+    const partnerId = doc?.partnerId || snapshot?.partnerId || null;
+    const partner = partnerId ? await User.findById(partnerId) : null;
+    const bankVerified = partner ? (partner.approvalStatus === 'Approved' && Boolean(partner.bankDetails?.maskedAccount)) : (snapshot?.bankStatus === 'Verified');
+
+    if (['Approved', 'Paid'].includes(status) && !bankVerified) {
+      return res.status(400).json({ error: 'Cannot approve or pay: Service Partner Bank Account / KYC is Unverified.' });
+    }
+    if (status === 'Paid' && (!paymentMode || !utrReference || !paymentDate)) {
+      return res.status(400).json({ error: 'Marking Paid requires Payment Mode, UTR Reference, and Payment Date.' });
+    }
+
+    const oldStatus = doc?.status || 'Pending';
+    const holds = activeHolds !== undefined ? Number(activeHolds || 0) : Number(doc?.activeHolds ?? snapshot?.activeHolds ?? 0);
+    const gross = Number(doc?.grossSales ?? snapshot?.grossAmount ?? 0);
+    const totalDed = Number(snapshot?.totalDeductions ?? (doc?.commissionDeducted || 0)) + holds;
+    const netPayable = Math.max(0, gross - totalDed);
+    const timelineEntry = { status, actor: req.user.name, remarks: adminRemarks || `Status changed from ${oldStatus} to ${status}`, at: new Date() };
+
+    if (!doc) {
+      doc = await Settlement.create({
+        settlementId: req.params.id,
+        settlementType: 'service_partner',
+        partnerId: partnerId || undefined,
+        partnerName: snapshot?.businessName || snapshot?.partnerName || 'Service Partner',
+        bankMasked: snapshot?.bankDetails?.maskedAccount || '',
+        grossSales: gross,
+        commissionDeducted: Number(snapshot?.platformFee || 0),
+        activeHolds: holds,
+        ordersCount: snapshot?.jobsCount || 0,
+        orderIds: (snapshot?.jobsBreakdown || []).map(j => j.bookingId),
+        amount: netPayable,
+        paymentMode: paymentMode || '',
+        utrReference: utrReference || '',
+        paymentDate: paymentDate || '',
+        adminRemarks: adminRemarks || '',
+        status,
+        timeline: [timelineEntry]
+      });
+    } else {
+      doc.status = status;
+      doc.activeHolds = holds;
+      doc.amount = netPayable;
+      if (paymentMode) doc.paymentMode = paymentMode;
+      if (utrReference) doc.utrReference = utrReference;
+      if (paymentDate) doc.paymentDate = paymentDate;
+      if (adminRemarks !== undefined) doc.adminRemarks = adminRemarks;
+      doc.timeline.push(timelineEntry);
+      await doc.save();
+    }
+
+    await AuditLog.create({
+      actorId: req.user._id,
+      actorName: req.user.name,
+      actorRole: req.user.role,
+      module: 'Service Partner Settlement',
+      action: `Status ${oldStatus} -> ${status}`,
+      recordId: doc.settlementId,
+      details: `Net Payable: ₹${netPayable} | UTR: ${doc.utrReference || '-'} | Remarks: ${adminRemarks || '-'}`
+    });
+
+    res.json({ settlement: doc });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 module.exports = router;

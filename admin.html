@@ -247,6 +247,7 @@
         <div class="sb-sub">
           <button class="sb-sub-btn" data-view="svc-request" onclick="openView('svc-request',this)">Service Requests</button>
           <button class="sb-sub-btn" data-view="svc-history" onclick="openView('svc-history',this)">Service History</button>
+          <button class="sb-sub-btn" data-view="svc-settlements" onclick="openView('svc-settlements',this)">Service Partner Payment Statement</button>
         </div>
       </div>
 
@@ -1653,6 +1654,7 @@ function renderCurrentView(){
     renderTableView('All Vendors & Service Partners','_allVendors',[['id','ID'],['name','Business & Owner'],['phone','Contact (Mobile & Email)'],['address','Address'],['role','Role'],['approval','Approval'],['status','Status']],['Approved','Pending Verification','Active','Suspended','Blocked'],r=>`<tr><td>${partnerIdCell(r)}</td><td><strong>${r.name}</strong><br/><small>${r.owner}</small></td><td>${r.phone}<br/><small>${r.email}</small></td><td style="max-width:200px;"><small>${r.address}</small></td><td><span class="badge b-blue">${r.role}</span></td><td>${statusBadge(r.approval)}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewPartnerDetail('${r.src}','${r.id}')">View</button></td></tr>`);
     return;
   }
+  if(currentView==='svc-settlements'){ renderServiceSettlementsView(); return; }
   if(currentView==='spare-settlements'){ renderSpareSettlementsView(); return; }
   if(currentView==='veh-settlements'){ renderVehicleSettlementsView(); return; }
   if(currentView==='veh-onboarding'){ renderTableView('Vehicle Vendor Onboarding','vehOnboarding',[['id','ID'],['dealer','Dealership & Owner'],['phone','Mobile & Email'],['city','Address & City'],['date','Applied'],['status','Status']],['Pending Verification','Under Review','Approved','Rejected','Documents Required'],r=>`<tr><td>${partnerIdCell(r)}</td><td><strong>${r.dealer}</strong><br/><small>${r.owner}</small></td><td>${r.phone}<br/><small>${r.email}</small></td><td>${r.address}, ${r.city}<br/><small>${r.state} • PIN ${r.pin}</small></td><td>${r.date}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewPartnerDetail('vehOnboarding','${r.id}')">View</button></td></tr>`); return; }
@@ -2473,6 +2475,203 @@ function exportSpareSettlementsCSV(){
   const cols = ['settlementId','businessName','vendorName','ordersCount','grossSales','commissionDeducted','refundAdjustments','netPayable','bankStatus','status','utrReference','paymentDate'];
   const csv = [cols.join(','), ...lastSpareSettlementRows.map(r=>cols.map(c=>`"${String(r[c]??'').replace(/"/g,'""')}"`).join(','))].join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download = 'spare-vendor-settlements.csv'; a.click();
+}
+
+let lastSvcSettlementRows = [];
+let selectedSvcStatements = new Set();
+
+function renderServiceSettlementsView(){
+  document.getElementById('topbarTitle').textContent = 'Service Partner Payment Statement & Settlement';
+  const q = new URLSearchParams(window.location.search);
+  selectedSvcStatements.clear();
+  document.getElementById('adminMainContent').innerHTML = `
+    <div class="card-box" style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:1rem;">Service Partner Payment Statements — Filter Bar</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-sm btn-primary" onclick="fetchServiceSettlements(true)"><i class="fas fa-filter"></i> Apply Filters</button>
+          <button class="btn-sm btn-outline" onclick="window.history.replaceState({},'',window.location.pathname);renderServiceSettlementsView();">Reset</button>
+          <button class="btn-sm btn-outline" onclick="exportServiceSettlementsCSV()"><i class="fas fa-download"></i> Export CSV</button>
+          <button class="btn-sm btn-outline" onclick="window.print()"><i class="fas fa-file-pdf"></i> Consolidated PDF</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
+        <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Search (Partner / ID / UTR)</label><input id="svsSearch" class="form-input" style="width:100%;" placeholder="STM / EVP / Name..." value="${q.get('search')||''}"/></div>
+        <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Date Range</label><select id="svsRange" class="form-select" style="width:100%;" onchange="document.getElementById('svsCustomDates').style.display=this.value==='custom'?'flex':'none'"><option value="all">All Time</option><option value="week">This Week</option><option value="month">This Month</option><option value="last_month">Last Month</option><option value="custom">Custom Range</option></select></div>
+        <div id="svsCustomDates" style="display:none;gap:6px;align-items:end;"><input id="svsStart" type="date" class="form-input" style="width:100%;"/><input id="svsEnd" type="date" class="form-input" style="width:100%;"/></div>
+        <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Status</label><select id="svsStatus" class="form-select" style="width:100%;"><option value="">All</option>${['Paid','Pending','Processing','On Hold','Under Review','Approved','Rejected'].map(s=>`<option ${q.get('status')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+        <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Service Category</label><select id="svsCat" class="form-select" style="width:100%;"><option value="">All Categories</option><option>EV Charging Station</option><option>Battery Swapping</option><option>Roadside Assistance (RSA)</option><option>Repair &amp; Maintenance</option></select></div>
+      </div>
+    </div>
+    <div id="svsKpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px;"></div>
+    <div id="svsBulkBar" style="display:none;background:#14532D;color:#fff;padding:10px 16px;border-radius:12px;margin-bottom:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <span id="svsBulkCount" style="font-weight:700;font-size:.86rem;">0 selected</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-sm" style="background:#B7F34A;color:#14532D;font-weight:800;border:none;" onclick="bulkApproveServiceSettlements()">Bulk Approve Payouts</button>
+        <button class="btn-sm btn-outline" style="color:#fff;border-color:rgba(255,255,255,.4);" onclick="exportServiceSettlementsCSV()">Export Bank Payout Sheet</button>
+      </div>
+    </div>
+    <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;" id="svsTable"></table></div></div>
+  `;
+  fetchServiceSettlements(false);
+}
+
+async function fetchServiceSettlements(notify=false){
+  const params = new URLSearchParams();
+  const g = id => (document.getElementById(id)?.value || '').trim();
+  if(g('svsSearch')) params.set('search', g('svsSearch'));
+  if(g('svsRange') && g('svsRange')!=='all') params.set('range', g('svsRange'));
+  if(g('svsStart')) params.set('startDate', g('svsStart'));
+  if(g('svsEnd')) params.set('endDate', g('svsEnd'));
+  if(g('svsStatus')) params.set('status', g('svsStatus'));
+  if(g('svsCat')) params.set('category', g('svsCat'));
+  window.history.replaceState({}, '', `${window.location.pathname}${params.toString()?'?'+params.toString():''}`);
+  try {
+    const data = await window.EVahanAPI.request(`/admin/service-settlements?${params.toString()}`);
+    lastSvcSettlementRows = data.rows || [];
+    if(notify) showToast(`Filters applied (${lastSvcSettlementRows.length} statement${lastSvcSettlementRows.length===1?'':'s'})`);
+    const s = data.summary || {};
+    const fmt = n => `₹${Number(n||0).toLocaleString('en-IN')}`;
+    document.getElementById('svsKpis').innerHTML = [
+      [fmt(s.totalGrossEarnings), 'Total Gross Earnings'],
+      [fmt(s.totalDeductions), 'Total Deductions (Comm + GST + TDS)'],
+      [fmt(s.netPayableAmount), 'Net Payable Amount'],
+      [s.pendingCount||0, 'Pending Settlements Count']
+    ].map(([v,l])=>`<div class="kpi-card"><div class="kpi-val">${v}</div><div class="kpi-lbl">${l}</div></div>`).join('');
+
+    const tbl = document.getElementById('svsTable');
+    if(!lastSvcSettlementRows.length){ tbl.innerHTML = '<tr><td style="padding:18px;text-align:center;color:var(--muted);">No service partner payment statements found.</td></tr>'; return; }
+    tbl.innerHTML = `<thead><tr style="background:var(--bg);text-align:left;"><th style="padding:10px;"><input type="checkbox" onchange="toggleAllSvcStl(this.checked)"/></th><th style="padding:10px;">Statement ID &amp; Date</th><th style="padding:10px;">Service Partner</th><th style="padding:10px;">Jobs</th><th style="padding:10px;">Gross (₹)</th><th style="padding:10px;">Fee, GST &amp; TDS (₹)</th><th style="padding:10px;">Net Payout (₹)</th><th style="padding:10px;">Status</th></tr></thead><tbody>` +
+      lastSvcSettlementRows.map(r=>`<tr style="cursor:pointer;">
+        <td style="padding:10px;" onclick="event.stopPropagation()"><input type="checkbox" ${selectedSvcStatements.has(r.statementId)?'checked':''} onchange="toggleSvcStlSelect('${r.statementId}',this.checked)"/></td>
+        <td style="padding:10px;" onclick="openServiceSettlementDetail('${r.statementId}')"><strong>${r.statementId}</strong><br/><small style="color:var(--muted);">${r.periodDate}</small></td>
+        <td style="padding:10px;" onclick="openServiceSettlementDetail('${r.statementId}')"><strong>${r.businessName}</strong> <span class="badge ${r.bankStatus==='Verified'?'b-green':'b-red'}" style="font-size:.66rem;">${r.bankStatus}</span><br/><small style="color:var(--muted);">${r.partnerCode} • ${r.city}</small></td>
+        <td style="padding:10px;" onclick="openServiceSettlementDetail('${r.statementId}')">${r.jobsCount}</td>
+        <td style="padding:10px;" onclick="openServiceSettlementDetail('${r.statementId}')">${fmt(r.grossAmount)}</td>
+        <td style="padding:10px;" onclick="openServiceSettlementDetail('${r.statementId}')" title="Comm: ${fmt(r.platformFee)} | GST: ${fmt(r.gstOnFee)} | TDS: ${fmt(r.tdsDeducted)}">${fmt(r.totalDeductions)}<br/><small style="color:var(--muted);">Comm+GST+TDS</small></td>
+        <td style="padding:10px;" onclick="openServiceSettlementDetail('${r.statementId}')"><strong style="color:var(--primary);">${fmt(r.netPayable)}</strong></td>
+        <td style="padding:10px;" onclick="openServiceSettlementDetail('${r.statementId}')">${statusBadge(r.status)}</td>
+      </tr>`).join('') + '</tbody>';
+  } catch(err){ showToast(err.message || 'Failed to load service statements'); }
+}
+
+function toggleSvcStlSelect(id, checked){
+  if(checked) selectedSvcStatements.add(id); else selectedSvcStatements.delete(id);
+  const bar = document.getElementById('svsBulkBar');
+  if(bar){
+    bar.style.display = selectedSvcStatements.size ? 'flex' : 'none';
+    document.getElementById('svsBulkCount').textContent = `${selectedSvcStatements.size} statement(s) selected`;
+  }
+}
+
+function toggleAllSvcStl(checked){
+  selectedSvcStatements.clear();
+  if(checked) lastSvcSettlementRows.forEach(r=>selectedSvcStatements.add(r.statementId));
+  fetchServiceSettlements(false);
+  toggleSvcStlSelect('', false);
+}
+
+async function bulkApproveServiceSettlements(){
+  let ok = 0;
+  for(const id of selectedSvcStatements){
+    const r = lastSvcSettlementRows.find(x=>x.statementId===id);
+    if(!r || r.bankStatus!=='Verified') continue;
+    try { await window.EVahanAPI.request(`/admin/service-settlements/${id}/status`, { method:'PATCH', body:JSON.stringify({ status:'Approved', adminRemarks:'Bulk Approved', snapshot:r }) }); ok++; } catch(_){}
+  }
+  showToast(`Bulk approved ${ok} verified statement(s)`);
+  selectedSvcStatements.clear();
+  renderServiceSettlementsView();
+}
+
+function openServiceSettlementDetail(stmId){
+  const r = lastSvcSettlementRows.find(x=>x.statementId===stmId); if(!r) return;
+  const fmt = n => `₹${Number(n||0).toLocaleString('en-IN')}`;
+  const hero = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:18px 20px;background:linear-gradient(135deg,rgba(20,83,45,.1),rgba(22,163,74,.03));border:1px solid var(--border);border-radius:14px;margin-bottom:16px;">
+    <div>
+      <div style="font-size:.72rem;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">SERVICE PARTNER PAYMENT STATEMENT</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <h3 style="margin:0;font-size:1.18rem;font-weight:800;">${r.businessName}</h3>
+        <span class="badge b-blue">${r.statementId}</span>
+        <span class="badge ${r.bankStatus==='Verified'?'b-green':'b-red'}">Bank: ${r.bankStatus}</span>
+        ${statusBadge(r.status)}
+      </div>
+      <div style="font-size:.82rem;color:var(--muted);margin-top:5px;">Partner: <strong>${r.partnerName}</strong> (${r.partnerCode}) • GSTIN: <strong>${r.gstin}</strong> • PAN: <strong>${r.pan}</strong></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div style="text-align:right;margin-right:8px;"><div style="font-size:.7rem;color:var(--muted);font-weight:700;">FINAL NET SETTLEMENT</div><div style="font-size:1.35rem;font-weight:800;color:var(--primary);">${fmt(r.netPayable)}</div></div>
+      <button class="btn-sm btn-outline" onclick="window.print()"><i class="fas fa-file-pdf"></i> Official PDF Statement</button>
+      <button class="btn-sm btn-primary" onclick="renderServiceSettlementsView()"><i class="fas fa-arrow-left"></i> Back to List</button>
+    </div>
+  </div>`;
+
+  const bankGrid = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;">
+    ${formatDetailField('accountHolder', r.bankDetails?.accountHolder||'-')}
+    ${formatDetailField('bankName', r.bankDetails?.bankName||'-')}
+    ${formatDetailField('accountNumber', r.bankDetails?.maskedAccount||'-')}
+    ${formatDetailField('ifscCode', r.bankDetails?.ifsc||'-')}
+    ${formatDetailField('upiId', r.bankDetails?.upiId||'-')}
+    ${formatDetailField('bankKycStatus', r.bankStatus)}
+  </div>`;
+
+  const ledgerGrid = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+    ${formatDetailField('grossServiceEarnings', fmt(r.grossAmount))}
+    ${formatDetailField(`platformCommission (${r.commPct||10}%)`, `- ${fmt(r.platformFee)}`)}
+    ${formatDetailField('gstOnCommission (18%)', `- ${fmt(r.gstOnFee)}`)}
+    ${formatDetailField('tdsDeducted (1% u/s 194C)', `- ${fmt(r.tdsDeducted)}`)}
+    ${formatDetailField('activeHolds', `- ${fmt(r.activeHolds)}`)}
+    ${formatDetailField('finalNetSettlement', fmt(r.netPayable))}
+  </div>`;
+
+  const jobsTable = `<div style="overflow-x:auto;border:1px solid var(--border);border-radius:10px;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:8px 10px;">Booking ID</th><th style="padding:8px 10px;">Service</th><th style="padding:8px 10px;">Vehicle</th><th style="padding:8px 10px;">Date</th><th style="padding:8px 10px;">Amount</th><th style="padding:8px 10px;">Status</th></tr></thead><tbody>${(r.jobsBreakdown||[]).map(j=>`<tr><td style="padding:8px 10px;"><strong>${j.bookingId}</strong></td><td style="padding:8px 10px;">${j.serviceName}</td><td style="padding:8px 10px;">${j.vehicleType}</td><td style="padding:8px 10px;">${j.date}</td><td style="padding:8px 10px;"><strong>${fmt(j.amount)}</strong></td><td style="padding:8px 10px;">${statusBadge(j.status)}</td></tr>`).join('') || '<tr><td colspan="6" style="padding:12px;text-align:center;color:var(--muted);">No jobs linked.</td></tr>'}</tbody></table></div>`;
+
+  const payoutHtml = `
+    <div class="grid-2" style="margin-bottom:12px;">
+      <div><label style="font-size:.78rem;font-weight:700;">Statement Status *</label><select id="svsUpdSt" class="form-select" style="width:100%;">${['Pending','Under Review','Approved','Processing','Paid','On Hold','Rejected'].map(s=>`<option ${r.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div><label style="font-size:.78rem;font-weight:700;">Active Holds / Penalties (₹)</label><input id="svsUpdHolds" type="number" class="form-input" style="width:100%;" value="${r.activeHolds||0}"/></div>
+      <div><label style="font-size:.78rem;font-weight:700;">Payment Mode (Required for Paid)</label><select id="svsUpdMode" class="form-select" style="width:100%;"><option value="">-- Select Mode --</option>${['NEFT','IMPS','UPI','RazorpayX'].map(m=>`<option ${r.paymentMode===m?'selected':''}>${m}</option>`).join('')}</select></div>
+      <div><label style="font-size:.78rem;font-weight:700;">Bank Reference / UTR Number *</label><input id="svsUpdUtr" class="form-input" style="width:100%;" value="${r.utrReference||''}" placeholder="UTR12345678"/></div>
+      <div><label style="font-size:.78rem;font-weight:700;">Payment Date *</label><input id="svsUpdDate" type="date" class="form-input" style="width:100%;" value="${r.paymentDate||new Date().toISOString().slice(0,10)}"/></div>
+      <div><label style="font-size:.78rem;font-weight:700;">Admin Remarks / Hold Reason</label><input id="svsUpdRem" class="form-input" style="width:100%;" value="${r.adminRemarks||''}" placeholder="Optional remarks..."/></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn-sm btn-primary" onclick="submitServiceSettlementUpdate('${r.statementId}')">Confirm Payout / Save</button>
+      <button class="btn-sm btn-outline" onclick="submitServiceSettlementUpdate('${r.statementId}','On Hold')">Put on Hold</button>
+    </div>
+    <div style="margin-top:14px;"><strong style="font-size:.82rem;">Status Timeline</strong>${(r.timeline||[]).map(t=>`<div style="font-size:.8rem;padding:6px 0;border-bottom:1px solid var(--border);"><strong>${t.status}</strong> by ${t.actor||'Admin'} <small style="color:var(--muted);">(${(t.at||'').slice(0,10)})</small> — ${t.remarks||''}</div>`).join('') || '<div style="font-size:.8rem;color:var(--muted);margin-top:4px;">No status transitions recorded yet.</div>'}</div>
+  `;
+
+  renderFullPageWrapper(`Service Partner Statement — ${r.statementId}`, `
+    ${hero}
+    ${renderDetailSection(1, 'fa-university', 'Partner Legal & Verified Bank Details', bankGrid)}
+    ${renderDetailSection(2, 'fa-calculator', 'Earnings vs. Deductions Ledger (GST & TDS)', ledgerGrid)}
+    ${renderDetailSection(3, 'fa-tools', 'Itemized Job / Booking Log', jobsTable)}
+    ${renderDetailSection(4, 'fa-money-check-alt', 'Admin Audit & Payout Controls', payoutHtml)}
+  `);
+}
+
+async function submitServiceSettlementUpdate(stmId, forcedStatus=''){
+  const r = lastSvcSettlementRows.find(x=>x.statementId===stmId);
+  const payload = {
+    status: forcedStatus || document.getElementById('svsUpdSt').value,
+    activeHolds: Number(document.getElementById('svsUpdHolds').value||0),
+    paymentMode: document.getElementById('svsUpdMode').value,
+    utrReference: document.getElementById('svsUpdUtr').value.trim(),
+    paymentDate: document.getElementById('svsUpdDate').value,
+    adminRemarks: document.getElementById('svsUpdRem').value.trim(),
+    snapshot: r
+  };
+  try {
+    await window.EVahanAPI.request(`/admin/service-settlements/${stmId}/status`, { method:'PATCH', body:JSON.stringify(payload) });
+    showToast(`Statement ${stmId} updated to ${payload.status}`);
+    renderServiceSettlementsView();
+  } catch(err){ showToast(err.message); }
+}
+
+function exportServiceSettlementsCSV(){
+  if(!lastSvcSettlementRows.length){ showToast('No data to export'); return; }
+  const cols = ['statementId','partnerCode','businessName','jobsCount','grossAmount','platformFee','gstOnFee','tdsDeducted','netPayable','bankStatus','status','utrReference','paymentDate'];
+  const csv = [cols.join(','), ...lastSvcSettlementRows.map(r=>cols.map(c=>`"${String(r[c]??'').replace(/"/g,'""')}"`).join(','))].join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download = 'service-partner-statements.csv'; a.click();
 }
 
 function showToast(msg){
