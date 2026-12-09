@@ -931,24 +931,6 @@ async function submitRequestAssignment(reqId){
       if(res?.request?.assignedToName) assignedName = res.request.assignedToName;
       if(Array.isArray(res?.request?.history)) r.history = res.request.history;
     } catch(err){ showToast(err.message); return; }
-  } else if(cfg.type === 'commission'){
-    const allPartnerNames = [...new Set([
-      ...DB.vehVendors.map(v=>v.dealer),
-      ...DB.spareVendors.map(v=>v.store),
-      ...DB.servicePartners.map(p=>p.partner)
-    ])].filter(Boolean);
-    specificHtml = `
-      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Module / Source Type</label>
-        <select id="rfModType" class="form-select" style="width:100%;"><option value="">All Modules</option>${['Vehicle Order','Spare Parts Order','Service Booking'].map(s=>`<option ${qp.get('moduleType')===s?'selected':''}>${s}</option>`).join('')}</select></div>
-      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Vendor / Partner</label>
-        <select id="rfVendor" class="form-select" style="width:100%;"><option value="">All Partners</option>${allPartnerNames.map(n=>`<option value="${n}" ${qp.get('vendor')===n?'selected':''}>${n}</option>`).join('')}</select></div>
-      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Category</label>
-        <input id="rfCategory" class="form-input" style="width:100%;" placeholder="Vehicle, Spare, Service..." value="${qp.get('category')||''}"/></div>
-      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Commission Type</label>
-        <select id="rfCommType" class="form-select" style="width:100%;"><option value="">All</option><option value="Fixed" ${qp.get('commissionType')==='Fixed'?'selected':''}>Fixed</option><option value="Percentage" ${qp.get('commissionType')==='Percentage'?'selected':''}>Percentage-Based</option></select></div>
-      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Settlement Status</label>
-        <select id="rfStlSt" class="form-select" style="width:100%;"><option value="">All</option>${['Pending','Earned','Settled/Paid','Refund Adjusted'].map(s=>`<option ${qp.get('settlementStatus')===s?'selected':''}>${s}</option>`).join('')}</select></div>
-    `;
   } else {
     r.history = [...(r.history||[]), { actor: `${currentAdminUser?.name||'Admin'} (${currentAdminUser?.role||'Super Admin'})`, action: `Assigned to ${assignedName}` }];
   }
@@ -1882,25 +1864,7 @@ async function fetchFilteredReport(reportType){
     if(trendEl){
       if(!pts.length){
         trendEl.innerHTML = '<div style="color:var(--muted);font-size:.82rem;padding:24px;text-align:center;">No date trend data for selected filters.</div>';
-      } else if(cfg.type === 'commission'){
-    const allPartnerNames = [...new Set([
-      ...DB.vehVendors.map(v=>v.dealer),
-      ...DB.spareVendors.map(v=>v.store),
-      ...DB.servicePartners.map(p=>p.partner)
-    ])].filter(Boolean);
-    specificHtml = `
-      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Module / Source Type</label>
-        <select id="rfModType" class="form-select" style="width:100%;"><option value="">All Modules</option>${['Vehicle Order','Spare Parts Order','Service Booking'].map(s=>`<option ${qp.get('moduleType')===s?'selected':''}>${s}</option>`).join('')}</select></div>
-      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Vendor / Partner</label>
-        <select id="rfVendor" class="form-select" style="width:100%;"><option value="">All Partners</option>${allPartnerNames.map(n=>`<option value="${n}" ${qp.get('vendor')===n?'selected':''}>${n}</option>`).join('')}</select></div>
-      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Category</label>
-        <input id="rfCategory" class="form-input" style="width:100%;" placeholder="Vehicle, Spare, Service..." value="${qp.get('category')||''}"/></div>
-      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Commission Type</label>
-        <select id="rfCommType" class="form-select" style="width:100%;"><option value="">All</option><option value="Fixed" ${qp.get('commissionType')==='Fixed'?'selected':''}>Fixed</option><option value="Percentage" ${qp.get('commissionType')==='Percentage'?'selected':''}>Percentage-Based</option></select></div>
-      <div><label class="form-label" style="font-size:.73rem;font-weight:700;">Settlement Status</label>
-        <select id="rfStlSt" class="form-select" style="width:100%;"><option value="">All</option>${['Pending','Earned','Settled/Paid','Refund Adjusted'].map(s=>`<option ${qp.get('settlementStatus')===s?'selected':''}>${s}</option>`).join('')}</select></div>
-    `;
-  } else {
+      } else {
         const W = 380, H = 145, pad = 22;
         const maxY = Math.max(1, ...pts.map(p=>p[1]));
         const coords = pts.map((p,i) => {
