@@ -648,8 +648,8 @@ function renderTableView(title, dataKey, columns, filterOptions, rowBuilder, ext
       </div>
       <div class="table-scroll">
         <table>
-          <thead><tr>${columns.map(([k,l])=>`<th onclick="tblSortKey='${k}';tblSortDir*=-1;renderCurrentView()">${l} ⇅</th>`).join('')}<th>Actions</th></tr></thead>
-          <tbody>${pageRows.length ? pageRows.map(rowBuilder).join('') : `<tr><td colspan="${columns.length+1}" style="text-align:center;padding:28px;color:var(--muted);">No records found</td></tr>`}</tbody>
+          <thead><tr>${columns.map(([k,l])=>`<th onclick="tblSortKey='${k}';tblSortDir*=-1;renderCurrentView()">${l} ⇅</th>`).join('')}</tr></thead>
+          <tbody>${pageRows.length ? pageRows.map(rowBuilder).join('') : `<tr><td colspan="${columns.length}" style="text-align:center;padding:28px;color:var(--muted);">No records found</td></tr>`}</tbody>
         </table>
       </div>
       <div class="pagination">
@@ -660,6 +660,19 @@ function renderTableView(title, dataKey, columns, filterOptions, rowBuilder, ext
         </div>
       </div>
     </div>`;
+  document.querySelectorAll('#adminMainContent tbody tr').forEach(tr => {
+    const btn = tr.querySelector('.act-btn');
+    if (btn) {
+      const fn = btn.getAttribute('onclick');
+      if (fn) {
+        tr.setAttribute('onclick', fn);
+        tr.style.cursor = 'pointer';
+        tr.title = 'Click to view full details';
+      }
+      const td = btn.closest('td');
+      if (td) td.remove();
+    }
+  });
 }
 
 function viewRecord(key, id){
