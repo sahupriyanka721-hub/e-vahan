@@ -1283,10 +1283,16 @@ function openProductReview(key, id){
     ${fieldCard('Submitted Date', p.createdAt||'-')}
   </div>`;
 
+  const rtoAmt = Number(p.specs?.rto || 0);
+  const insAmt = Number(p.specs?.insurance || 0);
+  const finalOnRoad = Math.max(0, sell + rtoAmt + insAmt);
   const pricingGrid = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
-    ${fieldCard('Selling Price (₹)', `₹${sell.toLocaleString('en-IN')}`)}
+    ${fieldCard('Ex-Showroom Price (₹)', `₹${sell.toLocaleString('en-IN')}`)}
+    ${fieldCard('(-) Discount & Savings', discAmt > 0 ? `- ₹${discAmt.toLocaleString('en-IN')} (${discPct}% OFF)` : '₹0 (No Discount)')}
+    ${fieldCard('(+) RTO Charges (₹)', `₹${rtoAmt.toLocaleString('en-IN')}`)}
+    ${fieldCard('(+) Insurance (₹)', `₹${insAmt.toLocaleString('en-IN')}`)}
+    ${fieldCard('On-Road Price (Ex-Showroom + RTO + Insurance)', `₹${finalOnRoad.toLocaleString('en-IN')}`)}
     ${fieldCard('MRP / On-Road Est. (₹)', mrp ? `₹${mrp.toLocaleString('en-IN')}` : '-')}
-    ${fieldCard('Discount & Savings', discAmt > 0 ? `${discPct}% OFF (Save ₹${discAmt.toLocaleString('en-IN')})` : 'No Discount')}
     ${fieldCard('Customer Rating', ratingText)}
     ${fieldCard('Available Stock', p.stock!==undefined ? `${p.stock} Units` : '-')}
     ${fieldCard('Warranty Details', p.warranty||'-')}
