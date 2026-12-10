@@ -2185,6 +2185,7 @@ function renderVehicleSettlementsView(){
         <div><label class="form-label" style="font-size:.73rem;font-weight:700;">City / PIN</label><input id="vsCity" class="form-input" style="width:100%;" placeholder="City..." value="${q.get('city')||''}"/></div>
       </div>
     </div>
+    <div id="vsAnalyticsGrid" style="display:grid;grid-template-columns:1fr 1.15fr 1.25fr;gap:14px;margin-bottom:14px;"></div>
     <div id="vsKpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px;"></div>
     <div id="vsBulkBar" style="display:none;background:#14532D;color:#fff;padding:10px 16px;border-radius:12px;margin-bottom:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
       <span id="vsBulkCount" style="font-weight:700;font-size:.86rem;">0 selected</span>
@@ -2244,14 +2245,72 @@ async function fetchVehicleSettlements(notify=false){
     if(notify) showToast(`Filters applied (${lastVehSettlementRows.length} settlement${lastVehSettlementRows.length===1?'':'s'})`);
     const s = data.summary || {};
     const fmt = n => `₹${Number(n||0).toLocaleString('en-IN')}`;
+    const totalGross = lastVehSettlementRows.reduce((a,b)=>a+Number(b.grossSales||0),0);
+    const totalCount = lastVehSettlementRows.length;
+    const paidRows = lastVehSettlementRows.filter(r=>r.status==='Paid');
+    const procRows = lastVehSettlementRows.filter(r=>r.status==='Processing');
+    const holdRows = lastVehSettlementRows.filter(r=>['On Hold','Rejected'].includes(r.status));
+    const pendOnly = lastVehSettlementRows.filter(r=>r.status==='Pending');
+    const revOnly = lastVehSettlementRows.filter(r=>r.status==='Under Review');
+    const appOnly = lastVehSettlementRows.filter(r=>r.status==='Approved');
+    const pendTotal = Number(s.pendingAmount||0) + Number(s.approvedAmount||0);
+    const pendCnt = (s.pendingCount||0) + appOnly.length;
+    const pct = (n) => pendCnt ? Math.round((n/pendCnt)*100) : 0;
+
+    const anEl = document.getElementById('vsAnalyticsGrid');
+    if(anEl){
+      anEl.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card-box" style="margin:0;padding:16px;">
+            <div style="font-size:.82rem;font-weight:700;color:var(--muted);margin-bottom:8px;">Total Settlements</div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+              <div><div style="font-size:.7rem;color:var(--muted);">Gross Amount</div><div style="font-size:1.15rem;font-weight:800;color:var(--text);">${fmt(totalGross)}</div></div>
+              <div style="text-align:right;"><div style="font-size:.7rem;color:var(--muted);">No. of Settlements</div><div style="font-size:1.15rem;font-weight:800;color:var(--primary);">${totalCount}</div></div>
+            </div>
+          </div>
+          <div class="card-box" style="margin:0;padding:16px;">
+            <div style="font-size:.82rem;font-weight:700;color:var(--muted);margin-bottom:8px;">Paid Settlements</div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+              <div><div style="font-size:.7rem;color:var(--muted);">Payout Done</div><div style="font-size:1.15rem;font-weight:800;color:#15803d;">${fmt(s.paidAmount)}</div></div>
+              <div style="text-align:right;"><div style="font-size:.7rem;color:var(--muted);">No. Paid</div><div style="font-size:1.15rem;font-weight:800;color:#15803d;">${paidRows.length}</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card-box" style="margin:0;padding:16px;">
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;padding:10px;background:var(--bg);border-radius:12px;">
+            <div style="width:62px;height:62px;border-radius:50%;background:conic-gradient(#0ea5e9 0% ${pct(appOnly.length)}%, #f59e0b ${pct(appOnly.length)}% ${pct(appOnly.length+pendOnly.length)}%, #ef4444 ${pct(appOnly.length+pendOnly.length)}% 100%);display:flex;align-items:center;justify-content:center;">
+              <div style="width:44px;height:44px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;">${pendCnt}</div>
+            </div>
+            <div><div style="font-size:.84rem;font-weight:800;">Total Pending Payouts</div><div style="font-size:.95rem;font-weight:800;color:var(--primary);">${fmt(pendTotal)}</div></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:9px;font-size:.78rem;">
+            <div><div style="display:flex;justify-content:space-between;margin-bottom:3px;"><strong>Pending Review</strong><span>${pendOnly.length} (${fmt(pendOnly.reduce((a,b)=>a+Number(b.netPayable||0),0))})</span></div><div style="height:6px;background:var(--bg);border-radius:99px;"><div style="height:100%;width:${pct(pendOnly.length)}%;background:#f59e0b;border-radius:99px;"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;margin-bottom:3px;"><strong>Under Review / Hold</strong><span>${revOnly.length+holdRows.length}</span></div><div style="height:6px;background:var(--bg);border-radius:99px;"><div style="height:100%;width:${pct(revOnly.length+holdRows.length)}%;background:#ef4444;border-radius:99px;"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;margin-bottom:3px;"><strong>Approved / Ready</strong><span>${appOnly.length} (${fmt(s.approvedAmount)})</span></div><div style="height:6px;background:var(--bg);border-radius:99px;"><div style="height:100%;width:${pct(appOnly.length)}%;background:#0ea5e9;border-radius:99px;"></div></div></div>
+          </div>
+        </div>
+        <div class="card-box" style="margin:0;padding:16px;display:flex;flex-direction:column;justify-content:space-between;">
+          <div style="font-size:.95rem;font-weight:800;margin-bottom:8px;">Overview (Paid vs Pending)</div>
+          <div style="display:flex;align-items:flex-end;gap:18px;height:135px;padding:10px 8px 0;">
+            ${[['Pending',pendOnly.length,'#f59e0b'],['Approved',appOnly.length,'#0ea5e9'],['Processing',procRows.length,'#7c3aed'],['Paid',paidRows.length,'#16a34a']].map(([lbl,val,col])=>{
+              const h = Math.max(16, Math.round((val/Math.max(1,totalCount))*100));
+              return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;"><span style="font-size:.72rem;font-weight:800;color:${col};">${val}</span><div style="width:28px;height:${h}px;background:${col};border-radius:6px 6px 2px 2px;"></div><span style="font-size:.7rem;color:var(--muted);">${lbl}</span></div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
     document.getElementById('vsKpis').innerHTML = [
-      [fmt(s.pendingAmount), `Pending (${s.pendingCount||0})`],
-      [fmt(s.approvedAmount), 'Approved / Ready to Pay'],
-      [fmt(s.processingAmount), 'Processing'],
-      [fmt(s.paidAmount), 'Paid (Selected Period)'],
-      [fmt(s.totalCommissionDeducted), 'Vehicle Commission Deducted'],
-      [fmt(s.totalRefundAdjustments), 'Refund Adjustments']
-    ].map(([v,l])=>`<div class="kpi-card"><div class="kpi-val">${v}</div><div class="kpi-lbl">${l}</div></div>`).join('');
+      ['#2563eb', '#eff6ff', totalCount, fmt(totalGross), 'Total Transactions'],
+      ['#7c3aed', '#f5f3ff', procRows.length, fmt(s.processingAmount), 'Processing'],
+      ['#dc2626', '#fef2f2', holdRows.length, fmt(holdRows.reduce((a,b)=>a+Number(b.netPayable||0),0)), 'On Hold / Overdue'],
+      ['#16a34a', '#f0fdf4', paidRows.length, fmt(s.paidAmount), 'Paid']
+    ].map(([col,bg,cnt,amt,lbl])=>`<div style="background:${bg};border:1px solid ${col}33;border-radius:14px;padding:14px 16px;">
+      <div style="font-size:.76rem;font-weight:700;color:${col};margin-bottom:4px;">${lbl}</div>
+      <div style="font-size:1.45rem;font-weight:800;color:${col};line-height:1.1;">${cnt}</div>
+      <div style="font-size:.8rem;font-weight:700;color:var(--text);margin-top:4px;">${amt}</div>
+    </div>`).join('');
 
     const tbl = document.getElementById('vsTable');
     if(!lastVehSettlementRows.length){ tbl.innerHTML = '<tr><td style="padding:18px;text-align:center;color:var(--muted);">No vehicle vendor settlements found for selected filters.</td></tr>'; return; }
