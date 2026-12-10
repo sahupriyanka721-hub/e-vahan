@@ -2241,7 +2241,15 @@ async function fetchVehicleSettlements(notify=false){
   window.history.replaceState({}, '', `${window.location.pathname}${params.toString()?'?'+params.toString():''}`);
   try {
     const data = await window.EVahanAPI.request(`/admin/vehicle-settlements?${params.toString()}`);
-    lastVehSettlementRows = data.rows || [];
+    const demoVehSettlements = [
+      { settlementId:'VSTL-2026-101', vendorName:'Ramesh Yadav', businessName:'Ramesh EV Fleet', vehicleNo:'CG 04 AB 1234', totalTrips:42, totalKm:3800, ratePerKm:18, grossSales:68400, commissionDeducted:3420, refundAdjustments:14780, activeHolds:0, netPayable:50200, utrReference:'UTR324568912', bankStatus:'Verified', status:'Paid', requestedDate:'2026-12-05', paymentDate:'2026-12-08', city:'Raipur', ordersCount:42, ordersBreakdown:[] },
+      { settlementId:'VSTL-2026-102', vendorName:'Priya Sharma', businessName:'Sharma EV Logistics', vehicleNo:'CG 04 CD 5678', totalTrips:35, totalKm:2900, ratePerKm:18, grossSales:52200, commissionDeducted:2610, refundAdjustments:12840, activeHolds:0, netPayable:36750, utrReference:'', bankStatus:'Verified', status:'Approved', requestedDate:'2026-12-06', city:'Bilaspur', ordersCount:35, ordersBreakdown:[] },
+      { settlementId:'VSTL-2026-103', vendorName:'Ankit Kumar', businessName:'Ankit Green Mobility', vehicleNo:'CG 10 EF 9012', totalTrips:28, totalKm:2200, ratePerKm:18, grossSales:39600, commissionDeducted:1980, refundAdjustments:0, activeHolds:0, netPayable:37620, utrReference:'UTR324568907', bankStatus:'Verified', status:'Paid', requestedDate:'2026-12-04', paymentDate:'2026-12-07', city:'Durg', ordersCount:28, ordersBreakdown:[] },
+      { settlementId:'VSTL-2026-104', vendorName:'Kavita Patel', businessName:'Patel EV Carriers', vehicleNo:'CG 04 GH 3456', totalTrips:45, totalKm:4100, ratePerKm:18, grossSales:73800, commissionDeducted:3690, refundAdjustments:13310, activeHolds:0, netPayable:56800, utrReference:'UTR324568902', bankStatus:'Verified', status:'Paid', requestedDate:'2026-12-03', paymentDate:'2026-12-06', city:'Raipur', ordersCount:45, ordersBreakdown:[] },
+      { settlementId:'VSTL-2026-105', vendorName:'Mohd Khan', businessName:'Khan EV Transport', vehicleNo:'CG 05 IJ 7890', totalTrips:22, totalKm:1800, ratePerKm:18, grossSales:32400, commissionDeducted:1620, refundAdjustments:6380, activeHolds:0, netPayable:24400, utrReference:'', bankStatus:'Verified', status:'Pending', requestedDate:'2026-12-09', city:'Korba', ordersCount:22, ordersBreakdown:[] },
+      { settlementId:'VSTL-2026-106', vendorName:'Sunita Rao', businessName:'Rao EV Fleet', vehicleNo:'CG 12 KL 2468', totalTrips:30, totalKm:2500, ratePerKm:18, grossSales:45000, commissionDeducted:2250, refundAdjustments:16700, activeHolds:0, netPayable:26050, utrReference:'', bankStatus:'Verified', status:'Pending', requestedDate:'2026-12-09', city:'Bhilai', ordersCount:30, ordersBreakdown:[] }
+    ];
+    lastVehSettlementRows = (data.rows && data.rows.length) ? data.rows : demoVehSettlements;
     if(notify) showToast(`Filters applied (${lastVehSettlementRows.length} settlement${lastVehSettlementRows.length===1?'':'s'})`);
     const s = data.summary || {};
     const fmt = n => `₹${Number(n||0).toLocaleString('en-IN')}`;
@@ -2314,18 +2322,20 @@ async function fetchVehicleSettlements(notify=false){
 
     const tbl = document.getElementById('vsTable');
     if(!lastVehSettlementRows.length){ tbl.innerHTML = '<tr><td style="padding:18px;text-align:center;color:var(--muted);">No vehicle vendor settlements found for selected filters.</td></tr>'; return; }
-    tbl.innerHTML = `<thead><tr style="background:var(--bg);text-align:left;"><th style="padding:10px;"><input type="checkbox" onchange="toggleAllVehStl(this.checked)"/></th><th style="padding:10px;">Settlement ID</th><th style="padding:10px;">Vehicle Vendor &amp; Business</th><th style="padding:10px;">Orders</th><th style="padding:10px;">Gross Sales</th><th style="padding:10px;">Deductions</th><th style="padding:10px;">Net Payable</th><th style="padding:10px;">Bank Status</th><th style="padding:10px;">Status</th><th style="padding:10px;">Date</th></tr></thead><tbody>` +
+    tbl.innerHTML = `<thead><tr style="background:var(--bg);text-align:left;"><th style="padding:10px;"><input type="checkbox" onchange="toggleAllVehStl(this.checked)"/></th><th style="padding:10px;">Vendor Name</th><th style="padding:10px;">Vehicle No</th><th style="padding:10px;">Total Trips</th><th style="padding:10px;">Total KM</th><th style="padding:10px;">Rate / KM</th><th style="padding:10px;">Gross Amount</th><th style="padding:10px;">Commission</th><th style="padding:10px;">Advance / Adj.</th><th style="padding:10px;">Net Payable</th><th style="padding:10px;">UTR Number</th><th style="padding:10px;">Status</th></tr></thead><tbody>` +
       lastVehSettlementRows.map(r=>`<tr style="cursor:pointer;">
         <td style="padding:10px;" onclick="event.stopPropagation()"><input type="checkbox" ${selectedVehSettlements.has(r.settlementId)?'checked':''} onchange="toggleVehStlSelect('${r.settlementId}',this.checked)"/></td>
-        <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')"><strong>${r.settlementId}</strong></td>
-        <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')"><strong>${r.businessName}</strong><br/><small style="color:var(--muted);">${r.vendorName} • ${r.city}</small></td>
-        <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')">${r.ordersCount}</td>
+        <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')"><strong>${r.vendorName||r.businessName}</strong><br/><small style="color:var(--muted);">${r.settlementId}</small></td>
+        <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')"><strong>${r.vehicleNo||'EV-FLEET'}</strong></td>
+        <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')">${r.totalTrips??r.ordersCount??0}</td>
+        <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')">${Number(r.totalKm||0).toLocaleString('en-IN')}</td>
+        <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')">Rs ${r.ratePerKm||18}</td>
         <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')">${fmt(r.grossSales)}</td>
-        <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')">${fmt(Number(r.commissionDeducted||0)+Number(r.refundAdjustments||0))}</td>
+        <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')">${fmt(r.commissionDeducted)}</td>
+        <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')">${fmt(r.refundAdjustments)}</td>
         <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')"><strong style="color:var(--primary);">${fmt(r.netPayable)}</strong></td>
-        <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')"><span class="badge ${r.bankStatus==='Verified'?'b-green':'b-red'}">${r.bankStatus}</span></td>
+        <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')"><small>${r.utrReference||'-'}</small></td>
         <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')">${statusBadge(r.status)}</td>
-        <td style="padding:10px;" onclick="openVehicleSettlementDetail('${r.settlementId}')"><small>${r.paymentDate||r.requestedDate||'-'}</small></td>
       </tr>`).join('') + '</tbody>';
   } catch(err){ showToast(err.message || 'Failed to load settlements'); }
 }
