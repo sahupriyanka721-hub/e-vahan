@@ -1346,7 +1346,7 @@ function openProductReview(key, id){
     ? `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">${p.images.map(src=>`<img src="${src}" style="width:92px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--border);background:#fff;"/>`).join('')}</div>`
     : '';
   const descHtml = p.description ? `<div style="margin-top:12px;">${fieldCard('Product Description', p.description)}</div>` : '';
-  const specSectionBody = `${variantsTableHtml}${featuresDivHtml}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">${specCards}</div>${descHtml}${imgHtml}`;
+  const specSectionBody = `${variantsTableHtml}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">${specCards}</div>${descHtml}${featuresDivHtml}${imgHtml}`;
 
   const histHtml = Array.isArray(p.approvalHistory) && p.approvalHistory.length
     ? `<div style="margin-bottom:14px;"><div style="font-size:.76rem;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:8px;">Approval Audit Trail</div><div style="display:flex;flex-direction:column;gap:6px;">${p.approvalHistory.map(h=>`<div style="background:var(--bg);padding:9px 12px;border-radius:9px;border:1px solid var(--border);font-size:.82rem;"><strong>${h.status}</strong> by ${h.actor||'Admin'} <small style="color:var(--muted);">(${(h.at||'').slice(0,10)})</small>${h.note?` — ${h.note}`:''}</div>`).join('')}</div></div>`
