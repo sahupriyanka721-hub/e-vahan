@@ -1299,22 +1299,44 @@ function openProductReview(key, id){
   if(Array.isArray(rawVariants) && rawVariants.length){
     const rows = rawVariants.map((v, idx)=>{
       if(typeof v === 'object' && v !== null){
-        return `<tr><td>${idx+1}</td><td><strong>${v.name||v.variant||'-'}</strong></td><td>${v.color||'-'}</td><td><strong>${v.price ? '₹'+Number(v.price).toLocaleString('en-IN') : '-'}</strong></td></tr>`;
+        return `<tr><td style="padding:8px 12px;">${idx+1}</td><td style="padding:8px 12px;"><strong>${v.name||v.variant||'-'}</strong></td><td style="padding:8px 12px;">${v.color||'-'}</td><td style="padding:8px 12px;"><strong>${v.price ? '₹'+Number(v.price).toLocaleString('en-IN') : '-'}</strong></td></tr>`;
       }
-      return `<tr><td>${idx+1}</td><td><strong>${v}</strong></td><td>-</td><td>-</td></tr>`;
+      return `<tr><td style="padding:8px 12px;">${idx+1}</td><td style="padding:8px 12px;"><strong>${v}</strong></td><td style="padding:8px 12px;">-</td><td style="padding:8px 12px;">-</td></tr>`;
     }).join('');
-    variantsTableHtml = `<div style="margin-bottom:14px;">
-      <div style="font-size:.76rem;font-weight:800;color:var(--primary);text-transform:uppercase;margin-bottom:8px;">Available Variants (Table View)</div>
-      <div style="overflow-x:auto;border:1px solid var(--border);border-radius:10px;">
+    variantsTableHtml = `<div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px;">
+      <div style="font-size:.76rem;font-weight:800;color:var(--primary);text-transform:uppercase;margin-bottom:8px;"><i class="fas fa-layer-group"></i> Available Variants</div>
+      <div style="overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:#fff;">
         <table style="width:100%;border-collapse:collapse;font-size:.84rem;">
           <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px 12px;">#</th><th style="padding:9px 12px;">Variant Name</th><th style="padding:9px 12px;">Color</th><th style="padding:9px 12px;">Price (₹)</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
       </div>
     </div>`;
+  } else {
+    variantsTableHtml = `<div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px;">
+      <div style="font-size:.76rem;font-weight:800;color:var(--primary);text-transform:uppercase;margin-bottom:6px;"><i class="fas fa-layer-group"></i> Available Variants</div>
+      <div style="font-size:.84rem;color:var(--muted);">No variants added by vendor.</div>
+    </div>`;
   }
 
-  const specEntries = (p.specs && typeof p.specs === 'object') ? Object.entries(p.specs).filter(([k,v])=>k!=='variants' && v!==undefined && v!==null && v!=='') : [];
+  const rawFeatures = p.specs?.features;
+  const featureList = Array.isArray(rawFeatures)
+    ? rawFeatures
+    : (typeof rawFeatures === 'string' && rawFeatures.trim() ? rawFeatures.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean) : [
+        p.specs?.battery ? `Battery: ${p.specs.battery}` : '',
+        p.specs?.range ? `Range: ${p.specs.range}` : '',
+        p.specs?.maxSpeed ? `Top Speed: ${p.specs.maxSpeed}` : '',
+        p.specs?.motor ? `Motor: ${p.specs.motor}` : '',
+        p.specs?.charging ? `Charging: ${p.specs.charging}` : '',
+        p.warranty && p.warranty !== '-' ? `Warranty: ${p.warranty}` : '',
+        p.specs?.colors ? `Colors: ${p.specs.colors}` : ''
+      ].filter(Boolean));
+  const featuresDivHtml = `<div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px;">
+    <div style="font-size:.76rem;font-weight:800;color:var(--primary);text-transform:uppercase;margin-bottom:8px;"><i class="fas fa-star"></i> Key Features</div>
+    ${featureList.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px;">${featureList.map(f=>`<span class="badge b-green" style="padding:6px 11px;font-size:.8rem;">✓ ${f}</span>`).join('')}</div>` : `<div style="font-size:.84rem;color:var(--muted);">No features listed by vendor.</div>`}
+  </div>`;
+
+  const specEntries = (p.specs && typeof p.specs === 'object') ? Object.entries(p.specs).filter(([k,v])=>!['variants','features'].includes(k) && v!==undefined && v!==null && v!=='') : [];
   const specCards = specEntries.map(([k,v])=>{
     const lbl = k.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase());
     const val = Array.isArray(v) ? v.map(item => typeof item==='object' ? Object.values(item).filter(Boolean).join(' • ') : item).join('<br/>') : (typeof v==='object' ? Object.entries(v).map(([sk,sv])=>`${sk}: ${sv}`).join(', ') : v);
@@ -1324,9 +1346,7 @@ function openProductReview(key, id){
     ? `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">${p.images.map(src=>`<img src="${src}" style="width:92px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--border);background:#fff;"/>`).join('')}</div>`
     : '';
   const descHtml = p.description ? `<div style="margin-top:12px;">${fieldCard('Product Description', p.description)}</div>` : '';
-  const specSectionBody = (variantsTableHtml || specCards || descHtml || imgHtml)
-    ? `${variantsTableHtml}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">${specCards}</div>${descHtml}${imgHtml}`
-    : `<div style="font-size:.85rem;color:var(--muted);padding:10px;background:var(--bg);border-radius:10px;border:1px dashed var(--border);">No additional technical specifications or variants were provided by the vendor.</div>`;
+  const specSectionBody = `${variantsTableHtml}${featuresDivHtml}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">${specCards}</div>${descHtml}${imgHtml}`;
 
   const histHtml = Array.isArray(p.approvalHistory) && p.approvalHistory.length
     ? `<div style="margin-bottom:14px;"><div style="font-size:.76rem;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:8px;">Approval Audit Trail</div><div style="display:flex;flex-direction:column;gap:6px;">${p.approvalHistory.map(h=>`<div style="background:var(--bg);padding:9px 12px;border-radius:9px;border:1px solid var(--border);font-size:.82rem;"><strong>${h.status}</strong> by ${h.actor||'Admin'} <small style="color:var(--muted);">(${(h.at||'').slice(0,10)})</small>${h.note?` — ${h.note}`:''}</div>`).join('')}</div></div>`
