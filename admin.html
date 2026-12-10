@@ -249,17 +249,8 @@
         </div>
       </div>
 
-      <!-- 17. Payment Management (Unified Financial Command Center) -->
-      <div class="sb-item" data-roles="Super Admin,Finance Admin">
-        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-credit-card"></i><span class="sb-text">Payment Management</span><i class="fas fa-chevron-down sb-caret"></i></button>
-        <div class="sb-sub">
-          <button class="sb-sub-btn" data-view="fin-payments" onclick="openView('fin-payments',this)">Overview &amp; Transactions</button>
-          <button class="sb-sub-btn" data-view="svc-settlements" onclick="openView('svc-settlements',this)">Service Partner Payouts</button>
-          <button class="sb-sub-btn" data-view="veh-settlements" onclick="openView('veh-settlements',this)">Vehicle Vendor Settlements</button>
-          <button class="sb-sub-btn" data-view="fin-refunds" onclick="openView('fin-refunds',this)">Refunds &amp; Disputes</button>
-          <button class="sb-sub-btn" data-view="rep-commission" onclick="openView('rep-commission',this)">Commission &amp; Tax Reports</button>
-        </div>
-      </div>
+      <!-- 17. Payment Management -->
+      <button class="sb-link" data-roles="Super Admin,Finance Admin" data-view="fin-payments" onclick="openView('fin-payments',this)"><i class="fas fa-credit-card"></i><span class="sb-text">Payment Management</span></button>
 
       <!-- 18. Commission Management -->
       <button class="sb-link" data-roles="Super Admin,Finance Admin" data-view="fin-commissions" onclick="openView('fin-commissions',this)"><i class="fas fa-percentage"></i><span class="sb-text">Commission Management</span></button>
@@ -1720,8 +1711,7 @@ function renderCurrentView(){
   if(currentView==='svc-history'){ renderTableView('Service Booking History','serviceHistory',[['id','Booking ID'],['customer','Customer, Phone & Address'],['vehicle','Vehicle'],['service','Service'],['invoice','Invoice'],['status','Status']],['Service Completed','Closed','Cancelled'],r=>`<tr><td><strong>${r.id}</strong></td><td><strong>${r.customer}</strong><br/><small>${r.phone} • ${r.address}, PIN ${r.pin}</small></td><td>${r.vehicle}</td><td>${r.service}</td><td>${r.invoice}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openServiceBookingDetail('${r.id}')">View</button></td></tr>`,`<button class="btn-sm btn-outline" onclick="exportServiceHistoryCSV()">Export CSV</button> <button class="btn-sm btn-outline" onclick="window.print()">Print PDF</button>`); return; }
 
   // STEP 6: FINANCE, OPERATIONS, CMS, TICKETS, REPORTS, ADMIN USERS, SETTINGS & AUDIT LOGS
-  if(currentView==='fin-payments'){ renderPaymentCommandCenter('all'); return; }
-  if(currentView==='fin-refunds'){ renderPaymentCommandCenter('refunds'); return; }
+  if(currentView==='fin-payments'){ renderTableView('Payment Management','payments',[['id','Txn ID'],['type','Type'],['customer','Customer & Partner'],['gross','Gross'],['commission','Commission'],['net','Net Payable'],['status','Status']],['Initiated','Pending','Successful','Failed','Refunded'],r=>`<tr><td><strong>${r.id}</strong><br/><small>${r.date}</small></td><td>${r.type}</td><td><strong>${r.customer}</strong><br/><small>${r.partner}</small></td><td>₹${Number(r.gross||0).toLocaleString('en-IN')}</td><td>₹${Number(r.commission||0).toLocaleString('en-IN')}</td><td><strong>₹${Number(r.net||0).toLocaleString('en-IN')}</strong></td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('payments','${r.id}')">View</button></td></tr>`); return; }
   if(currentView==='fin-commissions'){ renderTableView('Commission Management','commissions',[['id','Rule ID'],['scope','Scope'],['target','Target'],['rateValue','Rate'],['status','Status']],['Active','Inactive'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.scope}</td><td>${r.target}</td><td><strong>${r.rateType==='Percentage'?r.rateValue+'%':'₹'+r.rateValue}</strong></td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('commissions','${r.id}')">View</button></td></tr>`,`<button class="btn-sm btn-primary" onclick="openCreateCommission()">+ Add Commission Rule</button>`); return; }
   if(currentView==='fin-settlements'){ renderTableView('Settlement Management','settlements',[['id','Settlement ID'],['vendor','Partner'],['amount','Payable'],['txn','UTR Ref'],['status','Status']],['Pending','Under Review','Approved','Processing','Paid','Rejected'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.vendor}</td><td><strong>₹${Number(r.amount||0).toLocaleString('en-IN')}</strong></td><td>${r.txn}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('settlements','${r.id}')">View</button></td></tr>`); return; }
   if(currentView==='fin-coupons'){ renderTableView('Offers & Coupons (Flash Sale & Promo Codes)','coupons',[['id','Code'],['offerType','Type'],['category','Category'],['discountValue','Discount'],['startDate','Valid Dates'],['status','Status']],['Active','Inactive'],r=>`<tr><td><strong>${r.id}</strong>${r.title&&r.title!=='-'?`<br/><small style="color:var(--muted);">${r.title}</small>`:''}</td><td><span class="badge ${r.offerType==='Flash Sale'?'b-red':'b-blue'}">${r.offerType==='Flash Sale'?'⚡ Flash Sale':'🎟️ Coupon'}</span></td><td>${r.category}</td><td><strong>${r.discountType==='Percentage'?r.discountValue+'%':'₹'+r.discountValue}</strong></td><td><small><strong>From:</strong> ${r.startDate||'-'}<br/><strong>To:</strong> ${r.endDate||'-'}</small></td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('coupons','${r.id}')">View</button></td></tr>`,`<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn-sm btn-primary" onclick="openCreateCoupon('Coupon')">+ Create Coupon</button><button class="btn-sm btn-amber" onclick="openCreateCoupon('Flash Sale')">⚡ + Create Flash Sale</button></div>`); return; }
