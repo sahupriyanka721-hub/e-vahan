@@ -209,7 +209,7 @@
           <button class="sb-sub-btn" data-view="veh-onboarding" onclick="openView('veh-onboarding',this)">Vehicle Vendor Onboarding</button>
           <button class="sb-sub-btn" data-view="veh-list" onclick="openView('veh-list',this)">Vehicle Vendor List</button>
           <button class="sb-sub-btn" data-view="veh-product" onclick="openView('veh-product',this)">Vehicle Management</button>
-          <button class="sb-sub-btn" data-view="veh-settlements" onclick="openView('veh-settlements',this)">Vehicle Vendor Settlements</button>
+          <button class="sb-sub-btn" data-view="veh-settlements" onclick="openView('veh-settlements',this)">Vehicle Vendor Payment Settlements</button>
         </div>
       </div>
 
@@ -2161,14 +2161,14 @@ function exportPlatformReportCSV(){ exportFilteredReportCSV(); }
 let lastVehSettlementRows = [];
 let selectedVehSettlements = new Set();
 function renderVehicleSettlementsView(){
-  document.getElementById('topbarTitle').textContent = 'Vehicle Vendor Settlements';
+  document.getElementById('topbarTitle').textContent = 'Vehicle Vendor Payment Settlements';
   const q = new URLSearchParams(window.location.search);
   selectedVehSettlements.clear();
   const vendorOpts = (DB.vehVendors||[]).map(v=>`<option value="${v.dealer}" ${q.get('vendor')===v.dealer?'selected':''}>${v.dealer}</option>`).join('');
   document.getElementById('adminMainContent').innerHTML = `
     <div class="card-box" style="margin-bottom:14px;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-        <h3 style="margin:0;font-size:1rem;">Vehicle Vendor Settlements — Filter &amp; Search</h3>
+        <h3 style="margin:0;font-size:1rem;">Vehicle Vendor Payment Settlements — Filter &amp; Search</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn-sm btn-primary" onclick="fetchVehicleSettlements(true)"><i class="fas fa-filter"></i> Apply Filters</button>
           <button class="btn-sm btn-outline" onclick="window.history.replaceState({},'',window.location.pathname);renderVehicleSettlementsView();">Reset</button>
