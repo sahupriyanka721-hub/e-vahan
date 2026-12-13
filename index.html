@@ -257,7 +257,13 @@ footer a:hover,footer button.f-link:hover{color:var(--accent);}
         <button onclick="CustomerApp.openQuotationPage()">Get a Quotation <i class="fas fa-chevron-down" style="font-size:.65rem;"></i></button>
         <div class="dropdown">
           <button onclick="CustomerApp.openQuotationPage()"><i class="fas fa-file-invoice"></i> Request EV Quotation</button>
-          <button onclick="CustomerApp.openDashboard('quotations')"><i class="fas fa-folder-open"></i> Track My Quotations</button>
+        </div>
+      </li>
+      <li class="nav-item">
+        <button>More <i class="fas fa-chevron-down" style="font-size:.65rem;"></i></button>
+        <div class="dropdown">
+          <button onclick="CustomerApp.openComparePage()"><i class="fas fa-balance-scale"></i> Compare Selected EVs</button>
+          <button onclick="CustomerApp.openEmiCalculatorPage()"><i class="fas fa-calculator"></i> EMI Calculator</button>
         </div>
       </li>
       <li class="nav-item">
