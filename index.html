@@ -274,54 +274,68 @@ footer a:hover,footer button.f-link:hover{color:var(--accent);}
 </div>
 
 <!-- B. HERO SECTION -->
-<section class="hero">
-  <div class="hero-inner">
+<section class="hero" style="background:radial-gradient(circle at 80% 35%, rgba(183,243,74,.22), transparent 55%), linear-gradient(180deg, #F8FAF8 0%, #FFFFFF 100%);padding:42px 5% 36px;">
+  <div class="hero-inner" style="align-items:center;gap:36px;">
     <div>
-      <div class="sec-tag"><i class="fas fa-bolt"></i> India's Trusted EV Marketplace</div>
-      <h1>Your Electric Journey Starts Here.</h1>
-      <p>Discover electric vehicles, get personalised quotations, book test drives and enjoy convenient doorstep service—all in one place.</p>
-      <div class="hero-ctas">
-        <button class="btn-hero" onclick="CustomerApp.openVehicleListing('All')">Explore Vehicles</button>
+      <div class="sec-tag" style="background:#ECFCCB;color:#14532D;border:1px solid #BEF264;"><i class="fas fa-bolt"></i> INDIA'S TRUSTED EV MARKETPLACE</div>
+      <h1 style="font-size:clamp(2rem,3.6vw,2.85rem);line-height:1.12;margin:10px 0 14px;">Your <span style="color:#14532D;border-bottom:4px solid #B7F34A;padding-bottom:2px;">Electric Journey</span><br/>Starts Here.</h1>
+      <p style="font-size:.96rem;color:var(--muted);max-width:520px;line-height:1.6;">Discover, compare, and book electric scooters &amp; commercial autos. Get instant on-road quotations, authentic spare parts, and doorstep test drives—all in one place.</p>
+      <div class="hero-ctas" style="margin:20px 0 22px;">
+        <button class="btn-hero" onclick="CustomerApp.openVehicleListing('All')">Explore Vehicles &rarr;</button>
         <button class="btn-hero-accent" onclick="CustomerApp.openQuotationPage()">Get a Quotation</button>
-        <button class="btn-hero-out" onclick="CustomerApp.openTestDrivePage()">Book a Test Drive</button>
+        <button class="btn-hero-out" onclick="CustomerApp.openTestDrivePage()"><i class="far fa-calendar-check"></i> Book a Test Drive</button>
+      </div>
+      <div style="background:#fff;border:1px solid var(--border);border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px rgba(15,23,42,.06);max-width:560px;">
+        <div style="font-size:.78rem;font-weight:800;color:var(--text);margin-bottom:8px;">Find Your Perfect EV</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:center;">
+          <select id="heroTypeSel" style="padding:8px 10px;border:1px solid var(--border);border-radius:10px;font-size:.8rem;background:#F8FAF8;">
+            <option value="Electric Scooter">Electric Scooters</option>
+            <option value="Electric Passenger Auto">Electric Autos</option>
+            <option value="Electric Cargo Auto">Cargo Loaders</option>
+          </select>
+          <select id="heroBudgetSel" style="padding:8px 10px;border:1px solid var(--border);border-radius:10px;font-size:.8rem;background:#F8FAF8;">
+            <option value="">Under ₹1.2 Lakh</option>
+            <option value="">₹1.2L - ₹2.5L</option>
+            <option value="">Above ₹2.5L</option>
+          </select>
+          <select id="heroRangeSel" style="padding:8px 10px;border:1px solid var(--border);border-radius:10px;font-size:.8rem;background:#F8FAF8;">
+            <option value="">120+ km</option>
+            <option value="">150+ km</option>
+          </select>
+          <button onclick="CustomerApp.openVehicleListing(document.getElementById('heroTypeSel')?.value||'All')" style="background:#B7F34A;color:#14532D;border:none;border-radius:10px;padding:9px 14px;font-weight:800;font-size:.8rem;cursor:pointer;white-space:nowrap;"><i class="fas fa-search"></i> Search EVs</button>
+        </div>
       </div>
     </div>
-    <div class="hero-slider-wrap">
-      <div class="hero-slides" id="heroSlides">
-        <div class="hero-slide active">
-          <img src="hero-ev.jpg" alt="Electric Scooter and Fast Charging"/>
-          <div class="hero-slide-overlay">
-            <strong style="font-size:1.1rem;">Smart EVs &amp; Doorstep Service</strong>
-            <div style="font-size:.78rem;opacity:.9;margin-top:3px;">Scooters, Passenger Autos, Cargo Loaders &amp; Genuine Parts</div>
-          </div>
+    <div style="position:relative;background:linear-gradient(145deg,#064E3B,#14532D);border-radius:24px;padding:24px;color:#fff;min-height:340px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 20px 45px rgba(20,83,45,.22);overflow:hidden;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;z-index:2;">
+        <div style="background:rgba(255,255,255,.14);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:8px 12px;font-size:.76rem;">
+          <strong style="display:block;font-size:.88rem;">145 km</strong><span style="opacity:.85;">Real Range</span>
         </div>
-        <div class="hero-slide">
-          <div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;color:white;background:linear-gradient(150deg,#14532D,#16A34A);">
-            <div style="font-size:4rem;margin-bottom:10px;">🛵⚡</div>
-            <h3 style="font-size:1.35rem;margin-bottom:8px;">Personal &amp; Commercial EVs</h3>
-            <p style="font-size:.84rem;opacity:.9;margin-bottom:16px;">Compare up to 4 EVs, check range &amp; request transparent quotations.</p>
-            <button class="btn-hero-accent" onclick="CustomerApp.openComparePage()">Compare EVs</button>
-          </div>
+        <div style="background:rgba(255,255,255,.14);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:8px 12px;font-size:.76rem;text-align:right;">
+          <strong style="display:block;font-size:.88rem;">0-80%</strong><span style="opacity:.85;">in 2.5 Hrs</span>
         </div>
-        <div class="hero-slide">
-          <div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;color:white;background:linear-gradient(150deg,#17211B,#14532D);">
-            <div style="font-size:4rem;margin-bottom:10px;">🔧🏠</div>
-            <h3 style="font-size:1.35rem;margin-bottom:8px;">Doorstep EV Servicing</h3>
-            <p style="font-size:.84rem;opacity:.9;margin-bottom:16px;">Verified technicians &amp; genuine spare parts at your PIN code.</p>
-            <button class="btn-hero-accent" onclick="CustomerApp.openServiceBookingPage('Home Service')">Book Service</button>
-          </div>
-        </div>
-        <button class="slider-btn" style="left:10px;" onclick="moveHeroSlide(-1)"><i class="fas fa-chevron-left"></i></button>
-        <button class="slider-btn" style="right:10px;" onclick="moveHeroSlide(1)"><i class="fas fa-chevron-right"></i></button>
       </div>
-      <div class="slider-dots" id="heroDots">
-        <button class="slider-dot active" onclick="goHeroSlide(0)"></button>
-        <button class="slider-dot" onclick="goHeroSlide(1)"></button>
-        <button class="slider-dot" onclick="goHeroSlide(2)"></button>
+      <div style="text-align:center;margin:12px 0;z-index:2;">
+        <img src="hero-ev.jpg" alt="Electric Scooter and Auto" style="width:100%;max-height:190px;object-fit:cover;border-radius:16px;border:1px solid rgba(255,255,255,.18);"/>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;z-index:2;">
+        <span style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:6px 12px;border-radius:999px;font-size:.76rem;font-weight:700;">Personal &amp; Commercial EVs</span>
+        <button class="btn-hero-accent" onclick="CustomerApp.openComparePage()" style="padding:9px 18px;font-size:.84rem;">Compare EVs <i class="fas fa-bolt"></i></button>
+        <span style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:6px 12px;border-radius:10px;font-size:.74rem;font-weight:700;">₹ Subsidy Eligible</span>
       </div>
     </div>
   </div>
 </section>
+
+<!-- TRUST STRIP -->
+<div style="background:#F8FAF8;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:14px 5%;">
+  <div style="display:flex;justify-content:space-around;align-items:center;flex-wrap:wrap;gap:16px;font-size:.84rem;font-weight:700;color:var(--text);">
+    <span><i class="fas fa-motorcycle" style="color:var(--primary);margin-right:6px;"></i> 50+ EV Models Available</span>
+    <span><i class="fas fa-map-marker-alt" style="color:var(--primary);margin-right:6px;"></i> 120+ Verified Dealers across India</span>
+    <span><i class="fas fa-tools" style="color:var(--primary);margin-right:6px;"></i> Certified Doorstep Service</span>
+    <span><i class="fas fa-file-invoice-dollar" style="color:var(--primary);margin-right:6px;"></i> Instant Price Quotations</span>
+  </div>
+</div>
 
 <!-- C. QUICK ACTION CARDS -->
 <section style="background:white;padding:42px 5%;border-bottom:1px solid var(--border);">
