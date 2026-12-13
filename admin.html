@@ -104,6 +104,16 @@
       .charts-grid,.grid-2{grid-template-columns:1fr;}
       .search-box{display:none;}
     }
+    @media (max-width: 768px) {
+      .admin-layout { flex-direction: column !important; }
+      .sidebar { position: fixed; left: -270px; top: 0; bottom: 0; z-index: 999; transition: left .25s ease; }
+      .sidebar.open, .sidebar.collapsed { left: 0; }
+      .main-area { margin-left: 0 !important; width: 100% !important; }
+      .topbar { padding: 10px 12px !important; flex-wrap: wrap; gap: 8px; }
+      .grid-2, #vsAnalyticsGrid { grid-template-columns: 1fr !important; }
+      .card-box { padding: 14px !important; overflow-x: auto; }
+      table { font-size: .78rem !important; }
+    }
   </style>
 </head>
 <body>

@@ -169,6 +169,17 @@ footer a:hover,footer button.f-link:hover{color:var(--accent);}
   .grid-4,.form-row,.form-row.cols-3,.footer-grid{grid-template-columns:1fr;}
   .loc-btn{display:none;}
 }
+@media (max-width: 768px) {
+  .hero { padding: 24px 4% !important; }
+  .hero-inner { grid-template-columns: 1fr !important; gap: 20px !important; }
+  .hero-inner > div:first-child > div:last-child > div:last-child { grid-template-columns: 1fr !important; }
+  .hero-ctas { flex-direction: column; align-items: stretch; }
+  .hero-ctas button { width: 100%; justify-content: center; }
+  .grid-4, .ev-grid, .form-row.cols-3 { grid-template-columns: 1fr !important; }
+  section { padding: 24px 4% !important; }
+  .section-head { flex-direction: column; align-items: flex-start !important; gap: 10px; }
+  table { display: block; overflow-x: auto; white-space: nowrap; }
+}
 </style>
 </head>
 <body>
