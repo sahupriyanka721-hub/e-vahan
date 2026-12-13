@@ -224,6 +224,17 @@
         </div>
       </div>
 
+      <!-- 6. Service Partner Management -->
+      <div class="sb-item" data-roles="Super Admin,Service Management Admin,Vendor Management Admin,Finance Admin">
+        <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-user-cog"></i><span class="sb-text">Service Partner Management</span><i class="fas fa-chevron-down sb-caret"></i></button>
+        <div class="sb-sub">
+          <button class="sb-sub-btn" data-view="svc-onboarding" onclick="openView('svc-onboarding',this)">Service Onboarding</button>
+          <button class="sb-sub-btn" data-view="svc-partners" onclick="openView('svc-partners',this)">Service List</button>
+          <button class="sb-sub-btn" data-view="svc-request" onclick="openView('svc-request',this)">Service Management</button>
+          <button class="sb-sub-btn" data-view="svc-settlements" onclick="openView('svc-settlements',this)">Service Payment Settlement</button>
+        </div>
+      </div>
+
       <!-- 7. Product Approval -->
       <button class="sb-link" data-roles="Super Admin,Product Approval Admin" data-view="all-product-approval" onclick="openView('all-product-approval',this)"><i class="fas fa-check-double"></i><span class="sb-text">Product Approval</span></button>
 
@@ -242,10 +253,8 @@
       <div class="sb-item" data-roles="Super Admin,Service Management Admin,Operations Admin">
         <button class="sb-link" onclick="toggleSub(this)"><i class="fas fa-tools"></i><span class="sb-text">Service Booking Management</span><i class="fas fa-chevron-down sb-caret"></i></button>
         <div class="sb-sub">
-          <button class="sb-sub-btn" data-view="svc-partners" onclick="openView('svc-partners',this)">Service Partner Management</button>
           <button class="sb-sub-btn" data-view="svc-request" onclick="openView('svc-request',this)">Service Requests</button>
           <button class="sb-sub-btn" data-view="svc-history" onclick="openView('svc-history',this)">Service History</button>
-          <button class="sb-sub-btn" data-view="svc-settlements" onclick="openView('svc-settlements',this)">Service Partner Payment Statement</button>
         </div>
       </div>
 
@@ -1687,7 +1696,8 @@ function renderCurrentView(){
   if(currentView==='veh-history' || currentView==='spare-history'){ renderTableView(currentView==='veh-history'?'Vehicle Vendor History':'Spare Vendor History','auditLogs',[['id','Log ID'],['ts','Date & Time'],['actor','Admin / Actor'],['module','Section / Module'],['recordId','Record ID'],['action','Action'],['details','Full Details']],['All'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.ts}</td><td><strong>${r.actor}</strong><br/><small>${r.actorRole||''}</small></td><td><span class="badge b-blue">${r.module}</span></td><td><strong>${r.recordId}</strong></td><td>${r.action}</td><td style="max-width:260px;"><small>${r.details}</small></td><td><button class="act-btn" onclick="viewRecord('auditLogs','${r.id}')">View</button></td></tr>`); return; }
   if(currentView==='spare-onboarding'){ renderTableView('Spare Vendor Onboarding','spareOnboarding',[['id','ID'],['vendor','Vendor & Owner'],['phone','Mobile & Email'],['city','Address & City'],['date','Applied'],['status','Status']],['Pending Verification','Under Review','Approved','Rejected','Documents Required'],r=>`<tr><td>${partnerIdCell(r)}</td><td><strong>${r.vendor}</strong><br/><small>${r.owner}</small></td><td>${r.phone}<br/><small>${r.email}</small></td><td>${r.address}, ${r.city}<br/><small>${r.state} • PIN ${r.pin}</small></td><td>${r.date}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewPartnerDetail('spareOnboarding','${r.id}')">View</button></td></tr>`); return; }
   if(currentView==='spare-list'){ renderTableView('Spare Vendor List','spareVendors',[['id','ID'],['store','Store & Owner'],['phone','Mobile & Email'],['city','Address & City'],['approval','Approval'],['status','Status']],['Active','Blocked','Approved'],r=>`<tr><td>${partnerIdCell(r)}</td><td><strong>${r.store}</strong><br/><small>${r.owner}</small></td><td>${r.phone}<br/><small>${r.email}</small></td><td>${r.address}, ${r.city}<br/><small>${r.state} • PIN ${r.pin}</small></td><td>${statusBadge(r.approval)}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewPartnerDetail('spareVendors','${r.id}')">View</button></td></tr>`); return; }
-  if(currentView==='svc-partners'){ renderTableView('Service Partner Management','servicePartners',[['id','ID'],['partner','Partner & Owner'],['phone','Mobile & Email'],['city','Address & PIN'],['approval','Approval'],['status','Status']],['Approved','Pending Verification','Suspended'],r=>`<tr><td>${partnerIdCell(r)}</td><td><strong>${r.partner}</strong><br/><small>${r.owner}</small></td><td>${r.phone}<br/><small>${r.email}</small></td><td>${r.address}, ${r.city}<br/><small>${r.state} • PIN ${r.pin}</small></td><td>${statusBadge(r.approval)}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewPartnerDetail('servicePartners','${r.id}')">View</button></td></tr>`); return; }
+  if(currentView==='svc-onboarding'){ renderTableView('Service Partner Onboarding','servicePartners',[['id','ID'],['partner','Partner & Owner'],['phone','Mobile & Email'],['city','Address & PIN'],['date','Applied'],['approval','Approval']],['Pending Verification','Under Review','Approved','Rejected','Documents Required'],r=>`<tr><td>${partnerIdCell(r)}</td><td><strong>${r.partner}</strong><br/><small>${r.owner}</small></td><td>${r.phone}<br/><small>${r.email}</small></td><td>${r.address}, ${r.city}<br/><small>${r.state} • PIN ${r.pin}</small></td><td>${r.date||'-'}</td><td>${statusBadge(r.approval)}</td><td><button class="act-btn" onclick="viewPartnerDetail('servicePartners','${r.id}')">View</button></td></tr>`); return; }
+  if(currentView==='svc-partners'){ renderTableView('Service Partner List','servicePartners',[['id','ID'],['partner','Partner & Owner'],['phone','Mobile & Email'],['city','Address & PIN'],['approval','Approval'],['status','Status']],['Approved','Pending Verification','Suspended'],r=>`<tr><td>${partnerIdCell(r)}</td><td><strong>${r.partner}</strong><br/><small>${r.owner}</small></td><td>${r.phone}<br/><small>${r.email}</small></td><td>${r.address}, ${r.city}<br/><small>${r.state} • PIN ${r.pin}</small></td><td>${statusBadge(r.approval)}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewPartnerDetail('servicePartners','${r.id}')">View</button></td></tr>`); return; }
   if(currentView==='all-product-approval'){
     DB._allApprovals = [
       ...DB.vehProducts.map(p=>({ _id:p._id, src:'vehProducts', id:p.id, name:`${p.make} ${p.model}`, type:'Vehicle', vendor:p.vendor, price:p.price, approval:p.approval })),
