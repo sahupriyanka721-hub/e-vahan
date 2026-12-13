@@ -381,10 +381,17 @@ footer a:hover,footer button.f-link:hover{color:var(--accent);}
 </section>
 
 <!-- E. FIND THE RIGHT EV (ABOVE FEATURED VEHICLES) -->
-<section>
-  <div style="background:white;border:1px solid var(--border);border-radius:18px;padding:28px;box-shadow:var(--shadow);">
-    <div class="sec-tag">Interactive Vehicle Finder</div>
-    <h2 class="sec-title" style="margin-bottom:14px;">Find the Right EV</h2>
+<section style="padding:28px 5%;">
+  <div style="background:white;border:1px solid var(--border);border-radius:18px;padding:22px 24px;box-shadow:var(--shadow);">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+      <div>
+        <div class="sec-tag">Interactive Vehicle Finder</div>
+        <h2 class="sec-title" style="margin:4px 0 0;">Find the Right EV</h2>
+      </div>
+      <div style="min-width:240px;flex:1;max-width:340px;">
+        <input id="fndSearch" type="text" class="form-input" style="width:100%;" placeholder="Search EV by brand, model, range..." oninput="if(window.CustomerApp?.runFinder) CustomerApp.runFinder()"/>
+      </div>
+    </div>
     <div class="form-row cols-3">
       <div class="form-group"><label class="form-label">Vehicle Category</label><select id="fndCat" class="form-select"><option value="All">All Categories</option><option>Electric Scooter</option><option>Electric Passenger Auto</option><option>Electric Cargo Auto</option><option>Electric Loader</option></select></div>
       <div class="form-group"><label class="form-label">Usage</label><select id="fndUsage" class="form-select"><option value="All">Personal &amp; Commercial</option><option>Personal</option><option>Commercial</option></select></div>
@@ -429,13 +436,43 @@ footer a:hover,footer button.f-link:hover{color:var(--accent);}
 </section>
 
 <!-- H. SPARE PARTS MARKETPLACE -->
-<section>
-  <div class="section-head">
-    <div><div class="sec-tag">Genuine EV Components</div><h2 class="sec-title">Spare Parts &amp; Accessories Marketplace</h2></div>
-    <button class="btn-primary-sm" onclick="CustomerApp.openSparePartsPage('All')">Browse Full Spare Parts Catalog</button>
+<section style="padding:32px 5%;">
+  <div style="background:white;border:1px solid var(--border);border-radius:18px;padding:22px 24px;box-shadow:var(--shadow);margin-bottom:20px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+      <div>
+        <div class="sec-tag">Interactive Spare Parts Finder</div>
+        <h2 class="sec-title" style="margin:4px 0 0;">Spare Parts &amp; Accessories Marketplace</h2>
+      </div>
+      <button class="btn-primary-sm" onclick="CustomerApp.openSparePartsPage('All')">Browse Full Spare Parts Catalog</button>
+    </div>
+    <div class="form-row cols-3">
+      <div class="form-group"><label class="form-label">Search Part / SKU</label><input id="spFndSearch" type="text" class="form-input" placeholder="Battery, Charger, Motor..." oninput="filterHomeSpareGrid()"/></div>
+      <div class="form-group"><label class="form-label">Category</label><select id="spFndCat" class="form-select" onchange="filterHomeSpareGrid()"><option value="All">All Categories</option><option>Batteries</option><option>Chargers</option><option>Motors</option><option>Brakes</option><option>Accessories</option></select></div>
+      <div class="form-group"><label class="form-label">Max Budget</label><select id="spFndBudget" class="form-select" onchange="filterHomeSpareGrid()"><option value="9999999">Any Budget</option><option value="2000">Under ₹2,000</option><option value="5000">Under ₹5,000</option><option value="15000">Under ₹15,000</option></select></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:4px;">
+      <button class="btn-primary-sm" onclick="filterHomeSpareGrid()">Show Matching Parts</button>
+      <button class="btn-outline-sm" onclick="document.getElementById('spFndSearch').value='';document.getElementById('spFndCat').value='All';document.getElementById('spFndBudget').value='9999999';filterHomeSpareGrid();">Reset</button>
+    </div>
   </div>
   <div class="ev-grid" id="homeSparePartsGrid"></div>
 </section>
+<script>
+function filterHomeSpareGrid(){
+  const q = (document.getElementById('spFndSearch')?.value||'').trim().toLowerCase();
+  const cat = (document.getElementById('spFndCat')?.value||'All').toLowerCase();
+  const maxB = Number(document.getElementById('spFndBudget')?.value||9999999);
+  document.querySelectorAll('#homeSparePartsGrid > *').forEach(card=>{
+    const txt = (card.textContent||'').toLowerCase();
+    const mPrice = txt.match(/₹([\d,]+)/);
+    const price = mPrice ? Number(mPrice[1].replace(/,/g,'')) : 0;
+    const okQ = !q || txt.includes(q);
+    const okC = cat==='all' || txt.includes(cat);
+    const okB = !price || price <= maxB;
+    card.style.display = (okQ && okC && okB) ? '' : 'none';
+  });
+}
+</script>
 
 <!-- I. DOORSTEP SERVICE SECTION -->
 <section id="service-booking" style="background:white;">
