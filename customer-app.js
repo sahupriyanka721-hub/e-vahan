@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
   const CUST_STATE_KEY = 'evahan_customer_v2';
   const SHARED_BOOKINGS_KEY = 'evahan_shared_service_bookings';
 
@@ -671,67 +671,123 @@
     }).join('');
   }
 
+  function closeSpareDetail() {
+    const el = document.getElementById('spQuickViewOverlay');
+    if (el) el.remove();
+  }
+
+  function switchSpareTab(tabName) {
+    document.querySelectorAll('.sp-tab-btn').forEach(btn => {
+      const active = btn.dataset.tab === tabName;
+      btn.style.color = active ? '#0f172a' : '#64748b';
+      btn.style.fontWeight = active ? '700' : '500';
+      btn.style.borderBottom = active ? '2px solid #16A34A' : '2px solid transparent';
+    });
+    document.querySelectorAll('.sp-tab-panel').forEach(panel => {
+      panel.style.display = panel.dataset.panel === tabName ? 'block' : 'none';
+    });
+  }
+
   function openSpareDetail(id) {
+    closeSpareDetail();
     const p = SPARE_PARTS.find(x => x.id === id) || SPARE_PARTS[0];
     const disc = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
-    const specRows = [
+    const thumbs = [0, 1, 2];
+    const specItems = [
       ['SKU / Part Code', p.sku],
       ['Brand / OEM', p.brand || 'E-VAHAN OEM'],
       ['Category', p.category],
-      ['Warranty', p.warranty || '12 Months Replacement Warranty'],
-      ['Stock Status', `${p.stock} Units (${p.stock > 5 ? 'In Stock' : 'Low Stock'})`],
-      ['Delivery Estimate', p.deliveryEstimate || 'Doorstep Delivery in 3–5 Days']
+      ['Specs', p.specs || 'OEM Grade'],
+      ['Warranty', p.warranty || '12 Months'],
+      ['Protection', p.protection || 'IP67 / OEM Certified']
     ];
-    const html = `
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;margin-bottom:20px;">
-        <div style="background:#ECFDF5;border:1px solid var(--border);border-radius:14px;padding:24px;text-align:center;">
-          ${spareVisualHtml(p, '200px')}
-          <div style="font-size:.8rem;color:var(--muted);margin-top:10px;">SKU: <strong>${p.sku}</strong> • Verified OEM</div>
-        </div>
-        <div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <span class="badge-green">${p.category}</span>
-            <span class="badge-green">${p.warranty || '12 Months Warranty'}</span>
-          </div>
-          <h3 style="margin-bottom:6px;">${p.name}</h3>
-          <div style="font-size:.83rem;color:var(--muted);margin-bottom:10px;">Seller: <strong>${p.vendor}</strong> • ${p.returns || '7-Day Replacement'}</div>
-          <div style="font-size:1.5rem;font-weight:800;color:var(--primary);margin-bottom:12px;">₹${Number(p.price||0).toLocaleString('en-IN')} <span style="font-size:.86rem;color:var(--muted);text-decoration:line-through;">₹${Number(p.mrp||0).toLocaleString('en-IN')}</span> ${disc>0?`<span class="badge-green" style="font-size:.76rem;">Save ${disc}%</span>`:''}</div>
-          <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);margin-bottom:14px;">
-            <label class="form-label">Vehicle Compatibility Checker</label>
-            <select id="compatCheckSel" class="form-select" onchange="CustomerApp.checkPartCompat('${p.id}',this.value)">
-              <option value="">Select your EV model...</option>
-              ${VEHICLES.map(v => `<option>${v.name}</option>`).join('')}
-            </select>
-            <div id="compatResult" style="font-size:.82rem;margin-top:8px;"></div>
-          </div>
-          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-            <div style="display:flex;align-items:center;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:#fff;">
-              <button type="button" style="padding:8px 12px;border:none;background:var(--bg);font-weight:800;cursor:pointer;" onclick="const q=document.getElementById('spDetQty');q.value=Math.max(1,Number(q.value)-1)">-</button>
-              <input id="spDetQty" type="number" value="1" min="1" style="width:44px;text-align:center;border:none;font-weight:700;"/>
-              <button type="button" style="padding:8px 12px;border:none;background:var(--bg);font-weight:800;cursor:pointer;" onclick="const q=document.getElementById('spDetQty');q.value=Number(q.value)+1">+</button>
+    const compatTags = ['E-Scooters', ...(p.compatibleModels || []).slice(0, 3)];
+
+    const overlay = document.createElement('div');
+    overlay.id = 'spQuickViewOverlay';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.58);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;';
+    overlay.onclick = (e) => { if (e.target === overlay) closeSpareDetail(); };
+
+    overlay.innerHTML = `
+      <div style="background:#fff;border-radius:16px;max-width:920px;width:100%;padding:28px;position:relative;box-shadow:0 25px 50px -12px rgba(0,0,0,0.28);font-family:inherit;color:#0f172a;">
+        <button type="button" onclick="CustomerApp.closeSpareDetail()" aria-label="Close" style="position:absolute;top:16px;right:18px;background:none;border:none;font-size:1.35rem;color:#64748b;cursor:pointer;line-height:1;padding:4px;">&times;</button>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;align-items:start;">
+          <div>
+            <div id="spMainImgBox" style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;height:300px;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+              ${spareVisualHtml(p, '250px')}
             </div>
-            <button class="btn-primary-sm" style="padding:11px 20px;" onclick="const q=Number(document.getElementById('spDetQty')?.value||1);for(let i=0;i<q;i++)CustomerApp.addToCart('${p.id}');CustomerApp.openCartPage()">Add to Cart &amp; Checkout</button>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;">
+              ${thumbs.map((idx) => `
+                <button type="button" class="sp-thumb-btn" onclick="document.querySelectorAll('.sp-thumb-btn').forEach((b,i)=>{b.style.border=i===${idx}?'2px solid #16A34A':'1px solid #e2e8f0';});" style="background:#fff;border:${idx===0?'2px solid #16A34A':'1px solid #e2e8f0'};border-radius:10px;padding:8px;height:78px;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;">
+                  ${spareVisualHtml(p, '62px')}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <span style="background:#16A34A;color:#fff;font-size:.75rem;font-weight:700;padding:4px 12px;border-radius:999px;">${p.category}</span>
+              <span style="background:#f0fdf4;color:#15803d;border:1px solid #86efac;font-size:.75rem;font-weight:600;padding:4px 12px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;"><i class="fas fa-check-circle"></i> Verified OEM</span>
+            </div>
+            <div style="font-size:.78rem;color:#64748b;margin-bottom:4px;">SKU: ${p.sku}</div>
+            <h2 style="font-size:1.45rem;font-weight:800;line-height:1.25;margin:0 0 12px;color:#0f172a;">${p.name}</h2>
+            <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+              <span style="font-size:1.75rem;font-weight:800;color:#0f172a;">₹${Number(p.price||0).toLocaleString('en-IN')}</span>
+              <span style="font-size:.9rem;color:#94a3b8;text-decoration:line-through;">MRP ₹${Number(p.mrp||0).toLocaleString('en-IN')}</span>
+              ${disc>0?`<span style="background:#10b981;color:#fff;font-size:.74rem;font-weight:700;padding:3px 10px;border-radius:999px;">Save ${disc}%</span>`:''}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;font-size:.82rem;color:#334155;margin-bottom:16px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="width:8px;height:8px;border-radius:50%;background:#16A34A;display:inline-block;"></span><span>${p.stock > 5 ? 'In Stock' : 'Low Stock'} (${p.stock} left)</span></div>
+              <div style="display:flex;align-items:center;gap:8px;"><i class="fas fa-shield-alt" style="color:#475569;width:12px;"></i><span>${p.warranty || '24 Months Replacement Warranty'}</span></div>
+              <div style="display:flex;align-items:center;gap:8px;"><i class="fas fa-truck" style="color:#475569;width:12px;"></i><span>${p.deliveryEstimate || 'Doorstep Delivery in 3-5 Days'}</span></div>
+            </div>
+            <div style="display:flex;gap:18px;border-bottom:1px solid #e2e8f0;margin-bottom:12px;">
+              <button type="button" class="sp-tab-btn" data-tab="specs" onclick="CustomerApp.switchSpareTab('specs')" style="background:none;border:none;border-bottom:2px solid #16A34A;padding:8px 0;font-size:.82rem;font-weight:700;color:#0f172a;cursor:pointer;">Technical Specifications</button>
+              <button type="button" class="sp-tab-btn" data-tab="desc" onclick="CustomerApp.switchSpareTab('desc')" style="background:none;border:none;border-bottom:2px solid transparent;padding:8px 0;font-size:.82rem;font-weight:500;color:#64748b;cursor:pointer;">Description</button>
+              <button type="button" class="sp-tab-btn" data-tab="compat" onclick="CustomerApp.switchSpareTab('compat')" style="background:none;border:none;border-bottom:2px solid transparent;padding:8px 0;font-size:.82rem;font-weight:500;color:#64748b;cursor:pointer;">Vehicle Compatibility</button>
+            </div>
+            <div class="sp-tab-panel" data-panel="specs" style="display:block;margin-bottom:14px;">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;font-size:.8rem;">
+                ${specItems.map(([k, v]) => `
+                  <div style="display:flex;justify-content:space-between;gap:6px;padding:3px 0;">
+                    <span style="color:#64748b;">• ${k}:</span>
+                    <span style="font-weight:600;color:#0f172a;text-align:right;">${v}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="sp-tab-panel" data-panel="desc" style="display:none;margin-bottom:14px;font-size:.82rem;color:#334155;line-height:1.55;">
+              ${p.fullDescription || `${p.name} by ${p.brand || 'E-VAHAN OEM'}. Engineered for reliable EV performance (${p.specs || 'OEM Grade'}). Backed by ${p.warranty || '24 Months Replacement Warranty'}.`}
+            </div>
+            <div class="sp-tab-panel" data-panel="compat" style="display:none;margin-bottom:14px;">
+              <select id="compatCheckSel" class="form-select" style="font-size:.82rem;padding:8px 10px;" onchange="CustomerApp.checkPartCompat('${p.id}',this.value)">
+                <option value="">Select your EV model...</option>
+                ${VEHICLES.map(v => `<option>${v.name}</option>`).join('')}
+              </select>
+              <div id="compatResult" style="font-size:.8rem;margin-top:8px;"></div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;">
+              ${compatTags.map(t => `<span style="background:#f1f5f9;color:#475569;font-size:.73rem;font-weight:500;padding:4px 10px;border-radius:6px;">${t}</span>`).join('')}
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;background:#fff;height:40px;">
+                <button type="button" style="width:32px;height:100%;border:none;background:#fff;color:#475569;font-weight:700;cursor:pointer;" onclick="const q=document.getElementById('spDetQty');q.value=Math.max(1,Number(q.value)-1)">-</button>
+                <input id="spDetQty" type="number" value="1" min="1" style="width:36px;text-align:center;border:none;font-weight:700;font-size:.88rem;color:#0f172a;"/>
+                <button type="button" style="width:32px;height:100%;border:none;background:#fff;color:#475569;font-weight:700;cursor:pointer;" onclick="const q=document.getElementById('spDetQty');q.value=Number(q.value)+1">+</button>
+              </div>
+              <button type="button" onclick="CustomerApp.switchSpareTab('compat');setTimeout(()=>document.getElementById('compatCheckSel')?.focus(),50);" style="height:40px;padding:0 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:.82rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+                <i class="far fa-check-circle"></i> Check Vehicle Fit
+              </button>
+              <button type="button" onclick="const q=Number(document.getElementById('spDetQty')?.value||1);for(let i=0;i<q;i++)CustomerApp.addToCart('${p.id}');CustomerApp.closeSpareDetail();CustomerApp.openCartPage();" style="height:40px;padding:0 18px;border-radius:8px;border:none;background:#16A34A;color:#fff;font-size:.84rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;">
+                <i class="fas fa-shopping-cart"></i> Add to Cart
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-      <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px;">
-        <strong style="display:block;color:var(--primary);margin-bottom:6px;">Product Description</strong>
-        <p style="font-size:.85rem;color:var(--text);line-height:1.6;">${p.fullDescription || `${p.name} by ${p.brand}. Engineered for reliable EV performance (${p.specs || 'OEM Grade'}). Backed by ${p.warranty || '12 Months'} warranty.`}</p>
-      </div>
-      <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px;">
-        <strong style="display:block;color:var(--primary);margin-bottom:8px;">Technical Specifications</strong>
-        <table style="width:100%;border-collapse:collapse;font-size:.83rem;">
-          ${specRows.map(([k,v],i)=>`<tr style="background:${i%2===0?'#fff':'transparent'};"><td style="padding:7px 10px;color:var(--muted);font-weight:600;">${k}</td><td style="padding:7px 10px;font-weight:700;">${v}</td></tr>`).join('')}
-        </table>
-      </div>
-      <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;">
-        <strong style="display:block;color:var(--primary);margin-bottom:8px;">Compatible Vehicles</strong>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">${(p.compatibleModels||[]).map(m=>`<span class="badge-green">${m}</span>`).join('')}</div>
       </div>
     `;
-    openFullView(p.name, `Spare Parts / ${p.sku}`, html, '900px');
+    document.body.appendChild(overlay);
   }
-
   function checkPartCompat(partId, model) {
     const p = SPARE_PARTS.find(x => x.id === partId);
     const out = document.getElementById('compatResult');
@@ -1510,7 +1566,7 @@
   window.CustomerApp = {
     openFullView, closeFullView, openVehicleListing, renderListingResults, openVehicleDetail, updateVariantPrice,
     openPurchaseFlow, submitVehicleOrder, openTestDrivePage, submitTestDrive, openQuotationPage, submitQuotation,
-    openSparePartsPage, renderSpareCatalog, openSpareDetail, checkPartCompat, addToCart, openCartPage, updateCartQty, checkoutCart,
+    openSparePartsPage, renderSpareCatalog, openSpareDetail, closeSpareDetail, switchSpareTab, checkPartCompat, addToCart, openCartPage, updateCartQty, checkoutCart,
     openServiceBookingPage, submitDoorstepService, toggleCompare, clearCompare, openComparePage, toggleWishlist,
     openLocationPage, lookupPinCity, lookupCityPin, saveLocation, openAuthPage, handleAuth, handleSignup, openDashboard, openDashRecordDetail, decideQuotation, addAddress, deleteAddress, createTicket, submitTicketForm, logout,
     runFinder, resetFinder, openEmiCalculator, calcEmi, handleGlobalSearch, openInfoPage
