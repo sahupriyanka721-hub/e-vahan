@@ -732,8 +732,8 @@
             <div style="font-size:.78rem;color:#64748b;margin-bottom:4px;">SKU: ${p.sku}</div>
             <h2 style="font-size:1.45rem;font-weight:800;line-height:1.25;margin:0 0 12px;color:#0f172a;">${p.name}</h2>
             <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
-              <span style="font-size:1.75rem;font-weight:800;color:#0f172a;">₹${Number(p.price||0).toLocaleString('en-IN')}</span>
-              <span style="font-size:.9rem;color:#94a3b8;text-decoration:line-through;">MRP ₹${Number(p.mrp||0).toLocaleString('en-IN')}</span>
+              <span id="spDetPrice" style="font-size:1.75rem;font-weight:800;color:#0f172a;">₹${Number(p.price||0).toLocaleString('en-IN')}</span>
+              <span id="spDetMrp" style="font-size:.9rem;color:#94a3b8;text-decoration:line-through;">MRP ₹${Number(p.mrp||0).toLocaleString('en-IN')}</span>
               ${disc>0?`<span style="background:#10b981;color:#fff;font-size:.74rem;font-weight:700;padding:3px 10px;border-radius:999px;">Save ${disc}%</span>`:''}
             </div>
             <div style="display:flex;flex-direction:column;gap:6px;font-size:.82rem;color:#334155;margin-bottom:16px;">
@@ -771,9 +771,9 @@
             </div>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
               <div style="display:flex;align-items:center;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;background:#fff;height:40px;">
-                <button type="button" style="width:32px;height:100%;border:none;background:#fff;color:#475569;font-weight:700;cursor:pointer;" onclick="const q=document.getElementById('spDetQty');q.value=Math.max(1,Number(q.value)-1)">-</button>
-                <input id="spDetQty" type="number" value="1" min="1" style="width:36px;text-align:center;border:none;font-weight:700;font-size:.88rem;color:#0f172a;"/>
-                <button type="button" style="width:32px;height:100%;border:none;background:#fff;color:#475569;font-weight:700;cursor:pointer;" onclick="const q=document.getElementById('spDetQty');q.value=Number(q.value)+1">+</button>
+                <button type="button" style="width:32px;height:100%;border:none;background:#fff;color:#475569;font-weight:700;cursor:pointer;" onclick="const q=document.getElementById('spDetQty');const v=Math.max(1,Number(q.value)-1);q.value=v;document.getElementById('spDetPrice').textContent='₹'+(${Number(p.price||0)}*v).toLocaleString('en-IN');document.getElementById('spDetMrp').textContent='MRP ₹'+(${Number(p.mrp||0)}*v).toLocaleString('en-IN');"> - </button>
+                <input id="spDetQty" type="number" value="1" min="1" style="width:36px;text-align:center;border:none;font-weight:700;font-size:.88rem;color:#0f172a;" oninput="const v=Math.max(1,Number(this.value)||1);document.getElementById('spDetPrice').textContent='₹'+(${Number(p.price||0)}*v).toLocaleString('en-IN');document.getElementById('spDetMrp').textContent='MRP ₹'+(${Number(p.mrp||0)}*v).toLocaleString('en-IN');"/>
+                <button type="button" style="width:32px;height:100%;border:none;background:#fff;color:#475569;font-weight:700;cursor:pointer;" onclick="const q=document.getElementById('spDetQty');const v=Number(q.value)+1;q.value=v;document.getElementById('spDetPrice').textContent='₹'+(${Number(p.price||0)}*v).toLocaleString('en-IN');document.getElementById('spDetMrp').textContent='MRP ₹'+(${Number(p.mrp||0)}*v).toLocaleString('en-IN');"> + </button>
               </div>
               <button type="button" onclick="CustomerApp.switchSpareTab('compat');setTimeout(()=>document.getElementById('compatCheckSel')?.focus(),50);" style="height:40px;padding:0 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:.82rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
                 <i class="far fa-check-circle"></i> Check Vehicle Fit
