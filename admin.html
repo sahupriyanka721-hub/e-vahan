@@ -1766,6 +1766,17 @@ function renderCurrentView(){
           <div><strong>Session Expiry Timeout (Minutes)</strong></div>
           <input id="setSessionMins" type="number" class="form-input" style="width:120px;" value="${DB.settings.sessionTimeoutMins||60}"/>
         </div>
+        <div style="padding:14px 0;border-bottom:1px solid var(--border);">
+          <strong style="display:block;margin-bottom:8px;">Finance Partners Public Visibility (Strict Compliance)</strong>
+          <div style="font-size:.76rem;color:var(--muted);margin-bottom:10px;">Prospective partners are hidden (isActive: false) by default. Activate only confirmed partners.</div>
+          <div id="finPartnerToggles" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;">
+            ${(()=>{
+              const def = [{id:'prosparity',name:'ProsParity',isActive:false},{id:'ecofy',name:'Ecofy',isActive:false},{id:'manba',name:'Manba Finance',isActive:false},{id:'idfc',name:'IDFC FIRST Bank',isActive:false},{id:'axis',name:'Axis Bank',isActive:false},{id:'tata',name:'Tata Capital',isActive:false}];
+              let list = def; try{ const s=JSON.parse(localStorage.getItem('evahan_finance_partners')||'null'); if(Array.isArray(s)&&s.length) list=s; }catch(_){}
+              return list.map(p=>`<label style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--bg);border:1px solid var(--border);border-radius:9px;font-size:.8rem;cursor:pointer;"><span><strong>${p.name}</strong></span><input type="checkbox" ${p.isActive?'checked':''} onchange="toggleFinancePartnerVisibility('${p.id}',this.checked)"/></label>`).join('');
+            })()}
+          </div>
+        </div>
         <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn-sm btn-primary" onclick="saveSystemSettings()">Save Settings</button>
           <button class="btn-sm btn-green" onclick="loadSampleTestData()">Load Sample Test Data</button>
@@ -2958,6 +2969,22 @@ function exportPaymentLedgerCSV(){
   const cols = ['id','date','type','customer','partner','gross','commission','net','status'];
   const csv = [cols.join(','), ...rows.map(r=>cols.map(c=>`"${String(r[c]??'').replace(/"/g,'""')}"`).join(','))].join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download = 'evahan-payment-ledger.csv'; a.click();
+}
+
+function toggleFinancePartnerVisibility(id, isActive){
+  const def = [
+    {id:'prosparity',name:'ProsParity',categories:'Electric Scooters, 3-Wheelers, Commercial EVs',products:'EV Term Loan, Fleet Finance',locations:'Pan India',isActive:false},
+    {id:'ecofy',name:'Ecofy',categories:'Electric 2W, 3W Passenger & Cargo',products:'Green EV Loan, Lease-to-Own',locations:'Metro & Tier-1/2 Cities',isActive:false},
+    {id:'manba',name:'Manba Finance',categories:'Electric Scooters, Electric Motorcycles',products:'2W EV Loan',locations:'Maharashtra, Gujarat, Rajasthan, MP',isActive:false},
+    {id:'idfc',name:'IDFC FIRST Bank',categories:'Electric Scooters, Cars, Commercial EVs',products:'EV Auto & Two-Wheeler Loan',locations:'Pan India',isActive:false},
+    {id:'axis',name:'Axis Bank',categories:'Electric Cars, Scooters, LCVs & Buses',products:'Green Car & Commercial EV Loan',locations:'Pan India',isActive:false},
+    {id:'tata',name:'Tata Capital',categories:'Electric Cars, Commercial EVs, LCVs',products:'EV Retail & Fleet Finance',locations:'Pan India',isActive:false}
+  ];
+  let list = def;
+  try { const s = JSON.parse(localStorage.getItem('evahan_finance_partners')||'null'); if(Array.isArray(s)&&s.length) list = s; } catch(_){}
+  list = list.map(p => p.id===id ? { ...p, isActive } : p);
+  localStorage.setItem('evahan_finance_partners', JSON.stringify(list));
+  showToast(`Partner visibility updated (${isActive?'Active':'Hidden'})`);
 }
 
 function showToast(msg){

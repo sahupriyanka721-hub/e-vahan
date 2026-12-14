@@ -603,6 +603,104 @@ function filterHomeSpareGrid(){
 </section>
 <script src="emi-calculator.js"></script>
 
+<!-- EV FINANCE MARKETPLACE SECTION -->
+<section id="ev-finance-section" style="padding:36px 5%;background:#fff;border-bottom:1px solid var(--border);">
+  <div style="max-width:1180px;margin:0 auto;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;margin-bottom:20px;">
+      <div>
+        <div class="sec-tag"><i class="fas fa-university"></i> EV Finance Marketplace</div>
+        <h2 class="sec-title" style="margin:6px 0;">Drive Your Dream EV with Easy Finance</h2>
+        <p class="sec-sub" style="max-width:680px;">Explore multiple financing options from leading Banks and NBFCs. Compare available offers, calculate your monthly EMI and apply for your electric vehicle loan through E-Vahan.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn-outline-sm" onclick="EVahanEmiEngine.scrollToEmiSection()">Calculate Your EMI</button>
+        <button type="button" class="btn-primary-sm" onclick="EVahanFinance.scrollToApplication()">Apply for Finance</button>
+        <button type="button" class="btn-outline-sm" onclick="EVahanFinance.scrollToSection('finance-partners-section')">Explore Finance Options</button>
+      </div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;">
+      <span class="badge b-green" style="padding:6px 12px;font-size:.78rem;">Finance for Electric Scooters</span>
+      <span class="badge b-green" style="padding:6px 12px;font-size:.78rem;">Finance for Electric Motorcycles</span>
+      <span class="badge b-green" style="padding:6px 12px;font-size:.78rem;">Finance for Electric Rickshaws</span>
+      <span class="badge b-green" style="padding:6px 12px;font-size:.78rem;">Finance for Electric Passenger Autos</span>
+      <span class="badge b-green" style="padding:6px 12px;font-size:.78rem;">Finance for Electric Cargo Loaders</span>
+      <span class="badge b-green" style="padding:6px 12px;font-size:.78rem;">Finance for Electric Cars</span>
+      <span class="badge b-green" style="padding:6px 12px;font-size:.78rem;">Finance for Electric Commercial Vehicles</span>
+      <span class="badge b-green" style="padding:6px 12px;font-size:.78rem;">Finance for Electric LCVs and Buses</span>
+    </div>
+    <div class="grid-4">
+      <div class="quick-card"><h4>Multiple Finance Partners</h4><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Explore financing options from multiple participating Banks and NBFCs.</p></div>
+      <div class="quick-card"><h4>Flexible Loan Tenure</h4><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Explore available repayment tenures according to lender schemes.</p></div>
+      <div class="quick-card"><h4>Easy Application</h4><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Submit your finance enquiry online and track your application.</p></div>
+      <div class="quick-card"><h4>Transparent Finance Offers</h4><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Review available interest rates, APR, processing charges and repayment terms.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FINANCE PARTNER SHOWCASE -->
+<section id="finance-partners-section" style="padding:36px 5%;background:var(--bg);border-bottom:1px solid var(--border);">
+  <div style="max-width:1180px;margin:0 auto;">
+    <div style="margin-bottom:16px;">
+      <div class="sec-tag">Participating Lenders</div>
+      <h2 class="sec-title" style="margin:6px 0;">Finance Partners</h2>
+    </div>
+    <div id="financePartnersGrid" class="grid-4"></div>
+  </div>
+</section>
+
+<!-- FINANCE APPLICATION FORM -->
+<section id="finance-application-section" style="padding:36px 5%;background:#fff;border-bottom:1px solid var(--border);">
+  <div style="max-width:1180px;margin:0 auto;">
+    <div style="margin-bottom:16px;">
+      <div class="sec-tag">Online Loan Enquiry</div>
+      <h2 class="sec-title" style="margin:6px 0;">Apply for EV Finance</h2>
+      <p class="sec-sub">Submit your vehicle and contact details. No Aadhaar, PAN, or bank statements are collected on this form.</p>
+    </div>
+    <form onsubmit="EVahanFinance.submitFinanceEnquiry(event)" style="background:var(--bg);border:1px solid var(--border);border-radius:18px;padding:22px;">
+      <input type="hidden" id="finPrefPartner" value=""/>
+      <div class="form-row cols-3">
+        <div class="form-group"><label class="form-label">Vehicle Category *</label><select id="finVehCat" class="form-select"><option>Electric Scooter</option><option>Electric Motorcycle</option><option>Electric Rickshaw</option><option>Electric Passenger Auto</option><option>Electric Cargo Loader</option><option>Electric Car</option><option>Electric Commercial Vehicle</option><option>Electric LCV / Bus</option></select></div>
+        <div class="form-group"><label class="form-label">Vehicle Brand *</label><input id="finVehBrand" class="form-input" required placeholder="e.g. Ather, Ola, Mahindra"/></div>
+        <div class="form-group"><label class="form-label">Vehicle Model *</label><input id="finVehModel" class="form-input" required placeholder="e.g. 450X, Treo"/></div>
+        <div class="form-group"><label class="form-label">Vehicle Price (₹) *</label><input id="finVehPrice" type="number" class="form-input" required value="150000" oninput="EVahanFinance.updateFinLoanAmt()"/></div>
+        <div class="form-group"><label class="form-label">Seller / Dealer</label><input id="finDealer" class="form-input" placeholder="Optional dealer name"/></div>
+        <div class="form-group"><label class="form-label">Full Name *</label><input id="finName" class="form-input" required/></div>
+        <div class="form-group"><label class="form-label">Mobile Number *</label><input id="finMobile" class="form-input" required/></div>
+        <div class="form-group"><label class="form-label">Email *</label><input id="finEmail" type="email" class="form-input" required/></div>
+        <div class="form-group"><label class="form-label">PIN Code *</label><input id="finPin" maxlength="6" class="form-input" required/></div>
+        <div class="form-group"><label class="form-label">State *</label><input id="finState" class="form-input" required/></div>
+        <div class="form-group"><label class="form-label">City *</label><input id="finCity" class="form-input" required/></div>
+        <div class="form-group"><label class="form-label">Down Payment (₹) *</label><input id="finDownPay" type="number" class="form-input" required value="30000" oninput="EVahanFinance.updateFinLoanAmt()"/></div>
+        <div class="form-group"><label class="form-label">Required Loan Amount (₹)</label><input id="finLoanAmt" type="number" class="form-input" readonly value="120000"/></div>
+        <div class="form-group"><label class="form-label">Preferred Tenure (Months)</label><select id="finTenure" class="form-select"><option value="12">12 Months</option><option value="18">18 Months</option><option value="24">24 Months</option><option value="36" selected>36 Months</option><option value="48">48 Months</option><option value="60">60 Months</option><option value="72">72 Months</option><option value="84">84 Months</option></select></div>
+        <div class="form-group"><label class="form-label">Employment Type *</label><select id="finEmpType" class="form-select"><option>Salaried</option><option>Self-Employed / Business</option><option>Fleet Operator / Commercial</option></select></div>
+      </div>
+      <label style="display:flex;align-items:flex-start;gap:8px;font-size:.82rem;margin:10px 0 14px;cursor:pointer;">
+        <input id="finConsent" type="checkbox" required style="margin-top:3px;"/>
+        <span>I authorize E-Vahan to share my enquiry details with participating finance partners for loan assistance.</span>
+      </label>
+      <button type="submit" class="btn-primary-sm">Submit Finance Enquiry</button>
+      <div id="finSubmitResult" style="display:none;margin-top:12px;padding:12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;font-size:.85rem;"></div>
+    </form>
+  </div>
+</section>
+
+<!-- FINANCE APPLICATION TRACKING -->
+<section id="finance-tracking-section" style="padding:36px 5%;background:var(--bg);border-bottom:1px solid var(--border);">
+  <div style="max-width:1180px;margin:0 auto;">
+    <div style="margin-bottom:14px;">
+      <div class="sec-tag">Status Tracker</div>
+      <h2 class="sec-title" style="margin:6px 0;">Track Your Finance Application</h2>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+      <input id="finTrackInput" class="form-input" style="max-width:320px;flex:1;" placeholder="Enter Enquiry ID (e.g. FIN-123456)"/>
+      <button type="button" class="btn-primary-sm" onclick="EVahanFinance.trackFinanceEnquiry()">Track Status</button>
+    </div>
+    <div id="finTrackResult"></div>
+  </div>
+</section>
+<script src="ev-finance.js"></script>
+
 <!-- K. CUSTOMER FEEDBACK (FIRST) & FREQUENTLY ASKED QUESTIONS (BELOW) -->
 <section style="background:white;">
   <div class="section-head"><div><div class="sec-tag">Customer Feedback (Sample Demo Data)</div><h2 class="sec-title">Customer Feedback</h2></div></div>

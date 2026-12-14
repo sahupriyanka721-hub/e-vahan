@@ -157,7 +157,12 @@
   }
 
   function applyForFinance() {
-    if (global.CustomerApp?.openQuotationPage) {
+    const price = Number(document.getElementById('emiAdvPrice')?.value || 150000);
+    const down = Number(document.getElementById('emiAdvDown')?.value || 30000);
+    const tenure = Number(document.getElementById('emiAdvTenure')?.value || 36);
+    if (global.EVahanFinance?.prefillFromEmi) {
+      global.EVahanFinance.prefillFromEmi(price, down, Math.max(0, price - down), tenure);
+    } else if (global.CustomerApp?.openQuotationPage) {
       global.CustomerApp.openQuotationPage();
     }
   }
