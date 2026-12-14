@@ -296,26 +296,6 @@ footer a:hover,footer button.f-link:hover{color:var(--accent);}
         <button class="btn-hero-accent" onclick="CustomerApp.openQuotationPage()">Get a Quotation</button>
         <button class="btn-hero-out" onclick="CustomerApp.openTestDrivePage()"><i class="far fa-calendar-check"></i> Book a Test Drive</button>
       </div>
-      <div style="background:#fff;border:1px solid var(--border);border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px rgba(15,23,42,.06);max-width:560px;">
-        <div style="font-size:.78rem;font-weight:800;color:var(--text);margin-bottom:8px;">Find Your Perfect EV</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:center;">
-          <select id="heroTypeSel" style="padding:8px 10px;border:1px solid var(--border);border-radius:10px;font-size:.8rem;background:#F8FAF8;">
-            <option value="Electric Scooter">Electric Scooters</option>
-            <option value="Electric Passenger Auto">Electric Autos</option>
-            <option value="Electric Cargo Auto">Cargo Loaders</option>
-          </select>
-          <select id="heroBudgetSel" style="padding:8px 10px;border:1px solid var(--border);border-radius:10px;font-size:.8rem;background:#F8FAF8;">
-            <option value="">Under ₹1.2 Lakh</option>
-            <option value="">₹1.2L - ₹2.5L</option>
-            <option value="">Above ₹2.5L</option>
-          </select>
-          <select id="heroRangeSel" style="padding:8px 10px;border:1px solid var(--border);border-radius:10px;font-size:.8rem;background:#F8FAF8;">
-            <option value="">120+ km</option>
-            <option value="">150+ km</option>
-          </select>
-          <button onclick="CustomerApp.openVehicleListing(document.getElementById('heroTypeSel')?.value||'All')" style="background:#B7F34A;color:#14532D;border:none;border-radius:10px;padding:9px 14px;font-weight:800;font-size:.8rem;cursor:pointer;white-space:nowrap;"><i class="fas fa-search"></i> Search EVs</button>
-        </div>
-      </div>
     </div>
     <div style="position:relative;background:linear-gradient(145deg,#064E3B,#14532D);border-radius:24px;padding:24px;color:#fff;min-height:340px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 20px 45px rgba(20,83,45,.22);overflow:hidden;">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;z-index:2;">
