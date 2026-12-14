@@ -169,6 +169,10 @@ footer a:hover,footer button.f-link:hover{color:var(--accent);}
   .grid-4,.form-row,.form-row.cols-3,.footer-grid{grid-template-columns:1fr;}
   .loc-btn{display:none;}
 }
+@media (max-width: 1024px) {
+  .grid-4, .ev-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  .hero-inner { grid-template-columns: 1fr !important; gap: 24px !important; }
+}
 @media (max-width: 768px) {
   .hero { padding: 24px 4% !important; }
   .hero-inner { grid-template-columns: 1fr !important; gap: 20px !important; }

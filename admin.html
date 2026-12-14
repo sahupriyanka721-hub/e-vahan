@@ -104,6 +104,10 @@
       .charts-grid,.grid-2{grid-template-columns:1fr;}
       .search-box{display:none;}
     }
+    @media (max-width: 1024px) {
+      #vsAnalyticsGrid { grid-template-columns: 1fr 1fr !important; }
+      .grid-2 { grid-template-columns: 1fr !important; }
+    }
     @media (max-width: 768px) {
       .admin-layout { flex-direction: column !important; }
       .sidebar { position: fixed; left: -270px; top: 0; bottom: 0; z-index: 999; transition: left .25s ease; }
