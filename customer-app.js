@@ -644,23 +644,29 @@
     });
     const box = document.getElementById('spCatalogGrid');
     if (!box) return;
-    box.innerHTML = list.map(p => `
-      <div class="ev-card">
-        <div class="ev-card-img" style="height:120px;font-size:2.8rem;">${p.icon}<span class="ev-badge">${p.category}</span></div>
+    box.innerHTML = list.map(p => {
+      const disc = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+      return `
+      <div class="ev-card" style="cursor:pointer;" onclick="CustomerApp.openSpareDetail('${p.id}')">
+        <div class="ev-card-img" style="height:140px;padding:6px;">
+          ${spareVisualHtml(p, '128px')}
+          <span class="ev-badge">${p.category}</span>
+          ${disc > 0 ? `<span class="ev-badge" style="left:auto;right:10px;background:#16A34A;color:#fff;">Save ${disc}%</span>` : ''}
+        </div>
         <div class="ev-card-body">
           <div class="ev-brand-row"><span>${p.sku}</span><span class="badge-green">${p.stock} left</span></div>
           <h4 class="ev-name" style="font-size:.94rem;">${p.name}</h4>
-          <div class="ev-meta-line">${p.specs}</div>
+          <div class="ev-meta-line">${p.specs || ''} • Warranty: <strong>${p.warranty || '12 Months'}</strong></div>
           <div class="ev-price-row">
-            <div class="ev-price">₹${p.price.toLocaleString('en-IN')}</div>
-            <div style="display:flex;gap:6px;">
-              <button class="btn-outline-sm" onclick="CustomerApp.openSpareDetail('${p.id}')">Check Fit</button>
+            <div><div class="ev-price">₹${Number(p.price||0).toLocaleString('en-IN')}</div><div class="ev-price-sub">MRP ₹${Number(p.mrp||0).toLocaleString('en-IN')}</div></div>
+            <div style="display:flex;gap:6px;" onclick="event.stopPropagation()">
+              <button class="btn-outline-sm" onclick="CustomerApp.openSpareDetail('${p.id}')">Details</button>
               <button class="btn-primary-sm" onclick="CustomerApp.addToCart('${p.id}')">Add</button>
             </div>
           </div>
         </div>
-      </div>
-    `).join('');
+      </div>`;
+    }).join('');
   }
 
   function openSpareDetail(id) {
