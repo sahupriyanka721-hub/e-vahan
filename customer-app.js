@@ -244,10 +244,12 @@
     renderCompareTray();
   }
 
-  function spareVisualHtml(p, h = '135px') {
+  function spareVisualHtml(p, h = '165px') {
     const img = Array.isArray(p.images) && p.images[0] ? p.images[0] : (p.image || '');
-    const fallbackSvg = `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200"><rect width="320" height="200" rx="14" fill="#ECFDF5"/><text x="160" y="96" font-size="44" text-anchor="middle">${p.icon||'⚙️'}</text><text x="160" y="132" font-family="Arial,sans-serif" font-size="13" font-weight="bold" fill="#14532D" text-anchor="middle">${(p.category||'EV Spare Part').slice(0,22)}</text></svg>`)}`;
-    return `<img src="${img || fallbackSvg}" alt="${p.name}" onerror="this.src='${fallbackSvg}'" style="width:100%;height:${h};object-fit:contain;background:#ECFDF5;border-radius:10px;padding:8px;"/>`;
+    const catColors = { Batteries:'#DCFCE7', Chargers:'#DBEAFE', Motors:'#FEF3C7', Controllers:'#EDE9FE', Brakes:'#FEE2E2', Accessories:'#F1F5F9' };
+    const bg = catColors[p.category] || '#ECFDF5';
+    const fallbackSvg = `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240"><rect width="400" height="240" rx="14" fill="${bg}"/><circle cx="200" cy="98" r="54" fill="#ffffff" fill-opacity="0.85"/><text x="200" y="118" font-size="60" text-anchor="middle">${p.icon||'⚙️'}</text><text x="200" y="182" font-family="Arial,sans-serif" font-size="14" font-weight="bold" fill="#14532D" text-anchor="middle">${(p.brand||'E-VAHAN').slice(0,18)} • ${(p.category||'Spare Part').slice(0,16)}</text></svg>`)}`;
+    return `<img src="${img || fallbackSvg}" alt="${p.name}" onerror="this.src='${fallbackSvg}'" style="width:100%;height:${h};object-fit:contain;background:${bg};border-radius:10px;display:block;"/>`;
   }
 
   function renderSparePartsPreview(list = SPARE_PARTS.slice(0, 6)) {
@@ -257,8 +259,8 @@
       const disc = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
       return `
       <div class="ev-card" style="cursor:pointer;" onclick="CustomerApp.openSpareDetail('${p.id}')">
-        <div class="ev-card-img" style="height:140px;padding:6px;">
-          ${spareVisualHtml(p, '128px')}
+        <div class="ev-card-img" style="height:170px;padding:4px;">
+          ${spareVisualHtml(p, '162px')}
           <span class="ev-badge">${p.category}</span>
           ${disc > 0 ? `<span class="ev-badge" style="left:auto;right:10px;background:#16A34A;color:#fff;">Save ${disc}%</span>` : ''}
         </div>
@@ -648,8 +650,8 @@
       const disc = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
       return `
       <div class="ev-card" style="cursor:pointer;" onclick="CustomerApp.openSpareDetail('${p.id}')">
-        <div class="ev-card-img" style="height:140px;padding:6px;">
-          ${spareVisualHtml(p, '128px')}
+        <div class="ev-card-img" style="height:170px;padding:4px;">
+          ${spareVisualHtml(p, '162px')}
           <span class="ev-badge">${p.category}</span>
           ${disc > 0 ? `<span class="ev-badge" style="left:auto;right:10px;background:#16A34A;color:#fff;">Save ${disc}%</span>` : ''}
         </div>
