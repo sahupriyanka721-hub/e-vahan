@@ -1714,7 +1714,7 @@ function renderCurrentView(){
     return;
   }
   if(currentView==='veh-product'){ renderTableView('Vehicle Product Management','vehProducts',[['id','ID'],['make','Make & Model'],['category','Category'],['vendor','Vendor'],['price','Price'],['approval','Approval']],['Pending Approval','Approved','Rejected','Changes Required'],r=>`<tr><td><strong>${r.id}</strong></td><td><strong>${r.make} ${r.model}</strong></td><td>${r.category}</td><td>${r.vendor}</td><td>₹${Number(r.price||0).toLocaleString('en-IN')}</td><td>${statusBadge(r.approval)}</td><td><button class="act-btn" onclick="openProductReview('vehProducts','${r.id}')">View</button></td></tr>`); return; }
-  if(currentView==='spare-product'){ renderTableView('Spare Parts Management','spareProducts',[['sku','SKU'],['name','Part Name'],['category','Category'],['vendor','Vendor'],['price','Price & Stock'],['approval','Approval']],['Pending Approval','Approved','Rejected','Changes Required'],r=>`<tr><td><strong>${r.sku}</strong></td><td><strong>${r.name}</strong></td><td>${r.category}</td><td>${r.vendor}</td><td>₹${Number(r.price||0).toLocaleString('en-IN')} (${r.stock})</td><td>${statusBadge(r.approval)}</td><td><button class="act-btn" onclick="openProductReview('spareProducts','${r.id}')">View</button></td></tr>`); return; }
+  if(currentView==='spare-product'){ renderTableView('Spare Parts Management','spareProducts',[['sku','SKU'],['name','Part Name'],['category','Category'],['vendor','Vendor'],['price','Price & Stock'],['approval','Approval']],['Pending Approval','Approved','Rejected','Changes Required'],r=>`<tr><td><strong>${r.sku}</strong></td><td><strong>${r.name}</strong></td><td>${r.category}</td><td>${r.vendor}</td><td>₹${Number(r.price||0).toLocaleString('en-IN')} (${r.stock})</td><td>${statusBadge(r.approval)}</td><td><button class="act-btn" onclick="openProductReview('spareProducts','${r.id}')">View</button></td></tr>`,`<button class="btn-sm btn-primary" onclick="openAddSparePartForm()">+ Add New Spare Part</button>`); return; }
 
   // STEP 5: CUSTOMER MANAGEMENT, CATEGORIES CRUD & SERVICE BOOKINGS
   if(currentView==='cust-list'){
@@ -2985,6 +2985,77 @@ function toggleFinancePartnerVisibility(id, isActive){
   list = list.map(p => p.id===id ? { ...p, isActive } : p);
   localStorage.setItem('evahan_finance_partners', JSON.stringify(list));
   showToast(`Partner visibility updated (${isActive?'Active':'Hidden'})`);
+}
+
+function handleAdminSpareImgUpload(input){
+  const f = input.files && input.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    document.getElementById('spAdminImgUrl').value = r.result;
+    document.getElementById('spAdminImgPrev').innerHTML = `<img src="${r.result}" style="width:64px;height:64px;object-fit:contain;border-radius:8px;border:1px solid var(--border);background:#ECFDF5;"/>`;
+  };
+  r.readAsDataURL(f);
+}
+
+function addAdminSpareSpecRow(){
+  const box = document.getElementById('spAdminSpecsBox');
+  if(!box) return;
+  const row = document.createElement('div');
+  row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px;';
+  row.innerHTML = `<input class="form-input sp-spec-k" placeholder="Key (e.g. Voltage)"/><input class="form-input sp-spec-v" placeholder="Value (e.g. 60V)"/><button type="button" class="btn-sm btn-red" onclick="this.parentElement.remove()">×</button>`;
+  box.appendChild(row);
+}
+
+function openAddSparePartForm(){
+  renderFullPageWrapper('Add New Spare Part', `<form onsubmit="event.preventDefault();saveAdminSparePart()">
+    <div class="grid-2" style="margin-bottom:12px;">
+      <div><label style="font-size:.78rem;font-weight:700;">Part Name *</label><input id="spAdminName" class="form-input" style="width:100%;" required placeholder="e.g. 60V 30Ah LiFePO4 Battery"/></div>
+      <div><label style="font-size:.78rem;font-weight:700;">SKU *</label><input id="spAdminSku" class="form-input" style="width:100%;" required placeholder="EV-BAT-60V30"/></div>
+      <div><label style="font-size:.78rem;font-weight:700;">Category *</label><select id="spAdminCat" class="form-select" style="width:100%;"><option>Batteries</option><option>Chargers</option><option>Motors</option><option>Controllers</option><option>Brakes</option><option>Accessories</option></select></div>
+      <div><label style="font-size:.78rem;font-weight:700;">Brand *</label><input id="spAdminBrand" class="form-input" style="width:100%;" required placeholder="e.g. E-VAHAN OEM"/></div>
+      <div><label style="font-size:.78rem;font-weight:700;">Market Price MRP (₹) *</label><input id="spAdminMrp" type="number" class="form-input" style="width:100%;" required/></div>
+      <div><label style="font-size:.78rem;font-weight:700;">Selling Price (₹) *</label><input id="spAdminPrice" type="number" class="form-input" style="width:100%;" required/></div>
+      <div><label style="font-size:.78rem;font-weight:700;">Stock Quantity *</label><input id="spAdminStock" type="number" class="form-input" style="width:100%;" value="15" required/></div>
+      <div><label style="font-size:.78rem;font-weight:700;">Warranty *</label><input id="spAdminWarranty" class="form-input" style="width:100%;" value="24 Months Replacement Warranty" required/></div>
+      <div><label style="font-size:.78rem;font-weight:700;">Delivery Estimate</label><input id="spAdminDelivery" class="form-input" style="width:100%;" value="Doorstep Delivery in 3–5 Days"/></div>
+      <div><label style="font-size:.78rem;font-weight:700;">Compatible Vehicles (comma separated)</label><input id="spAdminCompat" class="form-input" style="width:100%;" value="Electric Scooter, E-Rickshaw"/></div>
+      <div><label style="font-size:.78rem;font-weight:700;">Image URL</label><input id="spAdminImgUrl" class="form-input" style="width:100%;" placeholder="https://..."/></div>
+      <div><label style="font-size:.78rem;font-weight:700;">Or Upload Image</label><div style="display:flex;align-items:center;gap:8px;"><input type="file" accept="image/*" class="form-input" style="width:100%;padding:6px;" onchange="handleAdminSpareImgUpload(this)"/><div id="spAdminImgPrev"></div></div></div>
+    </div>
+    <div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;">Full Description *</label><textarea id="spAdminDesc" class="form-input" style="width:100%;" rows="3" required></textarea></div>
+    <div style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><label style="font-size:.78rem;font-weight:700;">Technical Specifications</label><button type="button" class="btn-sm btn-outline" onclick="addAdminSpareSpecRow()">+ Add Spec</button></div><div id="spAdminSpecsBox"></div></div>
+    <div style="display:flex;gap:8px;"><button type="submit" class="btn-sm btn-primary">Save Spare Part</button><button type="button" class="btn-sm btn-outline" onclick="openView('spare-product')">Cancel</button></div>
+  </form>`);
+  addAdminSpareSpecRow();
+}
+
+function saveAdminSparePart(){
+  const part = {
+    id: 'SP-' + Date.now().toString().slice(-4),
+    sku: document.getElementById('spAdminSku').value.trim(),
+    name: document.getElementById('spAdminName').value.trim(),
+    category: document.getElementById('spAdminCat').value,
+    brand: document.getElementById('spAdminBrand').value.trim(),
+    mrp: Number(document.getElementById('spAdminMrp').value||0),
+    price: Number(document.getElementById('spAdminPrice').value||0),
+    stock: Number(document.getElementById('spAdminStock').value||0),
+    warranty: document.getElementById('spAdminWarranty').value.trim(),
+    deliveryEstimate: document.getElementById('spAdminDelivery').value.trim(),
+    compatibleModels: document.getElementById('spAdminCompat').value.split(',').map(s=>s.trim()).filter(Boolean),
+    images: document.getElementById('spAdminImgUrl').value.trim() ? [document.getElementById('spAdminImgUrl').value.trim()] : [],
+    fullDescription: document.getElementById('spAdminDesc').value.trim(),
+    vendor: 'E-VAHAN Official',
+    approval: 'Approved',
+    active: true
+  };
+  DB.spareProducts.unshift(part);
+  try {
+    const list = JSON.parse(localStorage.getItem('evahan_admin_spare_parts')||'[]');
+    list.unshift(part);
+    localStorage.setItem('evahan_admin_spare_parts', JSON.stringify(list));
+  } catch(_){}
+  showToast('Spare part added and synced to Marketplace');
+  openView('spare-product');
 }
 
 function showToast(msg){

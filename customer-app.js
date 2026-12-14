@@ -246,8 +246,8 @@
 
   function spareVisualHtml(p, h = '135px') {
     const img = Array.isArray(p.images) && p.images[0] ? p.images[0] : (p.image || '');
-    if (img) return `<img src="${img}" alt="${p.name}" style="width:100%;height:${h};object-fit:contain;background:#ECFDF5;border-radius:10px;padding:8px;"/>`;
-    return `<div style="width:100%;height:${h};background:linear-gradient(135deg,#ECFDF5,#F8FAF8);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:3rem;">${p.icon || '⚙️'}</div>`;
+    const fallbackSvg = `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200"><rect width="320" height="200" rx="14" fill="#ECFDF5"/><text x="160" y="96" font-size="44" text-anchor="middle">${p.icon||'⚙️'}</text><text x="160" y="132" font-family="Arial,sans-serif" font-size="13" font-weight="bold" fill="#14532D" text-anchor="middle">${(p.category||'EV Spare Part').slice(0,22)}</text></svg>`)}`;
+    return `<img src="${img || fallbackSvg}" alt="${p.name}" onerror="this.src='${fallbackSvg}'" style="width:100%;height:${h};object-fit:contain;background:#ECFDF5;border-radius:10px;padding:8px;"/>`;
   }
 
   function renderSparePartsPreview(list = SPARE_PARTS.slice(0, 6)) {
@@ -696,7 +696,14 @@
             </select>
             <div id="compatResult" style="font-size:.82rem;margin-top:8px;"></div>
           </div>
-          <button class="btn-primary-sm" style="padding:11px 20px;" onclick="CustomerApp.addToCart('${p.id}');CustomerApp.openCartPage()">Add to Cart &amp; Checkout</button>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:#fff;">
+              <button type="button" style="padding:8px 12px;border:none;background:var(--bg);font-weight:800;cursor:pointer;" onclick="const q=document.getElementById('spDetQty');q.value=Math.max(1,Number(q.value)-1)">-</button>
+              <input id="spDetQty" type="number" value="1" min="1" style="width:44px;text-align:center;border:none;font-weight:700;"/>
+              <button type="button" style="padding:8px 12px;border:none;background:var(--bg);font-weight:800;cursor:pointer;" onclick="const q=document.getElementById('spDetQty');q.value=Number(q.value)+1">+</button>
+            </div>
+            <button class="btn-primary-sm" style="padding:11px 20px;" onclick="const q=Number(document.getElementById('spDetQty')?.value||1);for(let i=0;i<q;i++)CustomerApp.addToCart('${p.id}');CustomerApp.openCartPage()">Add to Cart &amp; Checkout</button>
+          </div>
         </div>
       </div>
       <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px;">
