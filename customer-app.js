@@ -244,29 +244,39 @@
     renderCompareTray();
   }
 
+  function spareVisualHtml(p, h = '135px') {
+    const img = Array.isArray(p.images) && p.images[0] ? p.images[0] : (p.image || '');
+    if (img) return `<img src="${img}" alt="${p.name}" style="width:100%;height:${h};object-fit:contain;background:#ECFDF5;border-radius:10px;padding:8px;"/>`;
+    return `<div style="width:100%;height:${h};background:linear-gradient(135deg,#ECFDF5,#F8FAF8);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:3rem;">${p.icon || '⚙️'}</div>`;
+  }
+
   function renderSparePartsPreview(list = SPARE_PARTS.slice(0, 6)) {
     const grid = document.getElementById('homeSparePartsGrid');
     if (!grid) return;
-    grid.innerHTML = list.map(p => `
-      <div class="ev-card">
-        <div class="ev-card-img" style="height:130px;font-size:3rem;">
-          ${p.icon}
+    grid.innerHTML = list.map(p => {
+      const disc = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+      return `
+      <div class="ev-card" style="cursor:pointer;" onclick="CustomerApp.openSpareDetail('${p.id}')">
+        <div class="ev-card-img" style="height:140px;padding:6px;">
+          ${spareVisualHtml(p, '128px')}
           <span class="ev-badge">${p.category}</span>
+          ${disc > 0 ? `<span class="ev-badge" style="left:auto;right:10px;background:#16A34A;color:#fff;">Save ${disc}%</span>` : ''}
         </div>
         <div class="ev-card-body">
-          <div class="ev-brand-row"><span>${p.brand} • ${p.sku}</span><span class="badge-green">${p.stock} in stock</span></div>
+          <div class="ev-brand-row"><span>${p.brand} • ${p.sku}</span><span class="badge-green">${p.stock} left</span></div>
           <h4 class="ev-name" style="font-size:.98rem;">${p.name}</h4>
-          <div class="ev-meta-line">Fits: ${p.compatibleModels.slice(0, 2).join(', ')}</div>
+          <div class="ev-meta-line">${p.specs || ''} • Warranty: <strong>${p.warranty || '12 Months'}</strong></div>
+          <div class="ev-meta-line">Fits: ${(p.compatibleModels || []).slice(0, 2).join(', ')}</div>
           <div class="ev-price-row">
-            <div><div class="ev-price">₹${p.price.toLocaleString('en-IN')}</div><div class="ev-price-sub">MRP ₹${p.mrp.toLocaleString('en-IN')}</div></div>
-            <div style="display:flex;gap:6px;">
-              <button class="btn-outline-sm" onclick="CustomerApp.openSpareDetail('${p.id}')">Details</button>
+            <div><div class="ev-price">₹${Number(p.price||0).toLocaleString('en-IN')}</div><div class="ev-price-sub">MRP ₹${Number(p.mrp||0).toLocaleString('en-IN')}</div></div>
+            <div style="display:flex;gap:6px;" onclick="event.stopPropagation()">
+              <button class="btn-outline-sm" onclick="CustomerApp.openSpareDetail('${p.id}')">View Details</button>
               <button class="btn-primary-sm" onclick="CustomerApp.addToCart('${p.id}')">Add</button>
             </div>
           </div>
         </div>
-      </div>
-    `).join('');
+      </div>`;
+    }).join('');
   }
 
   // ── 2. VEHICLE LISTING PAGE (FILTER / SORT / GRID-LIST) ──
@@ -655,16 +665,29 @@
 
   function openSpareDetail(id) {
     const p = SPARE_PARTS.find(x => x.id === id) || SPARE_PARTS[0];
+    const disc = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+    const specRows = [
+      ['SKU / Part Code', p.sku],
+      ['Brand / OEM', p.brand || 'E-VAHAN OEM'],
+      ['Category', p.category],
+      ['Warranty', p.warranty || '12 Months Replacement Warranty'],
+      ['Stock Status', `${p.stock} Units (${p.stock > 5 ? 'In Stock' : 'Low Stock'})`],
+      ['Delivery Estimate', p.deliveryEstimate || 'Doorstep Delivery in 3–5 Days']
+    ];
     const html = `
-      <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:22px;">
-        <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:30px;text-align:center;">
-          <div style="font-size:5rem;">${p.icon}</div>
-          <div style="font-size:.8rem;color:var(--muted);margin-top:8px;">SKU: ${p.sku}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;margin-bottom:20px;">
+        <div style="background:#ECFDF5;border:1px solid var(--border);border-radius:14px;padding:24px;text-align:center;">
+          ${spareVisualHtml(p, '200px')}
+          <div style="font-size:.8rem;color:var(--muted);margin-top:10px;">SKU: <strong>${p.sku}</strong> • Verified OEM</div>
         </div>
         <div>
-          <h3>${p.name}</h3>
-          <div style="font-size:.83rem;color:var(--muted);margin:6px 0 12px;">Seller: ${p.vendor} • Warranty: ${p.warranty} • ${p.returns}</div>
-          <div style="font-size:1.35rem;font-weight:800;color:var(--primary);margin-bottom:10px;">₹${p.price.toLocaleString('en-IN')} <span style="font-size:.82rem;color:var(--muted);text-decoration:line-through;">₹${p.mrp.toLocaleString('en-IN')}</span></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <span class="badge-green">${p.category}</span>
+            <span class="badge-green">${p.warranty || '12 Months Warranty'}</span>
+          </div>
+          <h3 style="margin-bottom:6px;">${p.name}</h3>
+          <div style="font-size:.83rem;color:var(--muted);margin-bottom:10px;">Seller: <strong>${p.vendor}</strong> • ${p.returns || '7-Day Replacement'}</div>
+          <div style="font-size:1.5rem;font-weight:800;color:var(--primary);margin-bottom:12px;">₹${Number(p.price||0).toLocaleString('en-IN')} <span style="font-size:.86rem;color:var(--muted);text-decoration:line-through;">₹${Number(p.mrp||0).toLocaleString('en-IN')}</span> ${disc>0?`<span class="badge-green" style="font-size:.76rem;">Save ${disc}%</span>`:''}</div>
           <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);margin-bottom:14px;">
             <label class="form-label">Vehicle Compatibility Checker</label>
             <select id="compatCheckSel" class="form-select" onchange="CustomerApp.checkPartCompat('${p.id}',this.value)">
@@ -673,11 +696,25 @@
             </select>
             <div id="compatResult" style="font-size:.82rem;margin-top:8px;"></div>
           </div>
-          <button class="btn-primary-sm" onclick="CustomerApp.addToCart('${p.id}');CustomerApp.openCartPage()">Add to Cart & Checkout</button>
+          <button class="btn-primary-sm" style="padding:11px 20px;" onclick="CustomerApp.addToCart('${p.id}');CustomerApp.openCartPage()">Add to Cart &amp; Checkout</button>
         </div>
       </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px;">
+        <strong style="display:block;color:var(--primary);margin-bottom:6px;">Product Description</strong>
+        <p style="font-size:.85rem;color:var(--text);line-height:1.6;">${p.fullDescription || `${p.name} by ${p.brand}. Engineered for reliable EV performance (${p.specs || 'OEM Grade'}). Backed by ${p.warranty || '12 Months'} warranty.`}</p>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px;">
+        <strong style="display:block;color:var(--primary);margin-bottom:8px;">Technical Specifications</strong>
+        <table style="width:100%;border-collapse:collapse;font-size:.83rem;">
+          ${specRows.map(([k,v],i)=>`<tr style="background:${i%2===0?'#fff':'transparent'};"><td style="padding:7px 10px;color:var(--muted);font-weight:600;">${k}</td><td style="padding:7px 10px;font-weight:700;">${v}</td></tr>`).join('')}
+        </table>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;">
+        <strong style="display:block;color:var(--primary);margin-bottom:8px;">Compatible Vehicles</strong>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">${(p.compatibleModels||[]).map(m=>`<span class="badge-green">${m}</span>`).join('')}</div>
+      </div>
     `;
-    openFullView(p.name, `Spare Parts / ${p.sku}`, html, '860px');
+    openFullView(p.name, `Spare Parts / ${p.sku}`, html, '900px');
   }
 
   function checkPartCompat(partId, model) {
