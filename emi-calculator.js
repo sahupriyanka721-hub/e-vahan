@@ -48,10 +48,10 @@
       <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center;padding:10px 0;">
         <svg width="136" height="136" viewBox="0 0 136 136" style="transform:rotate(-90deg);">
           <circle cx="68" cy="68" r="${r}" fill="none" stroke="#E3E9E4" stroke-width="18"></circle>
-          <circle cx="68" cy="68" r="${r}" fill="none" stroke="#16A34A" stroke-width="18" stroke-dasharray="${pDash} ${c}" stroke-linecap="round"></circle>
+          <circle cx="68" cy="68" r="${r}" fill="none" stroke="#F97316" stroke-width="18" stroke-dasharray="${pDash} ${c}" stroke-linecap="round"></circle>
         </svg>
         <div style="display:flex;flex-direction:column;gap:8px;font-size:.82rem;">
-          <div style="display:flex;align-items:center;gap:8px;"><span style="width:12px;height:12px;border-radius:3px;background:#16A34A;display:inline-block;"></span><span>Principal: <strong>${fmtINR(principal)}</strong> (${pPct}%)</span></div>
+          <div style="display:flex;align-items:center;gap:8px;"><span style="width:12px;height:12px;border-radius:3px;background:#F97316;display:inline-block;"></span><span>Principal: <strong>${fmtINR(principal)}</strong> (${pPct}%)</span></div>
           <div style="display:flex;align-items:center;gap:8px;"><span style="width:12px;height:12px;border-radius:3px;background:#E3E9E4;border:1px solid #cbd5e1;display:inline-block;"></span><span>Interest: <strong>${fmtINR(interest)}</strong> (${iPct}%)</span></div>
         </div>
       </div>`;
