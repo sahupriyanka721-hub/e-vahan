@@ -818,9 +818,13 @@
       return p ? { ...p, qty: ci.qty } : null;
     }).filter(Boolean);
     const sub = items.reduce((a, i) => a + i.price * i.qty, 0);
+    const totalMrp = items.reduce((a, i) => a + Math.max(i.mrp || i.price, i.price) * i.qty, 0);
+    const totalDiscount = Math.max(0, totalMrp - sub);
+    const deliveryCharge = sub > 1000 ? 0 : 99;
+    const netPayable = sub + deliveryCharge;
     const vendors = [...new Set(items.map(i => i.vendor))];
     const html = items.length ? `
-      <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:20px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;">
         <div>
           ${items.map(i => `
             <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;">
@@ -835,9 +839,12 @@
           ${vendors.length > 1 ? `<div style="font-size:.78rem;color:#9a3412;background:#fff7ed;padding:10px;border-radius:9px;">Items belong to ${vendors.length} vendors — split shipments may apply.</div>` : ''}
         </div>
         <div style="background:var(--bg);padding:18px;border-radius:14px;border:1px solid var(--border);">
-          <h4 style="margin-bottom:10px;">Spare Parts Checkout</h4>
-          <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>Subtotal</span><strong>₹${sub.toLocaleString('en-IN')}</strong></div>
-          <div style="display:flex;justify-content:space-between;margin-bottom:12px;"><span>Delivery (PIN ${state.location.pin})</span><strong>${sub > 1000 ? 'Free' : '₹99'}</strong></div>
+          <h4 style="margin-bottom:12px;">Checkout Summary</h4>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:.86rem;"><span>Product MRP</span><strong>₹${totalMrp.toLocaleString('en-IN')}</strong></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:.86rem;color:#16A34A;"><span>(-) Discount</span><strong>- ₹${totalDiscount.toLocaleString('en-IN')}</strong></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:.86rem;"><span>Offer Price</span><strong>₹${sub.toLocaleString('en-IN')}</strong></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:.86rem;"><span>Delivery Charges (PIN ${state.location.pin})</span><strong>${deliveryCharge === 0 ? 'Free (₹0)' : '₹' + deliveryCharge}</strong></div>
+          <div style="display:flex;justify-content:space-between;padding-top:10px;margin-bottom:14px;border-top:1.5px solid var(--border);font-size:1.05rem;"><strong>Net Payable</strong><strong style="color:var(--primary);">₹${netPayable.toLocaleString('en-IN')}</strong></div>
           <button class="btn-primary-sm" style="width:100%;justify-content:center;padding:11px;" onclick="CustomerApp.checkoutCart()">Place Order (Sandbox Checkout)</button>
         </div>
       </div>
