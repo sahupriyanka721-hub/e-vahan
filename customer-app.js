@@ -498,83 +498,123 @@
         </div>
 
         <!-- Right Column: Customer, Delivery & Payment Form -->
-        <form onsubmit="CustomerApp.submitVehicleOrder(event,'${v.id}')" style="background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:18px;">
+        <div id="poDirectForm" style="background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:18px;">
+          <div id="poFormError" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:10px 12px;border-radius:10px;font-size:.82rem;font-weight:700;margin-bottom:12px;"></div>
           <div class="form-row">
-            <div class="form-group"><label class="form-label">Full Name *</label><input id="poName" class="form-input" required value="${addr.name || state.user?.name || ''}"/></div>
-            <div class="form-group"><label class="form-label">Mobile Number *</label><input id="poPhone" class="form-input" required pattern="[0-9+\s-]{10,15}" value="${addr.phone || state.user?.phone || ''}"/></div>
+            <div class="form-group"><label class="form-label">Full Name *</label><input id="poName" class="form-input" value="${addr.name || state.user?.name || ''}"/></div>
+            <div class="form-group"><label class="form-label">Mobile Number *</label><input id="poPhone" class="form-input" placeholder="10-digit mobile number" value="${addr.phone || state.user?.phone || ''}"/></div>
           </div>
-          <div class="form-group"><label class="form-label">Email Address *</label><input id="poEmail" type="email" class="form-input" required value="${state.user?.email || ''}"/></div>
+          <div class="form-group"><label class="form-label">Email Address *</label><input id="poEmail" type="email" class="form-input" placeholder="you@example.com" value="${state.user?.email || ''}"/></div>
           <div class="form-row">
             <div class="form-group"><label class="form-label">Vehicle &amp; Variant</label><select id="poVariant" class="form-select" onchange="const pr=Number(this.value.split('|')[1]||0);document.getElementById('poSumEx').textContent='₹'+pr.toLocaleString('en-IN');document.getElementById('poSumBal').textContent='₹'+Math.max(0,pr-5000).toLocaleString('en-IN');">${v.variants.map(vr => `<option value="${vr.name}|${vr.price}">${v.name} — ${vr.name} (₹${vr.price.toLocaleString('en-IN')})</option>`).join('')}</select></div>
             <div class="form-group"><label class="form-label">Colour</label><select id="poColor" class="form-select" onchange="document.getElementById('poSumColorBadge').textContent=this.value;">${v.colors.map(c => `<option>${c}</option>`).join('')}</select></div>
           </div>
           <div class="form-row cols-3">
-            <div class="form-group"><label class="form-label">PIN Code *</label><input id="poPin" maxlength="6" class="form-input" required value="${state.location.pin}"/></div>
-            <div class="form-group"><label class="form-label">City *</label><input id="poCity" class="form-input" required value="${state.location.city}"/></div>
-            <div class="form-group"><label class="form-label">State *</label><input id="poState" class="form-input" required value="Maharashtra"/></div>
+            <div class="form-group"><label class="form-label">PIN Code *</label><input id="poPin" maxlength="6" class="form-input" value="${state.location.pin}"/></div>
+            <div class="form-group"><label class="form-label">City *</label><input id="poCity" class="form-input" value="${state.location.city}"/></div>
+            <div class="form-group"><label class="form-label">State *</label><input id="poState" class="form-input" value="Maharashtra"/></div>
           </div>
           <div class="form-row">
             <div class="form-group"><label class="form-label">Delivery Mode</label><select id="poDelMode" class="form-select"><option>Home Doorstep Delivery</option><option>Nearest Authorized E-VAHAN Dealership Pickup</option></select></div>
             <div class="form-group"><label class="form-label">Token Payment Mode</label><select id="poPayMode" class="form-select"><option>UPI (GPay / PhonePe / Paytm)</option><option>Credit / Debit Card</option><option>Net Banking</option><option>Reserve &amp; Pay Token at Dealership</option></select></div>
           </div>
-          <div class="form-group"><label class="form-label">Complete Delivery Address *</label><input id="poAddr" class="form-input" required value="${addr.line || ''}"/></div>
+          <div class="form-group"><label class="form-label">Complete Delivery Address *</label><input id="poAddr" class="form-input" placeholder="House No, Street, Landmark" value="${addr.line || ''}"/></div>
           <label style="display:flex;align-items:flex-start;gap:8px;font-size:.8rem;margin:8px 0 14px;cursor:pointer;">
-            <input id="poConsent" type="checkbox" required style="margin-top:3px;"/>
+            <input id="poConsent" type="checkbox" style="margin-top:3px;"/>
             <span>I confirm that I am purchasing without finance (self-funded) and agree to pay the remaining balance at delivery/dealership.</span>
           </label>
-          <button type="submit" class="btn-primary-sm" style="width:100%;justify-content:center;padding:12px 24px;background:#064E3B;">🔒 Confirm Booking &amp; Pay ₹5,000 Token</button>
-        </form>
+          <button type="button" onclick="CustomerApp.handleDirectVehicleBooking('${v.id}')" class="btn-primary-sm" style="width:100%;justify-content:center;padding:12px 24px;background:#064E3B;">🔒 Confirm Booking &amp; Pay ₹5,000 Token</button>
+        </div>
       </div>
     `;
     openFullView(`Direct Vehicle Booking — ${v.name}`, `Checkout / ${v.name} (Direct Booking)`, html, '1040px');
   }
 
-  async function submitVehicleOrder(e, id) {
-    e.preventDefault();
-    const [variant, priceStr] = document.getElementById('poVariant').value.split('|');
+  async function handleDirectVehicleBooking(id) {
+    const errEl = document.getElementById('poFormError');
+    const showErr = (msg, el) => {
+      if (errEl) { errEl.style.display = 'block'; errEl.textContent = msg; }
+      if (el) { el.style.borderColor = '#dc2626'; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus(); }
+      showToast(msg);
+    };
+    ['poName','poPhone','poEmail','poPin','poCity','poState','poAddr'].forEach(fid => {
+      const f = document.getElementById(fid);
+      if (f) f.style.borderColor = '';
+    });
+    if (errEl) errEl.style.display = 'none';
+
+    const name = document.getElementById('poName')?.value?.trim() || '';
+    const phone = document.getElementById('poPhone')?.value?.trim() || '';
+    const email = document.getElementById('poEmail')?.value?.trim() || '';
+    const pin = document.getElementById('poPin')?.value?.trim() || '';
+    const city = document.getElementById('poCity')?.value?.trim() || '';
+    const stateVal = document.getElementById('poState')?.value?.trim() || '';
+    const addrLine = document.getElementById('poAddr')?.value?.trim() || '';
+    const consent = document.getElementById('poConsent')?.checked;
+
+    if (!name) return showErr('Please enter your Full Name.', document.getElementById('poName'));
+    if (phone.replace(/\D/g, '').length < 10) return showErr('Please enter a valid 10-digit Mobile Number.', document.getElementById('poPhone'));
+    if (!email || !email.includes('@')) return showErr('Please enter a valid Email Address.', document.getElementById('poEmail'));
+    if (pin.replace(/\D/g, '').length < 6) return showErr('Please enter a valid 6-digit PIN Code.', document.getElementById('poPin'));
+    if (!city) return showErr('Please enter your City.', document.getElementById('poCity'));
+    if (!stateVal) return showErr('Please enter your State.', document.getElementById('poState'));
+    if (!addrLine) return showErr('Please enter your Complete Delivery Address.', document.getElementById('poAddr'));
+    if (!consent) return showErr('Please check the confirmation box to proceed.', document.getElementById('poConsent'));
+
+    const [variant, priceStr] = (document.getElementById('poVariant')?.value || 'Standard|0').split('|');
+    const total = Number(priceStr) || 0;
     const order = {
-      id: 'VO-' + Math.floor(10000 + Math.random() * 89999),
+      id: 'EV-ORD-2026-' + Math.floor(1000 + Math.random() * 8999),
       vehicleId: id,
       vehicleName: VEHICLES.find(v => v.id === id)?.name || 'EV',
       variant,
-      color: document.getElementById('poColor').value,
-      amount: Number(priceStr) || 0,
-      preference: document.getElementById('poPref').value,
-      pin: document.getElementById('poPin').value,
-      paymentStatus: 'Sandbox Pending Gateway Verification',
-      status: 'Submitted to Admin & Vendor',
+      color: document.getElementById('poColor')?.value || 'Standard',
+      amount: total,
+      tokenPaid: 5000,
+      balanceDue: Math.max(0, total - 5000),
+      preference: 'Self-Funded / Full Payment',
+      payMode: document.getElementById('poPayMode')?.value || 'UPI',
+      pin,
+      address: `${addrLine}, ${city}, ${stateVal} - ${pin}`,
+      paymentStatus: 'Token Received (₹5,000)',
+      status: 'Token Received',
       date: new Date().toISOString().slice(0, 10)
     };
     state.vehicleOrders.unshift(order);
-    state.notifications.unshift({ id: 'CN-' + Date.now(), title: `Order ${order.id} Submitted`, msg: `${order.vehicleName} (${order.variant}) queued for Admin assignment.`, time: 'Just now', read: false });
+    state.notifications.unshift({ id: 'CN-' + Date.now(), title: `Booking ${order.id} Confirmed`, msg: `${order.vehicleName} (${order.variant}) reserved with ₹5,000 token.`, time: 'Just now', read: false });
     saveState();
     if (window.EVahanAPI) {
-      window.EVahanAPI.request('/marketplace/orders', {
+      await window.EVahanAPI.request('/marketplace/orders', {
         method: 'POST',
-        body: JSON.stringify({
-          orderType: 'Vehicle',
-          customerName: document.getElementById('poName').value,
-          customerPhone: document.getElementById('poPhone').value,
-          itemName: `${order.vehicleName} (${order.variant})`,
-          quantity: 1,
-          grossAmount: order.amount,
-          finalAmount: order.amount,
-          city: state.location.city,
-          pin: order.pin,
-          vendorId: VEHICLES.find(v => v.id === id)?.vendorId || '',
-          vendorName: VEHICLES.find(v => v.id === id)?.vendorName || ''
-        })
+        body: JSON.stringify({ orderType: 'Vehicle', itemName: `${order.vehicleName} (${order.variant} • ${order.color})`, quantity: 1, finalAmount: order.amount, shippingAddress: order.address, customerName: name, customerPhone: phone })
       }).catch(() => {});
     }
-    document.getElementById('custFullViewBody').innerHTML = `
-      <div style="text-align:center;padding:28px;">
-        <div style="font-size:3rem;">✅</div>
-        <h3>Vehicle Booking Reference: ${order.id}</h3>
-        <p style="color:var(--muted);margin:8px 0 16px;">Status: <strong>${order.status}</strong> • Payment: <strong>${order.paymentStatus}</strong></p>
-        <button class="btn-primary-sm" onclick="CustomerApp.openDashboard('orders')">Track in Customer Dashboard</button>
-      </div>
-    `;
+    const receiptHtml = `
+      <div style="background:#ECFDF5;border:1px solid #86efac;border-radius:16px;padding:24px;max-width:700px;margin:0 auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <h3 style="margin:0;color:#064E3B;">✅ Vehicle Booking Confirmed!</h3>
+          <span class="badge-green" style="font-size:.86rem;">${order.id}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;font-size:.85rem;background:#fff;padding:16px;border-radius:12px;border:1px solid var(--border);margin-bottom:16px;">
+          <div><span style="color:var(--muted);">Vehicle:</span> <strong>${order.vehicleName}</strong></div>
+          <div><span style="color:var(--muted);">Variant &amp; Colour:</span> <strong>${order.variant} • ${order.color}</strong></div>
+          <div><span style="color:var(--muted);">Ex-Showroom Price:</span> <strong>₹${order.amount.toLocaleString('en-IN')}</strong></div>
+          <div><span style="color:var(--muted);">Token Paid:</span> <strong style="color:#10B981;">₹5,000 (${order.payMode})</strong></div>
+          <div><span style="color:var(--muted);">Balance Due at Delivery:</span> <strong>₹${order.balanceDue.toLocaleString('en-IN')}</strong></div>
+          <div><span style="color:var(--muted);">Estimated Delivery:</span> <strong>5–7 Business Days</strong></div>
+          <div style="grid-column:1/-1;"><span style="color:var(--muted);">Delivery Address:</span> <strong>${order.address}</strong></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn-primary-sm" onclick="window.print()"><i class="fas fa-download"></i> Download / Print Receipt</button>
+          <button class="btn-outline-sm" onclick="CustomerApp.openDashboard('orders')">Track Order Status</button>
+          <button class="btn-outline-sm" onclick="CustomerApp.closeFullView()">Return to Home</button>
+        </div>
+      </div>`;
+    openFullView('Digital Booking Receipt', `Checkout / ${order.id}`, receiptHtml, '780px');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
+  async function submitVehicleOrder(e, id) { e.preventDefault(); return handleDirectVehicleBooking(id); }
 
   // ── 5. TEST DRIVE & QUOTATION PAGES ──
   function openTestDrivePage(vehicleId = '') {
@@ -1662,7 +1702,7 @@
 
   window.CustomerApp = {
     openFullView, closeFullView, openVehicleListing, renderListingResults, openVehicleDetail, updateVariantPrice,
-    openPurchaseFlow, openBuyNowMenu, buyWithFinance, submitVehicleOrder, openTestDrivePage, submitTestDrive, openQuotationPage, submitQuotation,
+    openPurchaseFlow, openBuyNowMenu, buyWithFinance, handleDirectVehicleBooking, submitVehicleOrder, openTestDrivePage, submitTestDrive, openQuotationPage, submitQuotation,
     openSparePartsPage, renderSpareCatalog, openSpareDetail, closeSpareDetail, switchSpareTab, checkPartCompat, addToCart, openCartPage, updateCartQty, checkoutCart,
     openServiceBookingPage, submitDoorstepService, toggleCompare, clearCompare, openComparePage, toggleWishlist,
     openLocationPage, lookupPinCity, lookupCityPin, saveLocation, openAuthPage, handleAuth, handleSignup, openDashboard, openDashRecordDetail, decideQuotation, addAddress, deleteAddress, createTicket, submitTicketForm, logout,
