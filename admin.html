@@ -271,6 +271,7 @@
 
       <!-- 17. Payment Management -->
       <button class="sb-link" data-roles="Super Admin,Finance Admin" data-view="fin-payments" onclick="openView('fin-payments',this)"><i class="fas fa-credit-card"></i><span class="sb-text">Payment Management</span></button>
+      <button class="sb-link" data-roles="Super Admin,Finance Admin" data-view="fin-leads" onclick="openView('fin-leads',this)"><i class="fas fa-university"></i><span class="sb-text">Finance Management</span></button>
 
       <!-- 18. Commission Management -->
       <button class="sb-link" data-roles="Super Admin,Finance Admin" data-view="fin-commissions" onclick="openView('fin-commissions',this)"><i class="fas fa-percentage"></i><span class="sb-text">Commission Management</span></button>
@@ -1738,6 +1739,7 @@ function renderCurrentView(){
   if(currentView==='svc-history'){ renderTableView('Service Booking History','serviceHistory',[['id','Booking ID'],['customer','Customer, Phone & Address'],['vehicle','Vehicle'],['service','Service'],['invoice','Invoice'],['status','Status']],['Service Completed','Closed','Cancelled'],r=>`<tr><td><strong>${r.id}</strong></td><td><strong>${r.customer}</strong><br/><small>${r.phone} • ${r.address}, PIN ${r.pin}</small></td><td>${r.vehicle}</td><td>${r.service}</td><td>${r.invoice}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="openServiceBookingDetail('${r.id}')">View</button></td></tr>`,`<button class="btn-sm btn-outline" onclick="exportServiceHistoryCSV()">Export CSV</button> <button class="btn-sm btn-outline" onclick="window.print()">Print PDF</button>`); return; }
 
   // STEP 6: FINANCE, OPERATIONS, CMS, TICKETS, REPORTS, ADMIN USERS, SETTINGS & AUDIT LOGS
+  if(currentView==='fin-leads'){ renderAdminFinanceManagement(); return; }
   if(currentView==='fin-payments'){ renderTableView('Payment Management','payments',[['id','Txn ID'],['type','Type'],['customer','Customer & Partner'],['gross','Gross'],['commission','Commission'],['net','Net Payable'],['status','Status']],['Initiated','Pending','Successful','Failed','Refunded'],r=>`<tr><td><strong>${r.id}</strong><br/><small>${r.date}</small></td><td>${r.type}</td><td><strong>${r.customer}</strong><br/><small>${r.partner}</small></td><td>₹${Number(r.gross||0).toLocaleString('en-IN')}</td><td>₹${Number(r.commission||0).toLocaleString('en-IN')}</td><td><strong>₹${Number(r.net||0).toLocaleString('en-IN')}</strong></td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('payments','${r.id}')">View</button></td></tr>`); return; }
   if(currentView==='fin-commissions'){ renderTableView('Commission Management','commissions',[['id','Rule ID'],['scope','Scope'],['target','Target'],['rateValue','Rate'],['status','Status']],['Active','Inactive'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.scope}</td><td>${r.target}</td><td><strong>${r.rateType==='Percentage'?r.rateValue+'%':'₹'+r.rateValue}</strong></td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('commissions','${r.id}')">View</button></td></tr>`,`<button class="btn-sm btn-primary" onclick="openCreateCommission()">+ Add Commission Rule</button>`); return; }
   if(currentView==='fin-settlements'){ renderTableView('Settlement Management','settlements',[['id','Settlement ID'],['vendor','Partner'],['amount','Payable'],['txn','UTR Ref'],['status','Status']],['Pending','Under Review','Approved','Processing','Paid','Rejected'],r=>`<tr><td><strong>${r.id}</strong></td><td>${r.vendor}</td><td><strong>₹${Number(r.amount||0).toLocaleString('en-IN')}</strong></td><td>${r.txn}</td><td>${statusBadge(r.status)}</td><td><button class="act-btn" onclick="viewRecord('settlements','${r.id}')">View</button></td></tr>`); return; }
@@ -3060,6 +3062,39 @@ function saveAdminSparePart(){
   } catch(_){}
   showToast('Spare part added and synced to Marketplace');
   openView('spare-product');
+}
+
+function renderAdminFinanceManagement(){
+  document.getElementById('topbarTitle').textContent = 'Finance Management — Leads & Partner Visibility';
+  let leads = [];
+  try { leads = JSON.parse(localStorage.getItem('evahan_finance_enquiries')||'[]'); } catch(_){}
+  const statuses = ['New Enquiry','Submitted','Under Review','KYC Pending','Approved','Offer Available','Disbursement Pending','Disbursed','Cancelled'];
+  const def = [{id:'prosparity',name:'ProsParity',isActive:false},{id:'ecofy',name:'Ecofy',isActive:false},{id:'manba',name:'Manba Finance',isActive:false},{id:'idfc',name:'IDFC FIRST Bank',isActive:false},{id:'axis',name:'Axis Bank',isActive:false},{id:'tata',name:'Tata Capital',isActive:false}];
+  let partners = def; try{ const s=JSON.parse(localStorage.getItem('evahan_finance_partners')||'null'); if(Array.isArray(s)&&s.length) partners=s; }catch(_){}
+
+  document.getElementById('adminMainContent').innerHTML = `
+    <div class="card-box" style="margin-bottom:14px;">
+      <h3 style="margin:0 0 10px;font-size:1rem;">Partner Visibility Settings (Public Storefront)</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;">
+        ${partners.map(p=>`<label style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--bg);border:1px solid var(--border);border-radius:9px;font-size:.8rem;cursor:pointer;"><span><strong>${p.name}</strong></span><input type="checkbox" ${p.isActive?'checked':''} onchange="toggleFinancePartnerVisibility('${p.id}',this.checked)"/></label>`).join('')}
+      </div>
+    </div>
+    <div class="card-box">
+      <h3 style="margin:0 0 12px;font-size:1rem;">Finance Leads Tracker (${leads.length})</h3>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:.82rem;">
+          <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:10px;">Enquiry ID</th><th style="padding:10px;">Customer</th><th style="padding:10px;">Vehicle</th><th style="padding:10px;">Loan / Down</th><th style="padding:10px;">Tenure</th><th style="padding:10px;">Status</th></tr></thead>
+          <tbody>${leads.length ? leads.map((l,i)=>`<tr><td style="padding:10px;"><strong>${l.enquiryId}</strong><br/><small>${l.createdAt||'-'}</small></td><td style="padding:10px;"><strong>${l.fullName}</strong><br/><small>${l.mobile} • ${l.city}</small></td><td style="padding:10px;">${l.vehicleBrand} ${l.vehicleModel}</td><td style="padding:10px;">₹${Number(l.loanAmount||0).toLocaleString('en-IN')}<br/><small>Down: ₹${Number(l.downPayment||0).toLocaleString('en-IN')}</small></td><td style="padding:10px;">${l.tenureMonths}M</td><td style="padding:10px;"><select class="form-select" onchange="updateAdminFinanceLeadStatus(${i},this.value)">${statuses.map(s=>`<option ${l.status===s?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('') : '<tr><td colspan="6" style="padding:18px;text-align:center;color:var(--muted);">No finance leads submitted yet.</td></tr>'}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function updateAdminFinanceLeadStatus(idx, status){
+  try {
+    const list = JSON.parse(localStorage.getItem('evahan_finance_enquiries')||'[]');
+    if(list[idx]){ list[idx].status = status; localStorage.setItem('evahan_finance_enquiries', JSON.stringify(list)); showToast(`Lead ${list[idx].enquiryId} updated to ${status}`); }
+  } catch(_){}
 }
 
 function showToast(msg){

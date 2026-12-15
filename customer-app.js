@@ -233,7 +233,7 @@
               </div>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
-              <button class="btn-soft-sm" onclick="CustomerApp.openPurchaseFlow('${v.id}')">Buy Now</button>
+              <button class="btn-soft-sm" onclick="CustomerApp.openBuyNowMenu(this,'${v.id}',event)">Buy Now ▾</button>
               <button class="btn-soft-sm" onclick="CustomerApp.openQuotationPage('${v.id}')">Quotation</button>
               <button class="btn-soft-sm" onclick="CustomerApp.openTestDrivePage('${v.id}')">Test Drive</button>
             </div>
@@ -384,7 +384,7 @@
             Delivery at PIN <strong>${state.location.pin}</strong>: ${svc?.delivery ? 'Available (Vendor confirmation required for dispatch date)' : 'Contact Sales for out-of-zone delivery'}
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn-primary-sm" onclick="CustomerApp.openPurchaseFlow('${v.id}')">Buy Now</button>
+            <button class="btn-primary-sm" onclick="CustomerApp.openBuyNowMenu(this,'${v.id}',event)">Buy Now ▾</button>
             <button class="btn-outline-sm" onclick="CustomerApp.openTestDrivePage('${v.id}')">Book Test Drive</button>
             <button class="btn-outline-sm" onclick="CustomerApp.openQuotationPage('${v.id}')">Get Quotation</button>
             <button class="btn-outline-sm" onclick="CustomerApp.toggleCompare('${v.id}');CustomerApp.openComparePage()">Compare</button>
@@ -411,7 +411,61 @@
   }
 
   // ── 4. MULTI-STEP VEHICLE PURCHASE FLOW (SANDBOX PAYMENT) ──
-  function openPurchaseFlow(id) {
+  function openBuyNowMenu(btn, id, ev) {
+    if (ev) ev.stopPropagation();
+    document.getElementById('evBuyNowMenu')?.remove();
+    const rect = btn.getBoundingClientRect();
+    const menu = document.createElement('div');
+    menu.id = 'evBuyNowMenu';
+    menu.style.cssText = `position:fixed;top:${Math.min(window.innerHeight - 150, rect.bottom + 6)}px;left:${Math.min(window.innerWidth - 290, Math.max(10, rect.left))}px;width:280px;background:#fff;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 16px 40px rgba(15,23,42,.18);padding:8px;z-index:10050;`;
+    menu.innerHTML = `
+      <button type="button" onclick="document.getElementById('evBuyNowMenu')?.remove();CustomerApp.buyWithFinance('${id}');" style="width:100%;text-align:left;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 12px;margin-bottom:6px;cursor:pointer;">
+        <div style="font-weight:800;color:#14532D;font-size:.86rem;">⚡ Buy with Finance</div>
+        <div style="font-size:.73rem;color:#475569;margin-top:2px;">Apply with easy monthly EMIs &amp; loan assistance</div>
+      </button>
+      <button type="button" onclick="document.getElementById('evBuyNowMenu')?.remove();CustomerApp.openPurchaseFlow('${id}','direct');" style="width:100%;text-align:left;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;cursor:pointer;">
+        <div style="font-weight:800;color:#0f172a;font-size:.86rem;">💳 Buy without Finance</div>
+        <div style="font-size:.73rem;color:#475569;margin-top:2px;">Direct booking / Full payment (₹5,000 token)</div>
+      </button>`;
+    document.body.appendChild(menu);
+    setTimeout(() => {
+      const closeFn = (e) => { if (!menu.contains(e.target)) { menu.remove(); document.removeEventListener('click', closeFn); } };
+      document.addEventListener('click', closeFn);
+    }, 10);
+  }
+
+  function buyWithFinance(id) {
+    const v = VEHICLES.find(x => x.id === id) || VEHICLES[0];
+    closeFullView();
+    const down = Math.round(v.exShowroom * 0.2);
+    const loan = Math.max(0, v.exShowroom - down);
+    const estEmi = window.EVahanEmiEngine ? window.EVahanEmiEngine.calculateReducingBalanceEmi({ vehiclePrice: v.exShowroom, downPayment: down, annualRate: 9.5, tenureMonths: 36 }).emi : Math.round(loan / 32);
+    const banner = document.getElementById('selectedFinanceVehicleBanner');
+    if (banner) {
+      banner.style.display = 'flex';
+      banner.innerHTML = `
+        <div>
+          <div style="font-size:.72rem;font-weight:800;color:#14532D;text-transform:uppercase;">Selected Vehicle for Finance</div>
+          <div style="font-size:1.05rem;font-weight:800;">${v.name} <span style="font-size:.8rem;color:var(--muted);font-weight:600;">(${v.brand} • ${v.category})</span></div>
+          <div style="font-size:.8rem;color:var(--muted);margin-top:3px;">Ex-Showroom: <strong>₹${v.exShowroom.toLocaleString('en-IN')}</strong> • 20% Down: <strong>₹${down.toLocaleString('en-IN')}</strong> • Loan: <strong>₹${loan.toLocaleString('en-IN')}</strong> • Est. EMI: <strong style="color:#16A34A;">~₹${estEmi.toLocaleString('en-IN')}/mo</strong> (36 mos)</div>
+        </div>
+        <button type="button" class="btn-outline-sm" onclick="document.getElementById('selectedFinanceVehicleBanner').style.display='none';CustomerApp.openVehicleListing('All');">↻ Change Vehicle</button>`;
+    }
+    if (window.EVahanEmiEngine) {
+      document.getElementById('emiAdvPrice').value = v.exShowroom;
+      document.getElementById('emiAdvDown').value = down;
+      window.EVahanEmiEngine.updateEmiDashboard();
+    }
+    if (window.EVahanFinance) {
+      if (document.getElementById('finVehBrand')) document.getElementById('finVehBrand').value = v.brand;
+      if (document.getElementById('finVehModel')) document.getElementById('finVehModel').value = v.name;
+      if (document.getElementById('finDealer')) document.getElementById('finDealer').value = v.dealer || '';
+      window.EVahanFinance.prefillFromEmi(v.exShowroom, down, loan, 36);
+      window.EVahanFinance.scrollToSection('ev-finance-section');
+    }
+  }
+
+  function openPurchaseFlow(id, mode = 'direct') {
     const v = VEHICLES.find(x => x.id === id) || VEHICLES[0];
     const addr = state.addresses[0] || {};
     const html = `
@@ -1572,7 +1626,7 @@
 
   window.CustomerApp = {
     openFullView, closeFullView, openVehicleListing, renderListingResults, openVehicleDetail, updateVariantPrice,
-    openPurchaseFlow, submitVehicleOrder, openTestDrivePage, submitTestDrive, openQuotationPage, submitQuotation,
+    openPurchaseFlow, openBuyNowMenu, buyWithFinance, submitVehicleOrder, openTestDrivePage, submitTestDrive, openQuotationPage, submitQuotation,
     openSparePartsPage, renderSpareCatalog, openSpareDetail, closeSpareDetail, switchSpareTab, checkPartCompat, addToCart, openCartPage, updateCartQty, checkoutCart,
     openServiceBookingPage, submitDoorstepService, toggleCompare, clearCompare, openComparePage, toggleWishlist,
     openLocationPage, lookupPinCity, lookupCityPin, saveLocation, openAuthPage, handleAuth, handleSignup, openDashboard, openDashRecordDetail, decideQuotation, addAddress, deleteAddress, createTicket, submitTicketForm, logout,
