@@ -425,7 +425,7 @@
       </button>
       <button type="button" onclick="document.getElementById('evBuyNowMenu')?.remove();CustomerApp.openPurchaseFlow('${id}','direct');" style="width:100%;text-align:left;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;cursor:pointer;">
         <div style="font-weight:800;color:#0f172a;font-size:.86rem;">💳 Buy without Finance</div>
-        <div style="font-size:.73rem;color:#475569;margin-top:2px;">Direct booking / Full payment (₹5,000 token)</div>
+        <div style="font-size:.73rem;color:#475569;margin-top:2px;">Direct booking / Full payment (₹1,000 token)</div>
       </button>`;
     document.body.appendChild(menu);
     setTimeout(() => {
@@ -469,11 +469,11 @@
     const v = VEHICLES.find(x => x.id === id) || VEHICLES[0];
     const addr = state.addresses[0] || {};
     const firstVar = v.variants[0] || { name: 'Standard', price: v.exShowroom };
-    const tokenAmt = 5000;
+    const tokenAmt = 1000;
     const balAmt = Math.max(0, Number(firstVar.price || v.exShowroom) - tokenAmt);
     const html = `
       <div style="background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;padding:12px 16px;border-radius:12px;font-size:.84rem;margin-bottom:18px;font-weight:600;">
-        💳 <strong>DIRECT BOOKING (FULL PAYMENT / SELF-FUNDED)</strong> — No Loan Required. Reserve your vehicle instantly with a ₹5,000 refundable booking token.
+        💳 <strong>DIRECT BOOKING (FULL PAYMENT / SELF-FUNDED)</strong> — No Loan Required. Reserve your vehicle instantly with a ₹1,000 refundable booking token.
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;align-items:start;">
         <!-- Left Column: Vehicle & Price Breakdown -->
@@ -492,7 +492,7 @@
             <div style="display:flex;justify-content:space-between;"><span>Ex-Showroom Price</span><strong id="poSumEx">₹${Number(firstVar.price).toLocaleString('en-IN')}</strong></div>
             <div style="display:flex;justify-content:space-between;color:var(--muted);"><span>Estimated RTO &amp; Registration</span><span>Included / ₹0 (EV Exempt)</span></div>
             <div style="display:flex;justify-content:space-between;color:var(--muted);"><span>Insurance (Optional Add-on)</span><span>Payable at Dealership</span></div>
-            <div style="display:flex;justify-content:space-between;background:#ECFDF5;padding:8px 10px;border-radius:8px;color:#065F46;"><span><strong>Booking Token Payable Now</strong> <small>(100% Refundable)</small></span><strong>₹5,000</strong></div>
+            <div style="display:flex;justify-content:space-between;background:#ECFDF5;padding:8px 10px;border-radius:8px;color:#065F46;"><span><strong>Booking Token Payable Now</strong> <small>(100% Refundable)</small></span><strong>₹1,000</strong></div>
             <div style="display:flex;justify-content:space-between;border-top:1.5px solid var(--border);padding-top:8px;font-size:.95rem;"><strong>Balance Payable at Delivery</strong><strong id="poSumBal" style="color:#064E3B;">₹${balAmt.toLocaleString('en-IN')}</strong></div>
           </div>
         </div>
@@ -506,7 +506,7 @@
           </div>
           <div class="form-group"><label class="form-label">Email Address *</label><input id="poEmail" type="email" class="form-input" placeholder="you@example.com" value="${state.user?.email || ''}"/></div>
           <div class="form-row">
-            <div class="form-group"><label class="form-label">Vehicle &amp; Variant</label><select id="poVariant" class="form-select" onchange="const pr=Number(this.value.split('|')[1]||0);document.getElementById('poSumEx').textContent='₹'+pr.toLocaleString('en-IN');document.getElementById('poSumBal').textContent='₹'+Math.max(0,pr-5000).toLocaleString('en-IN');">${v.variants.map(vr => `<option value="${vr.name}|${vr.price}">${v.name} — ${vr.name} (₹${vr.price.toLocaleString('en-IN')})</option>`).join('')}</select></div>
+            <div class="form-group"><label class="form-label">Vehicle &amp; Variant</label><select id="poVariant" class="form-select" onchange="const pr=Number(this.value.split('|')[1]||0);document.getElementById('poSumEx').textContent='₹'+pr.toLocaleString('en-IN');document.getElementById('poSumBal').textContent='₹'+Math.max(0,pr-1000).toLocaleString('en-IN');">${v.variants.map(vr => `<option value="${vr.name}|${vr.price}">${v.name} — ${vr.name} (₹${vr.price.toLocaleString('en-IN')})</option>`).join('')}</select></div>
             <div class="form-group"><label class="form-label">Colour</label><select id="poColor" class="form-select" onchange="document.getElementById('poSumColorBadge').textContent=this.value;">${v.colors.map(c => `<option>${c}</option>`).join('')}</select></div>
           </div>
           <div class="form-row cols-3">
@@ -523,7 +523,7 @@
             <input id="poConsent" type="checkbox" style="margin-top:3px;"/>
             <span>I confirm that I am purchasing without finance (self-funded) and agree to pay the remaining balance at delivery/dealership.</span>
           </label>
-          <button type="button" onclick="CustomerApp.handleDirectVehicleBooking('${v.id}')" class="btn-primary-sm" style="width:100%;justify-content:center;padding:12px 24px;background:#064E3B;">🔒 Confirm Booking &amp; Pay ₹5,000 Token</button>
+          <button type="button" onclick="CustomerApp.handleDirectVehicleBooking('${v.id}')" class="btn-primary-sm" style="width:100%;justify-content:center;padding:12px 24px;background:#064E3B;">🔒 Confirm Booking &amp; Pay ₹1,000 Token</button>
         </div>
       </div>
     `;
@@ -570,18 +570,18 @@
       variant,
       color: document.getElementById('poColor')?.value || 'Standard',
       amount: total,
-      tokenPaid: 5000,
-      balanceDue: Math.max(0, total - 5000),
+      tokenPaid: 1000,
+      balanceDue: Math.max(0, total - 1000),
       preference: 'Self-Funded / Full Payment',
       payMode: document.getElementById('poPayMode')?.value || 'UPI',
       pin,
       address: `${addrLine}, ${city}, ${stateVal} - ${pin}`,
-      paymentStatus: 'Token Received (₹5,000)',
+      paymentStatus: 'Token Received (₹1,000)',
       status: 'Token Received',
       date: new Date().toISOString().slice(0, 10)
     };
     state.vehicleOrders.unshift(order);
-    state.notifications.unshift({ id: 'CN-' + Date.now(), title: `Booking ${order.id} Confirmed`, msg: `${order.vehicleName} (${order.variant}) reserved with ₹5,000 token.`, time: 'Just now', read: false });
+    state.notifications.unshift({ id: 'CN-' + Date.now(), title: `Booking ${order.id} Confirmed`, msg: `${order.vehicleName} (${order.variant}) reserved with ₹1,000 token.`, time: 'Just now', read: false });
     saveState();
     if (window.EVahanAPI) {
       await window.EVahanAPI.request('/marketplace/orders', {
@@ -599,7 +599,7 @@
           <div><span style="color:var(--muted);">Vehicle:</span> <strong>${order.vehicleName}</strong></div>
           <div><span style="color:var(--muted);">Variant &amp; Colour:</span> <strong>${order.variant} • ${order.color}</strong></div>
           <div><span style="color:var(--muted);">Ex-Showroom Price:</span> <strong>₹${order.amount.toLocaleString('en-IN')}</strong></div>
-          <div><span style="color:var(--muted);">Token Paid:</span> <strong style="color:#10B981;">₹5,000 (${order.payMode})</strong></div>
+          <div><span style="color:var(--muted);">Token Paid:</span> <strong style="color:#10B981;">₹1,000 (${order.payMode})</strong></div>
           <div><span style="color:var(--muted);">Balance Due at Delivery:</span> <strong>₹${order.balanceDue.toLocaleString('en-IN')}</strong></div>
           <div><span style="color:var(--muted);">Estimated Delivery:</span> <strong>5–7 Business Days</strong></div>
           <div style="grid-column:1/-1;"><span style="color:var(--muted);">Delivery Address:</span> <strong>${order.address}</strong></div>
