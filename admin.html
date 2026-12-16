@@ -1077,20 +1077,27 @@ function openOrderDetail(id){
           ${infoTile('Order Quantity', `${o.qty || 1} Unit(s)`)}
           ${infoTile('Order Category', o.orderType)}
           ${infoTile('Final Order Amount', `₹${Number(o.amount||0).toLocaleString('en-IN')}`)}
-          ${infoTile('Assigned Vendor', o.vendor || 'Unassigned')}
+          ${infoTile('Assigned Vendor / Dealership', `${o.vendor || 'Auto-Assigned Dealership'} <div style="margin-top:4px;"><span class="badge b-green" style="font-size:.68rem;">Auto-Assigned • Awaiting Vendor Acceptance</span></div>`)}
         </div>
       </div>
     </div>
 
     <div class="card-box" style="margin:0;background:#f8fafc;">
-      <strong style="display:block;margin-bottom:10px;color:var(--primary);font-size:.94rem;"><i class="fas fa-sliders-h"></i> Manual Vendor Assignment &amp; Order Control</strong>
-      <div class="grid-3" style="margin-bottom:12px;">
-        <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Assign / Reassign Approved Vendor</label>
-          <select id="ordVendSel" class="form-select" style="width:100%;">
-            <option value="">-- Keep Current (${o.vendor}) --</option>
-            ${vendors.map(v=>`<option value="${v._id}" data-name="${v.name}" ${o.vendor===v.name?'selected':''}>${v.label}</option>`).join('')}
-          </select>
-        </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <strong style="color:var(--primary);font-size:.94rem;"><i class="fas fa-clipboard-check"></i> Fulfillment &amp; Settlement Audit</strong>
+        <button type="button" class="btn-sm btn-outline" onclick="const el=document.getElementById('ordEmergencyReassign');el.style.display=el.style.display==='none'?'block':'none';">Reassign Vendor (Emergency Override Only)</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+        ${['Order Received by Vendor','PDI & Documentation','Delivered & Balance Collected'].map((st,i)=>`<div style="flex:1;min-width:160px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;"><div style="font-size:.68rem;color:var(--muted);font-weight:700;">STAGE ${i+1}</div><div style="font-size:.8rem;font-weight:700;color:${i===0?'var(--primary)':'var(--text)'};margin-top:2px;">${st}</div></div>`).join('')}
+      </div>
+      <div id="ordEmergencyReassign" style="display:none;margin-bottom:12px;padding:12px;background:#fff;border:1px dashed #dc2626;border-radius:10px;">
+        <label style="font-size:.76rem;font-weight:700;color:#991b1b;display:block;margin-bottom:4px;">Emergency Vendor Reassignment</label>
+        <select id="ordVendSel" class="form-select" style="width:100%;">
+          <option value="">-- Keep Current (${o.vendor}) --</option>
+          ${vendors.map(v=>`<option value="${v._id}" data-name="${v.name}" ${o.vendor===v.name?'selected':''}>${v.label}</option>`).join('')}
+        </select>
+      </div>
+      <div class="grid-2" style="margin-bottom:12px;">
         <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Payment Verification Status</label>
           <select id="ordPaySel" class="form-select" style="width:100%;">
             ${['Pending','Payment Confirmed','Paid','Refunded'].map(p=>`<option ${o.paymentStatus===p?'selected':''}>${p}</option>`).join('')}

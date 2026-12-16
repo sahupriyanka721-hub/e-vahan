@@ -589,10 +589,13 @@
 
     const [variant, priceStr] = (document.getElementById('poVariant')?.value || 'Standard|0').split('|');
     const total = Number(priceStr) || 0;
+    const vehObjForVendor = VEHICLES.find(v => v.id === id) || {};
+    const resolvedVendorName = vehObjForVendor.vendorName || vehObjForVendor.dealer || `${vehObjForVendor.brand || 'E-VAHAN'} Authorized Dealership (${city || 'India'})`;
+    const resolvedVendorId = vehObjForVendor.vendorId || '';
     const order = {
       id: 'EV-ORD-2026-' + Math.floor(1000 + Math.random() * 8999),
       vehicleId: id,
-      vehicleName: VEHICLES.find(v => v.id === id)?.name || 'EV',
+      vehicleName: vehObjForVendor.name || 'EV',
       variant,
       color: document.getElementById('poColor')?.value || 'Standard',
       amount: total,
@@ -602,17 +605,21 @@
       payMode: document.getElementById('poPayMode')?.value || 'UPI',
       pin,
       address: `${addrLine}, ${city}, ${stateVal} - ${pin}`,
+      assignedVendorId: resolvedVendorId,
+      assignedVendorName: resolvedVendorName,
+      vendorCity: city || 'India',
+      vendorStatus: 'New Order — Pending Vendor Acceptance',
       paymentStatus: 'Token Received (₹1,000)',
       status: 'Token Received',
       date: new Date().toISOString().slice(0, 10)
     };
     state.vehicleOrders.unshift(order);
-    state.notifications.unshift({ id: 'CN-' + Date.now(), title: `Booking ${order.id} Confirmed`, msg: `${order.vehicleName} (${order.variant}) reserved with ₹1,000 token.`, time: 'Just now', read: false });
+    state.notifications.unshift({ id: 'CN-' + Date.now(), title: `Booking ${order.id} Confirmed`, msg: `${order.vehicleName} (${order.variant}) auto-assigned to ${resolvedVendorName}.`, time: 'Just now', read: false });
     saveState();
     if (window.EVahanAPI) {
       await window.EVahanAPI.request('/marketplace/orders', {
         method: 'POST',
-        body: JSON.stringify({ orderType: 'Vehicle', itemName: `${order.vehicleName} (${order.variant} • ${order.color})`, quantity: 1, finalAmount: order.amount, shippingAddress: order.address, customerName: name, customerPhone: phone })
+        body: JSON.stringify({ orderType: 'Vehicle', itemName: `${order.vehicleName} (${order.variant} • ${order.color})`, quantity: 1, finalAmount: order.amount, shippingAddress: order.address, customerName: name, customerPhone: phone, vendorId: resolvedVendorId || undefined, vendorName: resolvedVendorName })
       }).catch(() => {});
     }
     const vehObj = VEHICLES.find(v => v.id === id) || {};
