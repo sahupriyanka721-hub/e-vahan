@@ -615,28 +615,64 @@
         body: JSON.stringify({ orderType: 'Vehicle', itemName: `${order.vehicleName} (${order.variant} • ${order.color})`, quantity: 1, finalAmount: order.amount, shippingAddress: order.address, customerName: name, customerPhone: phone })
       }).catch(() => {});
     }
+    const vehObj = VEHICLES.find(v => v.id === id) || {};
+    const delMode = document.getElementById('poDelMode')?.value || 'Home Doorstep Delivery';
+    const nowStr = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
     const receiptHtml = `
-      <div style="background:#ECFDF5;border:1px solid #86efac;border-radius:16px;padding:24px;max-width:700px;margin:0 auto;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-          <h3 style="margin:0;color:#064E3B;">✅ Vehicle Booking Confirmed!</h3>
-          <span class="badge-green" style="font-size:.86rem;">${order.id}</span>
+      <div id="printable-booking-receipt" style="background:#fff;border:1px solid #cbd5e1;border-radius:16px;padding:24px;max-width:760px;margin:0 auto;box-shadow:var(--shadow);">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;padding-bottom:14px;border-bottom:2px solid #064E3B;margin-bottom:16px;">
+          <div>
+            <div style="font-size:1.25rem;font-weight:800;color:#064E3B;">⚡ E-VAHAN</div>
+            <div style="font-size:.76rem;color:var(--muted);font-weight:600;">E-VAHAN Mobility Marketplace • Authorized EV Booking Desk</div>
+          </div>
+          <div style="text-align:right;">
+            <span style="background:#064E3B;color:#fff;padding:4px 12px;border-radius:6px;font-size:.74rem;font-weight:800;letter-spacing:.05em;">BOOKING RECEIPT</span>
+            <div style="font-size:.82rem;font-weight:700;margin-top:6px;">Receipt No: ${order.id}</div>
+            <div style="font-size:.74rem;color:var(--muted);">${nowStr}</div>
+            <div style="display:inline-block;margin-top:4px;background:#ECFDF5;color:#065F46;border:1px solid #10B981;padding:2px 8px;border-radius:999px;font-size:.7rem;font-weight:800;">✓ TOKEN PAID</div>
+          </div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;font-size:.85rem;background:#fff;padding:16px;border-radius:12px;border:1px solid var(--border);margin-bottom:16px;">
-          <div><span style="color:var(--muted);">Vehicle:</span> <strong>${order.vehicleName}</strong></div>
-          <div><span style="color:var(--muted);">Variant &amp; Colour:</span> <strong>${order.variant} • ${order.color}</strong></div>
-          <div><span style="color:var(--muted);">Ex-Showroom Price:</span> <strong>₹${order.amount.toLocaleString('en-IN')}</strong></div>
-          <div><span style="color:var(--muted);">Token Paid:</span> <strong style="color:#10B981;">₹1,000 (${order.payMode})</strong></div>
-          <div><span style="color:var(--muted);">Balance Due at Delivery:</span> <strong>₹${order.balanceDue.toLocaleString('en-IN')}</strong></div>
-          <div><span style="color:var(--muted);">Estimated Delivery:</span> <strong>5–7 Business Days</strong></div>
-          <div style="grid-column:1/-1;"><span style="color:var(--muted);">Delivery Address:</span> <strong>${order.address}</strong></div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:16px;font-size:.82rem;">
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;">
+            <div style="font-size:.7rem;font-weight:800;color:#064E3B;text-transform:uppercase;margin-bottom:6px;">Billed To (Customer Details)</div>
+            <div><strong>${name}</strong></div>
+            <div>Mobile: ${phone}</div>
+            <div>Email: ${email}</div>
+            <div>Address: ${order.address}</div>
+            <div>Delivery Mode: <strong>${delMode}</strong></div>
+          </div>
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;">
+            <div style="font-size:.7rem;font-weight:800;color:#064E3B;text-transform:uppercase;margin-bottom:6px;">Vehicle &amp; Booking Info</div>
+            <div><strong>${order.vehicleName}</strong> (${vehObj.brand || 'EV'})</div>
+            <div>Category: ${vehObj.category || 'Electric Vehicle'}</div>
+            <div>Variant &amp; Colour: <strong>${order.variant} • ${order.color}</strong></div>
+            <div>Payment Mode: <strong>${order.payMode}</strong></div>
+            <div>Est. Delivery: <strong>5–7 Business Days</strong></div>
+          </div>
         </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button class="btn-primary-sm" onclick="window.print()"><i class="fas fa-download"></i> Download / Print Receipt</button>
-          <button class="btn-outline-sm" onclick="CustomerApp.openDashboard('orders')">Track Order Status</button>
-          <button class="btn-outline-sm" onclick="CustomerApp.closeFullView()">Return to Home</button>
+
+        <table style="width:100%;border-collapse:collapse;font-size:.84rem;margin-bottom:16px;border:1px solid var(--border);">
+          <thead><tr style="background:#F8FAF8;text-align:left;"><th style="padding:9px 12px;border-bottom:1px solid var(--border);">Description</th><th style="padding:9px 12px;border-bottom:1px solid var(--border);text-align:right;">Amount (₹)</th></tr></thead>
+          <tbody>
+            <tr><td style="padding:8px 12px;border-bottom:1px solid var(--border);">Vehicle Ex-Showroom Value</td><td style="padding:8px 12px;border-bottom:1px solid var(--border);text-align:right;font-weight:700;">₹${order.amount.toLocaleString('en-IN')}</td></tr>
+            <tr><td style="padding:8px 12px;border-bottom:1px solid var(--border);color:var(--muted);">RTO &amp; EV Registration (EV Subsidy Exempt)</td><td style="padding:8px 12px;border-bottom:1px solid var(--border);text-align:right;color:var(--muted);">Included / ₹0</td></tr>
+            <tr style="background:#ECFDF5;color:#065F46;"><td style="padding:9px 12px;border-bottom:1px solid var(--border);"><strong>Booking Token Amount Paid Now</strong> <small>(100% Refundable)</small></td><td style="padding:9px 12px;border-bottom:1px solid var(--border);text-align:right;font-weight:800;">₹1,000</td></tr>
+            <tr style="background:#F8FAF8;"><td style="padding:10px 12px;"><strong>Balance Amount Payable at Delivery / Dealership</strong></td><td style="padding:10px 12px;text-align:right;font-size:.98rem;font-weight:800;color:#064E3B;">₹${order.balanceDue.toLocaleString('en-IN')}</td></tr>
+          </tbody>
+        </table>
+
+        <div style="border-top:1px dashed var(--border);padding-top:12px;font-size:.74rem;color:var(--muted);line-height:1.5;">
+          <div><strong>Verification Ref:</strong> ${order.id} • 100% refundable token • Dealer verification within 24 hrs • Valid ID proof required at delivery.</div>
+          <div style="margin-top:4px;font-style:italic;">Computer-generated official booking receipt — No physical signature required.</div>
         </div>
+      </div>
+      <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px;">
+        <button class="btn-primary-sm" onclick="window.print()"><i class="fas fa-download"></i> Download / Print Receipt</button>
+        <button class="btn-outline-sm" onclick="CustomerApp.openDashboard('orders')">Track Order Status</button>
+        <button class="btn-outline-sm" onclick="CustomerApp.closeFullView()">Return to Home</button>
       </div>`;
-    openFullView('Digital Booking Receipt', `Checkout / ${order.id}`, receiptHtml, '780px');
+    openFullView('Digital Booking Receipt', `Checkout / ${order.id}`, receiptHtml, '820px');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
