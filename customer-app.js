@@ -471,8 +471,13 @@
     const firstVar = v.variants[0] || { name: 'Standard', price: v.exShowroom };
     const tokenAmt = 1000;
     const balAmt = Math.max(0, Number(firstVar.price || v.exShowroom) - tokenAmt);
-    const gallery = Array.isArray(v.images) && v.images.length ? v.images : (v.image ? [v.image, v.image, v.image] : []);
-    const thumbLabels = ['Front View', 'Side Profile', 'Cabin / Interior'];
+    const gallery = Array.isArray(v.images) && v.images.length ? v.images : (v.image ? [v.image, v.image, v.image, v.image] : []);
+    const thumbAngles = [
+      { label: 'Front 3/4', tf: 'scale(1)' },
+      { label: 'Side Profile', tf: 'scaleX(-1)' },
+      { label: 'Zoomed Detail', tf: 'scale(1.35)' },
+      { label: 'Rear / Cargo', tf: 'perspective(600px) rotateY(-18deg) scale(1.08)' }
+    ];
     const html = `
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;padding:12px 16px;border-radius:12px;font-size:.83rem;margin-bottom:16px;font-weight:600;">
         <span>💳 <strong>DIRECT BOOKING (FULL PAYMENT / SELF-FUNDED)</strong> — Reserve with ₹1,000 refundable token.</span>
@@ -481,15 +486,15 @@
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:24px;align-items:start;">
         <!-- Left Column: E-Commerce Image Gallery -->
         <div>
-          <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:16px;padding:18px;text-align:center;min-height:320px;display:flex;align-items:center;justify-content:center;">
-            ${v.image ? `<img id="poMainImg" src="${v.image}" alt="${v.name}" style="width:100%;max-height:290px;object-fit:contain;transition:transform .25s;"/>` : `<div style="font-size:5rem;">${v.icon || '🛵'}</div>`}
+          <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:16px;padding:16px;text-align:center;height:320px;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+            ${v.image ? `<img id="poMainVisual" src="${v.image}" alt="${v.name}" style="width:100%;height:100%;object-fit:contain;transition:transform .28s ease;"/>` : `<div id="poMainVisual" style="font-size:145px;line-height:1;transition:transform .28s ease;user-select:none;">${v.icon || '🛵'}</div>`}
           </div>
-          ${gallery.length ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;">
-            ${[0,1,2].map(idx => `<div onclick="document.querySelectorAll('.po-thumb').forEach(t=>t.style.borderColor='var(--border)');this.style.borderColor='#10B981';const m=document.getElementById('poMainImg');if(m)m.src='${gallery[idx]||gallery[0]}';" class="po-thumb" style="cursor:pointer;border:2px solid ${idx===0?'#10B981':'var(--border)'};border-radius:10px;padding:6px;background:#fff;text-align:center;">
-              <img src="${gallery[idx]||gallery[0]}" alt="${thumbLabels[idx]}" style="width:100%;height:58px;object-fit:contain;"/>
-              <div style="font-size:.68rem;color:var(--muted);margin-top:3px;font-weight:600;">${thumbLabels[idx]}</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px;">
+            ${thumbAngles.map((ang, idx) => `<div onclick="document.querySelectorAll('.po-thumb').forEach(t=>t.style.borderColor='var(--border)');this.style.borderColor='#10B981';const m=document.getElementById('poMainVisual');if(m){m.style.transform='${ang.tf}';${gallery[idx]?`if(m.tagName==='IMG')m.src='${gallery[idx]}';`:''}}" class="po-thumb" style="cursor:pointer;border:2px solid ${idx===0?'#10B981':'var(--border)'};border-radius:10px;padding:6px;background:#fff;text-align:center;">
+              ${gallery[idx] ? `<img src="${gallery[idx]}" alt="${ang.label}" style="width:100%;height:48px;object-fit:contain;transform:${ang.tf};"/>` : `<div style="font-size:32px;line-height:48px;transform:${ang.tf};">${v.icon || '🛵'}</div>`}
+              <div style="font-size:.66rem;color:var(--muted);margin-top:3px;font-weight:600;">${ang.label}</div>
             </div>`).join('')}
-          </div>` : ''}
+          </div>
         </div>
 
         <!-- Right Column: Step 1 (Specs & Price) / Step 2 (Customer & Delivery Form) -->
