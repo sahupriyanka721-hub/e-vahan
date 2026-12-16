@@ -471,63 +471,84 @@
     const firstVar = v.variants[0] || { name: 'Standard', price: v.exShowroom };
     const tokenAmt = 1000;
     const balAmt = Math.max(0, Number(firstVar.price || v.exShowroom) - tokenAmt);
+    const gallery = Array.isArray(v.images) && v.images.length ? v.images : (v.image ? [v.image, v.image, v.image] : []);
+    const thumbLabels = ['Front View', 'Side Profile', 'Cabin / Interior'];
     const html = `
-      <div style="background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;padding:12px 16px;border-radius:12px;font-size:.84rem;margin-bottom:18px;font-weight:600;">
-        💳 <strong>DIRECT BOOKING (FULL PAYMENT / SELF-FUNDED)</strong> — No Loan Required. Reserve your vehicle instantly with a ₹1,000 refundable booking token.
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;padding:12px 16px;border-radius:12px;font-size:.83rem;margin-bottom:16px;font-weight:600;">
+        <span>💳 <strong>DIRECT BOOKING (FULL PAYMENT / SELF-FUNDED)</strong> — Reserve with ₹1,000 refundable token.</span>
+        <span id="poStepBadge" style="background:#064E3B;color:#fff;padding:4px 12px;border-radius:999px;font-size:.75rem;font-weight:700;">Step 1 of 2: Vehicle &amp; Price Review</span>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;align-items:start;">
-        <!-- Left Column: Vehicle & Price Breakdown -->
-        <div style="background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:var(--shadow);">
-          <div style="background:#ECFDF5;border-radius:12px;padding:16px;text-align:center;margin-bottom:14px;">
-            ${v.image ? `<img src="${v.image}" alt="${v.name}" style="width:100%;max-height:175px;object-fit:contain;"/>` : `<div style="font-size:4rem;">${v.icon || '🛵'}</div>`}
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:24px;align-items:start;">
+        <!-- Left Column: E-Commerce Image Gallery -->
+        <div>
+          <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:16px;padding:18px;text-align:center;min-height:320px;display:flex;align-items:center;justify-content:center;">
+            ${v.image ? `<img id="poMainImg" src="${v.image}" alt="${v.name}" style="width:100%;max-height:290px;object-fit:contain;transition:transform .25s;"/>` : `<div style="font-size:5rem;">${v.icon || '🛵'}</div>`}
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-            <span class="badge-green">${v.brand}</span>
-            <span class="badge-green">${v.category}</span>
-            <span id="poSumColorBadge" class="badge-green" style="background:#f1f5f9;color:#0f172a;">${v.colors[0] || 'Standard'}</span>
-          </div>
-          <h3 style="margin:0 0 6px;font-size:1.15rem;">${v.name}</h3>
-          <div style="font-size:.8rem;color:var(--muted);margin-bottom:12px;">Range: <strong>${v.range || '130 km'}</strong> • Battery: <strong>${v.battery || '3.5 kWh'}</strong> • Warranty: <strong>${v.warranty || '3 Years'}</strong> • Delivery: <strong>5–7 Business Days</strong></div>
-          <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px;font-size:.85rem;">
-            <div style="display:flex;justify-content:space-between;"><span>Ex-Showroom Price</span><strong id="poSumEx">₹${Number(firstVar.price).toLocaleString('en-IN')}</strong></div>
-            <div style="display:flex;justify-content:space-between;color:var(--muted);"><span>Estimated RTO &amp; Registration</span><span>Included / ₹0 (EV Exempt)</span></div>
-            <div style="display:flex;justify-content:space-between;color:var(--muted);"><span>Insurance (Optional Add-on)</span><span>Payable at Dealership</span></div>
-            <div style="display:flex;justify-content:space-between;background:#ECFDF5;padding:8px 10px;border-radius:8px;color:#065F46;"><span><strong>Booking Token Payable Now</strong> <small>(100% Refundable)</small></span><strong>₹1,000</strong></div>
-            <div style="display:flex;justify-content:space-between;border-top:1.5px solid var(--border);padding-top:8px;font-size:.95rem;"><strong>Balance Payable at Delivery</strong><strong id="poSumBal" style="color:#064E3B;">₹${balAmt.toLocaleString('en-IN')}</strong></div>
-          </div>
+          ${gallery.length ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;">
+            ${[0,1,2].map(idx => `<div onclick="document.querySelectorAll('.po-thumb').forEach(t=>t.style.borderColor='var(--border)');this.style.borderColor='#10B981';const m=document.getElementById('poMainImg');if(m)m.src='${gallery[idx]||gallery[0]}';" class="po-thumb" style="cursor:pointer;border:2px solid ${idx===0?'#10B981':'var(--border)'};border-radius:10px;padding:6px;background:#fff;text-align:center;">
+              <img src="${gallery[idx]||gallery[0]}" alt="${thumbLabels[idx]}" style="width:100%;height:58px;object-fit:contain;"/>
+              <div style="font-size:.68rem;color:var(--muted);margin-top:3px;font-weight:600;">${thumbLabels[idx]}</div>
+            </div>`).join('')}
+          </div>` : ''}
         </div>
 
-        <!-- Right Column: Customer, Delivery & Payment Form -->
-        <div id="poDirectForm" style="background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:18px;">
-          <div id="poFormError" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:10px 12px;border-radius:10px;font-size:.82rem;font-weight:700;margin-bottom:12px;"></div>
-          <div class="form-row">
-            <div class="form-group"><label class="form-label">Full Name *</label><input id="poName" class="form-input" value="${addr.name || state.user?.name || ''}"/></div>
-            <div class="form-group"><label class="form-label">Mobile Number *</label><input id="poPhone" class="form-input" placeholder="10-digit mobile number" value="${addr.phone || state.user?.phone || ''}"/></div>
+        <!-- Right Column: Step 1 (Specs & Price) / Step 2 (Customer & Delivery Form) -->
+        <div>
+          <div id="poStep1" style="background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:var(--shadow);">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+              <span class="badge-green">${v.brand}</span>
+              <span class="badge-green">${v.category}</span>
+              <span id="poSumColorBadge" class="badge-green" style="background:#f1f5f9;color:#0f172a;">${v.colors[0] || 'Standard'}</span>
+            </div>
+            <h3 style="margin:0 0 6px;font-size:1.25rem;">${v.name}</h3>
+            <div style="font-size:.82rem;color:var(--muted);margin-bottom:14px;">Range: <strong>${v.range || '130 km'}</strong> • Battery: <strong>${v.battery || '3.5 kWh'}</strong> • Warranty: <strong>${v.warranty || '3 Years'}</strong> • Delivery: <strong>5–7 Business Days</strong></div>
+
+            <div class="form-row" style="margin-bottom:12px;">
+              <div class="form-group"><label class="form-label">Vehicle &amp; Variant</label><select id="poVariant" class="form-select" onchange="const pr=Number(this.value.split('|')[1]||0);document.getElementById('poSumEx').textContent='₹'+pr.toLocaleString('en-IN');document.getElementById('poSumBal').textContent='₹'+Math.max(0,pr-1000).toLocaleString('en-IN');">${v.variants.map(vr => `<option value="${vr.name}|${vr.price}">${v.name} — ${vr.name} (₹${vr.price.toLocaleString('en-IN')})</option>`).join('')}</select></div>
+              <div class="form-group"><label class="form-label">Colour</label><select id="poColor" class="form-select" onchange="document.getElementById('poSumColorBadge').textContent=this.value;">${v.colors.map(c => `<option>${c}</option>`).join('')}</select></div>
+            </div>
+
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;font-size:.85rem;margin-bottom:16px;">
+              <div style="display:flex;justify-content:space-between;"><span>Ex-Showroom Price</span><strong id="poSumEx">₹${Number(firstVar.price).toLocaleString('en-IN')}</strong></div>
+              <div style="display:flex;justify-content:space-between;color:var(--muted);"><span>Estimated RTO &amp; Registration</span><span>Included / ₹0 (EV Exempt)</span></div>
+              <div style="display:flex;justify-content:space-between;color:var(--muted);"><span>Insurance (Optional Add-on)</span><span>Payable at Dealership</span></div>
+              <div style="display:flex;justify-content:space-between;background:#ECFDF5;padding:8px 10px;border-radius:8px;color:#065F46;"><span><strong>Booking Token Payable Now</strong> <small>(100% Refundable)</small></span><strong>₹1,000</strong></div>
+              <div style="display:flex;justify-content:space-between;border-top:1.5px solid var(--border);padding-top:8px;font-size:.96rem;"><strong>Balance Payable at Delivery</strong><strong id="poSumBal" style="color:#064E3B;">₹${balAmt.toLocaleString('en-IN')}</strong></div>
+            </div>
+
+            <button type="button" onclick="document.getElementById('poStep1').style.display='none';document.getElementById('poStep2').style.display='block';document.getElementById('poStepBadge').textContent='Step 2 of 2: Customer & Delivery Details';" class="btn-primary-sm" style="width:100%;justify-content:center;padding:12px 24px;background:#064E3B;font-size:.9rem;">Next: Enter Delivery Details &rarr;</button>
           </div>
-          <div class="form-group"><label class="form-label">Email Address *</label><input id="poEmail" type="email" class="form-input" placeholder="you@example.com" value="${state.user?.email || ''}"/></div>
-          <div class="form-row">
-            <div class="form-group"><label class="form-label">Vehicle &amp; Variant</label><select id="poVariant" class="form-select" onchange="const pr=Number(this.value.split('|')[1]||0);document.getElementById('poSumEx').textContent='₹'+pr.toLocaleString('en-IN');document.getElementById('poSumBal').textContent='₹'+Math.max(0,pr-1000).toLocaleString('en-IN');">${v.variants.map(vr => `<option value="${vr.name}|${vr.price}">${v.name} — ${vr.name} (₹${vr.price.toLocaleString('en-IN')})</option>`).join('')}</select></div>
-            <div class="form-group"><label class="form-label">Colour</label><select id="poColor" class="form-select" onchange="document.getElementById('poSumColorBadge').textContent=this.value;">${v.colors.map(c => `<option>${c}</option>`).join('')}</select></div>
+
+          <div id="poStep2" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:18px;">
+            <div id="poFormError" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:10px 12px;border-radius:10px;font-size:.82rem;font-weight:700;margin-bottom:12px;"></div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Full Name *</label><input id="poName" class="form-input" value="${addr.name || state.user?.name || ''}"/></div>
+              <div class="form-group"><label class="form-label">Mobile Number *</label><input id="poPhone" class="form-input" placeholder="10-digit mobile number" value="${addr.phone || state.user?.phone || ''}"/></div>
+            </div>
+            <div class="form-group"><label class="form-label">Email Address *</label><input id="poEmail" type="email" class="form-input" placeholder="you@example.com" value="${state.user?.email || ''}"/></div>
+            <div class="form-row cols-3">
+              <div class="form-group"><label class="form-label">PIN Code *</label><input id="poPin" maxlength="6" class="form-input" value="${state.location.pin}"/></div>
+              <div class="form-group"><label class="form-label">City *</label><input id="poCity" class="form-input" value="${state.location.city}"/></div>
+              <div class="form-group"><label class="form-label">State *</label><input id="poState" class="form-input" value="Maharashtra"/></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Delivery Mode</label><select id="poDelMode" class="form-select"><option>Home Doorstep Delivery</option><option>Nearest Authorized E-VAHAN Dealership Pickup</option></select></div>
+              <div class="form-group"><label class="form-label">Token Payment Mode</label><select id="poPayMode" class="form-select"><option>UPI (GPay / PhonePe / Paytm)</option><option>Credit / Debit Card</option><option>Net Banking</option><option>Reserve &amp; Pay Token at Dealership</option></select></div>
+            </div>
+            <div class="form-group"><label class="form-label">Complete Delivery Address *</label><input id="poAddr" class="form-input" placeholder="House No, Street, Landmark" value="${addr.line || ''}"/></div>
+            <label style="display:flex;align-items:flex-start;gap:8px;font-size:.8rem;margin:8px 0 14px;cursor:pointer;">
+              <input id="poConsent" type="checkbox" style="margin-top:3px;"/>
+              <span>I confirm that I am purchasing without finance (self-funded) and agree to pay the remaining balance at delivery/dealership.</span>
+            </label>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" onclick="document.getElementById('poStep2').style.display='none';document.getElementById('poStep1').style.display='block';document.getElementById('poStepBadge').textContent='Step 1 of 2: Vehicle & Price Review';" class="btn-outline-sm" style="padding:12px 16px;">&larr; Back</button>
+              <button type="button" onclick="CustomerApp.handleDirectVehicleBooking('${v.id}')" class="btn-primary-sm" style="flex:1;justify-content:center;padding:12px 20px;background:#064E3B;">🔒 Confirm Booking &amp; Pay ₹1,000 Token</button>
+            </div>
           </div>
-          <div class="form-row cols-3">
-            <div class="form-group"><label class="form-label">PIN Code *</label><input id="poPin" maxlength="6" class="form-input" value="${state.location.pin}"/></div>
-            <div class="form-group"><label class="form-label">City *</label><input id="poCity" class="form-input" value="${state.location.city}"/></div>
-            <div class="form-group"><label class="form-label">State *</label><input id="poState" class="form-input" value="Maharashtra"/></div>
-          </div>
-          <div class="form-row">
-            <div class="form-group"><label class="form-label">Delivery Mode</label><select id="poDelMode" class="form-select"><option>Home Doorstep Delivery</option><option>Nearest Authorized E-VAHAN Dealership Pickup</option></select></div>
-            <div class="form-group"><label class="form-label">Token Payment Mode</label><select id="poPayMode" class="form-select"><option>UPI (GPay / PhonePe / Paytm)</option><option>Credit / Debit Card</option><option>Net Banking</option><option>Reserve &amp; Pay Token at Dealership</option></select></div>
-          </div>
-          <div class="form-group"><label class="form-label">Complete Delivery Address *</label><input id="poAddr" class="form-input" placeholder="House No, Street, Landmark" value="${addr.line || ''}"/></div>
-          <label style="display:flex;align-items:flex-start;gap:8px;font-size:.8rem;margin:8px 0 14px;cursor:pointer;">
-            <input id="poConsent" type="checkbox" style="margin-top:3px;"/>
-            <span>I confirm that I am purchasing without finance (self-funded) and agree to pay the remaining balance at delivery/dealership.</span>
-          </label>
-          <button type="button" onclick="CustomerApp.handleDirectVehicleBooking('${v.id}')" class="btn-primary-sm" style="width:100%;justify-content:center;padding:12px 24px;background:#064E3B;">🔒 Confirm Booking &amp; Pay ₹1,000 Token</button>
         </div>
       </div>
     `;
-    openFullView(`Direct Vehicle Booking — ${v.name}`, `Checkout / ${v.name} (Direct Booking)`, html, '1040px');
+    openFullView(`Direct Vehicle Booking — ${v.name}`, `Checkout / ${v.name} (Direct Booking)`, html, '1060px');
   }
 
   async function handleDirectVehicleBooking(id) {
