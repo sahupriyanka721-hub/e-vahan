@@ -1040,9 +1040,12 @@ function openOrderDetail(id){
     .map(v=>({ _id:v._id, name: v.dealer || v.store, label:`${v.id} — ${v.dealer || v.store} (${v.city})` }));
 
   const cust = DB.customers.find(c => c.name === o.customer) || {};
-  const custPhone = (o.phone && o.phone !== '-') ? o.phone : (cust.phone || 'Not Provided');
-  const custEmail = cust.email || 'Not Provided';
-  const custAddr = (o.address && o.address !== '-') ? o.address : (cust.address || 'Not Provided');
+  const custPhone = [o.mobile, o.phone, o.customerPhone, cust.phone].find(x => x && x !== '-') || '—';
+  const custEmail = [o.email, o.customerEmail, cust.email].find(x => x && x !== '-') || '—';
+  const custAddr = [o.shippingAddress, o.deliveryAddress, o.address, cust.address].find(x => x && x !== '-') || '—';
+  const resolvedVendor = (o.vendor && o.vendor !== 'Unassigned') ? o.vendor : (o.assignedVendorName || o.vendorName || 'E-VAHAN Authorized EV Hub');
+  const tokenPaidAmt = Number(o.tokenAmount || o.tokenPaid || 1000);
+  const balanceAtDelivery = Math.max(0, Number(o.amount || 0) - tokenPaidAmt);
   const infoTile = (lbl, val) => `<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;"><div style="font-size:.71rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px;">${lbl}</div><div style="font-size:.86rem;font-weight:700;color:var(--text);word-break:break-word;">${val || '-'}</div></div>`;
 
   renderFullPageWrapper(`${o.orderType} Order — ${o.id}`, `
@@ -1077,7 +1080,9 @@ function openOrderDetail(id){
           ${infoTile('Order Quantity', `${o.qty || 1} Unit(s)`)}
           ${infoTile('Order Category', o.orderType)}
           ${infoTile('Final Order Amount', `₹${Number(o.amount||0).toLocaleString('en-IN')}`)}
-          ${infoTile('Assigned Vendor / Dealership', `${o.vendor || 'Auto-Assigned Dealership'} <div style="margin-top:4px;"><span class="badge b-green" style="font-size:.68rem;">Auto-Assigned • Awaiting Vendor Acceptance</span></div>`)}
+          ${infoTile('Booking Token Paid', `₹${tokenPaidAmt.toLocaleString('en-IN')} <span class="badge b-green" style="font-size:.66rem;">${o.paymentMode||o.payMode||'UPI'} — Token Paid</span>`)}
+          ${infoTile('Balance Payable at Delivery', `₹${balanceAtDelivery.toLocaleString('en-IN')}`)}
+          ${infoTile('Assigned Vendor / Dealership', `${resolvedVendor} <div style="margin-top:4px;"><span class="badge b-green" style="font-size:.68rem;">Auto-Assigned • Awaiting Vendor Acceptance</span></div>`)}
         </div>
       </div>
     </div>
