@@ -86,7 +86,7 @@
     document.getElementById('emiAdvOutTotal').textContent = fmtINR(res.totalRepayment);
     document.getElementById('emiAdvOutDown').textContent = fmtINR(res.downPayment);
     document.getElementById('emiAdvOutTenure').textContent = `${res.tenureMonths} Months`;
-    document.getElementById('emiAdvOutInitial').textContent = fmtINR(res.totalInitialPayment);
+    const initEl = document.getElementById('emiAdvOutInitial'); if (initEl) initEl.textContent = fmtINR(res.totalInitialPayment);
     document.getElementById('emiAdvChart').innerHTML = renderDoughnutSvg(res.principal, res.totalInterest);
 
     document.querySelectorAll('.emi-tenure-pill').forEach(btn => {
