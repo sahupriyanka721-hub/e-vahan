@@ -184,6 +184,10 @@ footer a:hover,footer button.f-link:hover{color:var(--accent);}
   .section-head { flex-direction: column; align-items: flex-start !important; gap: 10px; }
   table { display: block; overflow-x: auto; white-space: nowrap; }
 }
+.section-head { display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 720px; margin: 0 auto 2rem auto; gap: 10px; }
+.section-head .sec-title, .sec-title-center { font-size: clamp(1.75rem, 3vw, 2.35rem) !important; font-weight: 800 !important; color: #0F172A !important; letter-spacing: -0.02em; line-height: 1.2; margin: 0 0 0.4rem 0; text-align: center; }
+.sec-divider { width: 56px; height: 4px; border-radius: 999px; background: linear-gradient(90deg, #10B981, #064E3B); margin: 0.65rem auto 0.8rem auto; }
+.section-head .sec-sub { color: #475569; font-size: 1rem; line-height: 1.6; max-width: 600px; margin: 0 auto; text-align: center; }
 @media print {
   @page { size: A4; margin: 10mm; }
   body * { visibility: hidden !important; }
@@ -368,7 +372,7 @@ footer a:hover,footer button.f-link:hover{color:var(--accent);}
 <!-- D. SHOP BY CATEGORY -->
 <section>
   <div class="section-head">
-    <div><div class="sec-tag">Shop by Category</div><h2 class="sec-title">Explore Every EV Category</h2></div>
+    <div><div class="sec-tag" style="display:inline-flex;background:#ECFDF5;color:#064E3B;border:1px solid #A7F3D0;">Shop by Category</div><h2 class="sec-title">Explore Every EV Category</h2><div class="sec-divider"></div></div>
   </div>
   <div class="grid-4">
     <div class="quick-card" onclick="CustomerApp.openVehicleListing('Electric Scooter')"><strong>🛵 Electric Scooters</strong></div>
@@ -413,8 +417,8 @@ footer a:hover,footer button.f-link:hover{color:var(--accent);}
 <!-- F. FEATURED ELECTRIC VEHICLES -->
 <section id="featuredSection" style="background:white;">
   <div class="section-head">
-    <div><h2 class="sec-title">Featured Electric Vehicles</h2><p class="sec-sub">Compare range, battery, charging time, warranty and request quotes or test drives.</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <div><h2 class="sec-title">Featured Electric Vehicles</h2><div class="sec-divider"></div><p class="sec-sub">Compare range, battery, charging time, warranty and request quotes or test drives.</p></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px;">
       <button class="btn-outline-sm" onclick="CustomerApp.openComparePage()">Compare Selected EVs</button>
       <button class="btn-primary-sm" onclick="CustomerApp.openVehicleListing('All')">View All Vehicles</button>
     </div>
@@ -424,7 +428,7 @@ footer a:hover,footer button.f-link:hover{color:var(--accent);}
 
 <!-- G. WHY CHOOSE US -->
 <section style="background:white;">
-  <div class="section-head"><div><h2 class="sec-title">Built for Transparent EV Ownership</h2></div></div>
+  <div class="section-head"><div><h2 class="sec-title">Built for Transparent EV Ownership</h2><div class="sec-divider"></div></div></div>
   <div class="grid-4">
     <div class="quick-card"><h4>Multiple Vehicle Options</h4><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Scooters, passenger three-wheelers, and cargo loaders.</p></div>
     <div class="quick-card"><h4>Transparent Quotations</h4><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Clear distinction between indicative estimates and final quotes.</p></div>
@@ -476,17 +480,20 @@ function filterHomeSpareGrid(){
 
 <!-- I. DOORSTEP SERVICE SECTION -->
 <section id="service-booking" style="background:white;">
-  <div style="background:var(--bg);border:1px solid var(--border);border-radius:18px;padding:28px;">
+  <div style="background:var(--bg);border:1px solid var(--border);border-radius:18px;padding:28px;text-align:center;">
     <h2 class="sec-title" style="margin-bottom:8px;">Expert EV Service, At Your Doorstep.</h2>
-    <p class="sec-sub" style="margin-bottom:18px;">Service availability depends on your PIN code and active service partner coverage. Additional paid repairs require your approval after inspection.</p>
-    <button class="btn-hero" onclick="CustomerApp.openServiceBookingPage('Home Service')">Open 6-Step Doorstep Service Booking →</button>
-    <button class="btn-hero-out" style="margin-left:8px;" onclick="CustomerApp.openLocationPage()">Check PIN Coverage</button>
+    <div class="sec-divider"></div>
+    <p class="sec-sub" style="margin:0 auto 18px;max-width:600px;">Service availability depends on your PIN code and active service partner coverage. Additional paid repairs require your approval after inspection.</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn-hero" onclick="CustomerApp.openServiceBookingPage('Home Service')">Open 6-Step Doorstep Service Booking →</button>
+      <button class="btn-hero-out" onclick="CustomerApp.openLocationPage()">Check PIN Coverage</button>
+    </div>
   </div>
 </section>
 
 <!-- J. HOW IT WORKS -->
 <section>
-  <div class="section-head"><div><h2 class="sec-title">Five Simple Journeys</h2></div></div>
+  <div class="section-head"><div><h2 class="sec-title">Five Simple Journeys</h2><div class="sec-divider"></div></div></div>
   <div class="grid-4">
     <div class="quick-card"><strong>1. Vehicle Purchase</strong><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Select model, variant, check PIN delivery, and submit booking.</p></div>
     <div class="quick-card"><strong>2. Test Drive</strong><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Pick date &amp; slot; vendor confirms appointment.</p></div>
@@ -498,9 +505,10 @@ function filterHomeSpareGrid(){
 <!-- EMI CALCULATOR SECTION -->
 <section id="emi-calculator-section" style="padding:36px 5%;background:var(--bg);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
   <div style="max-width:1180px;margin:0 auto;">
-    <div style="margin-bottom:20px;">
+    <div style="margin-bottom:24px;text-align:center;max-width:720px;margin-left:auto;margin-right:auto;">
       <h2 class="sec-title" style="margin:6px 0;">Calculate Your EV Loan EMI</h2>
-      <p class="sec-sub">Plan your electric vehicle purchase with our easy EMI calculator. Estimate your monthly instalment, total interest and repayment amount.</p>
+      <div class="sec-divider"></div>
+      <p class="sec-sub" style="margin:0 auto;">Plan your electric vehicle purchase with our easy EMI calculator. Estimate your monthly instalment, total interest and repayment amount.</p>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start;">
       <!-- Left Column: Inputs -->
@@ -593,12 +601,11 @@ function filterHomeSpareGrid(){
 <section id="ev-finance-section" style="padding:36px 5%;background:#fff;border-bottom:1px solid var(--border);">
   <div style="max-width:1180px;margin:0 auto;">
     <div id="selectedFinanceVehicleBanner" style="display:none;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;background:#f0fdf4;border:1px solid #86efac;border-radius:14px;padding:14px 18px;margin-bottom:18px;"></div>
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;margin-bottom:20px;">
-      <div>
-        <h2 class="sec-title" style="margin:6px 0;">Drive Your Dream EV with Easy Finance</h2>
-        <p class="sec-sub" style="max-width:680px;">Explore multiple financing options from leading Banks and NBFCs. Compare available offers, calculate your monthly EMI and apply for your electric vehicle loan through E-Vahan.</p>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <div style="text-align:center;max-width:720px;margin:0 auto 24px auto;">
+      <h2 class="sec-title" style="margin:6px 0;">Drive Your Dream EV with Easy Finance</h2>
+      <div class="sec-divider"></div>
+      <p class="sec-sub" style="max-width:620px;margin:0 auto 16px;">Explore multiple financing options from leading Banks and NBFCs. Compare available offers, calculate your monthly EMI and apply for your electric vehicle loan through E-Vahan.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
         <button type="button" class="btn-outline-sm" onclick="EVahanEmiEngine.scrollToEmiSection()">Calculate Your EMI</button>
         <button type="button" class="btn-primary-sm" onclick="EVahanFinance.scrollToApplication()">Apply for Finance</button>
         <button type="button" class="btn-outline-sm" onclick="EVahanFinance.scrollToSection('finance-partners-section')">Explore Finance Options</button>
@@ -626,8 +633,9 @@ function filterHomeSpareGrid(){
 <!-- FINANCE PARTNER SHOWCASE -->
 <section id="finance-partners-section" style="padding:36px 5%;background:var(--bg);border-bottom:1px solid var(--border);">
   <div style="max-width:1180px;margin:0 auto;">
-    <div style="margin-bottom:16px;">
+    <div style="margin-bottom:18px;text-align:center;">
       <h2 class="sec-title" style="margin:6px 0;">Finance Partners</h2>
+      <div class="sec-divider"></div>
     </div>
     <div id="financePartnersGrid" class="grid-4"></div>
   </div>
@@ -636,9 +644,10 @@ function filterHomeSpareGrid(){
 <!-- FINANCE APPLICATION FORM -->
 <section id="finance-application-section" style="padding:36px 5%;background:#fff;border-bottom:1px solid var(--border);">
   <div style="max-width:1180px;margin:0 auto;">
-    <div style="margin-bottom:16px;">
+    <div style="margin-bottom:18px;text-align:center;">
       <h2 class="sec-title" style="margin:6px 0;">Apply for EV Finance</h2>
-      <p class="sec-sub">Submit your vehicle and contact details. No Aadhaar, PAN, or bank statements are collected on this form.</p>
+      <div class="sec-divider"></div>
+      <p class="sec-sub" style="margin:0 auto;">Submit your vehicle and contact details. No Aadhaar, PAN, or bank statements are collected on this form.</p>
     </div>
     <form onsubmit="EVahanFinance.submitFinanceEnquiry(event)" style="background:var(--bg);border:1px solid var(--border);border-radius:18px;padding:22px;">
       <input type="hidden" id="finPrefPartner" value=""/>
@@ -672,10 +681,11 @@ function filterHomeSpareGrid(){
 <!-- FINANCE APPLICATION TRACKING -->
 <section id="finance-tracking-section" style="padding:36px 5%;background:var(--bg);border-bottom:1px solid var(--border);">
   <div style="max-width:1180px;margin:0 auto;">
-    <div style="margin-bottom:14px;">
+    <div style="margin-bottom:16px;text-align:center;">
       <h2 class="sec-title" style="margin:6px 0;">Track Your Finance Application</h2>
+      <div class="sec-divider"></div>
     </div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;justify-content:center;">
       <input id="finTrackInput" class="form-input" style="max-width:320px;flex:1;" placeholder="Enter Enquiry ID (e.g. FIN-123456)"/>
       <button type="button" class="btn-primary-sm" onclick="EVahanFinance.trackFinanceEnquiry()">Track Status</button>
     </div>
@@ -686,7 +696,7 @@ function filterHomeSpareGrid(){
 
 <!-- K. CUSTOMER FEEDBACK (FIRST) & FREQUENTLY ASKED QUESTIONS (BELOW) -->
 <section style="background:white;">
-  <div class="section-head"><div><h2 class="sec-title">Customer Feedback</h2></div></div>
+  <div class="section-head"><div><h2 class="sec-title">Customer Feedback</h2><div class="sec-divider"></div></div></div>
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-bottom:44px;">
     <div class="quick-card">
       <div style="color:#d97706;margin-bottom:8px;">★★★★★</div>
@@ -705,7 +715,7 @@ function filterHomeSpareGrid(){
     </div>
   </div>
 
-  <div class="section-head"><div><h2 class="sec-title">Frequently Asked Questions</h2></div></div>
+  <div class="section-head"><div><h2 class="sec-title">Frequently Asked Questions</h2><div class="sec-divider"></div></div></div>
   <div class="faq-item open"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">How do I know if a spare part fits my EV? <span>+</span></button><div class="faq-a">Use our verified Compatibility Checker on every spare part detail page before adding to cart.</div></div>
   <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Are prices shown final on-road prices? <span>+</span></button><div class="faq-a">Ex-showroom prices and estimated on-road amounts are clearly separated. Final on-road pricing and financing depend on your city RTO and vendor confirmation.</div></div>
   <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Do technicians perform paid repairs without asking? <span>+</span></button><div class="faq-a">No. After inspection, an itemised estimate is shared for your approval before any additional paid work begins.</div></div>
