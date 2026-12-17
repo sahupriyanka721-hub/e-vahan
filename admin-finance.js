@@ -174,9 +174,14 @@
       [`${activeP} / ${partners.length}`, 'Active Partners']
     ];
 
-    const totChart = Math.max(1, enqs.length + apps.length);
-    const enqPct = Math.round((enqs.length / totChart) * 100);
-    const r = 48, c = 2 * Math.PI * r, eDash = (enqPct / 100) * c;
+    const totChart = Math.max(1, enqs.length + apps.length + pending);
+    const enqPct = (enqs.length / totChart) * 100;
+    const appPct = (apps.length / totChart) * 100;
+    const penPct = (pending / totChart) * 100;
+    const r = 48, c = 2 * Math.PI * r;
+    const eDash = (enqPct / 100) * c;
+    const aDash = (appPct / 100) * c;
+    const pDash = (penPct / 100) * c;
 
     main.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
@@ -188,7 +193,7 @@
         </div>
       </div>
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px;">
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px;">
         ${kpis.map(([v, l]) => `<div class="kpi-card"><div class="kpi-val">${v}</div><div class="kpi-lbl">${l}</div></div>`).join('')}
       </div>
 
@@ -207,13 +212,15 @@
           <h3 style="margin:0 0 10px;font-size:.96rem;">Application Status Distribution</h3>
           <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center;">
             <svg width="124" height="124" viewBox="0 0 124 124" style="transform:rotate(-90deg);">
-              <circle cx="62" cy="62" r="${r}" fill="none" stroke="#064E3B" stroke-width="16"></circle>
-              <circle cx="62" cy="62" r="${r}" fill="none" stroke="#10B981" stroke-width="16" stroke-dasharray="${eDash} ${c}"></circle>
+              <circle cx="62" cy="62" r="${r}" fill="none" stroke="#E5E7EB" stroke-width="16"></circle>
+              <circle cx="62" cy="62" r="${r}" fill="none" stroke="#10B981" stroke-width="16" stroke-dasharray="${eDash} ${c}" stroke-dashoffset="0"></circle>
+              <circle cx="62" cy="62" r="${r}" fill="none" stroke="#064E3B" stroke-width="16" stroke-dasharray="${aDash} ${c}" stroke-dashoffset="${-eDash}"></circle>
+              <circle cx="62" cy="62" r="${r}" fill="none" stroke="#F59E0B" stroke-width="16" stroke-dasharray="${pDash} ${c}" stroke-dashoffset="${-(eDash+aDash)}"></circle>
             </svg>
             <div style="font-size:.82rem;display:flex;flex-direction:column;gap:6px;">
               <div><span style="display:inline-block;width:10px;height:10px;background:#10B981;border-radius:2px;margin-right:6px;"></span>Enquiries: <strong>${enqs.length}</strong></div>
               <div><span style="display:inline-block;width:10px;height:10px;background:#064E3B;border-radius:2px;margin-right:6px;"></span>Applications: <strong>${apps.length}</strong></div>
-              <div><span style="display:inline-block;width:10px;height:10px;background:#2563EB;border-radius:2px;margin-right:6px;"></span>Approved: <strong>${approved}</strong></div>
+              <div><span style="display:inline-block;width:10px;height:10px;background:#F59E0B;border-radius:2px;margin-right:6px;"></span>Pending: <strong>${pending}</strong></div>
             </div>
           </div>
         </div>
