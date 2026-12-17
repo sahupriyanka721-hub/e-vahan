@@ -140,6 +140,7 @@
     if (viewId === 'fin-comm') { renderCommissionMgmt(main); return true; }
     if (viewId === 'fin-finsettlements') { renderFinSettlements(main); return true; }
     if (viewId === 'fin-complaints') { renderFinComplaints(main); return true; }
+    if (viewId === 'fin-reports') { renderFinReports(main); return true; }
     if (viewId === 'fin-apilogs') { renderApiWebhookLogs(main); return true; }
     if (viewId === 'fin-settings') { renderSettings(main); return true; }
     if (viewId === 'fin-audit') { renderAudit(main); return true; }
@@ -785,6 +786,62 @@
     renderFinanceView('fin-complaints');
   }
 
+  const FIN_RBAC = {
+    'Super Admin': ['View','Create','Edit','Delete','Approve','Assign','Export','Manage Settings'],
+    'Finance Admin': ['View','Create','Edit','Approve','Assign','Export'],
+    'Finance Manager': ['View','Create','Edit','Approve','Assign','Export'],
+    'Finance Executive': ['View','Create','Edit'],
+    'KYC Executive': ['View','Edit'],
+    'Accounts Manager': ['View','Approve','Export'],
+    'Support Executive': ['View','Create'],
+    'Read-Only Auditor': ['View']
+  };
+  function canFin(perm) {
+    const role = global.currentAdminRole || 'Super Admin';
+    return (FIN_RBAC[role] || FIN_RBAC['Super Admin']).includes(perm);
+  }
+  function maskPII(str) {
+    const s = String(str || '');
+    if (canFin('Edit') || s.length < 5) return s;
+    return s.slice(0, 2) + '****' + s.slice(-2);
+  }
+
+  const FIN_REPORTS = ['Daily/Monthly Enquiries','Application Status','Partner-Wise','Vehicle Category-Wise','City-Wise','Approval','Rejection','Sanction','Disbursement','Commission','Settlement','Employee Performance','Lead Conversion','Pending Follow-Up','Partner API Performance'];
+  function renderFinReports(main) {
+    const sel = document.getElementById('frType')?.value || FIN_REPORTS[0];
+    const enqs = financeService.getEnquiries();
+    const apps = financeService.getApplications();
+    const disbs = financeService.getDisbursements();
+    const comms = financeService.getCommRecords();
+    const rows = sel.includes('Disbursement') ? disbs.map(d=>[d.disbId,d.appId,d.partner,fmt(d.disbursed),d.status])
+      : sel.includes('Commission') || sel.includes('Settlement') ? comms.map(c=>[c.commId,c.appId,c.partner,fmt(c.amount),c.status])
+      : sel.includes('Enquir') || sel.includes('City') || sel.includes('Follow') ? enqs.map(e=>[e.enquiryId,e.fullName,e.city,fmt(e.loanAmount),e.status])
+      : apps.map(a=>[a.appId,a.customerName,a.assignedPartner||'Unassigned',fmt(a.loanAmount),a.status]);
+    main.innerHTML = `
+      <div class="card-box" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <h3 style="margin:0;">Finance Reports</h3>
+          <select id="frType" class="form-select" onchange="EVahanAdminFinance.renderFinReports(document.getElementById('adminMainContent'))">${FIN_REPORTS.map(r=>`<option ${r===sel?'selected':''}>${r}</option>`).join('')}</select>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-sm btn-outline" onclick="EVahanAdminFinance.exportFinReportCSV()">Export CSV</button>
+          <button class="btn-sm btn-outline" onclick="window.print()">Print PDF</button>
+        </div>
+      </div>
+      <div class="card-box"><div style="overflow-x:auto;"><table id="frTable" style="width:100%;border-collapse:collapse;font-size:.82rem;">
+        <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">Ref ID</th><th style="padding:9px;">Customer / App</th><th style="padding:9px;">Partner / City</th><th style="padding:9px;">Amount</th><th style="padding:9px;">Status</th></tr></thead>
+        <tbody>${rows.map(r=>`<tr>${r.map(c=>`<td style="padding:9px;">${c}</td>`).join('')}</tr>`).join('') || '<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--muted);">No live records for this report yet.</td></tr>'}</tbody>
+      </table></div></div>`;
+  }
+
+  function exportFinReportCSV() {
+    const tbl = document.getElementById('frTable');
+    if (!tbl) return;
+    const csv = Array.from(tbl.querySelectorAll('tr')).map(tr => Array.from(tr.children).map(td => `"${td.innerText.replace(/"/g,'""')}"`).join(',')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'evahan-finance-report.csv'; a.click();
+    financeService.logAudit('Exported Finance Report', 'FIN-REP', document.getElementById('frType')?.value || 'Report');
+  }
+
   function renderAudit(main) {
     const logs = financeService.getAuditLogs();
     main.innerHTML = `<div class="card-box"><h3 style="margin:0 0 12px;">Finance Audit Logs (${logs.length})</h3><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">ID</th><th style="padding:9px;">Action</th><th style="padding:9px;">Record</th><th style="padding:9px;">Details</th><th style="padding:9px;">Time</th></tr></thead><tbody>${logs.map(l => `<tr><td style="padding:9px;"><strong>${l.id}</strong></td><td style="padding:9px;">${l.action}</td><td style="padding:9px;">${l.recordId}</td><td style="padding:9px;">${l.details}</td><td style="padding:9px;"><small>${l.at}</small></td></tr>`).join('') || '<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--muted);">No audit entries yet.</td></tr>'}</tbody></table></div></div>`;
@@ -819,6 +876,10 @@
     openCommRuleForm,
     saveCommRule,
     openFinComplaintForm,
-    saveFinComplaint
+    saveFinComplaint,
+    renderFinReports,
+    exportFinReportCSV,
+    canFin,
+    maskPII
   };
 })(window);
