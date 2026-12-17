@@ -153,31 +153,81 @@
 
   function renderDashboard(main) {
     const enqs = financeService.getEnquiries();
+    const apps = financeService.getApplications();
     const partners = financeService.getPartners();
     const activeP = partners.filter(p => p.isActive).length;
     const today = new Date().toISOString().slice(0, 10);
     const todayEnq = enqs.filter(e => e.createdAt === today).length;
-    const approved = enqs.filter(e => e.status === 'Approved').length;
-    const pending = enqs.filter(e => ['New Enquiry', 'Submitted', 'Under Review'].includes(e.status)).length;
+    const approved = apps.filter(a => ['Sanctioned','Approved','Disbursed'].includes(a.status)).length;
+    const pending = enqs.filter(e => ['New','New Enquiry','Submitted','Under Review'].includes(e.status)).length;
     const totalLoan = enqs.reduce((s, e) => s + Number(e.loanAmount || 0), 0);
+    const disbs = financeService.getDisbursements().filter(d => d.status === 'Fully Disbursed').reduce((s, d) => s + Number(d.disbursed || 0), 0);
+
+    const kpis = [
+      [enqs.length, 'Total Enquiries'],
+      [todayEnq, "Today's Enquiries"],
+      [apps.length, 'Loan Applications'],
+      [pending, 'Pending / Review'],
+      [approved, 'Approved / Sanctioned'],
+      [fmt(totalLoan), 'Requested Volume'],
+      [fmt(disbs), 'Disbursed Amount'],
+      [`${activeP} / ${partners.length}`, 'Active Partners']
+    ];
+
+    const totChart = Math.max(1, enqs.length + apps.length);
+    const enqPct = Math.round((enqs.length / totChart) * 100);
+    const r = 48, c = 2 * Math.PI * r, eDash = (enqPct / 100) * c;
 
     main.innerHTML = `
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:16px;">
-        <div class="kpi-card"><div class="kpi-val">${enqs.length}</div><div class="kpi-lbl">Total Enquiries</div></div>
-        <div class="kpi-card"><div class="kpi-val">${todayEnq}</div><div class="kpi-lbl">Today's Enquiries</div></div>
-        <div class="kpi-card"><div class="kpi-val">${pending}</div><div class="kpi-lbl">Pending / Under Review</div></div>
-        <div class="kpi-card"><div class="kpi-val">${approved}</div><div class="kpi-lbl">Approved Loans</div></div>
-        <div class="kpi-card"><div class="kpi-val">${fmt(totalLoan)}</div><div class="kpi-lbl">Requested Loan Volume</div></div>
-        <div class="kpi-card"><div class="kpi-val">${activeP} / ${partners.length}</div><div class="kpi-lbl">Active Finance Partners</div></div>
-      </div>
-      <div class="card-box">
-        <h3 style="margin:0 0 10px;font-size:1rem;">Finance Conversion &amp; Status Overview</h3>
-        <div style="display:flex;align-items:flex-end;gap:16px;height:140px;padding:12px 8px 0;">
-          ${[['Enquiries', enqs.length, '#2563EB'], ['Pending', pending, '#F59E0B'], ['Approved', approved, '#10B981'], ['Active Partners', activeP, '#064E3B']].map(([l, v, c]) => {
-            const h = Math.max(16, Math.min(110, v * 20));
-            return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;"><span style="font-size:.76rem;font-weight:800;color:${c};">${v}</span><div style="width:34px;height:${h}px;background:${c};border-radius:6px 6px 2px 2px;"></div><span style="font-size:.72rem;color:var(--muted);">${l}</span></div>`;
-          }).join('')}
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div style="font-size:.82rem;color:var(--muted);font-weight:600;">Finance Management / <strong style="color:var(--text);">Finance Dashboard</strong></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select class="form-select" style="padding:6px 10px;font-size:.78rem;"><option>This Month</option><option>Last 7 Days</option><option>All Time</option></select>
+          <select class="form-select" style="padding:6px 10px;font-size:.78rem;"><option>All Partners</option>${partners.map(p=>`<option>${p.name}</option>`).join('')}</select>
+          <button class="btn-sm btn-outline" onclick="EVahanAdminFinance.renderFinanceView('fin-reports')">Export Report</button>
         </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px;">
+        ${kpis.map(([v, l]) => `<div class="kpi-card"><div class="kpi-val">${v}</div><div class="kpi-lbl">${l}</div></div>`).join('')}
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:16px;">
+        <div class="card-box" style="margin:0;">
+          <h3 style="margin:0 0 12px;font-size:.96rem;">Monthly Enquiries vs Applications</h3>
+          <div style="display:flex;align-items:flex-end;gap:22px;height:140px;padding:12px 12px 0;">
+            ${[['Enquiries', enqs.length, '#10B981'], ['Applications', apps.length, '#064E3B'], ['Pending', pending, '#F59E0B'], ['Approved', approved, '#2563EB']].map(([l, v, col]) => {
+              const h = Math.max(14, Math.min(110, v * 20));
+              return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;"><span style="font-size:.76rem;font-weight:800;color:${col};">${v}</span><div style="width:34px;height:${h}px;background:${col};border-radius:6px 6px 2px 2px;"></div><span style="font-size:.72rem;color:var(--muted);">${l}</span></div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="card-box" style="margin:0;display:flex;flex-direction:column;justify-content:center;">
+          <h3 style="margin:0 0 10px;font-size:.96rem;">Application Status Distribution</h3>
+          <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center;">
+            <svg width="124" height="124" viewBox="0 0 124 124" style="transform:rotate(-90deg);">
+              <circle cx="62" cy="62" r="${r}" fill="none" stroke="#064E3B" stroke-width="16"></circle>
+              <circle cx="62" cy="62" r="${r}" fill="none" stroke="#10B981" stroke-width="16" stroke-dasharray="${eDash} ${c}"></circle>
+            </svg>
+            <div style="font-size:.82rem;display:flex;flex-direction:column;gap:6px;">
+              <div><span style="display:inline-block;width:10px;height:10px;background:#10B981;border-radius:2px;margin-right:6px;"></span>Enquiries: <strong>${enqs.length}</strong></div>
+              <div><span style="display:inline-block;width:10px;height:10px;background:#064E3B;border-radius:2px;margin-right:6px;"></span>Applications: <strong>${apps.length}</strong></div>
+              <div><span style="display:inline-block;width:10px;height:10px;background:#2563EB;border-radius:2px;margin-right:6px;"></span>Approved: <strong>${approved}</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-box" style="margin:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3 style="margin:0;font-size:.96rem;">Recent Loan Applications</h3>
+          <button class="btn-sm btn-outline" onclick="EVahanAdminFinance.renderFinanceView('fin-applications')">View All Applications &rarr;</button>
+        </div>
+        <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;">
+          <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">App ID</th><th style="padding:9px;">Customer</th><th style="padding:9px;">Vehicle</th><th style="padding:9px;">Partner</th><th style="padding:9px;">Loan Amount</th><th style="padding:9px;">Status</th></tr></thead>
+          <tbody>${apps.slice(0,5).map(a=>`<tr><td style="padding:9px;"><strong>${a.appId}</strong></td><td style="padding:9px;">${a.customerName}</td><td style="padding:9px;">${a.vehicleBrand} ${a.vehicleModel}</td><td style="padding:9px;">${a.assignedPartner||'Unassigned'}</td><td style="padding:9px;"><strong>${fmt(a.loanAmount)}</strong></td><td style="padding:9px;"><span class="badge b-green">${a.status}</span></td></tr>`).join('') || '<tr><td colspan="6" style="padding:14px;text-align:center;color:var(--muted);">No loan applications yet.</td></tr>'}</tbody>
+        </table></div>
       </div>`;
   }
 
