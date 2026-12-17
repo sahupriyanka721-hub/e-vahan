@@ -421,11 +421,9 @@
     menu.innerHTML = `
       <button type="button" onclick="document.getElementById('evBuyNowMenu')?.remove();CustomerApp.buyWithFinance('${id}');" style="width:100%;text-align:left;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 12px;margin-bottom:6px;cursor:pointer;">
         <div style="font-weight:800;color:#14532D;font-size:.86rem;">⚡ Buy with Finance</div>
-        <div style="font-size:.73rem;color:#475569;margin-top:2px;">Apply with easy monthly EMIs &amp; loan assistance</div>
       </button>
       <button type="button" onclick="document.getElementById('evBuyNowMenu')?.remove();CustomerApp.openPurchaseFlow('${id}','direct');" style="width:100%;text-align:left;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;cursor:pointer;">
         <div style="font-weight:800;color:#0f172a;font-size:.86rem;">💳 Buy without Finance</div>
-        <div style="font-size:.73rem;color:#475569;margin-top:2px;">Direct booking / Full payment (₹1,000 token)</div>
       </button>`;
     document.body.appendChild(menu);
     setTimeout(() => {
@@ -515,8 +513,8 @@
 
             <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;font-size:.85rem;margin-bottom:16px;">
               <div style="display:flex;justify-content:space-between;"><span>Ex-Showroom Price</span><strong id="poSumEx">₹${Number(firstVar.price).toLocaleString('en-IN')}</strong></div>
-              <div style="display:flex;justify-content:space-between;color:var(--muted);"><span>Estimated RTO &amp; Registration</span><span>Included / ₹0 (EV Exempt)</span></div>
-              <div style="display:flex;justify-content:space-between;color:var(--muted);"><span>Insurance (Optional Add-on)</span><span>Payable at Dealership</span></div>
+              <div style="display:flex;justify-content:space-between;color:var(--muted);"><span>Estimated RTO &amp; Registration</span><span>₹0 (EV Exempt)</span></div>
+              <div style="display:flex;justify-content:space-between;color:var(--muted);"><span>Insurance</span><span>Payable at Dealership</span></div>
               <div style="display:flex;justify-content:space-between;background:#ECFDF5;padding:8px 10px;border-radius:8px;color:#065F46;"><span><strong>Booking Token Payable Now</strong> <small>(100% Refundable)</small></span><strong>₹1,000</strong></div>
               <div style="display:flex;justify-content:space-between;border-top:1.5px solid var(--border);padding-top:8px;font-size:.96rem;"><strong>Balance Payable at Delivery</strong><strong id="poSumBal" style="color:#064E3B;">₹${balAmt.toLocaleString('en-IN')}</strong></div>
             </div>
