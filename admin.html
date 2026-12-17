@@ -28,10 +28,7 @@
 
     /* LAYOUT */
     .app-shell{display:flex;min-height:100vh;}
-    .sidebar{width:var(--sidebar-w);background:#1F2937;color:#E5E7EB;border-right:1px solid #374151;position:fixed;top:0;left:0;bottom:0;z-index:120;display:flex;flex-direction:column;transition:width .22s,transform .22s;}
-    .sidebar .sb-link,.sidebar .sb-sub-btn{color:#E5E7EB;}
-    .sidebar .sb-link:hover,.sidebar .sb-sub-btn:hover{background:rgba(16,185,129,0.14);color:#fff;}
-    .sidebar .sb-link.active,.sidebar .sb-sub-btn.active{background:#10B981 !important;color:#fff !important;border-radius:8px;font-weight:700;}
+    .sidebar{width:var(--sidebar-w);background:var(--card);border-right:1px solid var(--border);position:fixed;top:0;left:0;bottom:0;z-index:120;display:flex;flex-direction:column;transition:width .22s,transform .22s;}
     .sidebar.collapsed{width:72px;}
     .sidebar.collapsed .sb-text,.sidebar.collapsed .sb-caret,.sidebar.collapsed .sb-sub,.sidebar.collapsed .sb-title{display:none!important;}
     .sb-brand{height:var(--topbar-h);display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--border);}
