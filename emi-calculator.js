@@ -108,11 +108,12 @@
   }
 
   function resetEmiDashboard() {
-    document.getElementById('emiAdvPrice').value = 150000;
-    document.getElementById('emiAdvDown').value = 30000;
-    document.getElementById('emiAdvRate').value = 9.5;
-    document.getElementById('emiAdvRateRange').value = 9.5;
-    document.getElementById('emiAdvTenure').value = 36;
+    const p = document.getElementById('emiAdvPrice'); if (p) p.value = 150000;
+    const d = document.getElementById('emiAdvDown'); if (d) d.value = 30000;
+    const dr = document.getElementById('emiAdvDownRange'); if (dr) { dr.max = '150000'; dr.value = 30000; }
+    const r = document.getElementById('emiAdvRate'); if (r) r.value = 9.5;
+    const rr = document.getElementById('emiAdvRateRange'); if (rr) rr.value = 9.5;
+    const t = document.getElementById('emiAdvTenure'); if (t) t.value = 36;
     updateEmiDashboard();
   }
 
