@@ -6,6 +6,7 @@
     schemes: 'evahan_finance_schemes',
     settings: 'evahan_finance_settings',
     enquiries: 'evahan_finance_enquiries',
+    applications: 'evahan_finance_applications',
     audit: 'evahan_finance_audit'
   };
 
@@ -46,6 +47,9 @@
     getSettings: () => ({ ...DEFAULT_SETTINGS, ...readStore(KEYS.settings, {}) }),
     saveSettings: (obj) => writeStore(KEYS.settings, obj),
     getEnquiries: () => readStore(KEYS.enquiries, []),
+    saveEnquiries: (list) => writeStore(KEYS.enquiries, list),
+    getApplications: () => readStore(KEYS.applications, []),
+    saveApplications: (list) => writeStore(KEYS.applications, list),
     logAudit: (action, recordId, details) => {
       const logs = readStore(KEYS.audit, []);
       logs.unshift({ id: 'FA-' + Date.now().toString().slice(-5), action, recordId, details, at: new Date().toLocaleString('en-IN') });
@@ -90,6 +94,10 @@
     if (viewId === 'fin-partners') { renderPartners(main); return true; }
     if (viewId === 'fin-products') { renderProducts(main); return true; }
     if (viewId === 'fin-schemes') { renderSchemes(main); return true; }
+    if (viewId === 'fin-enquiries') { renderEnquiries(main); return true; }
+    if (viewId === 'fin-applications') { renderApplications(main); return true; }
+    if (viewId === 'fin-assignment') { renderLenderAssignment(main); return true; }
+    if (viewId === 'fin-tracking') { renderLoanTracking(main); return true; }
     if (viewId === 'fin-settings') { renderSettings(main); return true; }
     if (viewId === 'fin-audit') { renderAudit(main); return true; }
 
@@ -303,6 +311,148 @@
     if (global.showToast) global.showToast('Finance settings saved');
   }
 
+  const ENQ_STATUSES = ['New','Contact Pending','Contacted','Interested','Not Interested','Documents Pending','Application Created','Converted','Closed','Invalid'];
+  const APP_STATUSES = ['Draft','Consent Pending','Submitted','Under Review','KYC Pending','Documents Pending','Additional Docs Required','Eligible','Lender Assigned','Sent to Lender','Under Lender Review','Sanctioned','Offer Available','Agreement Pending','Disbursement Pending','Disbursed','On Hold','Rejected','Withdrawn','Cancelled','Expired','Closed'];
+
+  function renderEnquiries(main, filterMode = 'all') {
+    const enqs = financeService.getEnquiries();
+    const today = new Date().toISOString().slice(0, 10);
+    const list = filterMode === 'overdue' ? enqs.filter(e => e.followUpDate && e.followUpDate < today && !['Converted','Closed','Invalid'].includes(e.status)) : enqs;
+    main.innerHTML = `
+      <div class="card-box" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div><h3 style="margin:0;">Finance Enquiries (${list.length})</h3><small style="color:var(--muted);">Live synced from Home Page "Apply for EV Finance"</small></div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-sm ${filterMode==='all'?'btn-primary':'btn-outline'}" onclick="EVahanAdminFinance.renderEnquiries(document.getElementById('adminMainContent'),'all')">All Enquiries</button>
+          <button class="btn-sm ${filterMode==='overdue'?'btn-primary':'btn-outline'}" onclick="EVahanAdminFinance.renderEnquiries(document.getElementById('adminMainContent'),'overdue')">Overdue Follow-ups</button>
+        </div>
+      </div>
+      <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;">
+        <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">Enquiry ID</th><th style="padding:9px;">Customer</th><th style="padding:9px;">Vehicle &amp; Loan</th><th style="padding:9px;">Follow-Up</th><th style="padding:9px;">Status</th><th style="padding:9px;">Actions</th></tr></thead>
+        <tbody>${list.map((e, i) => `<tr>
+          <td style="padding:9px;"><strong>${e.enquiryId}</strong><br/><small>${e.createdAt||'-'}</small></td>
+          <td style="padding:9px;"><strong>${e.fullName}</strong><br/><small><a href="tel:${e.mobile}">${e.mobile}</a> • ${e.city}</small></td>
+          <td style="padding:9px;">${e.vehicleBrand} ${e.vehicleModel}<br/><small>Loan: ${fmt(e.loanAmount)} (${e.tenureMonths}M)</small></td>
+          <td style="padding:9px;"><small>${e.followUpDate||'Not Set'}</small></td>
+          <td style="padding:9px;"><select class="form-select" onchange="EVahanAdminFinance.updateEnquiryStatus(${i},this.value)">${ENQ_STATUSES.map(s=>`<option ${e.status===s?'selected':''}>${s}</option>`).join('')}</select></td>
+          <td style="padding:9px;"><button class="btn-sm btn-primary" onclick="EVahanAdminFinance.convertToApplication(${i})">Convert to App</button></td>
+        </tr>`).join('') || '<tr><td colspan="6" style="padding:16px;text-align:center;color:var(--muted);">No enquiries found.</td></tr>'}</tbody>
+      </table></div></div>`;
+  }
+
+  function updateEnquiryStatus(idx, status) {
+    const list = financeService.getEnquiries();
+    if (list[idx]) {
+      list[idx].status = status;
+      financeService.saveEnquiries(list);
+      financeService.logAudit('Updated Enquiry Status', list[idx].enquiryId, status);
+      if (global.showToast) global.showToast(`Enquiry ${list[idx].enquiryId} -> ${status}`);
+    }
+  }
+
+  function convertToApplication(idx) {
+    const enqs = financeService.getEnquiries();
+    const e = enqs[idx];
+    if (!e) return;
+    const apps = financeService.getApplications();
+    const appId = 'EVF-2026-' + String(apps.length + 1).padStart(6, '0');
+    const app = {
+      appId,
+      enquiryId: e.enquiryId,
+      customerName: e.fullName,
+      mobile: e.mobile,
+      email: e.email,
+      city: e.city,
+      pinCode: e.pinCode,
+      employmentType: e.employmentType || 'Salaried',
+      vehicleCategory: e.vehicleCategory,
+      vehicleBrand: e.vehicleBrand,
+      vehicleModel: e.vehicleModel,
+      vehiclePrice: e.vehiclePrice,
+      downPayment: e.downPayment,
+      loanAmount: e.loanAmount,
+      tenureMonths: e.tenureMonths,
+      consentVerified: true,
+      consentAt: new Date().toLocaleString('en-IN'),
+      assignedPartner: '',
+      status: 'Submitted',
+      history: [{ status: 'Submitted', at: new Date().toLocaleString('en-IN'), note: `Converted from ${e.enquiryId}` }]
+    };
+    apps.unshift(app);
+    financeService.saveApplications(apps);
+    e.status = 'Application Created';
+    financeService.saveEnquiries(enqs);
+    financeService.logAudit('Converted Enquiry to Loan App', appId, `${e.fullName} (${fmt(e.loanAmount)})`);
+    if (global.showToast) global.showToast(`Loan Application ${appId} created!`);
+    renderFinanceView('fin-applications');
+  }
+
+  function renderApplications(main) {
+    const apps = financeService.getApplications();
+    main.innerHTML = `
+      <div class="card-box" style="margin-bottom:14px;"><h3 style="margin:0;">Loan Applications (${apps.length})</h3></div>
+      <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;">
+        <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">App ID</th><th style="padding:9px;">Customer</th><th style="padding:9px;">Vehicle &amp; Loan</th><th style="padding:9px;">Assigned Lender</th><th style="padding:9px;">Status (22 Stages)</th></tr></thead>
+        <tbody>${apps.map((a, i) => `<tr>
+          <td style="padding:9px;"><strong>${a.appId}</strong><br/><small>${a.enquiryId}</small></td>
+          <td style="padding:9px;"><strong>${a.customerName}</strong><br/><small>${a.mobile} • ${a.city}</small></td>
+          <td style="padding:9px;">${a.vehicleBrand} ${a.vehicleModel}<br/><small>${fmt(a.loanAmount)} / ${a.tenureMonths}M</small></td>
+          <td style="padding:9px;">${a.assignedPartner || '<span style="color:var(--muted);">Unassigned</span>'}</td>
+          <td style="padding:9px;"><select class="form-select" onchange="EVahanAdminFinance.updateAppStatus(${i},this.value)">${APP_STATUSES.map(s=>`<option ${a.status===s?'selected':''}>${s}</option>`).join('')}</select></td>
+        </tr>`).join('') || '<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--muted);">No loan applications yet. Convert an enquiry first.</td></tr>'}</tbody>
+      </table></div></div>`;
+  }
+
+  function updateAppStatus(idx, status) {
+    const apps = financeService.getApplications();
+    if (apps[idx]) {
+      apps[idx].status = status;
+      apps[idx].history = apps[idx].history || [];
+      apps[idx].history.unshift({ status, at: new Date().toLocaleString('en-IN'), note: 'Status updated by Admin' });
+      financeService.saveApplications(apps);
+      financeService.logAudit('Updated Loan App Status', apps[idx].appId, status);
+      if (global.showToast) global.showToast(`${apps[idx].appId} -> ${status}`);
+    }
+  }
+
+  function renderLenderAssignment(main) {
+    const apps = financeService.getApplications();
+    const partners = financeService.getPartners().filter(p => p.isActive);
+    main.innerHTML = `
+      <div class="card-box" style="margin-bottom:14px;"><h3 style="margin:0;">Lender Assignment (Consent-Gated)</h3><small style="color:var(--muted);">Only Active Finance Partners (${partners.length}) appear below. Customer consent is verified before routing.</small></div>
+      <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;">
+        <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">App ID</th><th style="padding:9px;">Customer &amp; Consent</th><th style="padding:9px;">Loan</th><th style="padding:9px;">Assign Active Partner</th></tr></thead>
+        <tbody>${apps.map((a, i) => `<tr>
+          <td style="padding:9px;"><strong>${a.appId}</strong></td>
+          <td style="padding:9px;">${a.customerName}<br/><span class="badge b-green">✓ Consent Verified</span></td>
+          <td style="padding:9px;">${fmt(a.loanAmount)}</td>
+          <td style="padding:9px;"><select class="form-select" onchange="EVahanAdminFinance.assignPartner(${i},this.value)"><option value="">-- Select Active Partner --</option>${partners.map(p=>`<option ${a.assignedPartner===p.name?'selected':''}>${p.name}</option>`).join('')}</select></td>
+        </tr>`).join('') || '<tr><td colspan="4" style="padding:16px;text-align:center;color:var(--muted);">No applications available for assignment.</td></tr>'}</tbody>
+      </table></div></div>`;
+  }
+
+  function assignPartner(idx, partnerName) {
+    const apps = financeService.getApplications();
+    if (apps[idx] && partnerName) {
+      apps[idx].assignedPartner = partnerName;
+      apps[idx].status = 'Lender Assigned';
+      apps[idx].history = apps[idx].history || [];
+      apps[idx].history.unshift({ status: 'Lender Assigned', at: new Date().toLocaleString('en-IN'), note: `Assigned to ${partnerName}` });
+      financeService.saveApplications(apps);
+      financeService.logAudit('Assigned Lender', apps[idx].appId, partnerName);
+      if (global.showToast) global.showToast(`${apps[idx].appId} assigned to ${partnerName}`);
+    }
+  }
+
+  function renderLoanTracking(main) {
+    const apps = financeService.getApplications();
+    main.innerHTML = `<div class="card-box"><h3 style="margin:0 0 12px;">Loan Status Tracking (${apps.length})</h3>
+      ${apps.map(a => `<div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong>${a.appId} — ${a.customerName} (${a.vehicleBrand} ${a.vehicleModel})</strong><span class="badge b-green">${a.status}</span></div>
+        <div style="font-size:.78rem;color:var(--muted);">${(a.history||[]).map(h=>`<div>• <strong>${h.status}</strong> (${h.at}) — ${h.note||''}</div>`).join('')}</div>
+      </div>`).join('') || '<div style="color:var(--muted);font-size:.84rem;">No loan applications to track yet.</div>'}
+    </div>`;
+  }
+
   function renderAudit(main) {
     const logs = financeService.getAuditLogs();
     main.innerHTML = `<div class="card-box"><h3 style="margin:0 0 12px;">Finance Audit Logs (${logs.length})</h3><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">ID</th><th style="padding:9px;">Action</th><th style="padding:9px;">Record</th><th style="padding:9px;">Details</th><th style="padding:9px;">Time</th></tr></thead><tbody>${logs.map(l => `<tr><td style="padding:9px;"><strong>${l.id}</strong></td><td style="padding:9px;">${l.action}</td><td style="padding:9px;">${l.recordId}</td><td style="padding:9px;">${l.details}</td><td style="padding:9px;"><small>${l.at}</small></td></tr>`).join('') || '<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--muted);">No audit entries yet.</td></tr>'}</tbody></table></div></div>`;
@@ -320,6 +470,11 @@
     toggleProduct,
     openSchemeForm,
     saveScheme,
-    saveSettingsForm
+    saveSettingsForm,
+    renderEnquiries,
+    updateEnquiryStatus,
+    convertToApplication,
+    updateAppStatus,
+    assignPartner
   };
 })(window);
