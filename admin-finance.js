@@ -7,6 +7,10 @@
     settings: 'evahan_finance_settings',
     enquiries: 'evahan_finance_enquiries',
     applications: 'evahan_finance_applications',
+    offers: 'evahan_finance_offers',
+    kyc: 'evahan_finance_kyc',
+    docs: 'evahan_finance_docs',
+    apilogs: 'evahan_finance_apilogs',
     audit: 'evahan_finance_audit'
   };
 
@@ -50,6 +54,18 @@
     saveEnquiries: (list) => writeStore(KEYS.enquiries, list),
     getApplications: () => readStore(KEYS.applications, []),
     saveApplications: (list) => writeStore(KEYS.applications, list),
+    getOffers: () => readStore(KEYS.offers, []),
+    saveOffers: (list) => writeStore(KEYS.offers, list),
+    getKyc: () => readStore(KEYS.kyc, []),
+    saveKyc: (list) => writeStore(KEYS.kyc, list),
+    getDocs: () => readStore(KEYS.docs, []),
+    saveDocs: (list) => writeStore(KEYS.docs, list),
+    getApiLogs: () => readStore(KEYS.apilogs, []),
+    logApi: (partner, endpoint, code, status) => {
+      const logs = readStore(KEYS.apilogs, []);
+      logs.unshift({ id: 'API-' + Date.now().toString().slice(-5), partner, endpoint, code, status, at: new Date().toLocaleString('en-IN') });
+      writeStore(KEYS.apilogs, logs.slice(0, 100));
+    },
     logAudit: (action, recordId, details) => {
       const logs = readStore(KEYS.audit, []);
       logs.unshift({ id: 'FA-' + Date.now().toString().slice(-5), action, recordId, details, at: new Date().toLocaleString('en-IN') });
@@ -97,7 +113,11 @@
     if (viewId === 'fin-enquiries') { renderEnquiries(main); return true; }
     if (viewId === 'fin-applications') { renderApplications(main); return true; }
     if (viewId === 'fin-assignment') { renderLenderAssignment(main); return true; }
+    if (viewId === 'fin-eligibility') { renderEligibilityOffers(main); return true; }
+    if (viewId === 'fin-kyc') { renderKycManagement(main); return true; }
+    if (viewId === 'fin-docs') { renderDocManagement(main); return true; }
     if (viewId === 'fin-tracking') { renderLoanTracking(main); return true; }
+    if (viewId === 'fin-apilogs') { renderApiWebhookLogs(main); return true; }
     if (viewId === 'fin-settings') { renderSettings(main); return true; }
     if (viewId === 'fin-audit') { renderAudit(main); return true; }
 
@@ -453,6 +473,126 @@
     </div>`;
   }
 
+  function renderEligibilityOffers(main) {
+    const offers = financeService.getOffers();
+    const apps = financeService.getApplications();
+    main.innerHTML = `
+      <div class="card-box" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div><h3 style="margin:0;">Eligibility &amp; Multi-Lender Offers (${offers.length})</h3><small style="color:var(--muted);">Record lender-provided eligibility responses &amp; compare offers side-by-side.</small></div>
+        <button class="btn-sm btn-primary" onclick="EVahanAdminFinance.openOfferForm()">+ Record Lender Offer</button>
+      </div>
+      <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;">
+        <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">App ID</th><th style="padding:9px;">Partner</th><th style="padding:9px;">Eligible Amt</th><th style="padding:9px;">Rate / APR</th><th style="padding:9px;">EMI / Tenure</th><th style="padding:9px;">Fee</th><th style="padding:9px;">KFS</th><th style="padding:9px;">Status</th></tr></thead>
+        <tbody>${offers.map(o => `<tr><td style="padding:9px;"><strong>${o.appId}</strong></td><td style="padding:9px;">${o.partner}</td><td style="padding:9px;">${fmt(o.eligibleAmt)}</td><td style="padding:9px;">${o.rate}% (${o.apr}% APR)</td><td style="padding:9px;">${fmt(o.emi)} / ${o.tenure}M</td><td style="padding:9px;">${fmt(o.fee)}</td><td style="padding:9px;">${o.kfs?'Available':'Pending'}</td><td style="padding:9px;"><span class="badge b-green">${o.status}</span></td></tr>`).join('') || `<tr><td colspan="8" style="padding:16px;text-align:center;color:var(--muted);">No lender offers recorded yet (${apps.length} applications).</td></tr>`}</tbody>
+      </table></div></div>`;
+  }
+
+  function openOfferForm() {
+    const apps = financeService.getApplications();
+    const partners = financeService.getPartners();
+    document.getElementById('adminMainContent').innerHTML = `
+      <div class="card-box"><h3 style="margin:0 0 12px;">Record Lender Offer</h3>
+        <form onsubmit="event.preventDefault();EVahanAdminFinance.saveOffer()">
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div><label style="font-size:.78rem;font-weight:700;">Loan Application</label><select id="ofApp" class="form-select" style="width:100%;">${apps.map(a=>`<option>${a.appId}</option>`).join('') || '<option>EVF-2026-000001</option>'}</select></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Lender / Partner</label><select id="ofPart" class="form-select" style="width:100%;">${partners.map(p=>`<option>${p.name}</option>`).join('')}</select></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Eligible Amount (₹) *</label><input id="ofAmt" type="number" class="form-input" style="width:100%;" required value="120000"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Indicative Rate (%)</label><input id="ofRate" type="number" step="0.1" class="form-input" style="width:100%;" value="9.5"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">APR (%)</label><input id="ofApr" type="number" step="0.1" class="form-input" style="width:100%;" value="10.2"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">EMI (₹)</label><input id="ofEmi" type="number" class="form-input" style="width:100%;" value="3844"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Tenure (Months)</label><input id="ofTen" type="number" class="form-input" style="width:100%;" value="36"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Processing Fee (₹)</label><input id="ofFee" type="number" class="form-input" style="width:100%;" value="1500"/></div>
+          </div>
+          <div style="display:flex;gap:8px;"><button type="submit" class="btn-sm btn-primary">Save Offer</button><button type="button" class="btn-sm btn-outline" onclick="EVahanAdminFinance.renderFinanceView('fin-eligibility')">Cancel</button></div>
+        </form>
+      </div>`;
+  }
+
+  function saveOffer() {
+    const list = financeService.getOffers();
+    const doc = { appId: document.getElementById('ofApp').value, partner: document.getElementById('ofPart').value, eligibleAmt: document.getElementById('ofAmt').value, rate: document.getElementById('ofRate').value, apr: document.getElementById('ofApr').value, emi: document.getElementById('ofEmi').value, tenure: document.getElementById('ofTen').value, fee: document.getElementById('ofFee').value, kfs: true, status: 'Offer Available' };
+    list.unshift(doc);
+    financeService.saveOffers(list);
+    financeService.logAudit('Recorded Lender Offer', doc.appId, `${doc.partner} • ${fmt(doc.eligibleAmt)}`);
+    renderFinanceView('fin-eligibility');
+  }
+
+  function renderKycManagement(main) {
+    const apps = financeService.getApplications();
+    const kycList = financeService.getKyc();
+    const statuses = ['Not Initiated','Pending','In Progress','Verified','Failed','Rejected','Reverification Required'];
+    main.innerHTML = `
+      <div class="card-box" style="margin-bottom:14px;"><h3 style="margin:0;">KYC Management (Status &amp; Reference Tracking Only)</h3><small style="color:var(--muted);">Strict Privacy: No Aadhaar OTPs, passwords, or PINs are collected here.</small></div>
+      <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;">
+        <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">App ID</th><th style="padding:9px;">Customer</th><th style="padding:9px;">PAN / ID Check</th><th style="padding:9px;">Bank Account Check</th><th style="padding:9px;">Ref ID</th></tr></thead>
+        <tbody>${apps.map((a, i) => {
+          const k = kycList.find(x => x.appId === a.appId) || { panStatus: 'Pending', bankStatus: 'Pending', refId: 'KYC-' + a.appId.slice(-4) };
+          return `<tr><td style="padding:9px;"><strong>${a.appId}</strong></td><td style="padding:9px;">${a.customerName}</td><td style="padding:9px;"><select class="form-select" onchange="EVahanAdminFinance.saveKycStatus('${a.appId}','panStatus',this.value)">${statuses.map(s=>`<option ${k.panStatus===s?'selected':''}>${s}</option>`).join('')}</select></td><td style="padding:9px;"><select class="form-select" onchange="EVahanAdminFinance.saveKycStatus('${a.appId}','bankStatus',this.value)">${statuses.map(s=>`<option ${k.bankStatus===s?'selected':''}>${s}</option>`).join('')}</select></td><td style="padding:9px;"><small>${k.refId}</small></td></tr>`;
+        }).join('') || '<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--muted);">No applications for KYC tracking.</td></tr>'}</tbody>
+      </table></div></div>`;
+  }
+
+  function saveKycStatus(appId, field, val) {
+    const list = financeService.getKyc();
+    let rec = list.find(x => x.appId === appId);
+    if (!rec) { rec = { appId, panStatus: 'Pending', bankStatus: 'Pending', refId: 'KYC-' + appId.slice(-4) }; list.unshift(rec); }
+    rec[field] = val;
+    financeService.saveKyc(list);
+    financeService.logAudit('Updated KYC Status', appId, `${field} -> ${val}`);
+    if (global.showToast) global.showToast(`${appId} ${field}: ${val}`);
+  }
+
+  function renderDocManagement(main) {
+    const apps = financeService.getApplications();
+    const docs = financeService.getDocs();
+    const docSt = ['Not Submitted','Submitted to Lender','Under Review','Accepted','Rejected','Resubmission Required'];
+    main.innerHTML = `
+      <div class="card-box" style="margin-bottom:14px;"><h3 style="margin:0;">Document Management (Private Reference Tracker)</h3><small style="color:var(--muted);">Track PAN, Income Proof, Vehicle Quotation &amp; Dealer Invoice statuses without public URLs.</small></div>
+      <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;">
+        <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">App ID</th><th style="padding:9px;">Customer</th><th style="padding:9px;">Vehicle Quotation</th><th style="padding:9px;">Income / Bank Proof</th><th style="padding:9px;">Dealer Invoice</th></tr></thead>
+        <tbody>${apps.map(a => {
+          const d = docs.find(x => x.appId === a.appId) || { quote: 'Submitted to Lender', income: 'Not Submitted', invoice: 'Not Submitted' };
+          return `<tr><td style="padding:9px;"><strong>${a.appId}</strong></td><td style="padding:9px;">${a.customerName}</td><td style="padding:9px;"><select class="form-select" onchange="EVahanAdminFinance.saveDocStatus('${a.appId}','quote',this.value)">${docSt.map(s=>`<option ${d.quote===s?'selected':''}>${s}</option>`).join('')}</select></td><td style="padding:9px;"><select class="form-select" onchange="EVahanAdminFinance.saveDocStatus('${a.appId}','income',this.value)">${docSt.map(s=>`<option ${d.income===s?'selected':''}>${s}</option>`).join('')}</select></td><td style="padding:9px;"><select class="form-select" onchange="EVahanAdminFinance.saveDocStatus('${a.appId}','invoice',this.value)">${docSt.map(s=>`<option ${d.invoice===s?'selected':''}>${s}</option>`).join('')}</select></td></tr>`;
+        }).join('') || '<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--muted);">No applications for document tracking.</td></tr>'}</tbody>
+      </table></div></div>`;
+  }
+
+  function saveDocStatus(appId, field, val) {
+    const list = financeService.getDocs();
+    let rec = list.find(x => x.appId === appId);
+    if (!rec) { rec = { appId, quote: 'Submitted to Lender', income: 'Not Submitted', invoice: 'Not Submitted' }; list.unshift(rec); }
+    rec[field] = val;
+    financeService.saveDocs(list);
+    financeService.logAudit('Updated Document Status', appId, `${field} -> ${val}`);
+    if (global.showToast) global.showToast(`${appId} ${field}: ${val}`);
+  }
+
+  const partnerAdapter = {
+    methods: ['checkAvailability','getLoanProducts','getSchemes','createLead','submitApplication','checkEligibility','getOffers','uploadDocuments','getApplicationStatus','getKFS','acceptOffer','getDisbursementStatus','verifyWebhook'],
+    invoke(partner, method) {
+      financeService.logApi(partner, method, 202, 'PENDING_CREDENTIALS');
+      return { ok: false, status: 'PENDING_CREDENTIALS', partner, method, message: 'Lender API credentials not configured yet.' };
+    }
+  };
+
+  function renderApiWebhookLogs(main) {
+    const logs = financeService.getApiLogs();
+    main.innerHTML = `
+      <div class="card-box" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div><h3 style="margin:0;">Partner Adapter &amp; Webhook Logs</h3><small style="color:var(--muted);">Adapter Methods: ${partnerAdapter.methods.length} • Zero exposed credentials, masked PII.</small></div>
+        <button class="btn-sm btn-outline" onclick="EVahanAdminFinance.testAdapterCall()">Test Adapter Ping</button>
+      </div>
+      <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;">
+        <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">Log ID</th><th style="padding:9px;">Partner</th><th style="padding:9px;">Adapter Method / Event</th><th style="padding:9px;">Code</th><th style="padding:9px;">Status</th><th style="padding:9px;">Timestamp</th></tr></thead>
+        <tbody>${logs.map(l => `<tr><td style="padding:9px;"><strong>${l.id}</strong></td><td style="padding:9px;">${l.partner}</td><td style="padding:9px;">${l.endpoint}</td><td style="padding:9px;">${l.code}</td><td style="padding:9px;"><span class="badge b-amber">${l.status}</span></td><td style="padding:9px;"><small>${l.at}</small></td></tr>`).join('') || '<tr><td colspan="6" style="padding:16px;text-align:center;color:var(--muted);">No API/Webhook events logged yet.</td></tr>'}</tbody>
+      </table></div></div>`;
+  }
+
+  function testAdapterCall() {
+    partnerAdapter.invoke('IDFC FIRST Bank', 'checkAvailability');
+    renderFinanceView('fin-apilogs');
+  }
+
   function renderAudit(main) {
     const logs = financeService.getAuditLogs();
     main.innerHTML = `<div class="card-box"><h3 style="margin:0 0 12px;">Finance Audit Logs (${logs.length})</h3><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">ID</th><th style="padding:9px;">Action</th><th style="padding:9px;">Record</th><th style="padding:9px;">Details</th><th style="padding:9px;">Time</th></tr></thead><tbody>${logs.map(l => `<tr><td style="padding:9px;"><strong>${l.id}</strong></td><td style="padding:9px;">${l.action}</td><td style="padding:9px;">${l.recordId}</td><td style="padding:9px;">${l.details}</td><td style="padding:9px;"><small>${l.at}</small></td></tr>`).join('') || '<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--muted);">No audit entries yet.</td></tr>'}</tbody></table></div></div>`;
@@ -475,6 +615,11 @@
     updateEnquiryStatus,
     convertToApplication,
     updateAppStatus,
-    assignPartner
+    assignPartner,
+    openOfferForm,
+    saveOffer,
+    saveKycStatus,
+    saveDocStatus,
+    testAdapterCall
   };
 })(window);
