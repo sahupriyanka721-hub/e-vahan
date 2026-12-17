@@ -898,13 +898,24 @@ function renderDashboardView(){
 }
 
 async function loadSampleTestData(){
-  if(!window.EVahanAPI?.token){ showToast('Please log in as Admin first'); return; }
+  if(window.EVahanAdminFinance?.seedFinanceSampleData){
+    window.EVahanAdminFinance.seedFinanceSampleData();
+  }
+  if(!window.EVahanAPI?.token){
+    showToast('Finance sample data loaded');
+    if(String(currentView||'').startsWith('fin-')) renderCurrentView();
+    return;
+  }
   try {
     await window.EVahanAPI.request('/admin/seed-demo', { method:'POST' });
     await syncAdminFromBackend();
-    showToast('Sample test data loaded into database');
-    openView('dashboard');
-  } catch(err){ showToast(err.message); }
+    showToast('Sample test data loaded into database & Finance Module');
+    if(String(currentView||'').startsWith('fin-')) renderCurrentView();
+    else openView('dashboard');
+  } catch(err){
+    showToast(err.message);
+    if(String(currentView||'').startsWith('fin-')) renderCurrentView();
+  }
 }
 
 function openRequestDetail(reqId){

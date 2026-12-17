@@ -892,6 +892,66 @@
     financeService.logAudit('Exported Finance Report', 'FIN-REP', document.getElementById('frType')?.value || 'Report');
   }
 
+  function seedFinanceSampleData() {
+    const today = new Date().toISOString().slice(0, 10);
+    const partners = financeService.getPartners().map(p => (p.id === 'idfc' || p.id === 'tata') ? { ...p, isActive: true, status: 'Active' } : p);
+    financeService.savePartners(partners);
+
+    financeService.saveProducts([
+      { id: 'FPR-101', name: 'IDFC Green 2W EV Loan', partner: 'IDFC FIRST Bank', category: 'Electric Scooter', rate: 9.5, rateType: 'Reducing Balance', tenure: 48, active: true },
+      { id: 'FPR-102', name: 'Tata Capital Commercial EV Finance', partner: 'Tata Capital', category: 'Electric Passenger Auto', rate: 10.2, rateType: 'Reducing Balance', tenure: 60, active: true }
+    ]);
+    financeService.saveSchemes([
+      { code: 'EVF-ZERO-DP', name: 'Festive Low Down Payment EV Scheme', partner: 'IDFC FIRST Bank', rate: 9.25, startDate: today, endDate: '2026-12-31', status: 'Active' },
+      { code: 'EVF-FLEET-26', name: 'Commercial 3W Fleet Booster', partner: 'Tata Capital', rate: 10.0, startDate: today, endDate: '2026-12-31', status: 'Active' }
+    ]);
+
+    const enqs = [
+      { enquiryId: 'FIN-100101', fullName: 'Rohan Patil', mobile: '9823011420', email: 'rohan@gmail.com', city: 'Pune', pinCode: '411038', vehicleCategory: 'Electric Scooter', vehicleBrand: 'Ather', vehicleModel: '450X Gen 3', vehiclePrice: 149000, downPayment: 30000, loanAmount: 119000, tenureMonths: 36, employmentType: 'Salaried', status: 'Converted', followUpDate: today, createdAt: today },
+      { enquiryId: 'FIN-100102', fullName: 'Sneha Kulkarni', mobile: '9765422190', email: 'sneha@gmail.com', city: 'Mumbai', pinCode: '400053', vehicleCategory: 'Electric Scooter', vehicleBrand: 'Ola', vehicleModel: 'S1 Pro Gen 2', vehiclePrice: 147499, downPayment: 27499, loanAmount: 120000, tenureMonths: 36, employmentType: 'Salaried', status: 'Interested', followUpDate: today, createdAt: today },
+      { enquiryId: 'FIN-100103', fullName: 'Amit Verma', mobile: '9811223344', email: 'amit@gmail.com', city: 'Delhi', pinCode: '110001', vehicleCategory: 'Electric Passenger Auto', vehicleBrand: 'Mahindra', vehicleModel: 'Treo Passenger', vehiclePrice: 295000, downPayment: 59000, loanAmount: 236000, tenureMonths: 48, employmentType: 'Fleet Operator', status: 'Contacted', followUpDate: '2026-12-01', createdAt: today },
+      { enquiryId: 'FIN-100104', fullName: 'Priya Nair', mobile: '9845011223', email: 'priya@gmail.com', city: 'Bengaluru', pinCode: '560001', vehicleCategory: 'Electric Scooter', vehicleBrand: 'Bajaj', vehicleModel: 'Chetak Urbane', vehiclePrice: 123000, downPayment: 23000, loanAmount: 100000, tenureMonths: 24, employmentType: 'Salaried', status: 'New', followUpDate: today, createdAt: today },
+      { enquiryId: 'FIN-100105', fullName: 'Vikram Singh', mobile: '9829044556', email: 'vikram@gmail.com', city: 'Jaipur', pinCode: '302001', vehicleCategory: 'Electric Cargo Auto', vehicleBrand: 'Mahindra', vehicleModel: 'Treo Zor Cargo', vehiclePrice: 315000, downPayment: 65000, loanAmount: 250000, tenureMonths: 48, employmentType: 'Business', status: 'Converted', followUpDate: today, createdAt: today },
+      { enquiryId: 'FIN-100106', fullName: 'Kiran Joshi', mobile: '9890123456', email: 'kiran@gmail.com', city: 'Indore', pinCode: '452001', vehicleCategory: 'Electric Scooter', vehicleBrand: 'Ather', vehicleModel: '450S', vehiclePrice: 129000, downPayment: 29000, loanAmount: 100000, tenureMonths: 36, employmentType: 'Salaried', status: 'New', followUpDate: today, createdAt: today }
+    ];
+    financeService.saveEnquiries(enqs);
+
+    const apps = [
+      { appId: 'EVF-2026-000001', enquiryId: 'FIN-100101', customerName: 'Rohan Patil', mobile: '9823011420', city: 'Pune', vehicleBrand: 'Ather', vehicleModel: '450X Gen 3', loanAmount: 119000, tenureMonths: 36, assignedPartner: 'IDFC FIRST Bank', status: 'Disbursed', history: [{ status: 'Disbursed', at: today, note: 'Loan disbursed to dealer' }] },
+      { appId: 'EVF-2026-000002', enquiryId: 'FIN-100105', customerName: 'Vikram Singh', mobile: '9829044556', city: 'Jaipur', vehicleBrand: 'Mahindra', vehicleModel: 'Treo Zor Cargo', loanAmount: 250000, tenureMonths: 48, assignedPartner: 'Tata Capital', status: 'Sanctioned', history: [{ status: 'Sanctioned', at: today, note: 'Sanction letter issued' }] },
+      { appId: 'EVF-2026-000003', enquiryId: 'FIN-100102', customerName: 'Sneha Kulkarni', mobile: '9765422190', city: 'Mumbai', vehicleBrand: 'Ola', vehicleModel: 'S1 Pro Gen 2', loanAmount: 120000, tenureMonths: 36, assignedPartner: 'IDFC FIRST Bank', status: 'Eligible', history: [{ status: 'Eligible', at: today, note: 'Pre-approved offer generated' }] },
+      { appId: 'EVF-2026-000004', enquiryId: 'FIN-100103', customerName: 'Amit Verma', mobile: '9811223344', city: 'Delhi', vehicleBrand: 'Mahindra', vehicleModel: 'Treo Passenger', loanAmount: 236000, tenureMonths: 48, assignedPartner: 'Tata Capital', status: 'Under Review', history: [{ status: 'Under Review', at: today, note: 'Credit underwriting in progress' }] }
+    ];
+    financeService.saveApplications(apps);
+
+    financeService.saveOffers([
+      { appId: 'EVF-2026-000001', partner: 'IDFC FIRST Bank', eligibleAmt: 119000, rate: 9.5, apr: 10.1, emi: 3812, tenure: 36, fee: 1500, kfs: true, status: 'Accepted' },
+      { appId: 'EVF-2026-000002', partner: 'Tata Capital', eligibleAmt: 250000, rate: 10.2, apr: 10.9, emi: 6365, tenure: 48, fee: 2500, kfs: true, status: 'Offer Available' }
+    ]);
+    financeService.saveKyc([
+      { appId: 'EVF-2026-000001', panStatus: 'Verified', bankStatus: 'Verified', refId: 'KYC-0001' },
+      { appId: 'EVF-2026-000002', panStatus: 'Verified', bankStatus: 'In Progress', refId: 'KYC-0002' }
+    ]);
+    financeService.saveDocs([
+      { appId: 'EVF-2026-000001', quote: 'Accepted', income: 'Accepted', invoice: 'Accepted' },
+      { appId: 'EVF-2026-000002', quote: 'Accepted', income: 'Under Review', invoice: 'Submitted to Lender' }
+    ]);
+    financeService.saveCommRules([
+      { partner: 'IDFC FIRST Bank', type: 'Percentage Based', value: 1.5, basis: 'Disbursed Amount' },
+      { partner: 'Tata Capital', type: 'Percentage Based', value: 1.75, basis: 'Disbursed Amount' }
+    ]);
+    financeService.saveDisbursements([
+      { disbId: 'DISB-90011', appId: 'EVF-2026-000001', customer: 'Rohan Patil', partner: 'IDFC FIRST Bank', sanctioned: 119000, disbursed: 119000, utr: 'IDFCUTR88210', status: 'Fully Disbursed', date: today }
+    ]);
+    financeService.saveCommRecords([
+      { commId: 'FCOM-90011', disbId: 'DISB-90011', appId: 'EVF-2026-000001', partner: 'IDFC FIRST Bank', amount: 1785, status: 'Confirmed', date: today }
+    ]);
+    financeService.saveFinComplaints([
+      { id: 'FCMP-1001', category: 'Disbursement Delay', escalation: 'E-VAHAN Finance Desk', status: 'Open' }
+    ]);
+    financeService.logAudit('Loaded Finance Sample Data', 'FIN-DEMO', 'Populated all Phase 1-5 Finance records');
+  }
+
   function renderAudit(main) {
     const logs = financeService.getAuditLogs();
     main.innerHTML = `<div class="card-box"><h3 style="margin:0 0 12px;">Finance Audit Logs (${logs.length})</h3><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">ID</th><th style="padding:9px;">Action</th><th style="padding:9px;">Record</th><th style="padding:9px;">Details</th><th style="padding:9px;">Time</th></tr></thead><tbody>${logs.map(l => `<tr><td style="padding:9px;"><strong>${l.id}</strong></td><td style="padding:9px;">${l.action}</td><td style="padding:9px;">${l.recordId}</td><td style="padding:9px;">${l.details}</td><td style="padding:9px;"><small>${l.at}</small></td></tr>`).join('') || '<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--muted);">No audit entries yet.</td></tr>'}</tbody></table></div></div>`;
@@ -930,6 +990,7 @@
     renderFinReports,
     exportFinReportCSV,
     canFin,
-    maskPII
+    maskPII,
+    seedFinanceSampleData
   };
 })(window);
