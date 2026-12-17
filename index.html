@@ -188,6 +188,9 @@ footer a:hover,footer button.f-link:hover{color:var(--accent);}
 .section-head .sec-title, .sec-title-center { font-size: clamp(1.75rem, 3vw, 2.35rem) !important; font-weight: 800 !important; color: #0F172A !important; letter-spacing: -0.02em; line-height: 1.2; margin: 0 0 0.4rem 0; text-align: center; }
 .sec-divider { width: 56px; height: 4px; border-radius: 999px; background: linear-gradient(90deg, #10B981, #064E3B); margin: 0.65rem auto 0.8rem auto; }
 .section-head .sec-sub { color: #475569; font-size: 1rem; line-height: 1.6; max-width: 600px; margin: 0 auto; text-align: center; }
+.hero-accent-underline { position: relative; display: inline-block; color: #0F172A; z-index: 1; }
+.hero-accent-underline::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 6px; border-radius: 999px; background: linear-gradient(90deg, rgba(16, 185, 129, 0.35), rgba(110, 231, 183, 0.25)); z-index: -1; transition: background 0.25s ease; }
+h1:hover .hero-accent-underline::after { background: rgba(16, 185, 129, 0.45); }
 @media print {
   @page { size: A4; margin: 10mm; }
   body * { visibility: hidden !important; }
@@ -304,7 +307,7 @@ footer a:hover,footer button.f-link:hover{color:var(--accent);}
   <div class="hero-inner" style="align-items:center;gap:36px;">
     <div>
       <div class="sec-tag" style="background:#ECFCCB;color:#14532D;border:1px solid #BEF264;"><i class="fas fa-bolt"></i> INDIA'S TRUSTED EV MARKETPLACE</div>
-      <h1 style="font-size:clamp(2rem,3.6vw,2.85rem);line-height:1.12;margin:10px 0 14px;">Your <span style="color:#14532D;border-bottom:4px solid #B7F34A;padding-bottom:2px;">Electric Journey</span><br/>Starts Here.</h1>
+      <h1 style="font-size:clamp(2rem,3.6vw,2.85rem);line-height:1.12;margin:10px 0 14px;">Your <span class="hero-accent-underline">Electric Journey</span><br/>Starts Here.</h1>
       <p style="font-size:.96rem;color:var(--muted);max-width:520px;line-height:1.6;">Discover, compare, and book electric scooters &amp; commercial autos. Get instant on-road quotations, authentic spare parts, and doorstep test drives—all in one place.</p>
       <div class="hero-ctas" style="margin:20px 0 22px;">
         <button class="btn-hero" onclick="CustomerApp.openVehicleListing('All')">Explore Vehicles &rarr;</button>
