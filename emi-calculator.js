@@ -240,9 +240,15 @@
       </div>
     </div><script>window.onload=function(){window.print();};</script></body></html>`;
 
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    a.download = `E-VAHAN-EMI-Summary-${docId}.html`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
     const win = window.open('', '_blank', 'width=900,height=700');
     if (win) { win.document.open(); win.document.write(html); win.document.close(); }
-    else { alert('Please allow pop-ups to download/print the EMI PDF summary.'); }
   }
 
   async function shareEmiDetails() {
