@@ -138,11 +138,110 @@
   }
 
   function downloadEmiDetails() {
-    const text = getEmiSummaryText();
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
-    a.download = 'evahan-emi-details.txt';
-    a.click();
+    const res = calculateReducingBalanceEmi({
+      vehiclePrice: document.getElementById('emiAdvPrice')?.value,
+      downPayment: document.getElementById('emiAdvDown')?.value,
+      annualRate: document.getElementById('emiAdvRate')?.value,
+      tenureMonths: document.getElementById('emiAdvTenure')?.value
+    });
+    const docId = 'EV-EMI-2026-' + Math.floor(1000 + Math.random() * 8999);
+    const nowStr = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+    const yearsStr = (res.tenureMonths / 12).toFixed(res.tenureMonths % 12 === 0 ? 0 : 1);
+    const tot = Math.max(1, res.principal + res.totalInterest);
+    const pPct = ((res.principal / tot) * 100).toFixed(1);
+    const iPct = ((res.totalInterest / tot) * 100).toFixed(1);
+
+    // Year-wise reducing-balance amortization schedule
+    const r = res.annualRate / 12 / 100;
+    const rawEmi = r === 0 ? (res.principal / res.tenureMonths) : (res.principal * r * Math.pow(1 + r, res.tenureMonths)) / (Math.pow(1 + r, res.tenureMonths) - 1);
+    let bal = res.principal;
+    const schedRows = [];
+    let sumPrin = 0, sumInt = 0, sumPaid = 0;
+    for (let mStart = 1, yr = 1; mStart <= res.tenureMonths; mStart += 12, yr++) {
+      const mEnd = Math.min(res.tenureMonths, mStart + 11);
+      const openBal = bal;
+      let yrPrin = 0, yrInt = 0, yrPaid = 0;
+      for (let m = mStart; m <= mEnd; m++) {
+        const interest = bal * r;
+        const principal = Math.min(bal, rawEmi - interest);
+        bal = Math.max(0, bal - principal);
+        yrPrin += principal;
+        yrInt += interest;
+        yrPaid += principal + interest;
+      }
+      sumPrin += yrPrin; sumInt += yrInt; sumPaid += yrPaid;
+      schedRows.push(`<tr><td>Year ${yr} (M${mStart}–${mEnd})</td><td class="r">${fmtINR(Math.round(openBal))}</td><td class="r">${fmtINR(Math.round(yrPrin))}</td><td class="r">${fmtINR(Math.round(yrInt))}</td><td class="r"><strong>${fmtINR(Math.round(yrPaid))}</strong></td><td class="r">${fmtINR(Math.round(bal))}</td></tr>`);
+    }
+
+    const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>E-VAHAN-EMI-Summary-${docId}</title>
+    <style>
+      @page { size: A4; margin: 12mm; }
+      * { box-sizing: border-box; font-family: 'Inter', Arial, sans-serif; }
+      body { margin: 0; color: #0f172a; background: #fff; font-size: 11px; line-height: 1.4; }
+      .wrap { max-width: 780px; margin: 0 auto; page-break-inside: avoid; }
+      .hdr { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #10B981; padding-bottom: 10px; margin-bottom: 12px; }
+      .badge { background: #064E3B; color: #fff; padding: 4px 10px; border-radius: 5px; font-size: 10px; font-weight: 800; letter-spacing: .05em; display: inline-block; }
+      .strip { background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 10px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+      h3 { font-size: 11.5px; color: #064E3B; margin: 10px 0 5px; text-transform: uppercase; letter-spacing: .03em; }
+      table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 10.5px; }
+      th, td { border: 1px solid #cbd5e1; padding: 5px 8px; text-align: left; }
+      th { background: #F8FAF8; color: #334155; font-weight: 700; }
+      .r { text-align: right; }
+      .hl-dark { background: #064E3B; color: #fff; font-weight: 800; }
+      .hl-mint { background: #ECFDF5; color: #064E3B; font-weight: 700; }
+      .foot { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 10px; border-top: 1px dashed #cbd5e1; padding-top: 8px; margin-top: 10px; font-size: 9.5px; color: #475569; align-items: center; }
+    </style></head><body><div class="wrap">
+      <div class="hdr">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <svg width="34" height="34" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="8" fill="#064E3B"/><path d="M9 23h12l4-8h3M12 25a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm13 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" stroke="#B7F34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div><div style="font-size:17px;font-weight:800;color:#064E3B;">E-VAHAN</div><div style="font-size:10px;color:#475569;">Electric Vehicle Mobility Marketplace • EV Finance Planner</div></div>
+        </div>
+        <div style="text-align:right;">
+          <span class="badge">EV LOAN EMI SUMMARY</span>
+          <div style="font-weight:700;margin-top:4px;">Doc ID: ${docId}</div>
+          <div style="font-size:9.5px;color:#64748b;">Generated: ${nowStr}</div>
+        </div>
+      </div>
+
+      <div class="strip">
+        <div><div style="font-size:9.5px;font-weight:700;color:#064E3B;">ESTIMATED MONTHLY EMI</div><div style="font-size:20px;font-weight:800;color:#10B981;">${fmtINR(res.emi)} <span style="font-size:11px;color:#064E3B;">/ month</span></div></div>
+        <div style="text-align:right;"><div style="font-size:9.5px;font-weight:700;color:#064E3B;">LOAN SUMMARY</div><div style="font-weight:700;">Reducing Balance Method • ${res.tenureMonths} Monthly Installments (${yearsStr} Years)</div></div>
+      </div>
+
+      <h3>1. Loan &amp; Vehicle Details</h3>
+      <table>
+        <tr><th>Vehicle Price</th><td><strong>${fmtINR(res.vehiclePrice)}</strong></td><th>Down Payment (Margin Money)</th><td><strong>${fmtINR(res.downPayment)}</strong></td></tr>
+        <tr><th>Loan Principal Amount</th><td><strong>${fmtINR(res.principal)}</strong></td><th>Annual Interest Rate</th><td><strong>${res.annualRate}% p.a.</strong></td></tr>
+        <tr><th>Loan Tenure</th><td><strong>${res.tenureMonths} Months (${yearsStr} Years)</strong></td><th>Number of Installments</th><td><strong>${res.tenureMonths} EMIs</strong></td></tr>
+        <tr><th>Estimated Monthly EMI</th><td><strong>${fmtINR(res.emi)}</strong></td><th>Interest Calculation Type</th><td><strong>Reducing Balance</strong></td></tr>
+      </table>
+
+      <h3>2. Cost &amp; Repayment Breakdown</h3>
+      <table>
+        <tr><td>Loan Principal Amount (${pPct}%)</td><td class="r"><strong>${fmtINR(res.principal)}</strong></td></tr>
+        <tr><td>Total Interest Payable (${iPct}%)</td><td class="r"><strong>${fmtINR(res.totalInterest)}</strong></td></tr>
+        <tr><td>Total Initial Payment (Down Payment)</td><td class="r"><strong>${fmtINR(res.downPayment)}</strong></td></tr>
+        <tr class="hl-dark"><td>Total Loan Repayment (Principal + Interest)</td><td class="r">${fmtINR(res.totalRepayment)}</td></tr>
+        <tr class="hl-mint"><td>Total Initial Outlay (Down Payment)</td><td class="r">${fmtINR(res.downPayment)}</td></tr>
+      </table>
+
+      <h3>3. Year-Wise Amortization &amp; Repayment Schedule</h3>
+      <table>
+        <thead><tr><th>Year</th><th class="r">Opening Balance</th><th class="r">Principal Repaid</th><th class="r">Interest Paid</th><th class="r">Total Paid (EMI)</th><th class="r">Closing Balance</th></tr></thead>
+        <tbody>${schedRows.join('')}</tbody>
+        <tfoot><tr class="hl-dark"><td>GRAND TOTAL</td><td class="r">-</td><td class="r">${fmtINR(Math.round(sumPrin))}</td><td class="r">${fmtINR(Math.round(sumInt))}</td><td class="r">${fmtINR(Math.round(sumPaid))}</td><td class="r">₹0</td></tr></tfoot>
+      </table>
+
+      <div class="foot">
+        <div><strong>Verify Estimate</strong><br/>e-vahan.pages.dev</div>
+        <div style="text-align:center;">Indicative computer-generated EMI estimate for planning purposes only. Final terms subject to lender approval.</div>
+        <div style="text-align:right;"><strong>E-VAHAN EV Finance Desk</strong><br/>Authorized Mobility Financing</div>
+      </div>
+    </div><script>window.onload=function(){window.print();};</script></body></html>`;
+
+    const win = window.open('', '_blank', 'width=900,height=700');
+    if (win) { win.document.open(); win.document.write(html); win.document.close(); }
+    else { alert('Please allow pop-ups to download/print the EMI PDF summary.'); }
   }
 
   async function shareEmiDetails() {
