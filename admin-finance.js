@@ -11,6 +11,12 @@
     kyc: 'evahan_finance_kyc',
     docs: 'evahan_finance_docs',
     apilogs: 'evahan_finance_apilogs',
+    disbursements: 'evahan_finance_disbursements',
+    repayments: 'evahan_finance_repayments',
+    commRules: 'evahan_finance_comm_rules',
+    commRecords: 'evahan_finance_comm_records',
+    settlements: 'evahan_finance_settlements',
+    complaints: 'evahan_finance_complaints',
     audit: 'evahan_finance_audit'
   };
 
@@ -66,6 +72,18 @@
       logs.unshift({ id: 'API-' + Date.now().toString().slice(-5), partner, endpoint, code, status, at: new Date().toLocaleString('en-IN') });
       writeStore(KEYS.apilogs, logs.slice(0, 100));
     },
+    getDisbursements: () => readStore(KEYS.disbursements, []),
+    saveDisbursements: (list) => writeStore(KEYS.disbursements, list),
+    getRepayments: () => readStore(KEYS.repayments, []),
+    saveRepayments: (list) => writeStore(KEYS.repayments, list),
+    getCommRules: () => readStore(KEYS.commRules, []),
+    saveCommRules: (list) => writeStore(KEYS.commRules, list),
+    getCommRecords: () => readStore(KEYS.commRecords, []),
+    saveCommRecords: (list) => writeStore(KEYS.commRecords, list),
+    getFinSettlements: () => readStore(KEYS.settlements, []),
+    saveFinSettlements: (list) => writeStore(KEYS.settlements, list),
+    getFinComplaints: () => readStore(KEYS.complaints, []),
+    saveFinComplaints: (list) => writeStore(KEYS.complaints, list),
     logAudit: (action, recordId, details) => {
       const logs = readStore(KEYS.audit, []);
       logs.unshift({ id: 'FA-' + Date.now().toString().slice(-5), action, recordId, details, at: new Date().toLocaleString('en-IN') });
@@ -117,6 +135,11 @@
     if (viewId === 'fin-kyc') { renderKycManagement(main); return true; }
     if (viewId === 'fin-docs') { renderDocManagement(main); return true; }
     if (viewId === 'fin-tracking') { renderLoanTracking(main); return true; }
+    if (viewId === 'fin-disbursement') { renderDisbursementMgmt(main); return true; }
+    if (viewId === 'fin-repayment') { renderRepaymentTracking(main); return true; }
+    if (viewId === 'fin-comm') { renderCommissionMgmt(main); return true; }
+    if (viewId === 'fin-finsettlements') { renderFinSettlements(main); return true; }
+    if (viewId === 'fin-complaints') { renderFinComplaints(main); return true; }
     if (viewId === 'fin-apilogs') { renderApiWebhookLogs(main); return true; }
     if (viewId === 'fin-settings') { renderSettings(main); return true; }
     if (viewId === 'fin-audit') { renderAudit(main); return true; }
@@ -593,6 +616,175 @@
     renderFinanceView('fin-apilogs');
   }
 
+  function renderDisbursementMgmt(main) {
+    const list = financeService.getDisbursements();
+    const statuses = ['Not Initiated','Pending','Processing','Partially Disbursed','Fully Disbursed','Failed','Reversed','Cancelled'];
+    main.innerHTML = `
+      <div class="card-box" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div><h3 style="margin:0;">Disbursement Management (${list.length})</h3><small style="color:var(--muted);">Records lender-to-beneficiary disbursements (E-Vahan does not pool loan funds).</small></div>
+        <button class="btn-sm btn-primary" onclick="EVahanAdminFinance.openDisbForm()">+ Record Disbursement</button>
+      </div>
+      <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;">
+        <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">Disb ID</th><th style="padding:9px;">App / Customer</th><th style="padding:9px;">Partner</th><th style="padding:9px;">Sanctioned / Disbursed</th><th style="padding:9px;">UTR / Ref</th><th style="padding:9px;">Status</th></tr></thead>
+        <tbody>${list.map((d, i) => `<tr>
+          <td style="padding:9px;"><strong>${d.disbId}</strong><br/><small>${d.date}</small></td>
+          <td style="padding:9px;"><strong>${d.appId}</strong><br/><small>${d.customer}</small></td>
+          <td style="padding:9px;">${d.partner}</td>
+          <td style="padding:9px;">${fmt(d.sanctioned)} / <strong>${fmt(d.disbursed)}</strong></td>
+          <td style="padding:9px;"><small>${d.utr||'-'}</small></td>
+          <td style="padding:9px;"><select class="form-select" onchange="EVahanAdminFinance.updateDisbStatus(${i},this.value)">${statuses.map(s=>`<option ${d.status===s?'selected':''}>${s}</option>`).join('')}</select></td>
+        </tr>`).join('') || '<tr><td colspan="6" style="padding:16px;text-align:center;color:var(--muted);">No disbursements recorded yet.</td></tr>'}</tbody>
+      </table></div></div>`;
+  }
+
+  function openDisbForm() {
+    const apps = financeService.getApplications();
+    const partners = financeService.getPartners();
+    document.getElementById('adminMainContent').innerHTML = `
+      <div class="card-box"><h3 style="margin:0 0 12px;">Record Lender Disbursement</h3>
+        <form onsubmit="event.preventDefault();EVahanAdminFinance.saveDisb()">
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div><label style="font-size:.78rem;font-weight:700;">Application ID</label><select id="dbApp" class="form-select" style="width:100%;">${apps.map(a=>`<option value="${a.appId}|${a.customerName}">${a.appId} — ${a.customerName}</option>`).join('') || '<option value="EVF-2026-000001|Customer">EVF-2026-000001</option>'}</select></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Lender / Partner</label><select id="dbPart" class="form-select" style="width:100%;">${partners.map(p=>`<option>${p.name}</option>`).join('')}</select></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Sanctioned Amount (₹)</label><input id="dbSanc" type="number" class="form-input" style="width:100%;" value="120000"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Disbursed Amount (₹)</label><input id="dbAmt" type="number" class="form-input" style="width:100%;" value="120000"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Lender UTR / Confirmation Ref</label><input id="dbUtr" class="form-input" style="width:100%;" placeholder="LND-UTR-9981"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Status</label><select id="dbSt" class="form-select" style="width:100%;"><option>Fully Disbursed</option><option>Partially Disbursed</option><option>Processing</option><option>Pending</option></select></div>
+          </div>
+          <div style="display:flex;gap:8px;"><button type="submit" class="btn-sm btn-primary">Save Disbursement</button><button type="button" class="btn-sm btn-outline" onclick="EVahanAdminFinance.renderFinanceView('fin-disbursement')">Cancel</button></div>
+        </form>
+      </div>`;
+  }
+
+  function saveDisb() {
+    const [appId, customer] = document.getElementById('dbApp').value.split('|');
+    const doc = { disbId: 'DISB-' + Date.now().toString().slice(-5), appId, customer: customer || 'Customer', partner: document.getElementById('dbPart').value, sanctioned: Number(document.getElementById('dbSanc').value||0), disbursed: Number(document.getElementById('dbAmt').value||0), utr: document.getElementById('dbUtr').value.trim(), status: document.getElementById('dbSt').value, date: new Date().toISOString().slice(0,10) };
+    const list = financeService.getDisbursements();
+    list.unshift(doc);
+    financeService.saveDisbursements(list);
+    if (doc.status === 'Fully Disbursed') autoCreateCommission(doc);
+    financeService.logAudit('Recorded Disbursement', doc.disbId, `${doc.appId} • ${fmt(doc.disbursed)}`);
+    renderFinanceView('fin-disbursement');
+  }
+
+  function updateDisbStatus(idx, status) {
+    const list = financeService.getDisbursements();
+    if (list[idx]) {
+      list[idx].status = status;
+      financeService.saveDisbursements(list);
+      if (status === 'Fully Disbursed') autoCreateCommission(list[idx]);
+      financeService.logAudit('Updated Disbursement Status', list[idx].disbId, status);
+      if (global.showToast) global.showToast(`${list[idx].disbId} -> ${status}`);
+    }
+  }
+
+  function autoCreateCommission(disb) {
+    const rules = financeService.getCommRules();
+    const rule = rules.find(r => r.partner === disb.partner) || rules[0];
+    if (!rule) return;
+    const amt = rule.type === 'Percentage Based' ? Math.round((disb.disbursed * Number(rule.value || 0)) / 100) : Number(rule.value || 0);
+    const recs = financeService.getCommRecords();
+    if (recs.some(r => r.disbId === disb.disbId)) return;
+    recs.unshift({ commId: 'FCOM-' + Date.now().toString().slice(-5), disbId: disb.disbId, appId: disb.appId, partner: disb.partner, amount: amt, status: 'Pending Confirmation', date: new Date().toISOString().slice(0,10) });
+    financeService.saveCommRecords(recs);
+  }
+
+  function renderRepaymentTracking(main) {
+    const disbs = financeService.getDisbursements().filter(d => d.status === 'Fully Disbursed');
+    main.innerHTML = `
+      <div class="card-box" style="margin-bottom:14px;"><h3 style="margin:0;">EMI &amp; Repayment Tracking (Lender-Reported Metadata)</h3><small style="color:var(--muted);">Displays lender-reported repayment schedule metadata. E-Vahan does not collect loan EMIs.</small></div>
+      <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;">
+        <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">Loan Ref</th><th style="padding:9px;">Customer</th><th style="padding:9px;">Partner</th><th style="padding:9px;">Principal</th><th style="padding:9px;">Paid / Pending EMIs</th><th style="padding:9px;">Status</th></tr></thead>
+        <tbody>${disbs.map(d => `<tr><td style="padding:9px;"><strong>LN-XXXX-${d.appId.slice(-4)}</strong></td><td style="padding:9px;">${d.customer}</td><td style="padding:9px;">${d.partner}</td><td style="padding:9px;">${fmt(d.disbursed)}</td><td style="padding:9px;">0 / 36</td><td style="padding:9px;"><span class="badge b-green">Active</span></td></tr>`).join('') || '<tr><td colspan="6" style="padding:16px;text-align:center;color:var(--muted);">No disbursed loans yet.</td></tr>'}</tbody>
+      </table></div></div>`;
+  }
+
+  function renderCommissionMgmt(main) {
+    const rules = financeService.getCommRules();
+    const recs = financeService.getCommRecords();
+    const tot = recs.reduce((s, r) => s + Number(r.amount || 0), 0);
+    main.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:14px;">
+        <div class="kpi-card"><div class="kpi-val">${fmt(tot)}</div><div class="kpi-lbl">Total Commission Earned</div></div>
+        <div class="kpi-card"><div class="kpi-val">${recs.filter(r=>r.status==='Pending Confirmation').length}</div><div class="kpi-lbl">Pending Confirmation</div></div>
+        <div class="kpi-card"><div class="kpi-val">${recs.filter(r=>r.status==='Paid').length}</div><div class="kpi-lbl">Paid</div></div>
+        <div class="kpi-card"><div class="kpi-val">${rules.length}</div><div class="kpi-lbl">Active Commission Rules</div></div>
+      </div>
+      <div class="card-box" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">Commission Rules (Zero Hardcoded Rates)</h3>
+        <button class="btn-sm btn-primary" onclick="EVahanAdminFinance.openCommRuleForm()">+ Add Commission Rule</button>
+      </div>
+      <div class="card-box" style="margin-bottom:14px;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:8px;">Partner</th><th style="padding:8px;">Type</th><th style="padding:8px;">Value</th><th style="padding:8px;">Basis</th></tr></thead><tbody>${rules.map(r=>`<tr><td style="padding:8px;"><strong>${r.partner}</strong></td><td style="padding:8px;">${r.type}</td><td style="padding:8px;">${r.type==='Percentage Based'?r.value+'%':fmt(r.value)}</td><td style="padding:8px;">${r.basis}</td></tr>`).join('') || '<tr><td colspan="4" style="padding:12px;text-align:center;color:var(--muted);">No commission rules configured.</td></tr>'}</tbody></table></div>
+      <div class="card-box"><h3 style="margin:0 0 10px;">Commission Records (${recs.length})</h3><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:8px;">ID</th><th style="padding:8px;">App ID</th><th style="padding:8px;">Partner</th><th style="padding:8px;">Amount</th><th style="padding:8px;">Status</th></tr></thead><tbody>${recs.map(r=>`<tr><td style="padding:8px;"><strong>${r.commId}</strong></td><td style="padding:8px;">${r.appId}</td><td style="padding:8px;">${r.partner}</td><td style="padding:8px;"><strong>${fmt(r.amount)}</strong></td><td style="padding:8px;"><span class="badge b-amber">${r.status}</span></td></tr>`).join('') || '<tr><td colspan="5" style="padding:12px;text-align:center;color:var(--muted);">No commission records yet.</td></tr>'}</tbody></table></div>`;
+  }
+
+  function openCommRuleForm() {
+    const partners = financeService.getPartners();
+    document.getElementById('adminMainContent').innerHTML = `
+      <div class="card-box"><h3 style="margin:0 0 12px;">Add Finance Commission Rule</h3>
+        <form onsubmit="event.preventDefault();EVahanAdminFinance.saveCommRule()">
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div><label style="font-size:.78rem;font-weight:700;">Partner</label><select id="fcrPart" class="form-select" style="width:100%;">${partners.map(p=>`<option>${p.name}</option>`).join('')}</select></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Rule Type</label><select id="fcrType" class="form-select" style="width:100%;"><option>Percentage Based</option><option>Fixed Amount</option><option>Partner-Defined</option></select></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Value (% or ₹) *</label><input id="fcrVal" type="number" step="0.1" class="form-input" style="width:100%;" required value="1.5"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Calculation Basis</label><select id="fcrBasis" class="form-select" style="width:100%;"><option>Disbursed Amount</option><option>Sanctioned Amount</option><option>Fixed Per Qualified Lead</option><option>Contractual</option></select></div>
+          </div>
+          <div style="display:flex;gap:8px;"><button type="submit" class="btn-sm btn-primary">Save Rule</button><button type="button" class="btn-sm btn-outline" onclick="EVahanAdminFinance.renderFinanceView('fin-comm')">Cancel</button></div>
+        </form>
+      </div>`;
+  }
+
+  function saveCommRule() {
+    const list = financeService.getCommRules();
+    const doc = { partner: document.getElementById('fcrPart').value, type: document.getElementById('fcrType').value, value: Number(document.getElementById('fcrVal').value||0), basis: document.getElementById('fcrBasis').value };
+    list.unshift(doc);
+    financeService.saveCommRules(list);
+    financeService.logAudit('Added Finance Commission Rule', doc.partner, `${doc.value} (${doc.type})`);
+    renderFinanceView('fin-comm');
+  }
+
+  function renderFinSettlements(main) {
+    const recs = financeService.getCommRecords();
+    main.innerHTML = `
+      <div class="card-box" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h3 style="margin:0;">Finance Settlements (${recs.length})</h3>
+        <div style="display:flex;gap:8px;"><button class="btn-sm btn-outline" onclick="window.print()">Print PDF</button></div>
+      </div>
+      <div class="card-box"><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">Settlement Ref</th><th style="padding:9px;">Partner</th><th style="padding:9px;">Expected</th><th style="padding:9px;">Status</th></tr></thead><tbody>${recs.map(r=>`<tr><td style="padding:9px;"><strong>STL-${r.commId}</strong></td><td style="padding:9px;">${r.partner}</td><td style="padding:9px;">${fmt(r.amount)}</td><td style="padding:9px;"><span class="badge b-amber">${r.status}</span></td></tr>`).join('') || '<tr><td colspan="4" style="padding:16px;text-align:center;color:var(--muted);">No finance settlements yet.</td></tr>'}</tbody></table></div>`;
+  }
+
+  function renderFinComplaints(main) {
+    const list = financeService.getFinComplaints();
+    main.innerHTML = `
+      <div class="card-box" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">Finance Complaints &amp; Grievances (${list.length})</h3>
+        <button class="btn-sm btn-primary" onclick="EVahanAdminFinance.openFinComplaintForm()">+ Log Grievance</button>
+      </div>
+      <div class="card-box"><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">ID</th><th style="padding:9px;">Category</th><th style="padding:9px;">Escalation</th><th style="padding:9px;">Status</th></tr></thead><tbody>${list.map(c=>`<tr><td style="padding:9px;"><strong>${c.id}</strong></td><td style="padding:9px;">${c.category}</td><td style="padding:9px;">${c.escalation}</td><td style="padding:9px;"><span class="badge b-amber">${c.status}</span></td></tr>`).join('') || '<tr><td colspan="4" style="padding:16px;text-align:center;color:var(--muted);">No finance complaints logged.</td></tr>'}</tbody></table></div>`;
+  }
+
+  function openFinComplaintForm() {
+    document.getElementById('adminMainContent').innerHTML = `
+      <div class="card-box"><h3 style="margin:0 0 12px;">Log Finance Grievance</h3>
+        <form onsubmit="event.preventDefault();EVahanAdminFinance.saveFinComplaint()">
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div><label style="font-size:.78rem;font-weight:700;">Category</label><select id="fcCat" class="form-select" style="width:100%;"><option>Application Delay</option><option>KYC Issue</option><option>Document Rejection</option><option>Disbursement Delay</option><option>Commission Dispute</option><option>Data Privacy Request</option></select></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Escalation Target</label><select id="fcEsc" class="form-select" style="width:100%;"><option>E-VAHAN Finance Desk</option><option>Regulated Lender Grievance Officer</option></select></div>
+          </div>
+          <div style="display:flex;gap:8px;"><button type="submit" class="btn-sm btn-primary">Submit Grievance</button><button type="button" class="btn-sm btn-outline" onclick="EVahanAdminFinance.renderFinanceView('fin-complaints')">Cancel</button></div>
+        </form>
+      </div>`;
+  }
+
+  function saveFinComplaint() {
+    const list = financeService.getFinComplaints();
+    const doc = { id: 'FCMP-' + Date.now().toString().slice(-4), category: document.getElementById('fcCat').value, escalation: document.getElementById('fcEsc').value, status: 'Open' };
+    list.unshift(doc);
+    financeService.saveFinComplaints(list);
+    financeService.logAudit('Logged Finance Complaint', doc.id, doc.category);
+    renderFinanceView('fin-complaints');
+  }
+
   function renderAudit(main) {
     const logs = financeService.getAuditLogs();
     main.innerHTML = `<div class="card-box"><h3 style="margin:0 0 12px;">Finance Audit Logs (${logs.length})</h3><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">ID</th><th style="padding:9px;">Action</th><th style="padding:9px;">Record</th><th style="padding:9px;">Details</th><th style="padding:9px;">Time</th></tr></thead><tbody>${logs.map(l => `<tr><td style="padding:9px;"><strong>${l.id}</strong></td><td style="padding:9px;">${l.action}</td><td style="padding:9px;">${l.recordId}</td><td style="padding:9px;">${l.details}</td><td style="padding:9px;"><small>${l.at}</small></td></tr>`).join('') || '<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--muted);">No audit entries yet.</td></tr>'}</tbody></table></div></div>`;
@@ -620,6 +812,13 @@
     saveOffer,
     saveKycStatus,
     saveDocStatus,
-    testAdapterCall
+    testAdapterCall,
+    openDisbForm,
+    saveDisb,
+    updateDisbStatus,
+    openCommRuleForm,
+    saveCommRule,
+    openFinComplaintForm,
+    saveFinComplaint
   };
 })(window);
