@@ -390,12 +390,13 @@
             <button class="btn-outline-sm" onclick="CustomerApp.toggleCompare('${v.id}');CustomerApp.openComparePage()">Compare</button>
             <button class="btn-outline-sm" onclick="CustomerApp.toggleWishlist('${v.id}')">Wishlist</button>
           </div>
-          <div style="margin-top:16px;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:14px;">
-            <strong style="display:block;color:var(--primary);font-size:.9rem;margin-bottom:6px;"><i class="fas fa-university"></i> Finance Available – Calculate Your Monthly EMI</strong>
-            <div style="font-size:.8rem;color:var(--muted);margin-bottom:10px;">Vehicle Price: <strong>₹${v.exShowroom.toLocaleString('en-IN')}</strong> • Est. EMI: <strong>₹${Math.round((v.exShowroom*0.8)/32).toLocaleString('en-IN')}/mo</strong> • Down Payment: <strong>20%</strong> • Tenure: <strong>36 Months</strong></div>
+          <div style="margin-top:16px;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:14px;padding:14px;">
+            <strong style="display:block;color:#064E3B;font-size:.92rem;margin-bottom:6px;"><i class="fas fa-university"></i> Finance Available – Calculate Your Monthly EMI</strong>
+            <div style="font-size:.82rem;color:#065F46;margin-bottom:4px;">Illustrative EMI: <strong>₹${Math.round((v.exShowroom*0.8)/32).toLocaleString('en-IN')}/month*</strong> • Down Payment: <strong>₹${Math.round(v.exShowroom*0.2).toLocaleString('en-IN')}</strong> • Finance Amount: <strong>₹${Math.round(v.exShowroom*0.8).toLocaleString('en-IN')}</strong> • Tenure: <strong>36 Months</strong></div>
+            <div style="font-size:.73rem;color:#475569;font-style:italic;margin-bottom:10px;">Indicative EMI only, subject to lender approval.</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn-outline-sm" onclick="CustomerApp.closeFullView();if(window.EVahanEmiEngine){EVahanEmiEngine.setEmiPrice(${v.exShowroom});EVahanEmiEngine.scrollToEmiSection();}">Calculate EMI</button>
-              <button class="btn-primary-sm" onclick="CustomerApp.closeFullView();if(window.EVahanFinance){document.getElementById('finVehBrand').value='${v.brand}';document.getElementById('finVehModel').value='${v.name}';EVahanFinance.prefillFromEmi(${v.exShowroom},${Math.round(v.exShowroom*0.2)},${Math.round(v.exShowroom*0.8)},36);}">Apply for Finance</button>
+              <button class="btn-primary-sm" style="background:#10B981;" onclick="CustomerApp.closeFullView();if(window.EVahanFinance?.open8StepWizard){EVahanFinance.open8StepWizard({id:'${v.id}',category:'${v.category}',brand:'${v.brand}',model:'${v.name}',price:${v.exShowroom}});}else if(window.EVahanFinance){EVahanFinance.prefillFromEmi(${v.exShowroom},${Math.round(v.exShowroom*0.2)},${Math.round(v.exShowroom*0.8)},36);}">Apply for Finance</button>
             </div>
           </div>
         </div>

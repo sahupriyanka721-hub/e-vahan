@@ -154,6 +154,111 @@
 
   document.addEventListener('DOMContentLoaded', renderFinancePartners);
 
+  function open8StepWizard(veh = {}) {
+    document.getElementById('evFinWizardModal')?.remove();
+    const activePartners = getPartners().filter(p => p.isActive);
+    const price = Number(veh.price || 150000);
+    const down = Math.round(price * 0.2);
+    const modal = document.createElement('div');
+    modal.id = 'evFinWizardModal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:10060;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;';
+    modal.innerHTML = `
+      <div style="background:#fff;border-radius:18px;max-width:680px;width:100%;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.25);position:relative;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div><strong style="color:#064E3B;font-size:1.1rem;">EV Finance Application</strong><div id="fwStepLbl" style="font-size:.78rem;color:var(--muted);font-weight:700;">Step 1 of 8: Vehicle Details</div></div>
+          <button type="button" onclick="document.getElementById('evFinWizardModal')?.remove()" style="border:none;background:#f1f5f9;width:32px;height:32px;border-radius:50%;cursor:pointer;font-weight:800;">×</button>
+        </div>
+        <div style="height:6px;background:#e2e8f0;border-radius:99px;margin-bottom:16px;overflow:hidden;"><div id="fwProg" style="height:100%;width:12.5%;background:#10B981;transition:width .25s;"></div></div>
+
+        <div class="fw-step" data-step="1">
+          <div class="form-row cols-2">
+            <div class="form-group"><label class="form-label">Category</label><input id="fwCat" class="form-input" value="${veh.category||'Electric Scooter'}"/></div>
+            <div class="form-group"><label class="form-label">Brand</label><input id="fwBrand" class="form-input" value="${veh.brand||''}"/></div>
+            <div class="form-group"><label class="form-label">Model</label><input id="fwModel" class="form-input" value="${veh.model||''}"/></div>
+            <div class="form-group"><label class="form-label">Vehicle Price (₹)</label><input id="fwPrice" type="number" class="form-input" value="${price}"/></div>
+          </div>
+        </div>
+        <div class="fw-step" data-step="2" style="display:none;">
+          <div class="form-row cols-2">
+            <div class="form-group"><label class="form-label">Full Name *</label><input id="fwName" class="form-input" required/></div>
+            <div class="form-group"><label class="form-label">Date of Birth</label><input id="fwDob" type="date" class="form-input"/></div>
+            <div class="form-group"><label class="form-label">Mobile Number *</label><input id="fwMob" class="form-input" required/></div>
+            <div class="form-group"><label class="form-label">Email *</label><input id="fwEmail" type="email" class="form-input" required/></div>
+            <div class="form-group"><label class="form-label">City *</label><input id="fwCity" class="form-input" required/></div>
+            <div class="form-group"><label class="form-label">PIN Code *</label><input id="fwPin" maxlength="6" class="form-input" required/></div>
+          </div>
+        </div>
+        <div class="fw-step" data-step="3" style="display:none;">
+          <div class="form-row cols-2">
+            <div class="form-group"><label class="form-label">Employment Type</label><select id="fwEmp" class="form-select"><option>Salaried</option><option>Self-Employed</option><option>Business Owner</option></select></div>
+            <div class="form-group"><label class="form-label">Monthly Income (₹)</label><input id="fwInc" type="number" class="form-input" value="45000"/></div>
+            <div class="form-group"><label class="form-label">Existing Monthly EMIs (₹)</label><input id="fwExEmi" type="number" class="form-input" value="0"/></div>
+            <div class="form-group"><label class="form-label">Work/Business Duration (Yrs)</label><input id="fwDur" type="number" class="form-input" value="3"/></div>
+          </div>
+        </div>
+        <div class="fw-step" data-step="4" style="display:none;">
+          <div class="form-row cols-2">
+            <div class="form-group"><label class="form-label">Down Payment (₹)</label><input id="fwDown" type="number" class="form-input" value="${down}"/></div>
+            <div class="form-group"><label class="form-label">Preferred Tenure (Months)</label><select id="fwTen" class="form-select"><option value="24">24 Months</option><option value="36" selected>36 Months</option><option value="48">48 Months</option><option value="60">60 Months</option></select></div>
+            <div class="form-group"><label class="form-label">Co-Applicant</label><select id="fwCo" class="form-select"><option>No</option><option>Yes (Spouse / Parent)</option></select></div>
+          </div>
+        </div>
+        <div class="fw-step" data-step="5" style="display:none;">
+          <div style="margin-bottom:10px;font-size:.84rem;font-weight:700;">Select Active Finance Partner(s)</div>
+          <div style="margin-bottom:12px;">${activePartners.length ? activePartners.map(p=>`<label style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.84rem;"><input type="checkbox" class="fw-part" value="${p.name}" checked/> ${p.name}</label>`).join('') : '<div style="font-size:.82rem;color:var(--muted);padding:10px;background:var(--bg);border-radius:8px;">Finance partnerships are being expanded. Our team will assist you.</div>'}</div>
+          <label style="display:flex;align-items:flex-start;gap:8px;font-size:.82rem;"><input id="fwCons" type="checkbox" checked/> <span>I authorize E-VAHAN to share my application details with selected finance partners.</span></label>
+        </div>
+        <div class="fw-step" data-step="6" style="display:none;">
+          <div style="font-size:.84rem;font-weight:700;margin-bottom:8px;">KYC &amp; Document Checklist (Reference Only — No Aadhaar OTP/PINs)</div>
+          <label style="display:block;margin-bottom:6px;font-size:.82rem;"><input type="checkbox" checked/> PAN Card Ready</label>
+          <label style="display:block;margin-bottom:6px;font-size:.82rem;"><input type="checkbox" checked/> Address Proof Ready</label>
+          <label style="display:block;font-size:.82rem;"><input type="checkbox" checked/> Income / Bank Statement Ready</label>
+        </div>
+        <div class="fw-step" data-step="7" style="display:none;">
+          <div id="fwReviewBox" style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:.84rem;">Ready to submit your EV Finance Application.</div>
+        </div>
+        <div class="fw-step" data-step="8" style="display:none;">
+          <div id="fwConfirmBox" style="background:#ECFDF5;border:1px solid #10B981;border-radius:12px;padding:18px;text-align:center;"></div>
+        </div>
+
+        <div id="fwNavBtns" style="display:flex;justify-content:space-between;margin-top:18px;">
+          <button type="button" class="btn-outline-sm" onclick="EVahanFinance.wizStep(-1)">&larr; Previous</button>
+          <button type="button" id="fwNextBtn" class="btn-primary-sm" style="background:#064E3B;" onclick="EVahanFinance.wizStep(1)">Next &rarr;</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+    modal._step = 1;
+  }
+
+  function wizStep(delta) {
+    const modal = document.getElementById('evFinWizardModal');
+    if (!modal) return;
+    const titles = ['','Vehicle Details','Personal Details','Employment & Income','Finance Preferences','Partner & Consent','KYC & Docs Checklist','Review & Submit','Confirmation & Tracking ID'];
+    let cur = modal._step || 1;
+    if (cur === 7 && delta > 0) {
+      const appId = 'EVF-2026-' + String(Math.floor(100000 + Math.random() * 899999));
+      const price = Number(document.getElementById('fwPrice').value || 0);
+      const down = Number(document.getElementById('fwDown').value || 0);
+      const loan = Math.max(0, price - down);
+      const name = document.getElementById('fwName').value.trim() || 'Customer';
+      const brand = document.getElementById('fwBrand').value.trim();
+      const model = document.getElementById('fwModel').value.trim();
+      const city = document.getElementById('fwCity').value.trim() || 'India';
+      const enq = { enquiryId: appId, fullName: name, mobile: document.getElementById('fwMob').value.trim(), email: document.getElementById('fwEmail').value.trim(), city, pinCode: document.getElementById('fwPin').value.trim(), vehicleCategory: document.getElementById('fwCat').value, vehicleBrand: brand, vehicleModel: model, vehiclePrice: price, downPayment: down, loanAmount: loan, tenureMonths: Number(document.getElementById('fwTen').value || 36), employmentType: document.getElementById('fwEmp').value, status: 'Submitted', createdAt: new Date().toISOString().slice(0,10) };
+      try { const eList = JSON.parse(localStorage.getItem(ENQUIRIES_KEY)||'[]'); eList.unshift(enq); localStorage.setItem(ENQUIRIES_KEY, JSON.stringify(eList)); } catch(_){}
+      try { const aList = JSON.parse(localStorage.getItem('evahan_finance_applications')||'[]'); aList.unshift({ appId, enquiryId: appId, customerName: name, mobile: enq.mobile, city, vehicleBrand: brand, vehicleModel: model, loanAmount: loan, tenureMonths: enq.tenureMonths, status: 'Submitted', history: [{ status: 'Submitted', at: new Date().toLocaleString('en-IN'), note: 'Submitted via 8-step Wizard' }] }); localStorage.setItem('evahan_finance_applications', JSON.stringify(aList)); } catch(_){}
+      document.getElementById('fwConfirmBox').innerHTML = `<h3 style="color:#064E3B;margin:0 0 6px;">✅ Application Submitted!</h3><div style="font-size:.9rem;">Tracking ID: <strong>${appId}</strong></div><div style="font-size:.82rem;color:var(--muted);margin:6px 0 12px;">${brand} ${model} • Loan: ₹${loan.toLocaleString('en-IN')}</div><button type="button" class="btn-primary-sm" onclick="document.getElementById('evFinWizardModal')?.remove();document.getElementById('finTrackInput').value='${appId}';EVahanFinance.trackFinanceEnquiry();EVahanFinance.scrollToSection('finance-tracking-section');">Track Application Status</button>`;
+      document.getElementById('fwNavBtns').style.display = 'none';
+    }
+    cur = Math.max(1, Math.min(8, cur + delta));
+    modal._step = cur;
+    modal.querySelectorAll('.fw-step').forEach(el => { el.style.display = Number(el.dataset.step) === cur ? 'block' : 'none'; });
+    document.getElementById('fwStepLbl').textContent = `Step ${cur} of 8: ${titles[cur]}`;
+    document.getElementById('fwProg').style.width = `${(cur / 8) * 100}%`;
+    const nb = document.getElementById('fwNextBtn');
+    if (nb) nb.textContent = cur === 7 ? 'Submit Application ✓' : 'Next →';
+  }
+
   global.EVahanFinance = {
     getPartners,
     renderFinancePartners,
@@ -162,6 +267,8 @@
     prefillFromEmi,
     updateFinLoanAmt,
     submitFinanceEnquiry,
-    trackFinanceEnquiry
+    trackFinanceEnquiry,
+    open8StepWizard,
+    wizStep
   };
 })(window);
