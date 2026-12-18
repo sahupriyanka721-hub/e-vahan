@@ -497,7 +497,7 @@
           <td style="padding:9px;"><strong>${a.appId}</strong><br/><small>${a.enquiryId}</small></td>
           <td style="padding:9px;"><strong>${a.customerName}</strong><br/><small>${a.mobile} • ${a.city}</small></td>
           <td style="padding:9px;">${a.vehicleBrand} ${a.vehicleModel}<br/><small>${fmt(a.loanAmount)} / ${a.tenureMonths}M</small></td>
-          <td style="padding:9px;">${a.assignedPartner || '<span style="color:var(--muted);">Unassigned</span>'}</td>
+          <td style="padding:9px;">${a.assignedPartner || '<span style="color:var(--muted);">Unassigned</span>'}${Array.isArray(a.subSubmissions)&&a.subSubmissions.length?`<div style="margin-top:3px;">${a.subSubmissions.map(s=>`<span class="badge b-blue" style="font-size:.66rem;margin-right:3px;">${s.subId} (${s.partner})</span>`).join('')}</div>`:''}</td>
           <td style="padding:9px;"><select class="form-select" onchange="EVahanAdminFinance.updateAppStatus(${i},this.value)">${APP_STATUSES.map(s=>`<option ${a.status===s?'selected':''}>${s}</option>`).join('')}</select></td>
         </tr>`).join('') || '<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--muted);">No loan applications yet. Convert an enquiry first.</td></tr>'}</tbody>
       </table></div></div>`;
@@ -534,13 +534,19 @@
   function assignPartner(idx, partnerName) {
     const apps = financeService.getApplications();
     if (apps[idx] && partnerName) {
-      apps[idx].assignedPartner = partnerName;
+      apps[idx].subSubmissions = apps[idx].subSubmissions || [];
+      if (!apps[idx].subSubmissions.some(s => s.partner === partnerName)) {
+        const suffix = String.fromCharCode(65 + apps[idx].subSubmissions.length);
+        apps[idx].subSubmissions.push({ subId: `${apps[idx].appId}-${suffix}`, partner: partnerName, at: new Date().toLocaleString('en-IN') });
+      }
+      apps[idx].assignedPartner = apps[idx].subSubmissions.map(s => s.partner).join(', ');
       apps[idx].status = 'Lender Assigned';
       apps[idx].history = apps[idx].history || [];
-      apps[idx].history.unshift({ status: 'Lender Assigned', at: new Date().toLocaleString('en-IN'), note: `Assigned to ${partnerName}` });
+      apps[idx].history.unshift({ status: 'Lender Assigned', at: new Date().toLocaleString('en-IN'), note: `Assigned to ${partnerName} (${apps[idx].subSubmissions[apps[idx].subSubmissions.length-1].subId})` });
       financeService.saveApplications(apps);
       financeService.logAudit('Assigned Lender', apps[idx].appId, partnerName);
       if (global.showToast) global.showToast(`${apps[idx].appId} assigned to ${partnerName}`);
+      renderFinanceView('fin-assignment');
     }
   }
 
@@ -743,8 +749,23 @@
     const amt = rule.type === 'Percentage Based' ? Math.round((disb.disbursed * Number(rule.value || 0)) / 100) : Number(rule.value || 0);
     const recs = financeService.getCommRecords();
     if (recs.some(r => r.disbId === disb.disbId)) return;
-    recs.unshift({ commId: 'FCOM-' + Date.now().toString().slice(-5), disbId: disb.disbId, appId: disb.appId, partner: disb.partner, amount: amt, status: 'Pending Confirmation', date: new Date().toISOString().slice(0,10) });
+    const gstAmt = Math.round(amt * 0.18);
+    const tdsAmt = Math.round(amt * 0.05);
+    const netPayable = Math.max(0, amt + gstAmt - tdsAmt);
+    recs.unshift({ commId: 'FCOM-' + Date.now().toString().slice(-5), disbId: disb.disbId, appId: disb.appId, partner: disb.partner, amount: amt, gstAmt, tdsAmt, clawbackAmt: 0, netPayable, status: 'Pending Confirmation', date: new Date().toISOString().slice(0,10) });
     financeService.saveCommRecords(recs);
+  }
+
+  function updateCommRecordStatus(idx, status) {
+    const recs = financeService.getCommRecords();
+    if (recs[idx]) {
+      recs[idx].status = status;
+      if (status === 'Reversed') recs[idx].clawbackAmt = recs[idx].amount;
+      financeService.saveCommRecords(recs);
+      financeService.logAudit('Updated Commission Status', recs[idx].commId, status);
+      if (global.showToast) global.showToast(`${recs[idx].commId} -> ${status}`);
+      renderFinanceView('fin-comm');
+    }
   }
 
   function renderRepaymentTracking(main) {
@@ -773,7 +794,13 @@
         <button class="btn-sm btn-primary" onclick="EVahanAdminFinance.openCommRuleForm()">+ Add Commission Rule</button>
       </div>
       <div class="card-box" style="margin-bottom:14px;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:8px;">Partner</th><th style="padding:8px;">Type</th><th style="padding:8px;">Value</th><th style="padding:8px;">Basis</th></tr></thead><tbody>${rules.map(r=>`<tr><td style="padding:8px;"><strong>${r.partner}</strong></td><td style="padding:8px;">${r.type}</td><td style="padding:8px;">${r.type==='Percentage Based'?r.value+'%':fmt(r.value)}</td><td style="padding:8px;">${r.basis}</td></tr>`).join('') || '<tr><td colspan="4" style="padding:12px;text-align:center;color:var(--muted);">No commission rules configured.</td></tr>'}</tbody></table></div>
-      <div class="card-box"><h3 style="margin:0 0 10px;">Commission Records (${recs.length})</h3><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:8px;">ID</th><th style="padding:8px;">App ID</th><th style="padding:8px;">Partner</th><th style="padding:8px;">Amount</th><th style="padding:8px;">Status</th></tr></thead><tbody>${recs.map(r=>`<tr><td style="padding:8px;"><strong>${r.commId}</strong></td><td style="padding:8px;">${r.appId}</td><td style="padding:8px;">${r.partner}</td><td style="padding:8px;"><strong>${fmt(r.amount)}</strong></td><td style="padding:8px;"><span class="badge b-amber">${r.status}</span></td></tr>`).join('') || '<tr><td colspan="5" style="padding:12px;text-align:center;color:var(--muted);">No commission records yet.</td></tr>'}</tbody></table></div>`;
+      <div class="card-box"><h3 style="margin:0 0 10px;">Commission Records (${recs.length})</h3><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:8px;">ID</th><th style="padding:8px;">App ID</th><th style="padding:8px;">Partner</th><th style="padding:8px;">Gross</th><th style="padding:8px;">GST (18%)</th><th style="padding:8px;">TDS (5%)</th><th style="padding:8px;">Clawback</th><th style="padding:8px;">Net Payable</th><th style="padding:8px;">Status</th></tr></thead><tbody>${recs.map((r, i)=>{
+        const gst = r.gstAmt ?? Math.round((r.amount||0)*0.18);
+        const tds = r.tdsAmt ?? Math.round((r.amount||0)*0.05);
+        const claw = r.clawbackAmt ?? 0;
+        const net = r.netPayable ?? Math.max(0, (r.amount||0) + gst - tds - claw);
+        return `<tr><td style="padding:8px;"><strong>${r.commId}</strong></td><td style="padding:8px;">${r.appId}</td><td style="padding:8px;">${r.partner}</td><td style="padding:8px;">${fmt(r.amount)}</td><td style="padding:8px;">${fmt(gst)}</td><td style="padding:8px;">-${fmt(tds)}</td><td style="padding:8px;">${fmt(claw)}</td><td style="padding:8px;"><strong>${fmt(net)}</strong></td><td style="padding:8px;"><select class="form-select" onchange="EVahanAdminFinance.updateCommRecordStatus(${i},this.value)">${['Pending Confirmation','Approved by Partner','Invoice Generated','Payment Received','Reconciled','Disputed','Reversed'].map(s=>`<option ${r.status===s?'selected':''}>${s}</option>`).join('')}</select></td></tr>`;
+      }).join('') || '<tr><td colspan="9" style="padding:12px;text-align:center;color:var(--muted);">No commission records yet.</td></tr>'}</tbody></table></div></div>`;
   }
 
   function openCommRuleForm() {
@@ -992,6 +1019,7 @@
     updateDisbStatus,
     openCommRuleForm,
     saveCommRule,
+    updateCommRecordStatus,
     openFinComplaintForm,
     saveFinComplaint,
     renderFinReports,
