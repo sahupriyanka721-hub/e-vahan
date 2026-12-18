@@ -292,6 +292,17 @@
     if (nb) nb.textContent = cur === 7 ? 'Submit Application' : 'Save & Continue →';
   }
 
+  function submitQuickGrievance() {
+    const appId = document.getElementById('finGrievAppId')?.value?.trim() || 'GENERAL';
+    try {
+      const list = JSON.parse(localStorage.getItem('evahan_finance_complaints') || '[]');
+      list.unshift({ id: 'FCMP-' + Date.now().toString().slice(-4), category: `App ${appId} Support`, escalation: 'E-VAHAN Finance Desk', status: 'Open' });
+      localStorage.setItem('evahan_finance_complaints', JSON.stringify(list));
+    } catch (_) {}
+    const msg = document.getElementById('finGrievMsg');
+    if (msg) msg.textContent = `✓ Grievance logged for ${appId} in Admin Finance Complaints.`;
+  }
+
   global.EVahanFinance = {
     getPartners,
     renderFinancePartners,
@@ -303,6 +314,7 @@
     trackFinanceEnquiry,
     open8StepWizard,
     close8StepWizard,
-    wizStep
+    wizStep,
+    submitQuickGrievance
   };
 })(window);
