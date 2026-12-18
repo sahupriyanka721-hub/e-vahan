@@ -94,6 +94,61 @@
 
   const fmt = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 
+  function closeFinDrawer() {
+    document.getElementById('evFinDrawerBackdrop')?.remove();
+  }
+
+  function openFinDrawer(title, badge, fields = [], extraHtml = '') {
+    closeFinDrawer();
+    const wrap = document.createElement('div');
+    wrap.id = 'evFinDrawerBackdrop';
+    wrap.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:10080;display:flex;justify-content:flex-end;';
+    wrap.onclick = (e) => { if (e.target === wrap) closeFinDrawer(); };
+    wrap.innerHTML = `
+      <div style="width:100%;max-width:480px;height:100%;background:#FFFFFF;color:#111827;overflow-y:auto;padding:22px;box-shadow:-12px 0 36px rgba(0,0,0,.18);display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-bottom:14px;border-bottom:1px solid #E5E7EB;margin-bottom:16px;">
+            <div>
+              <span style="display:inline-block;background:#ECFDF5;color:#064E3B;border:1px solid #A7F3D0;padding:3px 10px;border-radius:999px;font-size:.72rem;font-weight:700;margin-bottom:6px;">${badge}</span>
+              <h3 style="margin:0;font-size:1.1rem;color:#111827;">${title}</h3>
+            </div>
+            <button type="button" onclick="EVahanAdminFinance.closeFinDrawer()" style="border:none;background:#F3F4F6;width:32px;height:32px;border-radius:50%;cursor:pointer;font-weight:800;font-size:1rem;">×</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+            ${fields.map(([k, v]) => `<div style="background:#F8FAF8;border:1px solid #E5E7EB;border-radius:10px;padding:10px 12px;"><div style="font-size:.68rem;color:#6B7280;font-weight:700;text-transform:uppercase;margin-bottom:3px;">${k}</div><div style="font-size:.84rem;font-weight:700;word-break:break-word;">${v ?? '-'}</div></div>`).join('')}
+          </div>
+          ${extraHtml}
+        </div>
+        <button type="button" onclick="EVahanAdminFinance.closeFinDrawer()" class="btn-sm btn-outline" style="width:100%;margin-top:16px;padding:10px;">Close</button>
+      </div>`;
+    document.body.appendChild(wrap);
+  }
+
+  function inspectRecord(type, idx) {
+    if (type === 'kyc') {
+      const a = financeService.getApplications()[idx]; if (!a) return;
+      const k = financeService.getKyc().find(x => x.appId === a.appId) || { panStatus: 'Pending', bankStatus: 'Pending', refId: 'KYC-' + a.appId.slice(-4) };
+      openFinDrawer(`KYC — ${a.appId}`, 'KYC Management', [['App ID', a.appId], ['Customer', a.customerName], ['PAN / ID Check', k.panStatus], ['Bank Check', k.bankStatus], ['Ref ID', k.refId], ['Privacy', 'No Aadhaar OTP/PINs stored']]);
+    } else if (type === 'docs') {
+      const a = financeService.getApplications()[idx]; if (!a) return;
+      const d = financeService.getDocs().find(x => x.appId === a.appId) || { quote: 'Submitted to Lender', income: 'Not Submitted', invoice: 'Not Submitted' };
+      openFinDrawer(`Documents — ${a.appId}`, 'Document Management', [['App ID', a.appId], ['Customer', a.customerName], ['Vehicle Quote', d.quote], ['Income Proof', d.income], ['Dealer Invoice', d.invoice], ['Storage', 'Private Encrypted Ref']]);
+    } else if (type === 'disb') {
+      const d = financeService.getDisbursements()[idx]; if (!d) return;
+      openFinDrawer(`Disbursement — ${d.disbId}`, 'Disbursement', [['Disb ID', d.disbId], ['App ID', d.appId], ['Customer', d.customer], ['Partner', d.partner], ['Sanctioned', fmt(d.sanctioned)], ['Disbursed', fmt(d.disbursed)], ['UTR / Ref', d.utr || '-'], ['Status', d.status]]);
+    } else if (type === 'comm') {
+      const r = financeService.getCommRecords()[idx]; if (!r) return;
+      const gst = r.gstAmt ?? Math.round((r.amount||0)*0.18), tds = r.tdsAmt ?? Math.round((r.amount||0)*0.05), claw = r.clawbackAmt ?? 0;
+      openFinDrawer(`Commission — ${r.commId}`, 'Commission Management', [['Comm ID', r.commId], ['App ID', r.appId], ['Partner', r.partner], ['Gross', fmt(r.amount)], ['GST (18%)', fmt(gst)], ['TDS (5%)', fmt(tds)], ['Clawback', fmt(claw)], ['Net Payable', fmt(r.netPayable ?? (r.amount+gst-tds-claw))], ['Status', r.status]]);
+    } else if (type === 'comp') {
+      const c = financeService.getFinComplaints()[idx]; if (!c) return;
+      openFinDrawer(`Grievance — ${c.id}`, 'Finance Complaints', [['Complaint ID', c.id], ['Category', c.category], ['Escalation', c.escalation], ['Status', c.status]]);
+    } else if (type === 'api') {
+      const l = financeService.getApiLogs()[idx]; if (!l) return;
+      openFinDrawer(`API Log — ${l.id}`, 'API & Webhook Logs', [['Log ID', l.id], ['Partner', l.partner], ['Endpoint', l.endpoint], ['HTTP Code', l.code], ['Status', l.status], ['Timestamp', l.at]], `<pre style="background:#111827;color:#10B981;padding:12px;border-radius:10px;font-size:.74rem;overflow-x:auto;">${JSON.stringify({ partner: l.partner, event: l.endpoint, pii: '***MASKED***', status: l.status }, null, 2)}</pre>`);
+    }
+  }
+
   function renderFinanceView(viewId) {
     const main = document.getElementById('adminMainContent');
     const titleEl = document.getElementById('topbarTitle');
@@ -614,7 +669,7 @@
         <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">App ID</th><th style="padding:9px;">Customer</th><th style="padding:9px;">PAN / ID Check</th><th style="padding:9px;">Bank Account Check</th><th style="padding:9px;">Ref ID</th></tr></thead>
         <tbody>${apps.map((a, i) => {
           const k = kycList.find(x => x.appId === a.appId) || { panStatus: 'Pending', bankStatus: 'Pending', refId: 'KYC-' + a.appId.slice(-4) };
-          return `<tr><td style="padding:9px;"><strong>${a.appId}</strong></td><td style="padding:9px;">${a.customerName}</td><td style="padding:9px;"><select class="form-select" onchange="EVahanAdminFinance.saveKycStatus('${a.appId}','panStatus',this.value)">${statuses.map(s=>`<option ${k.panStatus===s?'selected':''}>${s}</option>`).join('')}</select></td><td style="padding:9px;"><select class="form-select" onchange="EVahanAdminFinance.saveKycStatus('${a.appId}','bankStatus',this.value)">${statuses.map(s=>`<option ${k.bankStatus===s?'selected':''}>${s}</option>`).join('')}</select></td><td style="padding:9px;"><small>${k.refId}</small></td></tr>`;
+          return `<tr style="cursor:pointer;" onclick="EVahanAdminFinance.inspectRecord('kyc',${i})"><td style="padding:9px;"><strong>${a.appId}</strong></td><td style="padding:9px;">${a.customerName}</td><td style="padding:9px;" onclick="event.stopPropagation()"><select class="form-select" onchange="EVahanAdminFinance.saveKycStatus('${a.appId}','panStatus',this.value)">${statuses.map(s=>`<option ${k.panStatus===s?'selected':''}>${s}</option>`).join('')}</select></td><td style="padding:9px;" onclick="event.stopPropagation()"><select class="form-select" onchange="EVahanAdminFinance.saveKycStatus('${a.appId}','bankStatus',this.value)">${statuses.map(s=>`<option ${k.bankStatus===s?'selected':''}>${s}</option>`).join('')}</select></td><td style="padding:9px;"><small>${k.refId}</small></td></tr>`;
         }).join('') || '<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--muted);">No applications for KYC tracking.</td></tr>'}</tbody>
       </table></div></div>`;
   }
@@ -637,9 +692,9 @@
       <div class="card-box" style="margin-bottom:14px;"><h3 style="margin:0;">Document Management (Private Reference Tracker)</h3><small style="color:var(--muted);">Track PAN, Income Proof, Vehicle Quotation &amp; Dealer Invoice statuses without public URLs.</small></div>
       <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;">
         <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">App ID</th><th style="padding:9px;">Customer</th><th style="padding:9px;">Vehicle Quotation</th><th style="padding:9px;">Income / Bank Proof</th><th style="padding:9px;">Dealer Invoice</th></tr></thead>
-        <tbody>${apps.map(a => {
+        <tbody>${apps.map((a, idx) => {
           const d = docs.find(x => x.appId === a.appId) || { quote: 'Submitted to Lender', income: 'Not Submitted', invoice: 'Not Submitted' };
-          return `<tr><td style="padding:9px;"><strong>${a.appId}</strong></td><td style="padding:9px;">${a.customerName}</td><td style="padding:9px;"><select class="form-select" onchange="EVahanAdminFinance.saveDocStatus('${a.appId}','quote',this.value)">${docSt.map(s=>`<option ${d.quote===s?'selected':''}>${s}</option>`).join('')}</select></td><td style="padding:9px;"><select class="form-select" onchange="EVahanAdminFinance.saveDocStatus('${a.appId}','income',this.value)">${docSt.map(s=>`<option ${d.income===s?'selected':''}>${s}</option>`).join('')}</select></td><td style="padding:9px;"><select class="form-select" onchange="EVahanAdminFinance.saveDocStatus('${a.appId}','invoice',this.value)">${docSt.map(s=>`<option ${d.invoice===s?'selected':''}>${s}</option>`).join('')}</select></td></tr>`;
+          return `<tr style="cursor:pointer;" onclick="EVahanAdminFinance.inspectRecord('docs',${idx})"><td style="padding:9px;"><strong>${a.appId}</strong></td><td style="padding:9px;">${a.customerName}</td><td style="padding:9px;" onclick="event.stopPropagation()"><select class="form-select" onchange="EVahanAdminFinance.saveDocStatus('${a.appId}','quote',this.value)">${docSt.map(s=>`<option ${d.quote===s?'selected':''}>${s}</option>`).join('')}</select></td><td style="padding:9px;" onclick="event.stopPropagation()"><select class="form-select" onchange="EVahanAdminFinance.saveDocStatus('${a.appId}','income',this.value)">${docSt.map(s=>`<option ${d.income===s?'selected':''}>${s}</option>`).join('')}</select></td><td style="padding:9px;" onclick="event.stopPropagation()"><select class="form-select" onchange="EVahanAdminFinance.saveDocStatus('${a.appId}','invoice',this.value)">${docSt.map(s=>`<option ${d.invoice===s?'selected':''}>${s}</option>`).join('')}</select></td></tr>`;
         }).join('') || '<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--muted);">No applications for document tracking.</td></tr>'}</tbody>
       </table></div></div>`;
   }
@@ -671,7 +726,7 @@
       </div>
       <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;">
         <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">Log ID</th><th style="padding:9px;">Partner</th><th style="padding:9px;">Adapter Method / Event</th><th style="padding:9px;">Code</th><th style="padding:9px;">Status</th><th style="padding:9px;">Timestamp</th></tr></thead>
-        <tbody>${logs.map(l => `<tr><td style="padding:9px;"><strong>${l.id}</strong></td><td style="padding:9px;">${l.partner}</td><td style="padding:9px;">${l.endpoint}</td><td style="padding:9px;">${l.code}</td><td style="padding:9px;"><span class="badge b-amber">${l.status}</span></td><td style="padding:9px;"><small>${l.at}</small></td></tr>`).join('') || '<tr><td colspan="6" style="padding:16px;text-align:center;color:var(--muted);">No API/Webhook events logged yet.</td></tr>'}</tbody>
+        <tbody>${logs.map((l, idx) => `<tr style="cursor:pointer;" onclick="EVahanAdminFinance.inspectRecord('api',${idx})"><td style="padding:9px;"><strong>${l.id}</strong></td><td style="padding:9px;">${l.partner}</td><td style="padding:9px;">${l.endpoint}</td><td style="padding:9px;">${l.code}</td><td style="padding:9px;"><span class="badge b-amber">${l.status}</span></td><td style="padding:9px;"><small>${l.at}</small></td></tr>`).join('') || '<tr><td colspan="6" style="padding:16px;text-align:center;color:var(--muted);">No API/Webhook events logged yet.</td></tr>'}</tbody>
       </table></div></div>`;
   }
 
@@ -690,13 +745,13 @@
       </div>
       <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;">
         <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">Disb ID</th><th style="padding:9px;">App / Customer</th><th style="padding:9px;">Partner</th><th style="padding:9px;">Sanctioned / Disbursed</th><th style="padding:9px;">UTR / Ref</th><th style="padding:9px;">Status</th></tr></thead>
-        <tbody>${list.map((d, i) => `<tr>
+        <tbody>${list.map((d, i) => `<tr style="cursor:pointer;" onclick="EVahanAdminFinance.inspectRecord('disb',${i})">
           <td style="padding:9px;"><strong>${d.disbId}</strong><br/><small>${d.date}</small></td>
           <td style="padding:9px;"><strong>${d.appId}</strong><br/><small>${d.customer}</small></td>
           <td style="padding:9px;">${d.partner}</td>
           <td style="padding:9px;">${fmt(d.sanctioned)} / <strong>${fmt(d.disbursed)}</strong></td>
           <td style="padding:9px;"><small>${d.utr||'-'}</small></td>
-          <td style="padding:9px;"><select class="form-select" onchange="EVahanAdminFinance.updateDisbStatus(${i},this.value)">${statuses.map(s=>`<option ${d.status===s?'selected':''}>${s}</option>`).join('')}</select></td>
+          <td style="padding:9px;" onclick="event.stopPropagation()"><select class="form-select" onchange="EVahanAdminFinance.updateDisbStatus(${i},this.value)">${statuses.map(s=>`<option ${d.status===s?'selected':''}>${s}</option>`).join('')}</select></td>
         </tr>`).join('') || '<tr><td colspan="6" style="padding:16px;text-align:center;color:var(--muted);">No disbursements recorded yet.</td></tr>'}</tbody>
       </table></div></div>`;
   }
@@ -799,7 +854,7 @@
         const tds = r.tdsAmt ?? Math.round((r.amount||0)*0.05);
         const claw = r.clawbackAmt ?? 0;
         const net = r.netPayable ?? Math.max(0, (r.amount||0) + gst - tds - claw);
-        return `<tr><td style="padding:8px;"><strong>${r.commId}</strong></td><td style="padding:8px;">${r.appId}</td><td style="padding:8px;">${r.partner}</td><td style="padding:8px;">${fmt(r.amount)}</td><td style="padding:8px;">${fmt(gst)}</td><td style="padding:8px;">-${fmt(tds)}</td><td style="padding:8px;">${fmt(claw)}</td><td style="padding:8px;"><strong>${fmt(net)}</strong></td><td style="padding:8px;"><select class="form-select" onchange="EVahanAdminFinance.updateCommRecordStatus(${i},this.value)">${['Pending Confirmation','Approved by Partner','Invoice Generated','Payment Received','Reconciled','Disputed','Reversed'].map(s=>`<option ${r.status===s?'selected':''}>${s}</option>`).join('')}</select></td></tr>`;
+        return `<tr style="cursor:pointer;" onclick="EVahanAdminFinance.inspectRecord('comm',${i})"><td style="padding:8px;"><strong>${r.commId}</strong></td><td style="padding:8px;">${r.appId}</td><td style="padding:8px;">${r.partner}</td><td style="padding:8px;">${fmt(r.amount)}</td><td style="padding:8px;">${fmt(gst)}</td><td style="padding:8px;">-${fmt(tds)}</td><td style="padding:8px;">${fmt(claw)}</td><td style="padding:8px;"><strong>${fmt(net)}</strong></td><td style="padding:8px;" onclick="event.stopPropagation()"><select class="form-select" onchange="EVahanAdminFinance.updateCommRecordStatus(${i},this.value)">${['Pending Confirmation','Approved by Partner','Invoice Generated','Payment Received','Reconciled','Disputed','Reversed'].map(s=>`<option ${r.status===s?'selected':''}>${s}</option>`).join('')}</select></td></tr>`;
       }).join('') || '<tr><td colspan="9" style="padding:12px;text-align:center;color:var(--muted);">No commission records yet.</td></tr>'}</tbody></table></div></div>`;
   }
 
@@ -845,7 +900,7 @@
         <h3 style="margin:0;">Finance Complaints &amp; Grievances (${list.length})</h3>
         <button class="btn-sm btn-primary" onclick="EVahanAdminFinance.openFinComplaintForm()">+ Log Grievance</button>
       </div>
-      <div class="card-box"><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">ID</th><th style="padding:9px;">Category</th><th style="padding:9px;">Escalation</th><th style="padding:9px;">Status</th></tr></thead><tbody>${list.map(c=>`<tr><td style="padding:9px;"><strong>${c.id}</strong></td><td style="padding:9px;">${c.category}</td><td style="padding:9px;">${c.escalation}</td><td style="padding:9px;"><span class="badge b-amber">${c.status}</span></td></tr>`).join('') || '<tr><td colspan="4" style="padding:16px;text-align:center;color:var(--muted);">No finance complaints logged.</td></tr>'}</tbody></table></div>`;
+      <div class="card-box"><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">ID</th><th style="padding:9px;">Category</th><th style="padding:9px;">Escalation</th><th style="padding:9px;">Status</th></tr></thead><tbody>${list.map((c, idx)=>`<tr style="cursor:pointer;" onclick="EVahanAdminFinance.inspectRecord('comp',${idx})"><td style="padding:9px;"><strong>${c.id}</strong></td><td style="padding:9px;">${c.category}</td><td style="padding:9px;">${c.escalation}</td><td style="padding:9px;"><span class="badge b-amber">${c.status}</span></td></tr>`).join('') || '<tr><td colspan="4" style="padding:16px;text-align:center;color:var(--muted);">No finance complaints logged.</td></tr>'}</tbody></table></div>`;
   }
 
   function openFinComplaintForm() {
@@ -1026,6 +1081,9 @@
     exportFinReportCSV,
     canFin,
     maskPII,
-    seedFinanceSampleData
+    seedFinanceSampleData,
+    openFinDrawer,
+    closeFinDrawer,
+    inspectRecord
   };
 })(window);
