@@ -1512,6 +1512,7 @@
       ['quotations', 'Quotations', 'fa-file-invoice'],
       ['spareOrders', 'Spare Orders', 'fa-cogs'],
       ['services', 'Service Bookings', 'fa-tools'],
+      ['finance', 'My Finance', 'fa-university'],
       ['wishlist', 'Wishlist', 'fa-heart'],
       ['notifications', 'Notifications', 'fa-bell'],
       ['tickets', 'Support Tickets', 'fa-headset']
@@ -1563,6 +1564,39 @@
       content = `<h3 style="margin-bottom:12px;color:var(--primary);">Spare Orders</h3>` + (state.spareOrders.map((s, idx) => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;cursor:pointer;" onclick="CustomerApp.openDashRecordDetail('spareOrders',${idx})"><div><strong>${s.id}</strong><div style="font-size:.76rem;color:var(--muted);">${(s.items || []).length} item(s) • ₹${s.total.toLocaleString('en-IN')}</div></div><div style="display:flex;align-items:center;gap:8px;"><span>${s.status}</span><span class="badge-green">View</span></div></div>`).join('') || 'No spare parts orders yet.');
     } else if (tab === 'services') {
       content = `<h3 style="margin-bottom:12px;color:var(--primary);">Service Bookings</h3>` + (svcList.map((b, idx) => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;cursor:pointer;" onclick="CustomerApp.openDashRecordDetail('services',${idx})"><div><strong>${b.id} — ${b.serviceName}</strong><div style="font-size:.76rem;color:var(--muted);">${b.brand || ''} ${b.model || ''} • ${b.preferredDate || ''}</div></div><div style="display:flex;align-items:center;gap:8px;"><span>${b.status}</span><span class="badge-green">View</span></div></div>`).join('') || 'No service bookings yet.');
+    } else if (tab === 'finance') {
+      let fApps = [], fOffers = [], fKyc = [], fDocs = [], fDisb = [];
+      try { fApps = JSON.parse(localStorage.getItem('evahan_finance_applications') || '[]'); } catch(_){}
+      try { fOffers = JSON.parse(localStorage.getItem('evahan_finance_offers') || '[]'); } catch(_){}
+      try { fKyc = JSON.parse(localStorage.getItem('evahan_finance_kyc') || '[]'); } catch(_){}
+      try { fDocs = JSON.parse(localStorage.getItem('evahan_finance_docs') || '[]'); } catch(_){}
+      try { fDisb = JSON.parse(localStorage.getItem('evahan_finance_disbursements') || '[]'); } catch(_){}
+      content = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <h3 style="margin:0;color:var(--primary);">My Finance &amp; Loan Applications</h3>
+          <button class="btn-primary-sm" style="background:#10B981;" onclick="CustomerApp.closeFullView();if(window.EVahanFinance?.open8StepWizard)EVahanFinance.open8StepWizard({});">+ Apply for EV Finance</button>
+        </div>
+        <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:.8rem;color:#064E3B;">
+          <strong>Note:</strong> Final loan terms, APR, and KFS are issued directly by the regulated lender.
+        </div>
+        <h4 style="margin:0 0 8px;font-size:.92rem;">My Finance Applications (${fApps.length})</h4>
+        ${fApps.map(a => {
+          const k = fKyc.find(x => x.appId === a.appId);
+          const d = fDocs.find(x => x.appId === a.appId);
+          const db = fDisb.find(x => x.appId === a.appId);
+          return `<div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+              <strong>${a.appId} — ${a.vehicleBrand} ${a.vehicleModel}</strong>
+              <span class="badge-green">${a.status}</span>
+            </div>
+            <div style="font-size:.8rem;color:var(--muted);">Loan: <strong>₹${Number(a.loanAmount||0).toLocaleString('en-IN')}</strong> • Tenure: <strong>${a.tenureMonths}M</strong> • Lender: <strong>${a.assignedPartner||'Pending Assignment'}</strong></div>
+            <div style="font-size:.76rem;color:var(--muted);margin-top:6px;">KYC: <strong>${k?`PAN ${k.panStatus} / Bank ${k.bankStatus}`:'Pending'}</strong> • Docs: <strong>${d?`Quote ${d.quote}`:'Submitted'}</strong> • Disbursement: <strong>${db?`${db.status} (₹${Number(db.disbursed||0).toLocaleString('en-IN')})`:'Not Initiated'}</strong></div>
+          </div>`;
+        }).join('') || '<div style="background:#fff;padding:14px;border-radius:10px;border:1px solid var(--border);margin-bottom:14px;color:var(--muted);font-size:.84rem;">No finance applications yet.</div>'}
+        <h4 style="margin:14px 0 8px;font-size:.92rem;">Compare Finance Offers (${fOffers.length})</h4>
+        ${fOffers.length ? `<div style="overflow-x:auto;background:#fff;border:1px solid var(--border);border-radius:12px;"><table style="width:100%;border-collapse:collapse;font-size:.8rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">Partner</th><th style="padding:9px;">Eligible Amt</th><th style="padding:9px;">Rate / APR</th><th style="padding:9px;">EMI</th><th style="padding:9px;">Fee</th><th style="padding:9px;">KFS</th><th style="padding:9px;">Status</th></tr></thead><tbody>${fOffers.map(o=>`<tr><td style="padding:9px;"><strong>${o.partner}</strong></td><td style="padding:9px;">₹${Number(o.eligibleAmt||0).toLocaleString('en-IN')}</td><td style="padding:9px;">${o.rate}% (${o.apr}% APR)</td><td style="padding:9px;">₹${Number(o.emi||0).toLocaleString('en-IN')}</td><td style="padding:9px;">₹${Number(o.fee||0).toLocaleString('en-IN')}</td><td style="padding:9px;">${o.kfs?'Available':'Pending'}</td><td style="padding:9px;"><span class="badge-green">${o.status}</span></td></tr>`).join('')}</tbody></table></div>` : '<div style="background:#fff;padding:14px;border-radius:10px;border:1px solid var(--border);color:var(--muted);font-size:.84rem;">No lender offers available yet.</div>'}
+        <div style="margin-top:14px;"><button class="btn-outline-sm" onclick="CustomerApp.openDashboard('tickets')">Raise Finance Support / Complaint</button></div>
+      `;
     } else if (tab === 'wishlist') {
       content = `<h3 style="margin-bottom:12px;color:var(--primary);">Wishlist</h3>` + (state.wishlist.map(id => { const v = VEHICLES.find(x => x.id === id); return v ? `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;"><strong>${v.name}</strong><button class="btn-outline-sm" onclick="CustomerApp.openVehicleDetail('${v.id}')">View</button></div>` : ''; }).join('') || 'Wishlist is empty.');
     } else if (tab === 'notifications') {
