@@ -154,21 +154,48 @@
 
   document.addEventListener('DOMContentLoaded', renderFinancePartners);
 
-  function open8StepWizard(veh = {}) {
+  function close8StepWizard() {
     document.getElementById('evFinWizardModal')?.remove();
+    document.body.style.overflow = '';
+  }
+
+  function open8StepWizard(veh = {}) {
+    close8StepWizard();
+    document.body.style.overflow = 'hidden';
     const activePartners = getPartners().filter(p => p.isActive);
     const price = Number(veh.price || 150000);
     const down = Math.round(price * 0.2);
+    const loan = Math.max(0, price - down);
+    const stepLabels = ['Vehicle','Personal','Income','Preferences','Lenders & Consent','KYC','Review & Submit','Confirmed'];
     const modal = document.createElement('div');
     modal.id = 'evFinWizardModal';
-    modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:10060;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;';
+    modal.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;overflow-y:auto;background:#F8FAFC;z-index:9999;';
     modal.innerHTML = `
-      <div style="background:#fff;border-radius:18px;max-width:680px;width:100%;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.25);position:relative;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <div><strong style="color:#064E3B;font-size:1.1rem;">EV Finance Application</strong><div id="fwStepLbl" style="font-size:.78rem;color:var(--muted);font-weight:700;">Step 1 of 8: Vehicle Details</div></div>
-          <button type="button" onclick="document.getElementById('evFinWizardModal')?.remove()" style="border:none;background:#f1f5f9;width:32px;height:32px;border-radius:50%;cursor:pointer;font-weight:800;">×</button>
+      <div style="position:sticky;top:0;z-index:20;background:#FFFFFF;border-bottom:1px solid #E2E8F0;padding:12px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button type="button" class="btn-outline-sm" onclick="EVahanFinance.close8StepWizard()">&larr; Back to Vehicle</button>
+          <strong style="color:#064E3B;font-size:1.05rem;">⚡ E-VAHAN Finance</strong>
         </div>
-        <div style="height:6px;background:#e2e8f0;border-radius:99px;margin-bottom:16px;overflow:hidden;"><div id="fwProg" style="height:100%;width:12.5%;background:#10B981;transition:width .25s;"></div></div>
+        <button type="button" class="btn-outline-sm" onclick="EVahanFinance.close8StepWizard()">Save &amp; Exit</button>
+      </div>
+
+      <div style="max-width:960px;margin:28px auto;padding:28px 32px;background:#FFFFFF;border-radius:16px;border:1px solid #E2E8F0;box-shadow:0 6px 24px rgba(15,23,42,.05);">
+        <div style="margin-bottom:18px;">
+          <h2 style="margin:0 0 4px;color:#0F172A;font-size:1.35rem;">EV Finance Application</h2>
+          <div id="fwStepLbl" style="font-size:.82rem;color:var(--muted);font-weight:600;">Step 1 of 8: Vehicle Details</div>
+        </div>
+
+        <div id="fwStepper" style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:18px;">
+          ${stepLabels.map((lbl, i) => `<div class="fw-dot-wrap" data-step="${i+1}" style="text-align:center;">
+            <div class="fw-dot" style="width:28px;height:28px;border-radius:50%;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;font-size:.76rem;font-weight:800;background:${i===0?'#10B981':'#E2E8F0'};color:${i===0?'#fff':'#475569'};">${i+1}</div>
+            <div style="font-size:.66rem;color:#475569;font-weight:600;line-height:1.15;">${lbl}</div>
+          </div>`).join('')}
+        </div>
+
+        <div style="background:#F1F5F9;border-radius:12px;padding:12px 16px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:.82rem;">
+          <div><strong>${veh.brand||'EV'} ${veh.model||'Electric Vehicle'}</strong> <span style="color:var(--muted);">(${veh.category||'EV'})</span></div>
+          <div>Ex-Showroom: <strong>₹${price.toLocaleString('en-IN')}</strong> • Down: <strong>₹${down.toLocaleString('en-IN')}</strong> • Loan: <strong style="color:#064E3B;">₹${loan.toLocaleString('en-IN')}</strong></div>
+        </div>
 
         <div class="fw-step" data-step="1">
           <div class="form-row cols-2">
@@ -204,9 +231,11 @@
           </div>
         </div>
         <div class="fw-step" data-step="5" style="display:none;">
-          <div style="margin-bottom:10px;font-size:.84rem;font-weight:700;">Select Active Finance Partner(s)</div>
-          <div style="margin-bottom:12px;">${activePartners.length ? activePartners.map(p=>`<label style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.84rem;"><input type="checkbox" class="fw-part" value="${p.name}" checked/> ${p.name}</label>`).join('') : '<div style="font-size:.82rem;color:var(--muted);padding:10px;background:var(--bg);border-radius:8px;">Finance partnerships are being expanded. Our team will assist you.</div>'}</div>
-          <label style="display:flex;align-items:flex-start;gap:8px;font-size:.82rem;"><input id="fwCons" type="checkbox" checked/> <span>I authorize E-VAHAN to share my application details with selected finance partners.</span></label>
+          <div style="margin-bottom:10px;font-size:.86rem;font-weight:700;">Select Active Finance Partner(s)</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:14px;">${activePartners.length ? activePartners.map(p=>`<label style="display:flex;align-items:flex-start;gap:10px;padding:12px;border:1.5px solid #10B981;background:#ECFDF5;border-radius:12px;cursor:pointer;font-size:.82rem;"><input type="checkbox" class="fw-part" value="${p.name}" checked style="margin-top:3px;"/><div><strong>${p.name}</strong><div style="font-size:.74rem;color:var(--muted);">${p.categories}</div></div></label>`).join('') : '<div style="grid-column:1/-1;font-size:.84rem;color:var(--muted);padding:14px;background:var(--bg);border-radius:10px;text-align:center;">Finance partnerships are being expanded. Submit your enquiry and our team will assist you.</div>'}</div>
+          <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:12px 14px;">
+            <label style="display:flex;align-items:flex-start;gap:8px;font-size:.82rem;cursor:pointer;"><input id="fwCons" type="checkbox" checked style="margin-top:3px;"/> <span><strong>Customer Consent:</strong> I authorize E-VAHAN to share my application details with selected finance partners for loan processing.</span></label>
+          </div>
         </div>
         <div class="fw-step" data-step="6" style="display:none;">
           <div style="font-size:.84rem;font-weight:700;margin-bottom:8px;">KYC &amp; Document Checklist (Reference Only — No Aadhaar OTP/PINs)</div>
@@ -221,9 +250,9 @@
           <div id="fwConfirmBox" style="background:#ECFDF5;border:1px solid #10B981;border-radius:12px;padding:18px;text-align:center;"></div>
         </div>
 
-        <div id="fwNavBtns" style="display:flex;justify-content:space-between;margin-top:18px;">
-          <button type="button" class="btn-outline-sm" onclick="EVahanFinance.wizStep(-1)">&larr; Previous</button>
-          <button type="button" id="fwNextBtn" class="btn-primary-sm" style="background:#064E3B;" onclick="EVahanFinance.wizStep(1)">Next &rarr;</button>
+        <div id="fwNavBtns" style="display:flex;justify-content:space-between;margin-top:22px;padding-top:16px;border-top:1px solid #E2E8F0;">
+          <button type="button" class="btn-outline-sm" onclick="EVahanFinance.wizStep(-1)">&larr; Back</button>
+          <button type="button" id="fwNextBtn" class="btn-primary-sm" style="background:#10B981;" onclick="EVahanFinance.wizStep(1)">Save &amp; Continue &rarr;</button>
         </div>
       </div>`;
     document.body.appendChild(modal);
@@ -254,9 +283,13 @@
     modal._step = cur;
     modal.querySelectorAll('.fw-step').forEach(el => { el.style.display = Number(el.dataset.step) === cur ? 'block' : 'none'; });
     document.getElementById('fwStepLbl').textContent = `Step ${cur} of 8: ${titles[cur]}`;
-    document.getElementById('fwProg').style.width = `${(cur / 8) * 100}%`;
+    modal.querySelectorAll('.fw-dot-wrap').forEach(w => {
+      const s = Number(w.dataset.step);
+      const dot = w.querySelector('.fw-dot');
+      if (dot) { dot.style.background = s <= cur ? '#10B981' : '#E2E8F0'; dot.style.color = s <= cur ? '#fff' : '#475569'; }
+    });
     const nb = document.getElementById('fwNextBtn');
-    if (nb) nb.textContent = cur === 7 ? 'Submit Application ✓' : 'Next →';
+    if (nb) nb.textContent = cur === 7 ? 'Submit Application' : 'Save & Continue →';
   }
 
   global.EVahanFinance = {
@@ -269,6 +302,7 @@
     submitFinanceEnquiry,
     trackFinanceEnquiry,
     open8StepWizard,
+    close8StepWizard,
     wizStep
   };
 })(window);
