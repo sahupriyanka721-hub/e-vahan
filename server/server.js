@@ -11,6 +11,7 @@ const marketplaceRoutes = require('./routes/marketplace');
 const adminRoutes = require('./routes/admin');
 const servicePartnerRoutes = require('./routes/servicePartner');
 const vendorRoutes = require('./routes/spareVendor');
+const financeRoutes = require('./routes/finance');
 
 const app = express();
 
@@ -33,6 +34,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/service-partner', servicePartnerRoutes);
 app.use('/api/vendor', vendorRoutes);
 app.use('/api/spare-vendor', vendorRoutes);
+app.use('/api/finance', financeRoutes);
 
 // Also serve the static frontend files cleanly when running the Express server locally
 app.use(express.static(path.join(__dirname, '..')));
