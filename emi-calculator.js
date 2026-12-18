@@ -1,16 +1,19 @@
 /* E-VAHAN Reusable Reducing-Balance EMI Engine & Dashboard */
 (function (global) {
-  function calculateReducingBalanceEmi({ vehiclePrice = 150000, downPayment = 30000, annualRate = 9.5, tenureMonths = 36 }) {
+  function calculateReducingBalanceEmi({ vehiclePrice = 150000, downPayment = 30000, annualRate = 9.5, tenureMonths = 36, interestMode = 'reducing', processingFee = 0, otherCharges = 0 }) {
     const price = Math.max(0, Number(vehiclePrice) || 0);
     const down = Math.min(price, Math.max(0, Number(downPayment) || 0));
-    const principal = Math.max(0, price - down);
+    const principal = Math.max(0, price - down) + Math.max(0, Number(otherCharges) || 0);
     const months = Math.max(1, Math.round(Number(tenureMonths) || 12));
     const rate = Math.max(0, Number(annualRate) || 0);
     const monthlyRate = rate / 12 / 100;
 
     let emi = 0;
     if (principal > 0) {
-      if (monthlyRate === 0) {
+      if (interestMode === 'flat') {
+        const totalIntFlat = principal * (rate / 100) * (months / 12);
+        emi = (principal + totalIntFlat) / months;
+      } else if (monthlyRate === 0) {
         emi = principal / months;
       } else {
         const factor = Math.pow(1 + monthlyRate, months);
@@ -20,7 +23,7 @@
 
     const totalRepayment = emi * months;
     const totalInterest = Math.max(0, totalRepayment - principal);
-    const totalInitialPayment = down;
+    const totalInitialPayment = down + Math.max(0, Number(processingFee) || 0);
 
     return {
       vehiclePrice: price,
@@ -28,6 +31,7 @@
       principal,
       annualRate: rate,
       tenureMonths: months,
+      interestMode,
       emi: Math.round(emi),
       totalInterest: Math.round(totalInterest),
       totalRepayment: Math.round(totalRepayment),
@@ -72,11 +76,17 @@
     downEl.value = down;
     if (downRange) downRange.value = down;
 
+    const mode = document.getElementById('emiAdvMode')?.value || 'reducing';
+    const procFee = Number(document.getElementById('emiAdvProcFee')?.value || 0);
+    const otherFee = Number(document.getElementById('emiAdvOtherFee')?.value || 0);
     const res = calculateReducingBalanceEmi({
       vehiclePrice: price,
       downPayment: down,
       annualRate: Number(rateEl.value) || 0,
-      tenureMonths: Number(tenureEl.value) || 36
+      tenureMonths: Number(tenureEl.value) || 36,
+      interestMode: mode,
+      processingFee: procFee,
+      otherCharges: otherFee
     });
 
     document.getElementById('emiAdvLoanAmt').textContent = fmtINR(res.principal);
@@ -87,6 +97,14 @@
     document.getElementById('emiAdvOutDown').textContent = fmtINR(res.downPayment);
     document.getElementById('emiAdvOutTenure').textContent = `${res.tenureMonths} Months`;
     const initEl = document.getElementById('emiAdvOutInitial'); if (initEl) initEl.textContent = fmtINR(res.totalInitialPayment);
+    const dpBox = document.getElementById('emiDpCompare');
+    if (dpBox) {
+      dpBox.innerHTML = [10, 20, 30].map(pct => {
+        const dpAmt = Math.round(price * (pct / 100));
+        const cmp = calculateReducingBalanceEmi({ vehiclePrice: price, downPayment: dpAmt, annualRate: res.annualRate, tenureMonths: res.tenureMonths, interestMode: mode, otherCharges: otherFee });
+        return `<div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:7px;text-align:center;cursor:pointer;" onclick="document.getElementById('emiAdvDown').value=${dpAmt};EVahanEmiEngine.updateEmiDashboard()"><div style="color:var(--muted);font-size:.68rem;">${pct}% Down</div><strong>${fmtINR(cmp.emi)}/mo</strong></div>`;
+      }).join('');
+    }
     document.getElementById('emiAdvChart').innerHTML = renderDoughnutSvg(res.principal, res.totalInterest);
 
     document.querySelectorAll('.emi-tenure-pill').forEach(btn => {
@@ -262,6 +280,11 @@
     alert('EMI Details copied to clipboard!');
   }
 
+  function shareEmiWhatsApp() {
+    const text = getEmiSummaryText() + '\n\n*Indicative EMI only. Final APR & KFS issued by lender.*';
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  }
+
   function applyForFinance() {
     const price = Number(document.getElementById('emiAdvPrice')?.value || 150000);
     const down = Number(document.getElementById('emiAdvDown')?.value || 30000);
@@ -288,6 +311,7 @@
     resetEmiDashboard,
     downloadEmiDetails,
     shareEmiDetails,
+    shareEmiWhatsApp,
     applyForFinance,
     scrollToEmiSection
   };
