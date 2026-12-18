@@ -185,8 +185,8 @@
           <div id="fwStepLbl" style="font-size:.82rem;color:var(--muted);font-weight:600;">Step 1 of 8: Vehicle Details</div>
         </div>
 
-        <div id="fwStepper" style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:18px;">
-          ${stepLabels.map((lbl, i) => `<div class="fw-dot-wrap" data-step="${i+1}" style="text-align:center;">
+        <div id="fwStepper" style="display:flex;gap:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;margin-bottom:18px;">
+          ${stepLabels.map((lbl, i) => `<div class="fw-dot-wrap" data-step="${i+1}" style="flex:1;min-width:74px;text-align:center;">
             <div class="fw-dot" style="width:28px;height:28px;border-radius:50%;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;font-size:.76rem;font-weight:800;background:${i===0?'#10B981':'#E2E8F0'};color:${i===0?'#fff':'#475569'};">${i+1}</div>
             <div style="font-size:.66rem;color:#475569;font-weight:600;line-height:1.15;">${lbl}</div>
           </div>`).join('')}
@@ -250,9 +250,9 @@
           <div id="fwConfirmBox" style="background:#ECFDF5;border:1px solid #10B981;border-radius:12px;padding:18px;text-align:center;"></div>
         </div>
 
-        <div id="fwNavBtns" style="display:flex;justify-content:space-between;margin-top:22px;padding-top:16px;border-top:1px solid #E2E8F0;">
-          <button type="button" class="btn-outline-sm" onclick="EVahanFinance.wizStep(-1)">&larr; Back</button>
-          <button type="button" id="fwNextBtn" class="btn-primary-sm" style="background:#10B981;" onclick="EVahanFinance.wizStep(1)">Save &amp; Continue &rarr;</button>
+        <div id="fwNavBtns" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px;padding-top:16px;border-top:1px solid #E2E8F0;">
+          <button type="button" class="btn-outline-sm" style="min-height:44px;flex:1;min-width:120px;justify-content:center;" onclick="EVahanFinance.wizStep(-1)">&larr; Back</button>
+          <button type="button" id="fwNextBtn" class="btn-primary-sm" style="background:#10B981;min-height:44px;flex:1;min-width:140px;justify-content:center;" onclick="EVahanFinance.wizStep(1)">Save &amp; Continue &rarr;</button>
         </div>
       </div>`;
     document.body.appendChild(modal);

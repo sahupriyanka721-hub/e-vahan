@@ -107,6 +107,7 @@
     @media (max-width: 1024px) {
       #vsAnalyticsGrid { grid-template-columns: 1fr 1fr !important; }
       .grid-2 { grid-template-columns: 1fr !important; }
+      #adminMainContent > div[style*="repeat(4"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
     }
     @media (max-width: 768px) {
       .admin-layout { flex-direction: column !important; }
@@ -115,7 +116,8 @@
       .main-area { margin-left: 0 !important; width: 100% !important; }
       .topbar { padding: 10px 12px !important; flex-wrap: wrap; gap: 8px; }
       .grid-2, #vsAnalyticsGrid { grid-template-columns: 1fr !important; }
-      .card-box { padding: 14px !important; overflow-x: auto; }
+      #adminMainContent > div[style*="repeat(4"] { grid-template-columns: 1fr !important; }
+      .card-box { padding: 14px !important; overflow-x: auto; -webkit-overflow-scrolling: touch; }
       table { font-size: .78rem !important; }
     }
   </style>
