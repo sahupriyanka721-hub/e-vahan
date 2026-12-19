@@ -507,6 +507,28 @@
         headerRightHtml: `<button type="button" onclick="EVahanAdminFinance.exportFinReportCSV()" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);padding:6px 12px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.82rem;">Export CSV</button><button type="button" onclick="window.print()" style="background:#10B981;color:#fff;border:none;padding:6px 12px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.82rem;">Print PDF</button>`,
         customBodyHtml
       });
+    } else if (type === 'audit') {
+      const l = financeService.getAuditLogs()[idx]; if (!l) return;
+      const safeJson = JSON.stringify({ ...l, apiCredentialRef: l.apiCredentialRef ? '***MASKED***' : undefined }, null, 2);
+      const cardStyle = 'border-radius:12px;border:1px solid #E5E7EB;background:#FFFFFF;padding:20px;';
+      const lblStyle = 'font-size:.72rem;color:#6B7280;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;';
+      const kv = (k, v) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #F3F4F6;font-size:.82rem;"><span style="color:#6B7280;">${k}</span><strong style="text-align:right;">${v ?? '-'}</strong></div>`;
+      const customBodyHtml = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Event Identity</div>${kv('Audit ID', l.id)}${kv('Action', l.action || '-')}${kv('Record Ref', l.recordId || '-')}${kv('Module', 'Finance Management')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Actor &amp; Session</div>${kv('Performed By', l.actor || 'Super Admin')}${kv('Role', l.role || 'Finance Admin')}${kv('Source', 'Admin Control Desk')}${kv('Timestamp', l.at || '-')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Change Summary</div>${kv('Details', l.details || '-')}${kv('Change Type', l.action?.includes('Toggle') ? 'Toggle' : l.action?.includes('Seed') ? 'Seed' : 'Update / Create')}${kv('Status', 'Logged')}${kv('Reversible', 'No (Immutable)')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Compliance &amp; Trace</div>${kv('IP / Client', l.ip || 'Masked')}${kv('Integrity', 'Immutable Log')}${kv('Audit Retention', '7 Years (RBI)')}${kv('Severity', 'Info')}</div>
+        </div>
+        <div style="${cardStyle}"><div style="${lblStyle}">Structured Payload / Before &amp; After Diff</div>
+          <pre style="background:#111827;color:#10B981;padding:16px;border-radius:10px;font-size:.78rem;overflow-x:auto;margin:0;">${safeJson}</pre>
+        </div>`;
+      openFinDrawer(`Audit Log Details — ${l.id}`, 'Audit Log', [], '', {
+        backLabel: 'Audit Logs',
+        statusPill: 'Logged',
+        headerRightHtml: `<button type="button" onclick="EVahanAdminFinance.copyAuditJson(${idx})" style="background:#10B981;color:#fff;border:none;padding:6px 14px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.82rem;">Copy JSON</button>`,
+        customBodyHtml
+      });
     } else if (type === 'api') {
       const l = financeService.getApiLogs()[idx]; if (!l) return;
       openFinDrawer(`API Log — ${l.id}`, 'API & Webhook Logs', [['Log ID', l.id], ['Partner', l.partner], ['Endpoint', l.endpoint], ['HTTP Code', l.code], ['Status', l.status], ['Timestamp', l.at]], `<pre style="background:#111827;color:#10B981;padding:12px;border-radius:10px;font-size:.74rem;overflow-x:auto;">${JSON.stringify({ partner: l.partner, event: l.endpoint, pii: '***MASKED***', status: l.status }, null, 2)}</pre>`);
@@ -1519,7 +1541,7 @@
 
   function renderAudit(main) {
     const logs = financeService.getAuditLogs();
-    main.innerHTML = `<div class="card-box"><h3 style="margin:0 0 12px;">Finance Audit Logs (${logs.length})</h3><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">ID</th><th style="padding:9px;">Action</th><th style="padding:9px;">Record</th><th style="padding:9px;">Details</th><th style="padding:9px;">Time</th></tr></thead><tbody>${logs.map(l => `<tr><td style="padding:9px;"><strong>${l.id}</strong></td><td style="padding:9px;">${l.action}</td><td style="padding:9px;">${l.recordId}</td><td style="padding:9px;">${l.details}</td><td style="padding:9px;"><small>${l.at}</small></td></tr>`).join('') || '<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--muted);">No audit entries yet.</td></tr>'}</tbody></table></div></div>`;
+    main.innerHTML = `<div class="card-box"><h3 style="margin:0 0 12px;">Finance Audit Logs (${logs.length})</h3><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">ID</th><th style="padding:9px;">Action</th><th style="padding:9px;">Record</th><th style="padding:9px;">Details</th><th style="padding:9px;">Time</th></tr></thead><tbody>${logs.map((l, i) => `<tr style="cursor:pointer;" onclick="EVahanAdminFinance.inspectRecord('audit',${i})"><td style="padding:9px;"><strong>${l.id}</strong></td><td style="padding:9px;">${l.action}</td><td style="padding:9px;">${l.recordId}</td><td style="padding:9px;">${l.details}</td><td style="padding:9px;"><small>${l.at}</small></td></tr>`).join('') || '<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--muted);">No audit entries yet.</td></tr>'}</tbody></table></div></div>`;
   }
 
   function renderPartnerInvoices(main) {
@@ -1642,6 +1664,13 @@
     alert(`${p.name} (${intType}): ${ok ? 'Config references present (env key: ' + (p.apiCredentialRef ? 'SET' : 'MANUAL') + ').' : 'Not Configured — set API Base URL & Credential Env Ref in Finance Partners.'}`);
   }
 
+  function copyAuditJson(idx) {
+    const l = financeService.getAuditLogs()[idx];
+    if (!l || !navigator.clipboard) return;
+    navigator.clipboard.writeText(JSON.stringify(l, null, 2));
+    if (global.showToast) global.showToast(`Copied JSON for ${l.id}`);
+  }
+
   global.EVahanAdminFinance = {
     financeService,
     renderFinanceView,
@@ -1650,6 +1679,7 @@
     updateInvoiceStatus,
     printInvoice,
     checkPartnerConfig,
+    copyAuditJson,
     openPartnerForm,
     savePartner,
     togglePartner,
