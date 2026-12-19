@@ -94,34 +94,42 @@
 
   const fmt = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 
+  let _finEscHandler = null;
   function closeFinDrawer() {
     document.getElementById('evFinDrawerBackdrop')?.remove();
+    if (_finEscHandler) {
+      document.removeEventListener('keydown', _finEscHandler);
+      _finEscHandler = null;
+    }
   }
 
-  function openFinDrawer(title, badge, fields = [], extraHtml = '') {
+  function openFinDrawer(title, badge, fields = [], extraHtml = '', options = {}) {
     closeFinDrawer();
     const wrap = document.createElement('div');
     wrap.id = 'evFinDrawerBackdrop';
-    wrap.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:10080;display:flex;justify-content:flex-end;';
-    wrap.onclick = (e) => { if (e.target === wrap) closeFinDrawer(); };
+    wrap.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;max-width:none;z-index:9999;overflow-y:auto;background:#F4F6F5;color:#111827;';
+    const statusHtml = options.statusPill
+      ? `<span style="background:rgba(255,255,255,.18);color:#fff;padding:4px 12px;border-radius:999px;font-size:.74rem;font-weight:700;">${options.statusPill}</span>`
+      : '';
+    const bodyHtml = options.customBodyHtml || `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:16px;">
+        ${fields.map(([k, v]) => `<div style="border-radius:12px;border:1px solid #E5E7EB;background:#FFFFFF;padding:20px;"><div style="font-size:.72rem;color:#6B7280;font-weight:700;text-transform:uppercase;margin-bottom:6px;">${k}</div><div style="font-size:.92rem;font-weight:700;word-break:break-word;color:#111827;">${v ?? '-'}</div></div>`).join('')}
+      </div>
+      ${extraHtml}`;
     wrap.innerHTML = `
-      <div style="width:100%;max-width:480px;height:100%;background:#FFFFFF;color:#111827;overflow-y:auto;padding:22px;box-shadow:-12px 0 36px rgba(0,0,0,.18);display:flex;flex-direction:column;justify-content:space-between;">
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-bottom:14px;border-bottom:1px solid #E5E7EB;margin-bottom:16px;">
-            <div>
-              <span style="display:inline-block;background:#ECFDF5;color:#064E3B;border:1px solid #A7F3D0;padding:3px 10px;border-radius:999px;font-size:.72rem;font-weight:700;margin-bottom:6px;">${badge}</span>
-              <h3 style="margin:0;font-size:1.1rem;color:#111827;">${title}</h3>
-            </div>
-            <button type="button" onclick="EVahanAdminFinance.closeFinDrawer()" style="border:none;background:#F3F4F6;width:32px;height:32px;border-radius:50%;cursor:pointer;font-weight:800;font-size:1rem;">×</button>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
-            ${fields.map(([k, v]) => `<div style="background:#F8FAF8;border:1px solid #E5E7EB;border-radius:10px;padding:10px 12px;"><div style="font-size:.68rem;color:#6B7280;font-weight:700;text-transform:uppercase;margin-bottom:3px;">${k}</div><div style="font-size:.84rem;font-weight:700;word-break:break-word;">${v ?? '-'}</div></div>`).join('')}
-          </div>
-          ${extraHtml}
+      <div style="background:#116B4F;color:#FFFFFF;padding:16px 32px;position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;box-shadow:0 2px 10px rgba(0,0,0,.12);">
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;">
+          <button type="button" onclick="EVahanAdminFinance.closeFinDrawer()" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);padding:6px 12px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.8rem;">&larr; Back to ${options.backLabel || badge}</button>
+          <span style="background:#10B981;color:#fff;padding:4px 10px;border-radius:999px;font-size:.72rem;font-weight:700;">${badge}</span>
+          <h3 style="margin:0;font-size:1.15rem;color:#fff;">${title}</h3>
+          ${statusHtml}
         </div>
-        <button type="button" onclick="EVahanAdminFinance.closeFinDrawer()" class="btn-sm btn-outline" style="width:100%;margin-top:16px;padding:10px;">Close</button>
-      </div>`;
+        <button type="button" onclick="EVahanAdminFinance.closeFinDrawer()" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);padding:6px 14px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.84rem;">&times; Close</button>
+      </div>
+      <div style="padding:24px 32px;max-width:1440px;margin:0 auto;">${bodyHtml}</div>`;
     document.body.appendChild(wrap);
+    _finEscHandler = (e) => { if (e.key === 'Escape') closeFinDrawer(); };
+    document.addEventListener('keydown', _finEscHandler);
   }
 
   function inspectRecord(type, idx) {
@@ -145,15 +153,39 @@
       openFinDrawer(`Grievance — ${c.id}`, 'Finance Complaints', [['Complaint ID', c.id], ['Category', c.category], ['Escalation', c.escalation], ['Status', c.status]]);
     } else if (type === 'partner') {
       const p = financeService.getPartners()[idx]; if (!p) return;
-      openFinDrawer(`Lender — ${p.name}`, 'Finance Partner', [
-        ['Partner Code', p.partnerCode || p.id], ['Company Name', p.name], ['Partner Type', p.type || 'NBFC'],
-        ['Integration', p.integration || 'MANUAL'], ['Credential Ref', p.apiCredentialRef ? '****' + p.apiCredentialRef.slice(-4) : 'Not Set'],
-        ['API Base URL', p.apiBaseUrl || '-'], ['Webhook Active', p.webhookActive ? 'Yes' : 'No'],
-        ['Categories', p.categories || '-'], ['Locations', p.locations || '-'], ['Loan Products', p.products || '-'],
-        ['Loan Range', `${fmt(p.minLoan || 25000)} – ${fmt(p.maxLoan || 2500000)}`],
-        ['Interest Model', p.interestModel || 'Reducing Balance'], ['Tenure', `${p.minTenure || 6}–${p.maxTenure || 60} Months`],
-        ['Commission', `${p.commType || 'Percentage'} (${p.commVal || 1.5})`], ['Public Status', p.isActive ? 'Active' : 'Inactive']
-      ]);
+      const allCats = ['Electric Scooter','Electric Motorcycle','Electric Rickshaw','Electric Auto','Electric Cargo Loader','Electric Car','Electric Commercial Vehicles','Electric LCV','Electric Bus'];
+      const enabledCats = Array.isArray(p.supportedVehicleCategories) && p.supportedVehicleCategories.length
+        ? p.supportedVehicleCategories
+        : String(p.categories || '').split(',').map(s => s.trim()).filter(Boolean);
+      const intType = String(p.integration || 'MANUAL').toUpperCase();
+      const caps13 = ['authenticate','getLoanProducts','checkEligibility','getOffers','createLead','uploadDocuments','getKYCStatus','getApplicationStatus','acceptOffer','getKFS','getAgreementStatus','getDisbursementStatus','verifyWebhook'];
+      const enabledCaps = intType === 'DIRECT_API' ? caps13 : intType === 'SECURE_REDIRECT' ? ['createLead','getApplicationStatus','verifyWebhook'] : [];
+      const schemes = (financeService.getSchemes ? financeService.getSchemes() : []).filter(s => s.partner === p.name);
+      const cardStyle = 'border-radius:12px;border:1px solid #E5E7EB;background:#FFFFFF;padding:20px;';
+      const lblStyle = 'font-size:.72rem;color:#6B7280;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;';
+      const kv = (k, v) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #F3F4F6;font-size:.82rem;"><span style="color:#6B7280;">${k}</span><strong style="text-align:right;">${v ?? '-'}</strong></div>`;
+      const customBodyHtml = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Partner Identity</div>${kv('Company Name', p.name)}${kv('Partner Code', p.partnerCode || p.id)}${kv('Partner Type', p.type || 'NBFC')}${kv('Status', p.isActive ? 'Active' : 'Inactive (Draft)')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Integration &amp; API</div>${kv('Integration Type', intType)}${kv('API Base URL', p.apiBaseUrl || '—')}${kv('Credentials Ref', p.apiCredentialRef ? '****' + p.apiCredentialRef.slice(-4) : 'Not Set')}${kv('Webhook Status', p.webhookActive ? 'Active' : 'Inactive')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Loan Limits &amp; Eligibility</div>${kv('Min Loan', fmt(p.minLoan || 25000))}${kv('Max Loan', fmt(p.maxLoan || 2500000))}${kv('Tenure', `${p.minTenure || 6}–${p.maxTenure || 60} Months`)}${kv('Interest Model', p.interestModel || 'Reducing Balance')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Commercials</div>${kv('Commission', `${p.commType || 'Percentage'} (${p.commVal || 1.5})`)}${kv('GST %', '18%')}${kv('TDS %', '5%')}${kv('Clawback Period', '90 Days')}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Supported Vehicle Categories</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px;font-size:.78rem;">${allCats.map(c => { const on = enabledCats.some(e => e.toLowerCase().includes(c.toLowerCase().replace(/s$/,''))); return `<div style="color:${on ? '#064E3B' : '#9CA3AF'};font-weight:${on ? '700' : '500'};">${on ? '✅' : '⬜'} ${c}</div>`; }).join('')}</div></div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Coverage &amp; Locations</div><div style="font-size:.84rem;color:#111827;line-height:1.5;">${p.locations || 'Pan India'}</div></div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Loan Products</div><ul style="margin:0;padding-left:18px;font-size:.82rem;line-height:1.6;">${String(p.products || 'EV Retail Loan').split(',').map(pr => `<li>${pr.trim()}</li>`).join('')}</ul></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Active Schemes</div>${schemes.length ? schemes.map(s => kv(s.name, s.rate || '-')).join('') : '<div style="font-size:.82rem;color:#6B7280;">No active schemes configured.</div>'}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Integration Capabilities (13 Standardized)</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:.75rem;">${caps13.map(cap => { const on = enabledCaps.includes(cap); return `<div style="color:${on ? '#064E3B' : '#9CA3AF'};">${on ? '✓' : '—'} ${cap}</div>`; }).join('')}</div></div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Audit Trail / Recent Logs</div><div style="font-size:.82rem;color:#111827;">Last Config Check: <strong>${new Date().toLocaleDateString('en-IN')}</strong></div><div style="font-size:.76rem;color:#6B7280;margin-top:4px;">Credentials masked; all changes logged to Finance Audit Logs.</div></div>
+        </div>`;
+      openFinDrawer(`Lender Details — ${p.name}`, 'Finance Partner', [], '', {
+        backLabel: 'Partners',
+        statusPill: p.isActive ? 'Active' : 'Inactive (Draft)',
+        customBodyHtml
+      });
     } else if (type === 'api') {
       const l = financeService.getApiLogs()[idx]; if (!l) return;
       openFinDrawer(`API Log — ${l.id}`, 'API & Webhook Logs', [['Log ID', l.id], ['Partner', l.partner], ['Endpoint', l.endpoint], ['HTTP Code', l.code], ['Status', l.status], ['Timestamp', l.at]], `<pre style="background:#111827;color:#10B981;padding:12px;border-radius:10px;font-size:.74rem;overflow-x:auto;">${JSON.stringify({ partner: l.partner, event: l.endpoint, pii: '***MASKED***', status: l.status }, null, 2)}</pre>`);
