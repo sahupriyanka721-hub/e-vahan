@@ -348,14 +348,66 @@
   }
 
   // ── 3. VEHICLE DETAILS PAGE ──
+  function collectVehicleImages(v, vr) {
+    const raw = [];
+    const pushVal = (val) => {
+      if (!val) return;
+      if (Array.isArray(val)) val.forEach(pushVal);
+      else if (typeof val === 'string' && val.trim()) raw.push(val.trim());
+    };
+    [vr, v].forEach(obj => {
+      if (!obj) return;
+      ['image', 'imageUrl', 'thumbnail', 'images', 'gallery', 'photos', 'media', 'additionalImages'].forEach(k => pushVal(obj[k]));
+    });
+    return Array.from(new Set(raw));
+  }
+
+  function renderVehicleGallery(v, vr) {
+    const imgs = collectVehicleImages(v, vr);
+    const mainEl = document.getElementById('vdMainPreview');
+    const stripEl = document.getElementById('vdThumbStrip');
+    if (mainEl) {
+      mainEl.innerHTML = imgs.length
+        ? `<img id="vdMainImg" src="${imgs[0]}" alt="${v.name}" style="max-height:260px;width:100%;object-fit:contain;" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"/><div style="display:none;font-size:6rem;">${v.icon || '⚡'}</div>`
+        : `<div style="font-size:6rem;">${v.icon || '⚡'}</div>`;
+    }
+    if (stripEl) {
+      stripEl.innerHTML = imgs.map((url, idx) => `
+        <button type="button" class="vd-thumb-btn" data-idx="${idx}" onclick="CustomerApp.selectVehicleThumb(${idx},'${url.replace(/'/g, "\\'")}')" style="width:68px;height:68px;border-radius:10px;padding:4px;background:#FFFFFF;border:2px solid ${idx === 0 ? '#10B981' : '#E5E7EB'};${idx === 0 ? 'box-shadow:0 0 0 3px #ECFDF5;' : ''}cursor:pointer;flex-shrink:0;transition:all 0.2s ease;">
+          <img src="${url}" alt="${v.name} ${idx + 1}" style="width:100%;height:100%;object-fit:contain;border-radius:6px;" onerror="this.parentElement.style.display='none';" />
+        </button>`).join('');
+    }
+  }
+
+  function selectVehicleThumb(idx, url) {
+    const mainImg = document.getElementById('vdMainImg');
+    if (mainImg) { mainImg.src = url; mainImg.style.display = 'block'; }
+    document.querySelectorAll('.vd-thumb-btn').forEach(btn => {
+      const active = Number(btn.dataset.idx) === idx;
+      btn.style.borderColor = active ? '#10B981' : '#E5E7EB';
+      btn.style.boxShadow = active ? '0 0 0 3px #ECFDF5' : 'none';
+    });
+  }
+
   function openVehicleDetail(id) {
     const v = VEHICLES.find(x => x.id === id) || VEHICLES[0];
     const svc = COVERED_PINS[state.location.pin];
+    const imgs = collectVehicleImages(v, v.variants?.[0]);
     const html = `
       <div style="display:grid;grid-template-columns:1fr 1.25fr;gap:24px;align-items:start;" class="fv-two-col">
-        <div style="background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:36px;text-align:center;">
-          <div style="font-size:6rem;margin-bottom:12px;">${v.icon}</div>
-          <span class="badge-green">${v.category} • ${v.usage}</span>
+        <div style="background:#FFFFFF;border:1px solid var(--border);border-radius:16px;padding:20px;text-align:center;">
+          <div id="vdMainPreview" style="background:#F8FAFC;border:1px solid #E5E7EB;border-radius:12px;padding:16px;display:flex;align-items:center;justify-content:center;min-height:280px;">
+            ${imgs.length
+              ? `<img id="vdMainImg" src="${imgs[0]}" alt="${v.name}" style="max-height:260px;width:100%;object-fit:contain;" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"/><div style="display:none;font-size:6rem;">${v.icon || '⚡'}</div>`
+              : `<div style="font-size:6rem;">${v.icon || '⚡'}</div>`}
+          </div>
+          <div id="vdThumbStrip" style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:nowrap;overflow-x:auto;margin-top:12px;">
+            ${imgs.map((url, idx) => `
+              <button type="button" class="vd-thumb-btn" data-idx="${idx}" onclick="CustomerApp.selectVehicleThumb(${idx},'${url.replace(/'/g, "\\'")}')" style="width:68px;height:68px;border-radius:10px;padding:4px;background:#FFFFFF;border:2px solid ${idx === 0 ? '#10B981' : '#E5E7EB'};${idx === 0 ? 'box-shadow:0 0 0 3px #ECFDF5;' : ''}cursor:pointer;flex-shrink:0;transition:all 0.2s ease;">
+                <img src="${url}" alt="${v.name} ${idx + 1}" style="width:100%;height:100%;object-fit:contain;border-radius:6px;" onerror="this.parentElement.style.display='none';" />
+              </button>`).join('')}
+          </div>
+          <span style="background:#ECFDF5;color:#065F46;border-radius:999px;padding:4px 12px;font-weight:600;font-size:12px;display:inline-block;margin-top:14px;">${v.category} • ${v.usage}</span>
           <div style="margin-top:16px;text-align:left;font-size:.82rem;">
             <strong>Available Colours:</strong> ${v.colors.join(', ')}<br/>
             <strong>Warranty:</strong> ${v.warranty}<br/>
@@ -409,6 +461,7 @@
     const v = VEHICLES.find(x => x.id === id);
     const vr = v?.variants[Number(idx)];
     if (vr) document.getElementById('vdExPrice').textContent = '₹' + vr.price.toLocaleString('en-IN');
+    if (v) renderVehicleGallery(v, vr);
   }
 
   // ── 4. MULTI-STEP VEHICLE PURCHASE FLOW (SANDBOX PAYMENT) ──
@@ -1818,7 +1871,7 @@
   }
 
   window.CustomerApp = {
-    openFullView, closeFullView, openVehicleListing, renderListingResults, openVehicleDetail, updateVariantPrice,
+    openFullView, closeFullView, openVehicleListing, renderListingResults, openVehicleDetail, selectVehicleThumb, updateVariantPrice,
     openPurchaseFlow, openBuyNowMenu, buyWithFinance, handleDirectVehicleBooking, submitVehicleOrder, openTestDrivePage, submitTestDrive, openQuotationPage, submitQuotation,
     openSparePartsPage, renderSpareCatalog, openSpareDetail, closeSpareDetail, switchSpareTab, checkPartCompat, addToCart, openCartPage, updateCartQty, checkoutCart,
     openServiceBookingPage, submitDoorstepService, toggleCompare, clearCompare, openComparePage, toggleWishlist,
