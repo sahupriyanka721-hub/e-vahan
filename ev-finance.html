@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EV Finance — E-VAHAN Electric Vehicle Marketplace</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    :root { --primary:#064E3B; --accent:#10B981; --mint:#ECFDF5; --bg:#F8FAFC; --text:#111827; --muted:#6B7280; --border:#E5E7EB; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Inter, system-ui, -apple-system, sans-serif; color:var(--text); background:#fff; overflow-x:hidden; }
+    .nav { position:sticky; top:0; z-index:50; background:#fff; border-bottom:1px solid var(--border); padding:12px 5%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .nav-left, .nav-right { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+    .nav-link { color:var(--text); text-decoration:none; font-size:.86rem; font-weight:600; padding:6px 4px; border-bottom:2px solid transparent; cursor:pointer; background:none; border-top:none; border-left:none; border-right:none; }
+    .nav-link.active { color:var(--primary); border-bottom-color:var(--accent); }
+    .btn-primary-sm { background:var(--primary); color:#fff; border:none; padding:10px 18px; border-radius:10px; font-weight:700; font-size:.84rem; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+    .btn-outline-sm { background:#fff; color:var(--primary); border:1.5px solid var(--primary); padding:9px 16px; border-radius:10px; font-weight:700; font-size:.84rem; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+    .hero { background:var(--mint); padding:44px 5%; border-bottom:1px solid #A7F3D0; }
+    .hero-grid { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:28px; align-items:center; }
+    .card { background:#fff; border:1px solid var(--border); border-radius:16px; padding:22px; box-shadow:0 6px 20px rgba(15,23,42,.05); }
+    .form-input, .form-select { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px; font-size:.86rem; }
+    .sec { padding:40px 5%; max-width:1200px; margin:0 auto; }
+    .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; }
+    .badge-mint { display:inline-block; background:#D1FAE5; color:var(--primary); font-size:.72rem; font-weight:800; padding:5px 12px; border-radius:999px; letter-spacing:.04em; }
+    .table-responsive { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-left">
+      <a href="index.html" style="font-weight:900;font-size:1.15rem;color:var(--primary);text-decoration:none;">⚡ E-VAHAN</a>
+      <a href="index.html" class="nav-link">&larr; Back to Marketplace</a>
+      <span class="nav-link active">EV Finance</span>
+      <button type="button" class="nav-link" onclick="document.getElementById('emi-calculator-section').scrollIntoView({behavior:'smooth'})">EMI Calculator</button>
+      <button type="button" class="nav-link" onclick="document.getElementById('finance-tracking-section').scrollIntoView({behavior:'smooth'})">Track Loan</button>
+    </div>
+    <div class="nav-right">
+      <button type="button" class="btn-primary-sm" onclick="EVahanFinance.open8StepWizard()">Apply Now</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <span class="badge-mint">INDIA'S TRUSTED EV FINANCE MARKETPLACE</span>
+        <h1 style="font-size:clamp(1.75rem,3.4vw,2.5rem);line-height:1.18;margin:12px 0;color:var(--text);">Finance Your Electric Journey — Fast, Transparent &amp; Paperless.</h1>
+        <p style="color:#374151;font-size:.96rem;line-height:1.6;margin:0 0 20px;">Low down-payment, flexible tenure loans for electric scooters, passenger autos, and cargo EVs. Partnered with India's leading NBFCs &amp; banks.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
+          <button type="button" class="btn-primary-sm" onclick="EVahanFinance.open8StepWizard()">Apply for EV Finance &rarr;</button>
+          <button type="button" class="btn-outline-sm" onclick="document.getElementById('emi-calculator-section').scrollIntoView({behavior:'smooth'})">Calculate EMI</button>
+        </div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;font-weight:700;color:var(--primary);">
+          <span>✓ 9.25% Starting Interest</span>
+          <span>✓ Instant Pre-Approval</span>
+          <span>✓ RBI-Registered Partners</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 12px;font-size:1.1rem;color:var(--primary);">Quick Eligibility Check</h3>
+        <div style="margin-bottom:10px;">
+          <label style="font-size:.76rem;font-weight:700;display:block;margin-bottom:4px;">Vehicle Category</label>
+          <select id="qeCat" class="form-select">
+            <option>Electric Scooter / 2W</option>
+            <option>Passenger Auto / 3W</option>
+            <option>Cargo EV / Loader</option>
+          </select>
+        </div>
+        <div style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:.76rem;font-weight:700;margin-bottom:4px;">
+            <span>Desired Loan Amount</span>
+            <strong id="qeLoanLbl" style="color:var(--primary);">₹1,20,000</strong>
+          </div>
+          <input id="qeLoanRange" type="range" min="30000" max="500000" step="5000" value="120000" style="width:100%;" oninput="document.getElementById('qeLoanLbl').textContent='₹'+Number(this.value).toLocaleString('en-IN')" />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="font-size:.76rem;font-weight:700;display:block;margin-bottom:4px;">Your Monthly Income (₹)</label>
+          <input id="qeIncPage" type="number" class="form-input" value="45000" />
+        </div>
+        <button type="button" class="btn-primary-sm" style="width:100%;justify-content:center;" onclick="checkPageEligibility()">Check Best Offers</button>
+        <div id="qePageOut" style="margin-top:8px;font-size:.8rem;"></div>
+        <div style="font-size:.72rem;color:var(--muted);margin-top:8px;text-align:center;">Instant check • No impact on credit score</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="highlights-section" class="sec">
+    <div class="grid-3">
+      <div class="card">
+        <h3 style="margin:0 0 10px;color:var(--primary);font-size:1.05rem;">Our Lending Partners</h3>
+        <div id="evFinPagePartners"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 10px;color:var(--primary);font-size:1.05rem;">Featured EV Loan Schemes</h3>
+        <div id="evFinPageSchemes"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 10px;color:var(--primary);font-size:1.05rem;">How It Works (4 Simple Steps)</h3>
+        <ol style="margin:0;padding-left:18px;font-size:.84rem;line-height:1.8;color:#374151;">
+          <li><strong>Compare &amp; Calculate</strong> — Estimate EMI &amp; APR.</li>
+          <li><strong>Apply Online</strong> — 8-step paperless enquiry.</li>
+          <li><strong>KYC &amp; Approval</strong> — Lender-controlled verification.</li>
+          <li><strong>Drive Home</strong> — Direct dealer disbursement.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="emi-calculator-section" class="sec" style="background:var(--bg);max-width:none;border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+    <div style="max-width:1200px;margin:0 auto;">
+      <h2 style="margin:0 0 14px;color:var(--primary);">Advanced EV Loan EMI Calculator</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;">
+        <div class="card">
+          <label style="font-size:.78rem;font-weight:700;">Vehicle Price (₹)</label>
+          <input id="emiAdvPrice" type="number" class="form-input" value="150000" style="margin-bottom:10px;" oninput="EVahanEmiEngine.updateEmiDashboard()" />
+          <label style="font-size:.78rem;font-weight:700;">Down Payment (₹)</label>
+          <input id="emiAdvDown" type="number" class="form-input" value="30000" style="margin-bottom:10px;" oninput="EVahanEmiEngine.updateEmiDashboard()" />
+          <label style="font-size:.78rem;font-weight:700;">Annual Interest Rate (%)</label>
+          <input id="emiAdvRate" type="number" step="0.1" class="form-input" value="9.5" style="margin-bottom:10px;" oninput="EVahanEmiEngine.updateEmiDashboard()" />
+          <label style="font-size:.78rem;font-weight:700;">Loan Tenure (Months)</label>
+          <input id="emiAdvTenure" type="number" class="form-input" value="36" min="12" max="84" step="6" oninput="EVahanEmiEngine.updateEmiDashboard()" />
+          <div style="margin-top:8px;font-size:.82rem;">Loan Amount: <strong id="emiAdvLoanAmt">₹1,20,000</strong></div>
+        </div>
+        <div class="card">
+          <div style="background:var(--primary);color:#fff;border-radius:12px;padding:16px;margin-bottom:14px;">
+            <div style="font-size:.72rem;opacity:.85;">ESTIMATED MONTHLY EMI</div>
+            <div id="emiAdvMonthly" style="font-size:1.85rem;font-weight:800;">₹3,844</div>
+          </div>
+          <div id="emiAdvChart" style="margin-bottom:12px;"></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;font-size:.78rem;">
+            <div style="background:var(--bg);padding:8px;border-radius:8px;">Principal<br/><strong id="emiAdvOutPrincipal">₹1,20,000</strong></div>
+            <div style="background:var(--bg);padding:8px;border-radius:8px;">Interest<br/><strong id="emiAdvOutInterest">₹18,384</strong></div>
+            <div style="background:var(--bg);padding:8px;border-radius:8px;">Total<br/><strong id="emiAdvOutTotal">₹1,38,384</strong></div>
+            <div style="background:var(--bg);padding:8px;border-radius:8px;">Down<br/><strong id="emiAdvOutDown">₹30,000</strong></div>
+            <div style="background:var(--bg);padding:8px;border-radius:8px;">Tenure<br/><strong id="emiAdvOutTenure">36 Months</strong></div>
+            <div style="background:var(--mint);padding:8px;border-radius:8px;">Indicative APR<br/><strong id="emiAdvOutApr">9.50%</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="finance-tracking-section" class="sec">
+    <div class="grid-3">
+      <div class="card">
+        <h3 style="margin:0 0 8px;color:var(--primary);">Apply for EV Finance</h3>
+        <p style="font-size:.82rem;color:var(--muted);margin:0 0 12px;">Complete our guided 8-step application. We never collect Aadhaar, PAN, or bank statements on the frontend.</p>
+        <button type="button" class="btn-primary-sm" onclick="EVahanFinance.open8StepWizard()">Launch 8-Step Application &rarr;</button>
+      </div>
+      <div class="card" style="grid-column:span 2;">
+        <h3 style="margin:0 0 8px;color:var(--primary);">Track Your Loan Application</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <input id="finTrackInput" class="form-input" style="flex:1;min-width:200px;" placeholder="Enter App ID (e.g. EVF-2026-000001) or Mobile" />
+          <button type="button" class="btn-primary-sm" onclick="EVahanFinance.trackFinanceEnquiry()">Track Status</button>
+        </div>
+        <div id="finTrackResult" style="font-size:.84rem;color:var(--muted);"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer style="background:var(--mint);border-top:1px solid #A7F3D0;padding:32px 5%;">
+    <div style="max-width:1200px;margin:0 auto;">
+      <h3 style="margin:0 0 12px;color:var(--primary);">EV Finance FAQs</h3>
+      <details style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:8px;"><summary style="font-weight:700;cursor:pointer;">Who is eligible for EV Finance?</summary><p style="font-size:.82rem;color:var(--muted);margin:8px 0 0;">Salaried and self-employed individuals aged 21–65 with regular income.</p></details>
+      <details style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:8px;"><summary style="font-weight:700;cursor:pointer;">What are the typical interest rates and tenures?</summary><p style="font-size:.82rem;color:var(--muted);margin:8px 0 0;">Indicative rates start from 9.25% p.a. with tenures from 12 to 60 months.</p></details>
+      <p style="font-size:.78rem;color:var(--primary);font-weight:700;margin-top:16px;">E-Vahan facilitates EV finance applications with partner lenders and does not collect loan EMIs.</p>
+    </div>
+  </footer>
+
+  <script src="emi-calculator.js"></script>
+  <script src="ev-finance.js"></script>
+  <script>
+    function checkPageEligibility() {
+      const inc = Number(document.getElementById('qeIncPage')?.value || 0);
+      const loan = Number(document.getElementById('qeLoanRange')?.value || 120000);
+      const out = document.getElementById('qePageOut');
+      if (out) {
+        const maxElig = Math.min(loan, Math.round(inc * 0.45 * 28));
+        out.innerHTML = `<strong style="color:#064E3B;">Indicative Eligible Loan: up to ₹${maxElig.toLocaleString('en-IN')}</strong> <span style="color:#6B7280;">(Not a confirmed lender offer)</span>`;
+      }
+      document.getElementById('highlights-section')?.scrollIntoView({ behavior: 'smooth' });
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      const pBox = document.getElementById('evFinPagePartners');
+      if (pBox && window.EVahanFinance) {
+        const active = EVahanFinance.getPartners().filter(p => p.isActive);
+        pBox.innerHTML = active.length
+          ? active.map(p => `<div style="padding:8px 0;border-bottom:1px solid #F3F4F6;font-size:.84rem;"><strong>${p.name}</strong><div style="font-size:.74rem;color:#6B7280;">${p.categories || ''}</div></div>`).join('')
+          : '<div style="font-size:.84rem;color:#6B7280;">Partners will be listed shortly.</div>';
+      }
+      const sBox = document.getElementById('evFinPageSchemes');
+      if (sBox) {
+        let schemes = [];
+        try { schemes = JSON.parse(localStorage.getItem('evahan_finance_schemes') || '[]'); } catch (_) {}
+        if (!schemes.length) {
+          schemes = [
+            { name: 'Festive Zero-DP Scheme', rate: '9.25', partner: 'Partner Lenders' },
+            { name: 'Commercial 3W Fleet Booster', rate: '10.0', partner: 'Partner Lenders' }
+          ];
+        }
+        sBox.innerHTML = schemes.map(s => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #F3F4F6;font-size:.82rem;"><div><strong>${s.name}</strong><div style="font-size:.74rem;color:#6B7280;">From ${s.rate}% p.a.</div></div><button type="button" class="btn-outline-sm" style="padding:4px 10px;font-size:.74rem;" onclick="EVahanFinance.open8StepWizard()">Apply</button></div>`).join('');
+      }
+    });
+  </script>
+</body>
+</html>
