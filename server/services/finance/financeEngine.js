@@ -1,4 +1,6 @@
 const ManualFinanceAdapter = require('./adapters/manualAdapter');
+const DirectApiFinanceAdapter = require('./adapters/directApiAdapter');
+const SecureRedirectFinanceAdapter = require('./adapters/secureRedirectAdapter');
 const { FinancePartner } = require('../../models/FinanceModule');
 
 class FinanceEngine {
@@ -26,8 +28,11 @@ class FinanceEngine {
     return { vehiclePrice: price, downPayment: down, principal, annualRate: rate, tenureMonths: months, interestMode, emi: Math.round(emi), totalInterest, totalRepayment };
   }
 
-  getAdapter(partnerCode) {
-    return new ManualFinanceAdapter(partnerCode);
+  getAdapter(partnerCode, integrationType = 'MANUAL', config = {}) {
+    const type = String(integrationType || 'MANUAL').toUpperCase();
+    if (type === 'DIRECT_API') return new DirectApiFinanceAdapter(partnerCode, config);
+    if (type === 'SECURE_REDIRECT') return new SecureRedirectFinanceAdapter(partnerCode, config);
+    return new ManualFinanceAdapter(partnerCode, config);
   }
 
   async ensureProspectivePartners() {
