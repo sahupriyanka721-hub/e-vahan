@@ -473,6 +473,40 @@
         headerRightHtml: `<button type="button" onclick="window.print()" style="background:#10B981;color:#fff;border:none;padding:6px 14px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.82rem;">Print PDF</button>`,
         customBodyHtml
       });
+    } else if (type === 'report') {
+      const sel = document.getElementById('frType')?.value || FIN_REPORTS[0];
+      const enqs = financeService.getEnquiries();
+      const apps = financeService.getApplications();
+      const disbs = financeService.getDisbursements();
+      const comms = financeService.getCommRecords();
+      const rows = sel.includes('Disbursement') ? disbs.map(d=>[d.disbId,d.appId,d.partner,fmt(d.disbursed),d.status])
+        : sel.includes('Commission') || sel.includes('Settlement') ? comms.map(c=>[c.commId,c.appId,c.partner,fmt(c.amount),c.status])
+        : sel.includes('Enquir') || sel.includes('City') || sel.includes('Follow') ? enqs.map(e=>[e.enquiryId,e.fullName,e.city,fmt(e.loanAmount),e.status])
+        : apps.map(a=>[a.appId,a.customerName,a.assignedPartner||'Unassigned',fmt(a.loanAmount),a.status]);
+      const row = rows[idx]; if (!row) return;
+      const linkedApp = apps.find(a => a.appId === row[0] || a.appId === row[1] || a.enquiryId === row[0]) || {};
+      const cardStyle = 'border-radius:12px;border:1px solid #E5E7EB;background:#FFFFFF;padding:20px;';
+      const lblStyle = 'font-size:.72rem;color:#6B7280;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;';
+      const kv = (k, v) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #F3F4F6;font-size:.82rem;"><span style="color:#6B7280;">${k}</span><strong style="text-align:right;">${v ?? '-'}</strong></div>`;
+      const customBodyHtml = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Record Identity</div>${kv('Ref ID', row[0])}${kv('Report Type', sel)}${kv('Date', linkedApp.createdAt || new Date().toLocaleDateString('en-IN'))}${kv('Status', row[4] || '-')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Customer / Applicant</div>${kv('Customer Name', linkedApp.customerName || row[1] || '-')}${kv('City', linkedApp.city || row[2] || '-')}${kv('State', linkedApp.state || '-')}${kv('Contact', linkedApp.mobile || '-')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Financial Summary</div>${kv('Amount', row[3] || '-')}${kv('Tenure', linkedApp.tenureMonths ? `${linkedApp.tenureMonths} Months` : '-')}${kv('Partner Lender', linkedApp.assignedPartner || row[2] || '-')}${kv('Vehicle', linkedApp.vehicleBrand ? `${linkedApp.vehicleBrand} ${linkedApp.vehicleModel || ''}`.trim() : '-')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Report Metadata</div>${kv('Generated From', 'Live DB Sync')}${kv('Export Format', 'CSV / PDF')}${kv('Assigned Role', 'Finance Desk')}${kv('Verified', 'Yes')}</div>
+        </div>
+        <div style="${cardStyle}"><div style="${lblStyle}">Report Summary &amp; Linked Activity</div>
+          <div class="table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.8rem;">
+            <thead><tr style="background:#F8FAF8;text-align:left;"><th style="padding:8px;">Linked Application ID</th><th style="padding:8px;">Current Stage</th><th style="padding:8px;">Last Updated</th><th style="padding:8px;">Remarks</th></tr></thead>
+            <tbody><tr style="border-bottom:1px solid #F3F4F6;"><td style="padding:8px;"><strong>${linkedApp.appId || row[0]}</strong></td><td style="padding:8px;"><span class="badge b-green">${linkedApp.status || row[4] || '-'}</span></td><td style="padding:8px;">${linkedApp.history?.[0]?.at || new Date().toLocaleDateString('en-IN')}</td><td style="padding:8px;">${linkedApp.history?.[0]?.note || `${sel} record`}</td></tr></tbody>
+          </table></div>
+        </div>`;
+      openFinDrawer(`Report Record Details — ${row[0]}`, 'Finance Report', [], '', {
+        backLabel: 'Reports',
+        statusPill: row[4] || 'Active',
+        headerRightHtml: `<button type="button" onclick="EVahanAdminFinance.exportFinReportCSV()" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);padding:6px 12px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.82rem;">Export CSV</button><button type="button" onclick="window.print()" style="background:#10B981;color:#fff;border:none;padding:6px 12px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.82rem;">Print PDF</button>`,
+        customBodyHtml
+      });
     } else if (type === 'api') {
       const l = financeService.getApiLogs()[idx]; if (!l) return;
       openFinDrawer(`API Log — ${l.id}`, 'API & Webhook Logs', [['Log ID', l.id], ['Partner', l.partner], ['Endpoint', l.endpoint], ['HTTP Code', l.code], ['Status', l.status], ['Timestamp', l.at]], `<pre style="background:#111827;color:#10B981;padding:12px;border-radius:10px;font-size:.74rem;overflow-x:auto;">${JSON.stringify({ partner: l.partner, event: l.endpoint, pii: '***MASKED***', status: l.status }, null, 2)}</pre>`);
@@ -1411,7 +1445,7 @@
       </div>
       <div class="card-box"><div style="overflow-x:auto;"><table id="frTable" style="width:100%;border-collapse:collapse;font-size:.82rem;">
         <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">Ref ID</th><th style="padding:9px;">Customer / App</th><th style="padding:9px;">Partner / City</th><th style="padding:9px;">Amount</th><th style="padding:9px;">Status</th></tr></thead>
-        <tbody>${rows.map(r=>`<tr>${r.map(c=>`<td style="padding:9px;">${c}</td>`).join('')}</tr>`).join('') || '<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--muted);">No live records for this report yet.</td></tr>'}</tbody>
+        <tbody>${rows.map((r, i)=>`<tr style="cursor:pointer;" onclick="EVahanAdminFinance.inspectRecord('report',${i})">${r.map(c=>`<td style="padding:9px;">${c}</td>`).join('')}</tr>`).join('') || '<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--muted);">No live records for this report yet.</td></tr>'}</tbody>
       </table></div></div>`;
   }
 
