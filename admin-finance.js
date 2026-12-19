@@ -529,6 +529,37 @@
         headerRightHtml: `<button type="button" onclick="EVahanAdminFinance.copyAuditJson(${idx})" style="background:#10B981;color:#fff;border:none;padding:6px 14px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.82rem;">Copy JSON</button>`,
         customBodyHtml
       });
+    } else if (type === 'apiint') {
+      const p = financeService.getPartners()[idx]; if (!p) return;
+      const intType = String(p.integration || 'MANUAL').toUpperCase();
+      const configured = intType === 'MANUAL' ? true : Boolean(p.apiBaseUrl && p.apiCredentialRef);
+      const maskUrl = (u) => {
+        if (!u) return '—';
+        try { const parsed = new URL(u); return `${parsed.protocol}//${parsed.hostname.slice(0, 4)}***${parsed.pathname}`; } catch (_) { return '***'; }
+      };
+      const caps13 = ['Authentication','Eligibility Check','Offer Fetch','Lead Creation','Document Upload','KYC Status','Agreement Status','Disbursement Status','EMI Schedule','Webhooks','Status Polling','Commission Sync','Audit Logging'];
+      const activeSet = intType === 'DIRECT_API' ? caps13 : intType === 'SECURE_REDIRECT' ? ['Lead Creation','Webhooks','Status Polling','Audit Logging'] : ['Audit Logging'];
+      const cardStyle = 'border-radius:12px;border:1px solid #E5E7EB;background:#FFFFFF;padding:20px;';
+      const lblStyle = 'font-size:.72rem;color:#6B7280;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;';
+      const kv = (k, v) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #F3F4F6;font-size:.82rem;"><span style="color:#6B7280;">${k}</span><strong style="text-align:right;">${v ?? '-'}</strong></div>`;
+      const customBodyHtml = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Partner &amp; Adapter</div>${kv('Partner Name', p.name)}${kv('Integration Type', intType)}${kv('Adapter Mode', intType === 'MANUAL' ? 'Manual Desk' : 'Automated')}${kv('Health Status', configured && p.isActive ? 'Connected' : 'Not Configured')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Endpoint &amp; Security</div>${kv('Masked Base URL', maskUrl(p.apiBaseUrl))}${kv('Credential Ref', 'ENV Variable Only')}${kv('Raw Secrets Exposed', 'Never')}${kv('Auth Type', intType === 'DIRECT_API' ? 'Bearer / HMAC' : intType === 'SECURE_REDIRECT' ? 'HMAC Signed URL' : 'None')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Capabilities</div>${kv('Current Mode', intType === 'MANUAL' ? 'manual' : 'api')}${kv('Supported Flows', `${activeSet.length} / 13`)}${kv('Webhooks', p.webhookActive ? 'Enabled' : 'Disabled')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Recent Health Check</div>${kv('Last Checked', '-')}${kv('HTTP Status', '-')}${kv('Avg Latency', '-')}${kv('Error Count', '0')}</div>
+        </div>
+        <div style="${cardStyle}"><div style="${lblStyle}">Standardized Integration Capabilities (13)</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
+            ${caps13.map(c => { const on = activeSet.includes(c) && configured; return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border:1px solid #E5E7EB;border-radius:8px;background:#F8FAF8;font-size:.8rem;"><span>${c}</span><span class="badge ${on?'b-green':''}">${on?'Configured':'Not Configured'}</span></div>`; }).join('')}
+          </div>
+        </div>`;
+      openFinDrawer(`Integration Details — ${p.name}`, 'API Integration', [], '', {
+        backLabel: 'Integrations',
+        statusPill: configured && p.isActive ? 'Connected' : 'Not Configured',
+        headerRightHtml: `<button type="button" onclick="EVahanAdminFinance.checkPartnerConfig(${idx})" style="background:#10B981;color:#fff;border:none;padding:6px 14px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.82rem;">Check Config</button>`,
+        customBodyHtml
+      });
     } else if (type === 'api') {
       const l = financeService.getApiLogs()[idx]; if (!l) return;
       openFinDrawer(`API Log — ${l.id}`, 'API & Webhook Logs', [['Log ID', l.id], ['Partner', l.partner], ['Endpoint', l.endpoint], ['HTTP Code', l.code], ['Status', l.status], ['Timestamp', l.at]], `<pre style="background:#111827;color:#10B981;padding:12px;border-radius:10px;font-size:.74rem;overflow-x:auto;">${JSON.stringify({ partner: l.partner, event: l.endpoint, pii: '***MASKED***', status: l.status }, null, 2)}</pre>`);
@@ -1643,13 +1674,13 @@
             const intType = String(p.integration || 'MANUAL').toUpperCase();
             const configured = intType === 'MANUAL' ? true : Boolean(p.apiBaseUrl && p.apiCredentialRef);
             const caps = intType === 'DIRECT_API' ? ['authenticate','createLead','getOffers','verifyWebhook'] : intType === 'SECURE_REDIRECT' ? ['createLead','verifyWebhook'] : ['manual'];
-            return `<tr>
+            return `<tr style="cursor:pointer;" onclick="EVahanAdminFinance.inspectRecord('apiint',${i})">
               <td><strong>${p.name}</strong></td>
               <td><span class="badge">${intType}</span></td>
               <td style="font-family:monospace;font-size:.76rem;">${maskUrl(p.apiBaseUrl)}</td>
               <td style="font-size:.72rem;">${caps.map(c=>`<span class="badge" style="margin:1px;">${c}</span>`).join('')}</td>
               <td><span class="badge ${configured && p.isActive ? 'b-green' : ''}">${configured && p.isActive ? 'Active' : 'Not Configured'}</span></td>
-              <td><button class="btn-sm btn-outline" onclick="EVahanAdminFinance.checkPartnerConfig(${i})">Check Config</button></td>
+              <td onclick="event.stopPropagation()"><button class="btn-sm btn-outline" onclick="EVahanAdminFinance.checkPartnerConfig(${i})">Check Config</button></td>
             </tr>`;
           }).join('')}</tbody>
         </table></div>
