@@ -1587,7 +1587,7 @@ function openCategoryForm(level){
         ${level==='brand'?`<div><label style="font-size:.78rem;font-weight:700;">Upload Icon / Logo (PNG, JPG, SVG, WEBP)</label><div style="display:flex;align-items:center;gap:10px;"><input type="file" accept="image/*" class="form-input" style="width:100%;padding:6px;" onchange="handleCategoryIconUpload(this)"/><div id="catIconPreview" style="width:42px;height:42px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--border);border-radius:8px;font-size:1.1rem;color:var(--muted);"><i class="fas fa-image"></i></div></div><input type="hidden" id="catIconIn" value=""/></div>`:''}
         ${level==='primary'?`<div><label style="font-size:.78rem;font-weight:700;">Display Order</label><input id="catOrderIn" type="number" class="form-input" style="width:100%;" value="1"/></div>`:''}
         ${(level==='category' || level==='brand')?`<div><label style="font-size:.78rem;font-weight:700;">Description</label><input id="catDescIn" class="form-input" style="width:100%;"/></div>`:''}
-        ${level==='subcategory'?`<div><label style="font-size:.78rem;font-weight:700;">Base Price (₹)</label><input id="catPriceIn" type="number" class="form-input" style="width:100%;" value="499"/></div><div><label style="font-size:.78rem;font-weight:700;">Estimated Time</label><input id="catTimeIn" class="form-input" style="width:100%;" value="60 mins"/></div>`:''}
+        ${level==='subcategory'?`<div><label style="font-size:.78rem;font-weight:700;">Estimated Time</label><input id="catTimeIn" class="form-input" style="width:100%;" value="60 mins"/></div>`:''}
       </div>
       <div style="display:flex;gap:8px;">
         <button type="submit" class="btn-sm btn-primary">Save ${label}</button>
