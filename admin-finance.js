@@ -318,6 +318,36 @@
         statusPill: a.status || 'New Lead',
         customBodyHtml
       });
+    } else if (type === 'assignment') {
+      const a = financeService.getApplications()[idx]; if (!a) return;
+      const activePartners = financeService.getPartners().filter(p => p.isActive);
+      const assignedObj = activePartners.find(p => String(a.assignedPartner || '').includes(p.name)) || {};
+      const hist = Array.isArray(a.history) ? a.history : [];
+      const cardStyle = 'border-radius:12px;border:1px solid #E5E7EB;background:#FFFFFF;padding:20px;';
+      const lblStyle = 'font-size:.72rem;color:#6B7280;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;';
+      const kv = (k, v) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #F3F4F6;font-size:.82rem;"><span style="color:#6B7280;">${k}</span><strong style="text-align:right;">${v ?? '-'}</strong></div>`;
+      const customBodyHtml = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Application Summary</div>${kv('App ID', a.appId)}${kv('Customer', a.customerName || '-')}${kv('Loan Amount', fmt(a.loanAmount || 0))}${kv('Tenure', `${a.tenureMonths || 36} Months`)}${kv('Vehicle', `${a.vehicleBrand || ''} ${a.vehicleModel || ''}`.trim() || '-')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Consent Verification</div>${kv('Status', '✓ Consent Verified')}${kv('Timestamp', a.consentAt || hist[hist.length-1]?.at || '-')}${kv('Scope', 'Credit Check & Lender Sharing')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Eligible Active Partners</div>${activePartners.length ? activePartners.map(pt => `<div style="font-size:.8rem;color:#064E3B;font-weight:700;padding:3px 0;">✅ ${pt.name}</div>`).join('') : '<div style="font-size:.8rem;color:#6B7280;">No active partners configured.</div>'}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Current Assignment</div>${kv('Assigned Partner', a.assignedPartner || '-')}${kv('Integration Type', assignedObj.integration || '-')}${kv('Status', a.assignedPartner ? 'Routed' : 'Unassigned')}${kv('Routed Date', a.subSubmissions?.[0]?.at || '-')}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Assign / Reassign Lender</div>
+            <label style="font-size:.74rem;font-weight:700;display:block;margin-bottom:4px;">Active Finance Partner</label>
+            <select id="assignModalPartner" class="form-select" style="width:100%;margin-bottom:8px;"><option value="">-- Select Active Partner --</option>${activePartners.map(pt=>`<option ${String(a.assignedPartner||'').includes(pt.name)?'selected':''}>${pt.name}</option>`).join('')}</select>
+            <label style="font-size:.74rem;font-weight:700;display:block;margin-bottom:4px;">Routing Note / Remarks</label>
+            <textarea id="assignModalNote" class="form-input" rows="2" style="width:100%;margin-bottom:10px;" placeholder="Optional routing note..."></textarea>
+            <button type="button" class="btn-sm btn-primary" onclick="EVahanAdminFinance.routeAssignmentFromModal(${idx})">Assign &amp; Route Lead</button>
+          </div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Routing &amp; Submission Log</div><div style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;">${hist.length ? hist.map(h => `<div style="border-left:3px solid #10B981;padding:6px 10px;background:#F8FAF8;border-radius:6px;font-size:.78rem;"><strong>${h.status}</strong> <span style="color:#6B7280;">• ${h.timestamp || h.at || '-'}</span>${h.note ? `<div style="color:#374151;font-size:.74rem;margin-top:2px;">${h.note}</div>` : ''}</div>`).join('') : '<div style="font-size:.82rem;color:#6B7280;">No routing events recorded yet.</div>'}</div></div>
+        </div>`;
+      openFinDrawer(`Lender Assignment Details — ${a.appId}`, 'Lender Assignment', [], '', {
+        backLabel: 'Assignments',
+        statusPill: '✓ Consent Verified',
+        customBodyHtml
+      });
     } else if (type === 'api') {
       const l = financeService.getApiLogs()[idx]; if (!l) return;
       openFinDrawer(`API Log — ${l.id}`, 'API & Webhook Logs', [['Log ID', l.id], ['Partner', l.partner], ['Endpoint', l.endpoint], ['HTTP Code', l.code], ['Status', l.status], ['Timestamp', l.at]], `<pre style="background:#111827;color:#10B981;padding:12px;border-radius:10px;font-size:.74rem;overflow-x:auto;">${JSON.stringify({ partner: l.partner, event: l.endpoint, pii: '***MASKED***', status: l.status }, null, 2)}</pre>`);
@@ -815,13 +845,20 @@
       <div class="card-box" style="margin-bottom:14px;"><h3 style="margin:0;">Lender Assignment (Consent-Gated)</h3><small style="color:var(--muted);">Only Active Finance Partners (${partners.length}) appear below. Customer consent is verified before routing.</small></div>
       <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;">
         <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">App ID</th><th style="padding:9px;">Customer &amp; Consent</th><th style="padding:9px;">Loan</th><th style="padding:9px;">Assign Active Partner</th></tr></thead>
-        <tbody>${apps.map((a, i) => `<tr>
+        <tbody>${apps.map((a, i) => `<tr style="cursor:pointer;" onclick="EVahanAdminFinance.inspectRecord('assignment',${i})">
           <td style="padding:9px;"><strong>${a.appId}</strong></td>
           <td style="padding:9px;">${a.customerName}<br/><span class="badge b-green">✓ Consent Verified</span></td>
           <td style="padding:9px;">${fmt(a.loanAmount)}</td>
-          <td style="padding:9px;"><select class="form-select" onchange="EVahanAdminFinance.assignPartner(${i},this.value)"><option value="">-- Select Active Partner --</option>${partners.map(p=>`<option ${a.assignedPartner===p.name?'selected':''}>${p.name}</option>`).join('')}</select></td>
+          <td style="padding:9px;" onclick="event.stopPropagation()"><select class="form-select" onchange="EVahanAdminFinance.assignPartner(${i},this.value)"><option value="">-- Select Active Partner --</option>${partners.map(p=>`<option ${a.assignedPartner===p.name?'selected':''}>${p.name}</option>`).join('')}</select></td>
         </tr>`).join('') || '<tr><td colspan="4" style="padding:16px;text-align:center;color:var(--muted);">No applications available for assignment.</td></tr>'}</tbody>
       </table></div></div>`;
+  }
+
+  function routeAssignmentFromModal(idx) {
+    const partnerName = document.getElementById('assignModalPartner')?.value;
+    if (!partnerName) return;
+    closeFinDrawer();
+    assignPartner(idx, partnerName);
   }
 
   function assignPartner(idx, partnerName) {
@@ -1451,6 +1488,7 @@
     updateAppStatus,
     saveAppModalUpdate,
     assignPartner,
+    routeAssignmentFromModal,
     openOfferForm,
     saveOffer,
     saveKycStatus,
