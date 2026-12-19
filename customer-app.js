@@ -1982,10 +1982,61 @@
     } catch (e) {}
   }
 
+  async function syncDynamicNavbarCategories() {
+    let cats = [];
+    try {
+      const db = JSON.parse(localStorage.getItem('evahan_admin_db') || 'null');
+      if (db) {
+        const list = [...(db.primaryCats || []), ...(db.categories || [])];
+        cats = list.filter(c => c && c.name && c.active !== false);
+      }
+    } catch (_) {}
+    try {
+      const res = await fetch('https://e-vahan.onrender.com/api/categories');
+      if (res.ok) {
+        const data = await res.json();
+        const arr = Array.isArray(data) ? data : (data.categories || []);
+        if (arr.length) cats = arr.filter(c => c && c.name && c.active !== false);
+      }
+    } catch (_) {}
+    if (!cats.length) return;
+    cats.sort((a, b) => Number(a.displayOrder || 99) - Number(b.displayOrder || 99));
+
+    const navList = document.querySelector('.nav-links');
+    const mobDrawer = document.getElementById('mobileDrawer');
+    const existing = new Set(Array.from(navList?.querySelectorAll('button,a') || []).map(el => el.textContent.trim().toLowerCase()));
+    const quoteItem = Array.from(navList?.children || []).find(li => li.textContent.includes('Get a Quotation'));
+
+    cats.forEach(c => {
+      const name = String(c.name).trim();
+      if (!name || existing.has(name.toLowerCase())) return;
+      existing.add(name.toLowerCase());
+      if (navList) {
+        const li = document.createElement('li');
+        li.className = 'nav-item';
+        const btn = document.createElement('button');
+        btn.textContent = name;
+        btn.onclick = () => openVehicleListing(name);
+        li.appendChild(btn);
+        if (quoteItem) navList.insertBefore(li, quoteItem);
+        else navList.appendChild(li);
+      }
+      if (mobDrawer) {
+        const mobInner = mobDrawer.children[1] || mobDrawer;
+        const mBtn = document.createElement('button');
+        mBtn.className = 'mob-group-btn';
+        mBtn.textContent = name;
+        mBtn.onclick = () => { if (typeof closeMobileDrawer === 'function') closeMobileDrawer(); openVehicleListing(name); };
+        mobInner.appendChild(mBtn);
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     renderFeaturedVehicles();
     renderSparePartsPreview();
     updateHeaderBadges();
+    syncDynamicNavbarCategories();
     setTimeout(syncCustomerFromMongo, 500);
     const q = new URLSearchParams(window.location.search);
     if (q.get('action') === 'compare') openComparePage();
