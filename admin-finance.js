@@ -186,6 +186,32 @@
         statusPill: p.isActive ? 'Active' : 'Inactive (Draft)',
         customBodyHtml
       });
+    } else if (type === 'product') {
+      const p = financeService.getProducts()[idx]; if (!p) return;
+      const cardStyle = 'border-radius:12px;border:1px solid #E5E7EB;background:#FFFFFF;padding:20px;';
+      const lblStyle = 'font-size:.72rem;color:#6B7280;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;';
+      const kv = (k, v) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #F3F4F6;font-size:.82rem;"><span style="color:#6B7280;">${k}</span><strong style="text-align:right;">${v ?? '-'}</strong></div>`;
+      const customBodyHtml = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Product Identity</div>${kv('Product Name', p.name)}${kv('Partner Name', p.partner)}${kv('Product Code', p.id || '-')}${kv('Category', p.category || '-')}${kv('Status', p.active ? 'Active' : 'Inactive')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Interest &amp; Repayment</div>${kv('Interest Rate', `${p.rate || 9.5}% p.a.`)}${kv('Interest Model', p.rateType || 'Reducing Balance')}${kv('Tenure Range', `12–${p.tenure || 48} Months`)}${kv('Repayment', 'Monthly ECS / NACH')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Loan Limits</div>${kv('Min Loan', fmt(p.minLoan || 25000))}${kv('Max Loan', fmt(p.maxLoan || 1500000))}${kv('LTV Ratio', p.ltv || 'Up to 85%')}${kv('Processing Fee', p.procFee || '1.5% + GST')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Eligibility Criteria</div>${kv('Age Limit', '21–65 Years')}${kv('Min Monthly Income', fmt(p.minIncome || 18000))}${kv('Employment', 'Salaried / Self-Employed')}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Down Payment &amp; Charges</div>${kv('Down Payment Req.', '15% – 30%')}${kv('Foreclosure Charges', 'Nil after 12 EMIs (2% before)')}${kv('Late Payment Penalty', '2% per month on overdue')}${kv('Documentation Fee', '₹500 – ₹1,000')}${kv('Stamp Duty', 'As per state norms')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Supported Vehicles &amp; Schemes</div>${kv('Eligible Models', p.category || 'All EV Models')}${kv('Associated Scheme', p.scheme || 'Standard Green EV Scheme')}${kv('Special Benefits', '0.5% concession for women applicants')}${kv('Subsidy / FAME', 'Compatible with PM E-DRIVE / State EV')}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Required Documentation</div><ul style="margin:0;padding-left:18px;font-size:.82rem;line-height:1.6;"><li>Identity Proof (PAN)</li><li>Address Proof</li><li>Income Proof / Salary Slips</li><li>6-Month Bank Statement</li><li>Vehicle Proforma Invoice</li></ul></div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Disbursement &amp; Turnaround</div>${kv('Sanction TAT', '24–48 Hours')}${kv('Disbursement Mode', 'Direct to Dealer / OEM')}${kv('KFS Provided', 'Yes (Mandatory)')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Audit &amp; Status</div>${kv('Product Status', p.active ? 'Active' : 'Inactive')}${kv('Last Updated', new Date().toLocaleDateString('en-IN'))}</div>
+        </div>`;
+      openFinDrawer(`Finance Product Details — ${p.name}`, 'Finance Product', [], '', {
+        backLabel: 'Products',
+        statusPill: p.active ? 'Active' : 'Inactive',
+        customBodyHtml
+      });
     } else if (type === 'api') {
       const l = financeService.getApiLogs()[idx]; if (!l) return;
       openFinDrawer(`API Log — ${l.id}`, 'API & Webhook Logs', [['Log ID', l.id], ['Partner', l.partner], ['Endpoint', l.endpoint], ['HTTP Code', l.code], ['Status', l.status], ['Timestamp', l.at]], `<pre style="background:#111827;color:#10B981;padding:12px;border-radius:10px;font-size:.74rem;overflow-x:auto;">${JSON.stringify({ partner: l.partner, event: l.endpoint, pii: '***MASKED***', status: l.status }, null, 2)}</pre>`);
@@ -449,7 +475,7 @@
       </div>
       <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;">
         <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:10px;">Product Name</th><th style="padding:10px;">Partner</th><th style="padding:10px;">Category</th><th style="padding:10px;">Rate</th><th style="padding:10px;">Tenure</th><th style="padding:10px;">Status</th></tr></thead>
-        <tbody>${list.map((p, i) => `<tr><td style="padding:10px;"><strong>${p.name}</strong></td><td style="padding:10px;">${p.partner}</td><td style="padding:10px;">${p.category}</td><td style="padding:10px;">${p.rate}% (${p.rateType})</td><td style="padding:10px;">${p.tenure}M</td><td style="padding:10px;"><button class="btn-sm btn-outline" onclick="EVahanAdminFinance.toggleProduct(${i})">${p.active ? 'Active' : 'Inactive'}</button></td></tr>`).join('') || '<tr><td colspan="6" style="padding:16px;text-align:center;color:var(--muted);">No finance products added yet.</td></tr>'}</tbody>
+        <tbody>${list.map((p, i) => `<tr style="cursor:pointer;" onclick="EVahanAdminFinance.inspectRecord('product',${i})"><td style="padding:10px;"><strong>${p.name}</strong></td><td style="padding:10px;">${p.partner}</td><td style="padding:10px;">${p.category}</td><td style="padding:10px;">${p.rate}% (${p.rateType})</td><td style="padding:10px;">${p.tenure}M</td><td style="padding:10px;"><button class="btn-sm btn-outline" onclick="event.stopPropagation();EVahanAdminFinance.toggleProduct(${i})">${p.active ? 'Active' : 'Inactive'}</button></td></tr>`).join('') || '<tr><td colspan="6" style="padding:16px;text-align:center;color:var(--muted);">No finance products added yet.</td></tr>'}</tbody>
       </table></div></div>`;
   }
 
