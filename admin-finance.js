@@ -413,6 +413,36 @@
         statusPill: a.status || 'New Lead',
         customBodyHtml
       });
+    } else if (type === 'emi') {
+      const disbs = financeService.getDisbursements().filter(d => d.status === 'Fully Disbursed');
+      const d = disbs[idx]; if (!d) return;
+      const loanRef = `LN-XXXX-${String(d.appId || '0000').slice(-4)}`;
+      const app = financeService.getApplications().find(a => a.appId === d.appId) || {};
+      const tenure = Number(app.tenureMonths || 36);
+      const paidEmis = Number(d.paidEmis || 0);
+      const pendingEmis = Math.max(0, tenure - paidEmis);
+      const schedule = Array.isArray(d.schedule) ? d.schedule : [];
+      const cardStyle = 'border-radius:12px;border:1px solid #E5E7EB;background:#FFFFFF;padding:20px;';
+      const lblStyle = 'font-size:.72rem;color:#6B7280;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;';
+      const kv = (k, v) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #F3F4F6;font-size:.82rem;"><span style="color:#6B7280;">${k}</span><strong style="text-align:right;">${v ?? '-'}</strong></div>`;
+      const customBodyHtml = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Loan Account Summary</div>${kv('Loan Ref', loanRef)}${kv('Customer Name', d.customer || '-')}${kv('Partner Lender', d.partner || '-')}${kv('Status', d.emiStatus || 'Active')}${kv('Vehicle Model', app.vehicleBrand ? `${app.vehicleBrand} ${app.vehicleModel || ''}`.trim() : '-')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Principal &amp; Schedule</div>${kv('Principal Amount', fmt(d.disbursed || 0))}${kv('Tenure', `${tenure} Months`)}${kv('Paid EMIs', paidEmis)}${kv('Pending EMIs', pendingEmis)}${kv('Remaining Principal', fmt(d.remainingPrincipal ?? d.disbursed ?? 0))}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Repayment Metadata</div>${kv('EMI Amount', d.emiAmount ? fmt(d.emiAmount) : '-')}${kv('Interest Rate', app.rate ? `${app.rate}%` : '-')}${kv('Repayment Mode', d.repaymentMode || 'ECS / NACH')}${kv('Data Source', 'Lender-Reported')}${kv('Frequency', 'Monthly')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Next Due &amp; Compliance</div>${kv('Next Due Date', d.nextDueDate || '-')}${kv('Overdue Amount', fmt(d.overdueAmount || 0))}${kv('Bounce Count', d.bounceCount || 0)}<div style="margin-top:8px;padding:8px 10px;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:8px;font-size:.74rem;color:#064E3B;font-weight:700;">E-Vahan does not collect loan EMIs.</div></div>
+        </div>
+        <div style="${cardStyle}"><div style="${lblStyle}">Lender-Reported Repayment Schedule</div>
+          <div class="table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.8rem;">
+            <thead><tr style="background:#F8FAF8;text-align:left;"><th style="padding:8px;">Installment #</th><th style="padding:8px;">Due Date</th><th style="padding:8px;">Principal</th><th style="padding:8px;">Interest</th><th style="padding:8px;">Total EMI</th><th style="padding:8px;">Status</th></tr></thead>
+            <tbody>${schedule.length ? schedule.map(row => `<tr style="border-bottom:1px solid #F3F4F6;"><td style="padding:8px;">#${row.no}</td><td style="padding:8px;">${row.dueDate}</td><td style="padding:8px;">${fmt(row.principal)}</td><td style="padding:8px;">${fmt(row.interest)}</td><td style="padding:8px;"><strong>${fmt(row.totalEmi)}</strong></td><td style="padding:8px;"><span class="badge ${row.status==='Paid'?'b-green':''}">${row.status}</span></td></tr>`).join('') : '<tr><td colspan="6" style="padding:16px;text-align:center;color:#6B7280;">Individual installment schedule has not been reported by the lender yet.</td></tr>'}</tbody>
+          </table></div>
+        </div>`;
+      openFinDrawer(`Repayment Details — ${loanRef}`, 'EMI & Repayment', [], '', {
+        backLabel: 'EMI Tracking',
+        statusPill: d.emiStatus || 'Active',
+        customBodyHtml
+      });
     } else if (type === 'api') {
       const l = financeService.getApiLogs()[idx]; if (!l) return;
       openFinDrawer(`API Log — ${l.id}`, 'API & Webhook Logs', [['Log ID', l.id], ['Partner', l.partner], ['Endpoint', l.endpoint], ['HTTP Code', l.code], ['Status', l.status], ['Timestamp', l.at]], `<pre style="background:#111827;color:#10B981;padding:12px;border-radius:10px;font-size:.74rem;overflow-x:auto;">${JSON.stringify({ partner: l.partner, event: l.endpoint, pii: '***MASKED***', status: l.status }, null, 2)}</pre>`);
@@ -1188,7 +1218,7 @@
       <div class="card-box" style="margin-bottom:14px;"><h3 style="margin:0;">EMI &amp; Repayment Tracking (Lender-Reported Metadata)</h3><small style="color:var(--muted);">Displays lender-reported repayment schedule metadata. E-Vahan does not collect loan EMIs.</small></div>
       <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;">
         <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">Loan Ref</th><th style="padding:9px;">Customer</th><th style="padding:9px;">Partner</th><th style="padding:9px;">Principal</th><th style="padding:9px;">Paid / Pending EMIs</th><th style="padding:9px;">Status</th></tr></thead>
-        <tbody>${disbs.map(d => `<tr><td style="padding:9px;"><strong>LN-XXXX-${d.appId.slice(-4)}</strong></td><td style="padding:9px;">${d.customer}</td><td style="padding:9px;">${d.partner}</td><td style="padding:9px;">${fmt(d.disbursed)}</td><td style="padding:9px;">0 / 36</td><td style="padding:9px;"><span class="badge b-green">Active</span></td></tr>`).join('') || '<tr><td colspan="6" style="padding:16px;text-align:center;color:var(--muted);">No disbursed loans yet.</td></tr>'}</tbody>
+        <tbody>${disbs.map((d, i) => `<tr style="cursor:pointer;" onclick="EVahanAdminFinance.inspectRecord('emi',${i})"><td style="padding:9px;"><strong>LN-XXXX-${d.appId.slice(-4)}</strong></td><td style="padding:9px;">${d.customer}</td><td style="padding:9px;">${d.partner}</td><td style="padding:9px;">${fmt(d.disbursed)}</td><td style="padding:9px;">0 / 36</td><td style="padding:9px;"><span class="badge b-green">Active</span></td></tr>`).join('') || '<tr><td colspan="6" style="padding:16px;text-align:center;color:var(--muted);">No disbursed loans yet.</td></tr>'}</tbody>
       </table></div></div>`;
   }
 
