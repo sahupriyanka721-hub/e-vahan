@@ -184,7 +184,7 @@
           <div style="${cardStyle}"><div style="${lblStyle}">Integration Capabilities (13 Standardized)</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:.75rem;">${caps13.map(cap => { const on = enabledCaps.includes(cap); return `<div style="color:${on ? '#064E3B' : '#9CA3AF'};">${on ? '✓' : '—'} ${cap}</div>`; }).join('')}</div></div>
           <div style="${cardStyle}"><div style="${lblStyle}">Audit Trail / Recent Logs</div><div style="font-size:.82rem;color:#111827;">Last Config Check: <strong>${new Date().toLocaleDateString('en-IN')}</strong></div><div style="font-size:.76rem;color:#6B7280;margin-top:4px;">Credentials masked; all changes logged to Finance Audit Logs.</div></div>
         </div>`;
-      openFinDrawer(`Lender Details — ${p.name}`, 'Finance Partner', [], '', {
+      openFinDrawer(`Lender Details — ${p.name}`, 'Lender Management', [], '', {
         backLabel: 'Partners',
         statusPill: p.isActive ? 'Active' : 'Inactive (Draft)',
         customBodyHtml
@@ -569,7 +569,7 @@
 
     const titles = {
       'fin-dashboard': 'Finance Dashboard',
-      'fin-partners': 'Finance Partners',
+      'fin-partners': 'Lender Management',
       'fin-products': 'Finance Products',
       'fin-schemes': 'Finance Schemes',
       'fin-settings': 'Finance Settings',
@@ -714,8 +714,8 @@
     const list = financeService.getPartners();
     main.innerHTML = `
       <div class="card-box" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <div><h3 style="margin:0;">Finance Partners (${list.length})</h3><small style="color:var(--muted);">Prospective partners default to Inactive (isActive: false) until explicitly onboarded.</small></div>
-        <button class="btn-sm btn-primary" onclick="EVahanAdminFinance.openPartnerForm()">+ Add Finance Partner</button>
+        <div><h3 style="margin:0;">Lender Management (${list.length})</h3><small style="color:var(--muted);">Prospective lenders default to Inactive (isActive: false) until explicitly onboarded.</small></div>
+        <button class="btn-sm btn-primary" onclick="EVahanAdminFinance.openPartnerForm()">+ Add Lender</button>
       </div>
       <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;">
         <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:10px;">Partner</th><th style="padding:10px;">Type</th><th style="padding:10px;">Categories</th><th style="padding:10px;">Rate Range</th><th style="padding:10px;">Integration</th><th style="padding:10px;">Public</th><th style="padding:10px;">Action</th></tr></thead>
@@ -736,7 +736,7 @@
     const allCats = ['Electric Scooter','Electric Motorcycle','Electric Rickshaw','Electric Auto','Electric Cargo Loader','Electric Car','Electric Commercial Vehicles','Electric LCV','Electric Bus'];
     const curCats = Array.isArray(p.supportedVehicleCategories) && p.supportedVehicleCategories.length ? p.supportedVehicleCategories.join(', ') : String(p.categories || 'Electric Scooter, Electric Auto');
     document.getElementById('adminMainContent').innerHTML = `
-      <div class="card-box"><h3 style="margin:0 0 12px;">${editIdx !== null ? 'Edit' : 'Add'} Finance Partner (17-Field Lender Config)</h3>
+      <div class="card-box"><h3 style="margin:0 0 12px;">${editIdx !== null ? 'Edit' : 'Add'} Lender (17-Field Lender Config)</h3>
         <form onsubmit="event.preventDefault();EVahanAdminFinance.savePartner(${editIdx !== null ? editIdx : 'null'})">
           <div class="grid-2" style="margin-bottom:12px;">
             <div><label style="font-size:.78rem;font-weight:700;">1. Company Name *</label><input id="fpName" class="form-input" style="width:100%;" required value="${p.name||''}"/></div>
