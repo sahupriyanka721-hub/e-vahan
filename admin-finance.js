@@ -124,7 +124,10 @@
           <h3 style="margin:0;font-size:1.15rem;color:#fff;">${title}</h3>
           ${statusHtml}
         </div>
-        <button type="button" onclick="EVahanAdminFinance.closeFinDrawer()" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);padding:6px 14px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.84rem;">&times; Close</button>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          ${options.headerRightHtml || ''}
+          <button type="button" onclick="EVahanAdminFinance.closeFinDrawer()" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);padding:6px 14px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.84rem;">&times; Close</button>
+        </div>
       </div>
       <div style="padding:24px 32px;max-width:1440px;margin:0 auto;">${bodyHtml}</div>`;
     document.body.appendChild(wrap);
@@ -244,6 +247,40 @@
       openFinDrawer(`Finance Scheme Details — ${s.code || s.name}`, 'Finance Scheme', [], '', {
         backLabel: 'Schemes',
         statusPill: s.status || 'Active',
+        customBodyHtml
+      });
+    } else if (type === 'enquiry') {
+      const e = financeService.getEnquiries()[idx]; if (!e) return;
+      const schemes = (financeService.getSchemes ? financeService.getSchemes() : []).slice(0, 3);
+      const cardStyle = 'border-radius:12px;border:1px solid #E5E7EB;background:#FFFFFF;padding:20px;';
+      const lblStyle = 'font-size:.72rem;color:#6B7280;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;';
+      const kv = (k, v) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #F3F4F6;font-size:.82rem;"><span style="color:#6B7280;">${k}</span><strong style="text-align:right;">${v ?? '-'}</strong></div>`;
+      const customBodyHtml = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Customer Information</div>${kv('Full Name', e.fullName || '-')}${kv('Contact', e.mobile ? `+91 ${e.mobile}` : '-')}${kv('Email', e.email || '-')}${kv('Location', `${e.city || '-'}${e.state ? ', ' + e.state : ''}`)}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Vehicle Interest</div>${kv('Vehicle Model', `${e.vehicleBrand || ''} ${e.vehicleModel || ''}`.trim() || '-')}${kv('Showroom Price', fmt(e.vehiclePrice || 0))}${kv('On-Road Price', fmt(e.onRoadPrice || e.vehiclePrice || 0))}${kv('Category', e.vehicleCategory || 'Electric Scooter')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Loan Requirements</div>${kv('Requested Loan', fmt(e.loanAmount || 0))}${kv('Down Payment', fmt(e.downPayment || 0))}${kv('Tenure', `${e.tenureMonths || 36} Months`)}${kv('Target EMI', e.targetEmi ? fmt(e.targetEmi) : 'Indicative')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Enquiry Status &amp; Logistics</div>${kv('Enquiry ID', e.enquiryId || '-')}${kv('Created Date', e.createdAt || '-')}${kv('Source', e.source || 'Homepage "Apply for EV Finance"')}${kv('Status', e.status || 'New')}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Customer Profile &amp; Consent</div>${kv('Employment Type', e.employmentType || 'Salaried')}${kv('Monthly Income', fmt(e.monthlyIncome || 45000))}${kv('Credit Consent', e.consentAt ? `Granted (${e.consentAt})` : 'Pending / Explicit')}${kv('Preferred Lenders', e.preferredLenders || 'All Active Partners')}${kv('KYC Self-Declared', 'Ready (Reference Only)')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Follow-Up &amp; Notes</div>${kv('Next Follow-Up', e.followUpDate || 'Not Set')}${kv('Assigned Executive', e.assignedTo || 'Finance Desk')}${kv('Remarks / Notes', e.notes || 'No remarks yet.')}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Eligible Schemes Identified</div>${schemes.length ? schemes.map(sc => kv(sc.name, `${sc.rate}% (${sc.partner})`)).join('') : '<div style="font-size:.82rem;color:#6B7280;">No matching schemes configured yet.</div>'}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Document Uploads (Pre-App)</div>${kv('PAN Card', 'Pending')}${kv('Address Proof', 'Pending')}${kv('Income Proof', 'Pending')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Action Center</div>
+            <select class="form-select" style="width:100%;margin-bottom:8px;" onchange="EVahanAdminFinance.updateEnquiryStatus(${idx},this.value)">${ENQ_STATUSES.map(st=>`<option ${e.status===st?'selected':''}>${st}</option>`).join('')}</select>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-sm btn-primary" onclick="EVahanAdminFinance.closeFinDrawer();EVahanAdminFinance.convertToApplication(${idx})">Convert to Application</button>
+              <button type="button" class="btn-sm btn-outline" onclick="EVahanAdminFinance.updateEnquiryStatus(${idx},'Invalid');EVahanAdminFinance.closeFinDrawer();EVahanAdminFinance.renderFinanceView('fin-enquiries')">Reject Lead</button>
+            </div>
+          </div>
+        </div>`;
+      openFinDrawer(`Enquiry Details — ${e.enquiryId}`, 'Finance Enquiry', [], '', {
+        backLabel: 'Enquiries',
+        statusPill: e.status || 'New Lead / Enquiry',
+        headerRightHtml: `<button type="button" onclick="EVahanAdminFinance.closeFinDrawer();EVahanAdminFinance.convertToApplication(${idx})" style="background:#10B981;color:#fff;border:none;padding:6px 14px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.82rem;">Convert to Full Application</button>`,
         customBodyHtml
       });
     } else if (type === 'api') {
@@ -631,13 +668,13 @@
       </div>
       <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;">
         <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">Enquiry ID</th><th style="padding:9px;">Customer</th><th style="padding:9px;">Vehicle &amp; Loan</th><th style="padding:9px;">Follow-Up</th><th style="padding:9px;">Status</th><th style="padding:9px;">Actions</th></tr></thead>
-        <tbody>${list.map((e, i) => `<tr>
+        <tbody>${list.map((e, i) => `<tr style="cursor:pointer;" onclick="EVahanAdminFinance.inspectRecord('enquiry',${i})">
           <td style="padding:9px;"><strong>${e.enquiryId}</strong><br/><small>${e.createdAt||'-'}</small></td>
-          <td style="padding:9px;"><strong>${e.fullName}</strong><br/><small><a href="tel:${e.mobile}">${e.mobile}</a> • ${e.city}</small></td>
+          <td style="padding:9px;"><strong>${e.fullName}</strong><br/><small><a href="tel:${e.mobile}" onclick="event.stopPropagation()">${e.mobile}</a> • ${e.city}</small></td>
           <td style="padding:9px;">${e.vehicleBrand} ${e.vehicleModel}<br/><small>Loan: ${fmt(e.loanAmount)} (${e.tenureMonths}M)</small></td>
           <td style="padding:9px;"><small>${e.followUpDate||'Not Set'}</small></td>
-          <td style="padding:9px;"><select class="form-select" onchange="EVahanAdminFinance.updateEnquiryStatus(${i},this.value)">${ENQ_STATUSES.map(s=>`<option ${e.status===s?'selected':''}>${s}</option>`).join('')}</select></td>
-          <td style="padding:9px;"><button class="btn-sm btn-primary" onclick="EVahanAdminFinance.convertToApplication(${i})">Convert to App</button></td>
+          <td style="padding:9px;" onclick="event.stopPropagation()"><select class="form-select" onchange="EVahanAdminFinance.updateEnquiryStatus(${i},this.value)">${ENQ_STATUSES.map(s=>`<option ${e.status===s?'selected':''}>${s}</option>`).join('')}</select></td>
+          <td style="padding:9px;" onclick="event.stopPropagation()"><button class="btn-sm btn-primary" onclick="EVahanAdminFinance.convertToApplication(${i})">Convert to App</button></td>
         </tr>`).join('') || '<tr><td colspan="6" style="padding:16px;text-align:center;color:var(--muted);">No enquiries found.</td></tr>'}</tbody>
       </table></div></div>`;
   }
