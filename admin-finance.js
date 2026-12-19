@@ -212,6 +212,40 @@
         statusPill: p.active ? 'Active' : 'Inactive',
         customBodyHtml
       });
+    } else if (type === 'scheme') {
+      const s = financeService.getSchemes()[idx]; if (!s) return;
+      const partnerObj = financeService.getPartners().find(pt => pt.name === s.partner) || {};
+      const apps = financeService.getApplications().filter(a => a.scheme === s.code || a.partner === s.partner);
+      const disbs = financeService.getDisbursements ? financeService.getDisbursements().filter(d => d.partner === s.partner) : [];
+      const disbVol = disbs.reduce((sum, d) => sum + Number(d.disbursed || 0), 0);
+      const endMs = s.endDate ? new Date(s.endDate).getTime() : NaN;
+      const daysRem = !isNaN(endMs) ? Math.max(0, Math.ceil((endMs - Date.now()) / 86400000)) : '-';
+      const allCats = ['Electric Scooter','Electric Motorcycle','Electric Rickshaw','Electric Auto','Electric Cargo Loader','Electric Car','Electric Commercial Vehicles','Electric LCV','Electric Bus'];
+      const enabledCats = String(s.categories || partnerObj.categories || 'Electric Scooter, Electric Auto').split(',').map(x => x.trim()).filter(Boolean);
+      const cardStyle = 'border-radius:12px;border:1px solid #E5E7EB;background:#FFFFFF;padding:20px;';
+      const lblStyle = 'font-size:.72rem;color:#6B7280;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;';
+      const kv = (k, v) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #F3F4F6;font-size:.82rem;"><span style="color:#6B7280;">${k}</span><strong style="text-align:right;">${v ?? '-'}</strong></div>`;
+      const customBodyHtml = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Scheme Identity</div>${kv('Scheme Code', s.code || '-')}${kv('Scheme Name', s.name || '-')}${kv('Partner', s.partner || '-')}${kv('Status', s.status || 'Active')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Interest &amp; Tenure</div>${kv('Special Rate', `${s.rate || '-'}%`)}${kv('Standard Rate', s.stdRate ? `${s.stdRate}%` : '-')}${kv('Tenure Range', s.tenure || '12–48 Months')}${kv('Interest Model', s.rateType || 'Reducing Balance')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Validity &amp; Dates</div>${kv('Start Date', s.startDate || '-')}${kv('End Date', s.endDate || '-')}${kv('Days Remaining', daysRem === '-' ? '-' : `${daysRem} Days`)}${kv('Auto-Expire', s.autoExpire ? 'Enabled' : 'Manual')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Key Benefits</div>${kv('Down Payment %', s.downPaymentPct || '-')}${kv('Processing Fee', s.procFee || '-')}${kv('Foreclosure Terms', s.foreclosure || '-')}${kv('Subsidy / Bonus', s.bonus || '-')}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Eligible Categories &amp; Models</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px;font-size:.78rem;">${allCats.map(c => { const on = enabledCats.some(e => e.toLowerCase().includes(c.toLowerCase().replace(/s$/,''))); return `<div style="color:${on ? '#064E3B' : '#9CA3AF'};font-weight:${on ? '700' : '500'};">${on ? '✅' : '⬜'} ${c}</div>`; }).join('')}</div></div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Terms &amp; Conditions</div><ul style="margin:0;padding-left:18px;font-size:.82rem;line-height:1.6;">${s.terms ? String(s.terms).split('\n').map(t => `<li>${t}</li>`).join('') : '<li>Subject to lender credit appraisal and KFS terms.</li><li>Valid for eligible EV categories within scheme dates.</li>'}</ul></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Partner Mapping</div>${kv('Financier', s.partner || '-')}${kv('Integration Type', partnerObj.integration || 'MANUAL')}${kv('Locations', partnerObj.locations || 'Pan India')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Usage &amp; Metrics</div>${kv('Applications Linked', apps.length)}${kv('Approved', apps.filter(a => a.status === 'Approved' || a.status === 'Disbursed').length)}${kv('Disbursed Volume', fmt(disbVol))}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Audit Trail</div>${kv('Created Date', s.startDate || new Date().toLocaleDateString('en-IN'))}${kv('Last Updated', new Date().toLocaleDateString('en-IN'))}</div>
+        </div>`;
+      openFinDrawer(`Finance Scheme Details — ${s.code || s.name}`, 'Finance Scheme', [], '', {
+        backLabel: 'Schemes',
+        statusPill: s.status || 'Active',
+        customBodyHtml
+      });
     } else if (type === 'api') {
       const l = financeService.getApiLogs()[idx]; if (!l) return;
       openFinDrawer(`API Log — ${l.id}`, 'API & Webhook Logs', [['Log ID', l.id], ['Partner', l.partner], ['Endpoint', l.endpoint], ['HTTP Code', l.code], ['Status', l.status], ['Timestamp', l.at]], `<pre style="background:#111827;color:#10B981;padding:12px;border-radius:10px;font-size:.74rem;overflow-x:auto;">${JSON.stringify({ partner: l.partner, event: l.endpoint, pii: '***MASKED***', status: l.status }, null, 2)}</pre>`);
@@ -520,7 +554,7 @@
       </div>
       <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;">
         <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:10px;">Scheme Code &amp; Name</th><th style="padding:10px;">Partner</th><th style="padding:10px;">Interest</th><th style="padding:10px;">Dates</th><th style="padding:10px;">Status</th></tr></thead>
-        <tbody>${list.map(s => `<tr><td style="padding:10px;"><strong>${s.code}</strong> — ${s.name}</td><td style="padding:10px;">${s.partner}</td><td style="padding:10px;">${s.rate}%</td><td style="padding:10px;">${s.startDate} to ${s.endDate}</td><td style="padding:10px;"><span class="badge b-green">${s.status}</span></td></tr>`).join('') || '<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--muted);">No schemes created yet.</td></tr>'}</tbody>
+        <tbody>${list.map((s, i) => `<tr style="cursor:pointer;" onclick="EVahanAdminFinance.inspectRecord('scheme',${i})"><td style="padding:10px;"><strong>${s.code}</strong> — ${s.name}</td><td style="padding:10px;">${s.partner}</td><td style="padding:10px;">${s.rate}%</td><td style="padding:10px;">${s.startDate} to ${s.endDate}</td><td style="padding:10px;"><span class="badge b-green">${s.status}</span></td></tr>`).join('') || '<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--muted);">No schemes created yet.</td></tr>'}</tbody>
       </table></div></div>`;
   }
 
