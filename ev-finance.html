@@ -108,33 +108,107 @@
 
   <section id="emi-calculator-section" class="sec" style="background:var(--bg);max-width:none;border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
     <div style="max-width:1200px;margin:0 auto;">
-      <h2 style="margin:0 0 14px;color:var(--primary);">Advanced EV Loan EMI Calculator</h2>
+      <h2 style="margin:0 0 14px;color:var(--primary);">Calculate Your EV Loan EMI</h2>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;">
+        <!-- Left Card: Inputs -->
         <div class="card">
-          <label style="font-size:.78rem;font-weight:700;">Vehicle Price (₹)</label>
-          <input id="emiAdvPrice" type="number" class="form-input" value="150000" style="margin-bottom:10px;" oninput="EVahanEmiEngine.updateEmiDashboard()" />
-          <label style="font-size:.78rem;font-weight:700;">Down Payment (₹)</label>
-          <input id="emiAdvDown" type="number" class="form-input" value="30000" style="margin-bottom:10px;" oninput="EVahanEmiEngine.updateEmiDashboard()" />
-          <label style="font-size:.78rem;font-weight:700;">Annual Interest Rate (%)</label>
-          <input id="emiAdvRate" type="number" step="0.1" class="form-input" value="9.5" style="margin-bottom:10px;" oninput="EVahanEmiEngine.updateEmiDashboard()" />
-          <label style="font-size:.78rem;font-weight:700;">Loan Tenure (Months)</label>
-          <input id="emiAdvTenure" type="number" class="form-input" value="36" min="12" max="84" step="6" oninput="EVahanEmiEngine.updateEmiDashboard()" />
-          <div style="margin-top:8px;font-size:.82rem;">Loan Amount: <strong id="emiAdvLoanAmt">₹1,20,000</strong></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+            <label style="font-size:.82rem;font-weight:700;">Vehicle Price (₹)</label>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+              <button type="button" onclick="EVahanEmiEngine.setEmiPrice(100000)" style="padding:3px 8px;border-radius:999px;border:1px solid var(--border);background:var(--bg);font-size:.72rem;font-weight:700;cursor:pointer;">₹1.0L</button>
+              <button type="button" onclick="EVahanEmiEngine.setEmiPrice(150000)" style="padding:3px 8px;border-radius:999px;border:1px solid var(--border);background:var(--bg);font-size:.72rem;font-weight:700;cursor:pointer;">₹1.5L</button>
+              <button type="button" onclick="EVahanEmiEngine.setEmiPrice(250000)" style="padding:3px 8px;border-radius:999px;border:1px solid var(--border);background:var(--bg);font-size:.72rem;font-weight:700;cursor:pointer;">₹2.5L</button>
+              <button type="button" onclick="EVahanEmiEngine.setEmiPrice(400000)" style="padding:3px 8px;border-radius:999px;border:1px solid var(--border);background:var(--bg);font-size:.72rem;font-weight:700;cursor:pointer;">₹4.0L</button>
+            </div>
+          </div>
+          <input id="emiAdvPrice" type="number" class="form-input" value="150000" style="margin-bottom:12px;" oninput="EVahanEmiEngine.updateEmiDashboard()" />
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <label style="font-size:.82rem;font-weight:700;">Down Payment (₹)</label>
+            <input id="emiAdvDown" type="number" class="form-input" style="width:110px;padding:6px 10px;" value="30000" oninput="EVahanEmiEngine.updateEmiDashboard()" />
+          </div>
+          <input id="emiAdvDownRange" type="range" min="0" max="150000" step="1000" value="30000" style="width:100%;accent-color:#064E3B;margin-bottom:12px;" oninput="document.getElementById('emiAdvDown').value=this.value;EVahanEmiEngine.updateEmiDashboard()" />
+
+          <div style="background:var(--mint);border:1px solid #A7F3D0;border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:.8rem;font-weight:600;color:#064E3B;">Auto-Calculated Loan Amount</span>
+            <strong id="emiAdvLoanAmt" style="color:#064E3B;font-size:1rem;">₹1,20,000</strong>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <label style="font-size:.82rem;font-weight:700;">Annual Interest Rate (%)</label>
+            <input id="emiAdvRate" type="number" step="0.1" class="form-input" style="width:90px;padding:6px 10px;" value="9.5" oninput="EVahanEmiEngine.updateEmiDashboard()" />
+          </div>
+          <input id="emiAdvRateRange" type="range" min="0" max="24" step="0.1" value="9.5" style="width:100%;accent-color:#064E3B;margin-bottom:12px;" oninput="document.getElementById('emiAdvRate').value=this.value;EVahanEmiEngine.updateEmiDashboard()" />
+
+          <div style="margin-bottom:12px;">
+            <label style="font-size:.82rem;font-weight:700;display:block;margin-bottom:4px;">Interest Calculation Mode</label>
+            <select id="emiAdvMode" class="form-select" style="border-color:#10B981;" onchange="EVahanEmiEngine.updateEmiDashboard()">
+              <option value="reducing" selected>Reducing Balance</option>
+              <option value="flat">Flat Interest Rate</option>
+            </select>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+            <div><label style="font-size:.76rem;font-weight:700;display:block;margin-bottom:4px;">Processing Fee (₹)</label><input id="emiAdvProcFee" type="number" class="form-input" value="0" oninput="EVahanEmiEngine.updateEmiDashboard()" /></div>
+            <div><label style="font-size:.76rem;font-weight:700;display:block;margin-bottom:4px;">Insurance / Other (₹)</label><input id="emiAdvOtherFee" type="number" class="form-input" value="0" oninput="EVahanEmiEngine.updateEmiDashboard()" /></div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <label style="font-size:.82rem;font-weight:700;">Loan Tenure (12 – 84 Months)</label>
+            <input id="emiAdvTenure" type="number" class="form-input" style="width:90px;padding:6px 10px;" value="36" min="12" max="84" step="6" oninput="EVahanEmiEngine.updateEmiDashboard()" />
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${[12,18,24,36,48,60,72,84].map(m => `<button type="button" class="emi-tenure-pill" data-months="${m}" onclick="EVahanEmiEngine.setEmiTenure(${m})" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:${m===36?'#064E3B':'var(--bg)'};color:${m===36?'#fff':'var(--text)'};font-size:.75rem;font-weight:700;cursor:pointer;">${m}M</button>`).join('')}
+          </div>
         </div>
+
+        <!-- Right Card: Results -->
         <div class="card">
-          <div style="background:var(--primary);color:#fff;border-radius:12px;padding:16px;margin-bottom:14px;">
-            <div style="font-size:.72rem;opacity:.85;">ESTIMATED MONTHLY EMI</div>
-            <div id="emiAdvMonthly" style="font-size:1.85rem;font-weight:800;">₹3,844</div>
+          <div style="background:linear-gradient(135deg,#064E3B,#10B981);color:#fff;border-radius:14px;padding:18px 20px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <div style="font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;opacity:.85;">ESTIMATED MONTHLY EMI</div>
+              <div id="emiAdvMonthly" style="font-size:2rem;font-weight:800;line-height:1.15;">₹3,844</div>
+            </div>
+            <span style="background:#D1FAE5;color:#064E3B;padding:5px 12px;border-radius:999px;font-size:.76rem;font-weight:800;">Reducing Balance</span>
           </div>
-          <div id="emiAdvChart" style="margin-bottom:12px;"></div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;font-size:.78rem;">
-            <div style="background:var(--bg);padding:8px;border-radius:8px;">Principal<br/><strong id="emiAdvOutPrincipal">₹1,20,000</strong></div>
-            <div style="background:var(--bg);padding:8px;border-radius:8px;">Interest<br/><strong id="emiAdvOutInterest">₹18,384</strong></div>
-            <div style="background:var(--bg);padding:8px;border-radius:8px;">Total<br/><strong id="emiAdvOutTotal">₹1,38,384</strong></div>
-            <div style="background:var(--bg);padding:8px;border-radius:8px;">Down<br/><strong id="emiAdvOutDown">₹30,000</strong></div>
-            <div style="background:var(--bg);padding:8px;border-radius:8px;">Tenure<br/><strong id="emiAdvOutTenure">36 Months</strong></div>
-            <div style="background:var(--mint);padding:8px;border-radius:8px;">Indicative APR<br/><strong id="emiAdvOutApr">9.50%</strong></div>
+
+          <div id="emiAdvChart" style="border:1px solid var(--border);border-radius:12px;padding:8px;margin-bottom:14px;background:var(--bg);"></div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-bottom:10px;font-size:.78rem;">
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:9px;"><div style="color:var(--muted);font-size:.68rem;">Total Loan Amount</div><strong id="emiAdvOutPrincipal">₹1,20,000</strong></div>
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:9px;"><div style="color:var(--muted);font-size:.68rem;">Total Interest Payable</div><strong id="emiAdvOutInterest">₹18,384</strong></div>
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:9px;"><div style="color:var(--muted);font-size:.68rem;">Total Repayment</div><strong id="emiAdvOutTotal">₹1,38,384</strong></div>
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:9px;"><div style="color:var(--muted);font-size:.68rem;">Down Payment</div><strong id="emiAdvOutDown">₹30,000</strong></div>
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:9px;"><div style="color:var(--muted);font-size:.68rem;">Loan Tenure</div><strong id="emiAdvOutTenure">36 Months</strong></div>
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:9px;"><div style="color:var(--muted);font-size:.68rem;">Total Initial Payment</div><strong id="emiAdvOutInitial">₹30,000</strong></div>
           </div>
+          <div style="background:var(--mint);border:1px solid #A7F3D0;border-radius:10px;padding:8px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;font-size:.8rem;">
+            <span style="color:#064E3B;font-weight:700;">Indicative APR</span>
+            <strong id="emiAdvOutApr" style="color:#064E3B;">9.50% p.a.</strong>
+          </div>
+
+          <div id="emiDpCompare" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;font-size:.76rem;"></div>
+          <div style="font-size:.72rem;color:var(--muted);margin-bottom:10px;font-style:italic;">Indicative APR &amp; EMI only — not a confirmed lender offer.</div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <button type="button" class="btn-primary-sm" onclick="EVahanFinance.open8StepWizard()">Apply for Finance</button>
+            <button type="button" class="btn-outline-sm" onclick="EVahanEmiEngine.resetEmiDashboard()">Reset Calculator</button>
+            <button type="button" class="btn-outline-sm" onclick="EVahanEmiEngine.downloadEmiDetails()"><i class="fas fa-download"></i> Download EMI Details</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-outline-sm" onclick="EVahanEmiEngine.shareEmiDetails()"><i class="fas fa-share-alt"></i> Share</button>
+            <button type="button" class="btn-outline-sm" style="color:#16A34A;border-color:#16A34A;" onclick="EVahanEmiEngine.shareEmiWhatsApp()"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+          </div>
+
+          <details style="margin-top:12px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--bg);">
+            <summary style="cursor:pointer;font-size:.82rem;font-weight:700;color:#064E3B;">View Repayment Schedule</summary>
+            <div class="table-responsive" style="max-height:240px;overflow:auto;margin-top:10px;">
+              <table style="width:100%;border-collapse:collapse;font-size:.75rem;text-align:right;background:#fff;">
+                <thead><tr style="background:var(--mint);color:#064E3B;border-bottom:1px solid #A7F3D0;"><th style="padding:6px 8px;text-align:left;">Month</th><th style="padding:6px 8px;">Opening</th><th style="padding:6px 8px;">Principal</th><th style="padding:6px 8px;">Interest</th><th style="padding:6px 8px;">EMI</th><th style="padding:6px 8px;">Closing</th></tr></thead>
+                <tbody id="emiAdvScheduleBody"></tbody>
+              </table>
+            </div>
+          </details>
         </div>
       </div>
     </div>
