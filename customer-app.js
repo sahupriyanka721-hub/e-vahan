@@ -1669,27 +1669,21 @@
       const st = document.createElement('style');
       st.id = 'cdMobileStyles';
       st.textContent = `
-        .cd-mobile-bar, .cd-mobile-bottom, .cd-drawer-backdrop, .cd-drawer-close { display: none; }
+        .cd-mob-ham, .cd-drawer-backdrop, .cd-drawer-close { display: none; }
         @media (max-width: 768px) {
           .cd-layout { display: block !important; overflow-x: hidden; }
-          .cd-mobile-bar { display: flex; align-items: center; gap: 10px; background: #fff; padding: 10px 12px; border: 1px solid #E5E7EB; border-radius: 12px; margin-bottom: 14px; }
+          .cd-mob-ham { display: inline-flex; align-items: center; justify-content: center; border: 1px solid #D1D5DB; border-radius: 8px; padding: 4px 10px; background: #FFFFFF; color: #064E3B; font-size: 1.05rem; cursor: pointer; margin-right: 8px; }
           .cd-sidebar { display: none !important; }
           .cd-sidebar.open { display: flex !important; flex-direction: column; position: fixed; inset: 0 auto 0 0; width: 280px; z-index: 9999; background: #064E3B; padding: 18px; overflow-y: auto; box-shadow: 8px 0 28px rgba(0,0,0,.25); }
           .cd-drawer-backdrop.open { display: block; position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 9998; }
           .cd-drawer-close { display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,.15); color: #fff; border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-weight: 800; }
           .cd-overview-grid { grid-template-columns: repeat(2, 1fr) !important; }
-          .cd-mobile-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; padding-top: 14px; border-top: 1px solid #E5E7EB; }
         }
       `;
       document.head.appendChild(st);
     }
-    const activeTabLabel = (tabs.find(t => t[0] === tab) || ['overview', 'Overview'])[1];
     const html = `
       <div class="cd-layout" style="overflow-x:hidden;">
-        <div class="cd-mobile-bar">
-          <button type="button" onclick="document.querySelector('.cd-sidebar')?.classList.add('open');document.querySelector('.cd-drawer-backdrop')?.classList.add('open');" style="border:1px solid #D1D5DB;border-radius:8px;padding:6px 12px;background:#FFFFFF;font-weight:600;cursor:pointer;">&#9776; Menu</button>
-          <span style="background:#ECFDF5;color:#065F46;border-radius:999px;padding:4px 12px;font-weight:600;font-size:.8rem;">${activeTabLabel}</span>
-        </div>
         <div class="cd-drawer-backdrop" onclick="document.querySelector('.cd-sidebar')?.classList.remove('open');this.classList.remove('open');"></div>
         <aside class="cd-sidebar">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -1699,19 +1693,13 @@
           ${tabs.map(([k, l, ic]) => `<button class="cd-nav-btn ${tab === k ? 'active' : ''}" onclick="document.querySelector('.cd-sidebar')?.classList.remove('open');document.querySelector('.cd-drawer-backdrop')?.classList.remove('open');CustomerApp.openDashboard('${k}')"><i class="fas ${ic}" style="width:16px;"></i><span>${l}</span></button>`).join('')}
           <button class="cd-nav-btn" style="color:#fca5a5;margin-top:6px;border-top:1px solid rgba(255,255,255,0.12);padding-top:11px;" onclick="CustomerApp.logout()"><i class="fas fa-sign-out-alt" style="width:16px;"></i><span>Logout</span></button>
         </aside>
-        <div class="cd-main">
-          ${content}
-          <div class="cd-mobile-bottom">
-            <button type="button" onclick="CustomerApp.logout()" style="border:1px solid #FCA5A5;color:#B91C1C;background:#FFF;border-radius:999px;padding:6px 14px;font-size:.78rem;font-weight:700;cursor:pointer;">Logout</button>
-            <button type="button" onclick="CustomerApp.openDashboard('tickets')" style="background:none;border:none;color:#064E3B;font-size:.8rem;font-weight:700;cursor:pointer;">Support Tickets &rarr;</button>
-          </div>
-        </div>
+        <div class="cd-main">${content}</div>
       </div>
     `;
     if (typeof window !== 'undefined' && window.history && window.history.pushState && !arguments[1]) {
       window.history.pushState({ cdTab: tab }, '', '#account-' + tab);
     }
-    openFullView('Customer Dashboard', `Account / ${tab}`, html, '1140px');
+    openFullView(`<span style="display:inline-flex;align-items:center;"><button type="button" class="cd-mob-ham" aria-label="Menu" onclick="document.querySelector('.cd-sidebar')?.classList.add('open');document.querySelector('.cd-drawer-backdrop')?.classList.add('open');">&#9776;</button>Customer Dashboard</span>`, `Account / ${tab}`, html, '1140px');
   }
 
   if (typeof window !== 'undefined') {
