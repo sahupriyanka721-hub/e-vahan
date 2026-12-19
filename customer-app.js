@@ -1699,7 +1699,20 @@
     if (typeof window !== 'undefined' && window.history && window.history.pushState && !arguments[1]) {
       window.history.pushState({ cdTab: tab }, '', '#account-' + tab);
     }
-    openFullView(`<span style="display:inline-flex;align-items:center;"><button type="button" class="cd-mob-ham" aria-label="Menu" onclick="document.querySelector('.cd-sidebar')?.classList.add('open');document.querySelector('.cd-drawer-backdrop')?.classList.add('open');">&#9776;</button>Customer Dashboard</span>`, `Account / ${tab}`, html, '1140px');
+    openFullView('Customer Dashboard', `Account / ${tab}`, html, '1140px');
+    const fvHeading = document.querySelector('#fullViewOverlay h2, #fullViewOverlay .fv-title, #fvTitle');
+    if (fvHeading && !fvHeading.querySelector('.cd-mob-ham')) {
+      const ham = document.createElement('button');
+      ham.type = 'button';
+      ham.className = 'cd-mob-ham';
+      ham.setAttribute('aria-label', 'Menu');
+      ham.textContent = '\u2630';
+      ham.addEventListener('click', () => {
+        document.querySelector('.cd-sidebar')?.classList.add('open');
+        document.querySelector('.cd-drawer-backdrop')?.classList.add('open');
+      });
+      fvHeading.prepend(ham);
+    }
   }
 
   if (typeof window !== 'undefined') {
