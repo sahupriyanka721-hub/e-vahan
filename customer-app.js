@@ -1672,7 +1672,7 @@
         .cd-mob-ham, .cd-drawer-backdrop, .cd-drawer-close { display: none; }
         @media (max-width: 768px) {
           .cd-layout { display: block !important; overflow-x: hidden; }
-          .cd-mob-ham { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; color: #064E3B; font-size: 22px; background: transparent; border: none; cursor: pointer; padding: 0; flex-shrink: 0; }
+          .cd-mob-ham { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; color: #064E3B; font-size: 24px; background: transparent; border: none; cursor: pointer; padding: 0; margin-bottom: 8px; }
           .cd-sidebar { display: none !important; }
           .cd-sidebar.open { display: flex !important; flex-direction: column; position: fixed; inset: 0 auto 0 0; width: 280px; z-index: 9999; background: #064E3B; padding: 18px; overflow-y: auto; box-shadow: 8px 0 28px rgba(0,0,0,.25); }
           .cd-drawer-backdrop.open { display: block; position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 9998; }
@@ -1684,6 +1684,7 @@
     }
     const html = `
       <div class="cd-layout" style="overflow-x:hidden;">
+        <button type="button" class="cd-mob-ham" aria-label="Menu" onclick="document.querySelector('.cd-sidebar')?.classList.add('open');document.querySelector('.cd-drawer-backdrop')?.classList.add('open');">&#9776;</button>
         <div class="cd-drawer-backdrop" onclick="document.querySelector('.cd-sidebar')?.classList.remove('open');this.classList.remove('open');"></div>
         <aside class="cd-sidebar">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -1693,12 +1694,7 @@
           ${tabs.map(([k, l, ic]) => `<button class="cd-nav-btn ${tab === k ? 'active' : ''}" onclick="document.querySelector('.cd-sidebar')?.classList.remove('open');document.querySelector('.cd-drawer-backdrop')?.classList.remove('open');CustomerApp.openDashboard('${k}')"><i class="fas ${ic}" style="width:16px;"></i><span>${l}</span></button>`).join('')}
           <button class="cd-nav-btn" style="color:#fca5a5;margin-top:6px;border-top:1px solid rgba(255,255,255,0.12);padding-top:11px;" onclick="CustomerApp.logout()"><i class="fas fa-sign-out-alt" style="width:16px;"></i><span>Logout</span></button>
         </aside>
-        <div class="cd-main">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-            <button type="button" class="cd-mob-ham" aria-label="Menu" onclick="document.querySelector('.cd-sidebar')?.classList.add('open');document.querySelector('.cd-drawer-backdrop')?.classList.add('open');">&#9776;</button>
-          </div>
-          ${content}
-        </div>
+        <div class="cd-main">${content}</div>
       </div>
     `;
     if (typeof window !== 'undefined' && window.history && window.history.pushState && !arguments[1]) {
