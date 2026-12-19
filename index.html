@@ -604,9 +604,10 @@ function filterHomeSpareGrid(){
           <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;"><div style="color:var(--muted);font-size:.7rem;">Down Payment</div><strong id="emiAdvOutDown">₹30,000</strong></div>
           <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;"><div style="color:var(--muted);font-size:.7rem;">Loan Tenure</div><strong id="emiAdvOutTenure">36 Months</strong></div>
           <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;"><div style="color:var(--muted);font-size:.7rem;">Total Initial Payment</div><strong id="emiAdvOutInitial">₹30,000</strong></div>
+          <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:10px;padding:10px;"><div style="color:#064E3B;font-size:.7rem;font-weight:700;">Indicative APR</div><strong id="emiAdvOutApr" style="color:#064E3B;">9.50%</strong></div>
         </div>
         <div id="emiDpCompare" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;font-size:.76rem;"></div>
-        <div style="font-size:.72rem;color:var(--muted);margin-bottom:10px;font-style:italic;">Indicative EMI only. Final APR &amp; KFS terms are issued by the regulated lender.</div>
+        <div style="font-size:.72rem;color:var(--muted);margin-bottom:10px;font-style:italic;">Indicative APR &amp; EMI only — not a confirmed lender offer.</div>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-primary-sm" onclick="EVahanEmiEngine.applyForFinance()">Apply for Finance</button>
@@ -615,6 +616,24 @@ function filterHomeSpareGrid(){
           <button type="button" class="btn-outline-sm" onclick="EVahanEmiEngine.shareEmiDetails()"><i class="fas fa-share-alt"></i> Share</button>
           <button type="button" class="btn-outline-sm" style="color:#16A34A;border-color:#16A34A;" onclick="EVahanEmiEngine.shareEmiWhatsApp()"><i class="fab fa-whatsapp"></i> WhatsApp</button>
         </div>
+        <details style="margin-top:14px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--bg);">
+          <summary style="cursor:pointer;font-size:.82rem;font-weight:700;color:#064E3B;">View Repayment Schedule</summary>
+          <div class="table-responsive" style="max-height:260px;overflow:auto;margin-top:10px;">
+            <table style="width:100%;border-collapse:collapse;font-size:.75rem;text-align:right;background:#fff;">
+              <thead>
+                <tr style="background:#ECFDF5;color:#064E3B;border-bottom:1px solid #A7F3D0;">
+                  <th style="padding:6px 8px;text-align:left;">Month</th>
+                  <th style="padding:6px 8px;">Opening</th>
+                  <th style="padding:6px 8px;">Principal</th>
+                  <th style="padding:6px 8px;">Interest</th>
+                  <th style="padding:6px 8px;">EMI</th>
+                  <th style="padding:6px 8px;">Closing</th>
+                </tr>
+              </thead>
+              <tbody id="emiAdvScheduleBody"></tbody>
+            </table>
+          </div>
+        </details>
       </div>
     </div>
   </div>

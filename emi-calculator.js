@@ -97,6 +97,30 @@
     document.getElementById('emiAdvOutDown').textContent = fmtINR(res.downPayment);
     document.getElementById('emiAdvOutTenure').textContent = `${res.tenureMonths} Months`;
     const initEl = document.getElementById('emiAdvOutInitial'); if (initEl) initEl.textContent = fmtINR(res.totalInitialPayment);
+    const aprEl = document.getElementById('emiAdvOutApr');
+    if (aprEl) {
+      const years = Math.max(1 / 12, res.tenureMonths / 12);
+      const feeRatio = res.principal > 0 ? ((procFee / res.principal) / years) * 100 : 0;
+      const effApr = (res.annualRate + feeRatio).toFixed(2);
+      aprEl.textContent = `${effApr}% p.a.`;
+    }
+    const schedBody = document.getElementById('emiAdvScheduleBody');
+    if (schedBody) {
+      let bal = res.principal;
+      const rM = (res.annualRate / 12) / 100;
+      const rows = [];
+      for (let m = 1; m <= res.tenureMonths; m++) {
+        const opening = bal;
+        const interest = mode === 'flat'
+          ? Math.round(res.totalInterest / res.tenureMonths)
+          : Math.round(opening * rM);
+        const principalPart = m === res.tenureMonths ? Math.max(0, Math.round(opening)) : Math.max(0, Math.round(res.emi - interest));
+        const closing = Math.max(0, Math.round(opening - principalPart));
+        rows.push(`<tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:5px 8px;text-align:left;">M${m}</td><td style="padding:5px 8px;">${fmtINR(opening)}</td><td style="padding:5px 8px;">${fmtINR(principalPart)}</td><td style="padding:5px 8px;">${fmtINR(interest)}</td><td style="padding:5px 8px;font-weight:700;">${fmtINR(res.emi)}</td><td style="padding:5px 8px;">${fmtINR(closing)}</td></tr>`);
+        bal = closing;
+      }
+      schedBody.innerHTML = rows.join('');
+    }
     const dpBox = document.getElementById('emiDpCompare');
     if (dpBox) {
       dpBox.innerHTML = [10, 20, 30].map(pct => {
