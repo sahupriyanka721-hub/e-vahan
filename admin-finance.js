@@ -523,7 +523,7 @@
   }
 
   const ENQ_STATUSES = ['New','Contact Pending','Contacted','Interested','Not Interested','Documents Pending','Application Created','Converted','Closed','Invalid'];
-  const APP_STATUSES = ['Draft','Consent Pending','Submitted','Under Review','KYC Pending','Documents Pending','Additional Docs Required','Eligible','Lender Assigned','Sent to Lender','Under Lender Review','Sanctioned','Offer Available','Agreement Pending','Disbursement Pending','Disbursed','On Hold','Rejected','Withdrawn','Cancelled','Expired','Closed'];
+  const APP_STATUSES = ['New Lead','Consent Pending','Submitted','KYC Pending','Under Review','Additional Documents Required','Approved','Rejected','Offer Available','Offer Selected','Agreement Pending','Disbursement Pending','Disbursed','Cancelled','Expired'];
 
   function renderEnquiries(main, filterMode = 'all') {
     const enqs = financeService.getEnquiries();
@@ -618,7 +618,7 @@
     if (apps[idx]) {
       apps[idx].status = status;
       apps[idx].history = apps[idx].history || [];
-      apps[idx].history.unshift({ status, at: new Date().toLocaleString('en-IN'), note: 'Status updated by Admin' });
+      apps[idx].history.unshift({ status, timestamp: new Date().toLocaleString('en-IN'), at: new Date().toLocaleString('en-IN'), updatedBy: 'Admin', lenderRef: apps[idx].lenderRef || '-', note: 'Status updated by Admin' });
       financeService.saveApplications(apps);
       financeService.logAudit('Updated Loan App Status', apps[idx].appId, status);
       if (global.showToast) global.showToast(`${apps[idx].appId} -> ${status}`);

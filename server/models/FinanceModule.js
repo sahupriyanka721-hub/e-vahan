@@ -108,10 +108,18 @@ const financeKycLogSchema = new mongoose.Schema({
   status: { type: String, default: 'Pending' }
 }, { timestamps: true, collection: 'finance_kyc_logs' });
 
+const FINANCE_APP_STATUSES = [
+  'New Lead', 'Consent Pending', 'Submitted', 'KYC Pending', 'Under Review',
+  'Additional Documents Required', 'Approved', 'Rejected', 'Offer Available',
+  'Offer Selected', 'Agreement Pending', 'Disbursement Pending', 'Disbursed',
+  'Cancelled', 'Expired'
+];
+
 const financeStatusHistorySchema = new mongoose.Schema({
   appId: { type: String, required: true },
-  status: { type: String, required: true },
+  status: { type: String, enum: FINANCE_APP_STATUSES, required: true },
   lenderRef: String,
+  updatedBy: String,
   note: String,
   actor: String
 }, { timestamps: true, collection: 'finance_status_history' });

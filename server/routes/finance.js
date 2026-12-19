@@ -55,6 +55,11 @@ router.get('/schemes', async (req, res) => {
 
 router.post('/applications', async (req, res) => {
   try {
+    const idempKey = req.headers['x-idempotency-key'] || req.body?.idempotencyKey;
+    if (idempKey) {
+      const dup = await FinanceApplication.findOne({ $or: [{ idempotencyKey: idempKey }, { appId: idempKey }] });
+      if (dup) return res.json({ application: dup, duplicate: true });
+    }
     const appId = 'EVF-2026-' + String(Math.floor(100000 + Math.random() * 899999));
     const doc = await FinanceApplication.create({ ...req.body, appId, status: 'Submitted' });
     await FinanceStatusHistory.create({ appId, status: 'Submitted', note: 'Application submitted by customer', actor: req.body.customerName || 'Customer' });
@@ -113,13 +118,14 @@ router.get('/applications/:id/status', async (req, res) => {
 
 router.post('/webhooks/:partnerCode', async (req, res) => {
   try {
-    const eventId = req.headers['x-event-id'] || `EVT-${Date.now()}`;
+    const eventId = req.headers['x-idempotency-key'] || req.headers['x-event-id'] || req.body?.idempotencyKey || `EVT-${Date.now()}`;
     const existing = await FinanceWebhookEvent.findOne({ eventId });
     if (existing) return res.json({ ok: true, duplicate: true });
 
     const secret = process.env[`FINANCE_${req.params.partnerCode.toUpperCase()}_WEBHOOK_SECRET`] || '';
-    const sig = req.headers['x-signature'] || '';
+    const sig = req.headers['x-webhook-signature'] || req.headers['x-signature'] || '';
     const verified = Boolean(secret && sig && crypto.createHmac('sha256', secret).update(JSON.stringify(req.body || {})).digest('hex') === sig);
+    if (secret && !verified) return res.status(401).json({ error: 'Invalid or missing X-Webhook-Signature' });
 
     const evt = await FinanceWebhookEvent.create({ eventId, partnerCode: req.params.partnerCode, eventType: req.body?.eventType || 'STATUS_UPDATE', signatureVerified: verified, payloadSummary: req.body });
     res.status(202).json({ ok: true, event: evt });
