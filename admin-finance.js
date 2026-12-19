@@ -283,6 +283,41 @@
         headerRightHtml: `<button type="button" onclick="EVahanAdminFinance.closeFinDrawer();EVahanAdminFinance.convertToApplication(${idx})" style="background:#10B981;color:#fff;border:none;padding:6px 14px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.82rem;">Convert to Full Application</button>`,
         customBodyHtml
       });
+    } else if (type === 'app') {
+      const a = financeService.getApplications()[idx]; if (!a) return;
+      const partners = financeService.getPartners();
+      const kyc = (financeService.getKyc ? financeService.getKyc() : []).find(x => x.appId === a.appId) || {};
+      const disb = (financeService.getDisbursements ? financeService.getDisbursements() : []).find(d => d.appId === a.appId) || {};
+      const hist = Array.isArray(a.history) ? a.history : [];
+      const cardStyle = 'border-radius:12px;border:1px solid #E5E7EB;background:#FFFFFF;padding:20px;';
+      const lblStyle = 'font-size:.72rem;color:#6B7280;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;';
+      const kv = (k, v) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #F3F4F6;font-size:.82rem;"><span style="color:#6B7280;">${k}</span><strong style="text-align:right;">${v ?? '-'}</strong></div>`;
+      const customBodyHtml = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Customer Details</div>${kv('Name', a.customerName || '-')}${kv('Phone', a.mobile || '-')}${kv('City / State', `${a.city || '-'}${a.state ? ', ' + a.state : ''}`)}${kv('Source Enquiry ID', a.enquiryId || '-')}${kv('Email', a.email || '-')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Vehicle &amp; Loan</div>${kv('Vehicle Model', `${a.vehicleBrand || ''} ${a.vehicleModel || ''}`.trim() || '-')}${kv('Loan Amount', fmt(a.loanAmount || 0))}${kv('Tenure', `${a.tenureMonths || 36} Months`)}${kv('Assigned Lender', a.assignedPartner || 'Unassigned')}${kv('Down Payment', a.downPayment ? fmt(a.downPayment) : '-')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">KYC &amp; Documents</div>${kv('PAN Card', kyc.panStatus || 'Pending')}${kv('Aadhaar (Ref Only)', kyc.aadhaarStatus || 'Pending')}${kv('Bank Statement', kyc.bankStatus || 'Pending')}${kv('Income Proof', kyc.incomeStatus || 'Pending')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Disbursement &amp; Offer</div>${kv('Current Status', a.status || 'New Lead')}${kv('Interest Rate', a.rate ? `${a.rate}%` : '-')}${kv('Disbursed Amount', disb.disbursed ? fmt(disb.disbursed) : '-')}${kv('Lender Ref', a.lenderRef || disb.utr || '-')}${kv('Disbursed Date', disb.date || '-')}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Application Status Timeline</div><div style="display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;">${hist.length ? hist.map(h => `<div style="border-left:3px solid #10B981;padding:6px 10px;background:#F8FAF8;border-radius:6px;font-size:.78rem;"><strong>${h.status}</strong> <span style="color:#6B7280;">• ${h.timestamp || h.at || '-'}</span><div style="color:#4B5563;font-size:.74rem;margin-top:2px;">By: ${h.updatedBy || 'System'} • Ref: ${h.lenderRef || '-'}</div>${h.note ? `<div style="color:#374151;font-size:.74rem;">${h.note}</div>` : ''}</div>`).join('') : '<div style="font-size:.82rem;color:#6B7280;">No status history recorded yet.</div>'}</div></div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Status &amp; Lender Actions</div>
+            <label style="font-size:.74rem;font-weight:700;display:block;margin-bottom:4px;">Application Status</label>
+            <select id="appModalStatus" class="form-select" style="width:100%;margin-bottom:8px;">${APP_STATUSES.map(st=>`<option ${a.status===st?'selected':''}>${st}</option>`).join('')}</select>
+            <label style="font-size:.74rem;font-weight:700;display:block;margin-bottom:4px;">Assign Lender</label>
+            <select id="appModalPartner" class="form-select" style="width:100%;margin-bottom:8px;"><option value="">Unassigned</option>${partners.map(pt=>`<option ${a.assignedPartner===pt.name?'selected':''}>${pt.name}</option>`).join('')}</select>
+            <label style="font-size:.74rem;font-weight:700;display:block;margin-bottom:4px;">Lender Reference ID</label>
+            <input id="appModalRef" class="form-input" style="width:100%;margin-bottom:8px;" value="${a.lenderRef || ''}" placeholder="e.g. LND-REF-2026-01"/>
+            <label style="font-size:.74rem;font-weight:700;display:block;margin-bottom:4px;">Note / Remarks</label>
+            <textarea id="appModalNote" class="form-input" rows="2" style="width:100%;margin-bottom:10px;" placeholder="Add status update note..."></textarea>
+            <button type="button" class="btn-sm btn-primary" onclick="EVahanAdminFinance.saveAppModalUpdate(${idx})">Save Update</button>
+          </div>
+        </div>`;
+      openFinDrawer(`Loan Application Details — ${a.appId}`, 'Loan Application', [], '', {
+        backLabel: 'Applications',
+        statusPill: a.status || 'New Lead',
+        customBodyHtml
+      });
     } else if (type === 'api') {
       const l = financeService.getApiLogs()[idx]; if (!l) return;
       openFinDrawer(`API Log — ${l.id}`, 'API & Webhook Logs', [['Log ID', l.id], ['Partner', l.partner], ['Endpoint', l.endpoint], ['HTTP Code', l.code], ['Status', l.status], ['Timestamp', l.at]], `<pre style="background:#111827;color:#10B981;padding:12px;border-radius:10px;font-size:.74rem;overflow-x:auto;">${JSON.stringify({ partner: l.partner, event: l.endpoint, pii: '***MASKED***', status: l.status }, null, 2)}</pre>`);
@@ -732,14 +767,33 @@
       <div class="card-box" style="margin-bottom:14px;"><h3 style="margin:0;">Loan Applications (${apps.length})</h3></div>
       <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;">
         <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">App ID</th><th style="padding:9px;">Customer</th><th style="padding:9px;">Vehicle &amp; Loan</th><th style="padding:9px;">Assigned Lender</th><th style="padding:9px;">Status (22 Stages)</th></tr></thead>
-        <tbody>${apps.map((a, i) => `<tr>
+        <tbody>${apps.map((a, i) => `<tr style="cursor:pointer;" onclick="EVahanAdminFinance.inspectRecord('app',${i})">
           <td style="padding:9px;"><strong>${a.appId}</strong><br/><small>${a.enquiryId}</small></td>
           <td style="padding:9px;"><strong>${a.customerName}</strong><br/><small>${a.mobile} • ${a.city}</small></td>
           <td style="padding:9px;">${a.vehicleBrand} ${a.vehicleModel}<br/><small>${fmt(a.loanAmount)} / ${a.tenureMonths}M</small></td>
           <td style="padding:9px;">${a.assignedPartner || '<span style="color:var(--muted);">Unassigned</span>'}${Array.isArray(a.subSubmissions)&&a.subSubmissions.length?`<div style="margin-top:3px;">${a.subSubmissions.map(s=>`<span class="badge b-blue" style="font-size:.66rem;margin-right:3px;">${s.subId} (${s.partner})</span>`).join('')}</div>`:''}</td>
-          <td style="padding:9px;"><select class="form-select" onchange="EVahanAdminFinance.updateAppStatus(${i},this.value)">${APP_STATUSES.map(s=>`<option ${a.status===s?'selected':''}>${s}</option>`).join('')}</select></td>
+          <td style="padding:9px;" onclick="event.stopPropagation()"><select class="form-select" onchange="EVahanAdminFinance.updateAppStatus(${i},this.value)">${APP_STATUSES.map(s=>`<option ${a.status===s?'selected':''}>${s}</option>`).join('')}</select></td>
         </tr>`).join('') || '<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--muted);">No loan applications yet. Convert an enquiry first.</td></tr>'}</tbody>
       </table></div></div>`;
+  }
+
+  function saveAppModalUpdate(idx) {
+    const apps = financeService.getApplications();
+    const a = apps[idx];
+    if (!a) return;
+    const status = document.getElementById('appModalStatus')?.value || a.status;
+    const partner = document.getElementById('appModalPartner')?.value || '';
+    const lenderRef = document.getElementById('appModalRef')?.value.trim() || a.lenderRef || '-';
+    const note = document.getElementById('appModalNote')?.value.trim() || 'Updated from Application Detail Modal';
+    a.status = status;
+    a.assignedPartner = partner;
+    a.lenderRef = lenderRef;
+    a.history = a.history || [];
+    a.history.unshift({ status, timestamp: new Date().toLocaleString('en-IN'), at: new Date().toLocaleString('en-IN'), updatedBy: 'Admin', lenderRef, note });
+    financeService.saveApplications(apps);
+    financeService.logAudit('Updated Loan App', a.appId, `${status} (${partner || 'Unassigned'})`);
+    closeFinDrawer();
+    renderFinanceView('fin-applications');
   }
 
   function updateAppStatus(idx, status) {
@@ -1395,6 +1449,7 @@
     updateEnquiryStatus,
     convertToApplication,
     updateAppStatus,
+    saveAppModalUpdate,
     assignPartner,
     openOfferForm,
     saveOffer,
