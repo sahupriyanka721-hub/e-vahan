@@ -158,7 +158,14 @@
             <input id="emiAdvTenure" type="number" class="form-input" style="width:90px;padding:6px 10px;" value="36" min="12" max="84" step="6" oninput="EVahanEmiEngine.updateEmiDashboard()" />
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            ${[12,18,24,36,48,60,72,84].map(m => `<button type="button" class="emi-tenure-pill" data-months="${m}" onclick="EVahanEmiEngine.setEmiTenure(${m})" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:${m===36?'#064E3B':'var(--bg)'};color:${m===36?'#fff':'var(--text)'};font-size:.75rem;font-weight:700;cursor:pointer;">${m}M</button>`).join('')}
+            <button type="button" class="emi-tenure-pill" data-months="12" onclick="EVahanEmiEngine.setEmiTenure(12)" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.75rem;font-weight:700;cursor:pointer;">12M</button>
+            <button type="button" class="emi-tenure-pill" data-months="18" onclick="EVahanEmiEngine.setEmiTenure(18)" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.75rem;font-weight:700;cursor:pointer;">18M</button>
+            <button type="button" class="emi-tenure-pill" data-months="24" onclick="EVahanEmiEngine.setEmiTenure(24)" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.75rem;font-weight:700;cursor:pointer;">24M</button>
+            <button type="button" class="emi-tenure-pill" data-months="36" onclick="EVahanEmiEngine.setEmiTenure(36)" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:#064E3B;color:#fff;font-size:.75rem;font-weight:700;cursor:pointer;">36M</button>
+            <button type="button" class="emi-tenure-pill" data-months="48" onclick="EVahanEmiEngine.setEmiTenure(48)" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.75rem;font-weight:700;cursor:pointer;">48M</button>
+            <button type="button" class="emi-tenure-pill" data-months="60" onclick="EVahanEmiEngine.setEmiTenure(60)" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.75rem;font-weight:700;cursor:pointer;">60M</button>
+            <button type="button" class="emi-tenure-pill" data-months="72" onclick="EVahanEmiEngine.setEmiTenure(72)" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.75rem;font-weight:700;cursor:pointer;">72M</button>
+            <button type="button" class="emi-tenure-pill" data-months="84" onclick="EVahanEmiEngine.setEmiTenure(84)" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.75rem;font-weight:700;cursor:pointer;">84M</button>
           </div>
         </div>
 
@@ -197,7 +204,6 @@
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn-outline-sm" onclick="EVahanEmiEngine.shareEmiDetails()"><i class="fas fa-share-alt"></i> Share</button>
-            <button type="button" class="btn-outline-sm" style="color:#16A34A;border-color:#16A34A;" onclick="EVahanEmiEngine.shareEmiWhatsApp()"><i class="fab fa-whatsapp"></i> WhatsApp</button>
           </div>
 
           <details style="margin-top:12px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--bg);">
