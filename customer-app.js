@@ -372,10 +372,12 @@
         : `<div style="font-size:6rem;">${v.icon || '⚡'}</div>`;
     }
     if (stripEl) {
-      stripEl.innerHTML = imgs.map((url, idx) => `
-        <button type="button" class="vd-thumb-btn" data-idx="${idx}" onclick="CustomerApp.selectVehicleThumb(${idx},'${url.replace(/'/g, "\\'")}')" style="width:68px;height:68px;border-radius:10px;padding:4px;background:#FFFFFF;border:2px solid ${idx === 0 ? '#10B981' : '#E5E7EB'};${idx === 0 ? 'box-shadow:0 0 0 3px #ECFDF5;' : ''}cursor:pointer;flex-shrink:0;transition:all 0.2s ease;">
-          <img src="${url}" alt="${v.name} ${idx + 1}" style="width:100%;height:100%;object-fit:contain;border-radius:6px;" onerror="this.parentElement.style.display='none';" />
-        </button>`).join('');
+      stripEl.innerHTML = imgs.length
+        ? imgs.map((url, idx) => `
+          <button type="button" class="vd-thumb-btn" data-idx="${idx}" onclick="CustomerApp.selectVehicleThumb(${idx},'${url.replace(/'/g, "\\'")}')" style="width:64px;height:64px;border-radius:10px;padding:4px;background:#FFFFFF;border:2px solid ${idx === 0 ? '#10B981' : '#E5E7EB'};${idx === 0 ? 'box-shadow:0 0 0 3px #ECFDF5;' : ''}cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s ease;">
+            <img src="${url}" alt="${v.name} ${idx + 1}" style="width:100%;height:100%;object-fit:contain;border-radius:6px;" onerror="this.parentElement.style.display='none';" />
+          </button>`).join('')
+        : `<button type="button" class="vd-thumb-btn" data-idx="0" style="width:64px;height:64px;border-radius:10px;background:#FFFFFF;border:2px solid #10B981;box-shadow:0 0 0 3px #ECFDF5;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.8rem;">${v.icon || '⚡'}</button>`;
     }
   }
 
@@ -402,10 +404,12 @@
               : `<div style="font-size:6rem;">${v.icon || '⚡'}</div>`}
           </div>
           <div id="vdThumbStrip" style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:nowrap;overflow-x:auto;margin-top:12px;">
-            ${imgs.map((url, idx) => `
-              <button type="button" class="vd-thumb-btn" data-idx="${idx}" onclick="CustomerApp.selectVehicleThumb(${idx},'${url.replace(/'/g, "\\'")}')" style="width:68px;height:68px;border-radius:10px;padding:4px;background:#FFFFFF;border:2px solid ${idx === 0 ? '#10B981' : '#E5E7EB'};${idx === 0 ? 'box-shadow:0 0 0 3px #ECFDF5;' : ''}cursor:pointer;flex-shrink:0;transition:all 0.2s ease;">
-                <img src="${url}" alt="${v.name} ${idx + 1}" style="width:100%;height:100%;object-fit:contain;border-radius:6px;" onerror="this.parentElement.style.display='none';" />
-              </button>`).join('')}
+            ${imgs.length
+              ? imgs.map((url, idx) => `
+                <button type="button" class="vd-thumb-btn" data-idx="${idx}" onclick="CustomerApp.selectVehicleThumb(${idx},'${url.replace(/'/g, "\\'")}')" style="width:64px;height:64px;border-radius:10px;padding:4px;background:#FFFFFF;border:2px solid ${idx === 0 ? '#10B981' : '#E5E7EB'};${idx === 0 ? 'box-shadow:0 0 0 3px #ECFDF5;' : ''}cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s ease;">
+                  <img src="${url}" alt="${v.name} ${idx + 1}" style="width:100%;height:100%;object-fit:contain;border-radius:6px;" onerror="this.parentElement.style.display='none';" />
+                </button>`).join('')
+              : `<button type="button" class="vd-thumb-btn" data-idx="0" style="width:64px;height:64px;border-radius:10px;background:#FFFFFF;border:2px solid #10B981;box-shadow:0 0 0 3px #ECFDF5;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.8rem;">${v.icon || '⚡'}</button>`}
           </div>
           <span style="background:#ECFDF5;color:#065F46;border-radius:999px;padding:4px 12px;font-weight:600;font-size:12px;display:inline-block;margin-top:14px;">${v.category} • ${v.usage}</span>
           <div style="margin-top:16px;text-align:left;font-size:.82rem;">
