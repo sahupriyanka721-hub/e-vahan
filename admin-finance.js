@@ -185,13 +185,17 @@
       'fin-complaints': 'Finance Complaints (Phase 5)',
       'fin-reports': 'Finance Reports (Phase 5)',
       'fin-apilogs': 'API & Webhook Logs (Phase 5)',
-      'fin-audit': 'Finance Audit Logs'
+      'fin-audit': 'Finance Audit Logs',
+      'fin-invoices': 'Partner Invoice Management',
+      'fin-api-integrations': 'API Integration Management'
     };
     if (!titles[viewId]) return false;
     if (titleEl) titleEl.textContent = titles[viewId];
 
     if (viewId === 'fin-dashboard') { renderDashboard(main); return true; }
     if (viewId === 'fin-partners') { renderPartners(main); return true; }
+    if (viewId === 'fin-invoices') { renderPartnerInvoices(main); return true; }
+    if (viewId === 'fin-api-integrations') { renderApiIntegrations(main); return true; }
     if (viewId === 'fin-products') { renderProducts(main); return true; }
     if (viewId === 'fin-schemes') { renderSchemes(main); return true; }
     if (viewId === 'fin-enquiries') { renderEnquiries(main); return true; }
@@ -1097,9 +1101,134 @@
     main.innerHTML = `<div class="card-box"><h3 style="margin:0 0 12px;">Finance Audit Logs (${logs.length})</h3><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">ID</th><th style="padding:9px;">Action</th><th style="padding:9px;">Record</th><th style="padding:9px;">Details</th><th style="padding:9px;">Time</th></tr></thead><tbody>${logs.map(l => `<tr><td style="padding:9px;"><strong>${l.id}</strong></td><td style="padding:9px;">${l.action}</td><td style="padding:9px;">${l.recordId}</td><td style="padding:9px;">${l.details}</td><td style="padding:9px;"><small>${l.at}</small></td></tr>`).join('') || '<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--muted);">No audit entries yet.</td></tr>'}</tbody></table></div></div>`;
   }
 
+  function renderPartnerInvoices(main) {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem('evahan_finance_invoices') || '[]'); } catch (_) {}
+    main.innerHTML = `
+      <div class="card-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <h3 style="margin:0;">Partner Invoice Management</h3>
+          <button class="btn-sm btn-primary" onclick="EVahanAdminFinance.openInvoiceForm()">+ Generate Invoice</button>
+        </div>
+        <div class="table-responsive"><table class="data-table">
+          <thead><tr><th>Invoice No.</th><th>Partner</th><th>Period</th><th>Gross (₹)</th><th>GST 18%</th><th>TDS 5%</th><th>Net Payable</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>${list.length ? list.map((inv, i) => `
+            <tr>
+              <td><strong>${inv.invoiceNo}</strong></td>
+              <td>${inv.partner}</td>
+              <td>${inv.period}</td>
+              <td>₹${Number(inv.gross || 0).toLocaleString('en-IN')}</td>
+              <td>₹${Number(inv.gst || 0).toLocaleString('en-IN')}</td>
+              <td>₹${Number(inv.tds || 0).toLocaleString('en-IN')}</td>
+              <td><strong style="color:#064E3B;">₹${Number(inv.net || 0).toLocaleString('en-IN')}</strong></td>
+              <td><select class="form-select" style="padding:4px 6px;font-size:.76rem;" onchange="EVahanAdminFinance.updateInvoiceStatus(${i},this.value)">${['Draft','Sent','Paid','Disputed'].map(s=>`<option ${inv.status===s?'selected':''}>${s}</option>`).join('')}</select></td>
+              <td><button class="btn-sm btn-outline" onclick="EVahanAdminFinance.printInvoice(${i})">Print / PDF</button></td>
+            </tr>`).join('') : '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px;">No partner invoices generated yet. Click "+ Generate Invoice" to create one.</td></tr>'}</tbody>
+        </table></div>
+      </div>`;
+  }
+
+  function openInvoiceForm() {
+    const partners = financeService.getPartners();
+    document.getElementById('adminMainContent').innerHTML = `
+      <div class="card-box" style="max-width:640px;">
+        <h3 style="margin:0 0 12px;">Generate Partner Commission Invoice</h3>
+        <form onsubmit="event.preventDefault();EVahanAdminFinance.saveInvoice()">
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div><label style="font-size:.78rem;font-weight:700;">Partner *</label><select id="invPartner" class="form-select" style="width:100%;">${partners.map(p=>`<option>${p.name}</option>`).join('')}</select></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Billing Period *</label><input id="invPeriod" class="form-input" style="width:100%;" required value="${new Date().toLocaleString('en-IN',{month:'short',year:'numeric'})}"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Commission Gross (₹) *</label><input id="invGross" type="number" class="form-input" style="width:100%;" required value="25000"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Status</label><select id="invStatus" class="form-select" style="width:100%;"><option>Draft</option><option>Sent</option><option>Paid</option><option>Disputed</option></select></div>
+          </div>
+          <div style="font-size:.76rem;color:var(--muted);margin-bottom:12px;">GST (18%) and TDS (5%) are auto-calculated: Net Payable = Gross + GST - TDS.</div>
+          <div style="display:flex;gap:8px;"><button type="submit" class="btn-sm btn-primary">Save Invoice</button><button type="button" class="btn-sm btn-outline" onclick="EVahanAdminFinance.renderFinanceView('fin-invoices')">Cancel</button></div>
+        </form>
+      </div>`;
+  }
+
+  function saveInvoice() {
+    const gross = Math.max(0, Number(document.getElementById('invGross')?.value || 0));
+    const gst = Math.round(gross * 0.18);
+    const tds = Math.round(gross * 0.05);
+    const net = Math.max(0, gross + gst - tds);
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem('evahan_finance_invoices') || '[]'); } catch (_) {}
+    list.unshift({
+      invoiceNo: 'INV-EVF-' + String(Math.floor(1000 + Math.random() * 8999)),
+      partner: document.getElementById('invPartner')?.value || 'Partner',
+      period: document.getElementById('invPeriod')?.value || '',
+      gross, gst, tds, net,
+      status: document.getElementById('invStatus')?.value || 'Draft',
+      createdAt: new Date().toISOString().slice(0, 10)
+    });
+    localStorage.setItem('evahan_finance_invoices', JSON.stringify(list));
+    renderFinanceView('fin-invoices');
+  }
+
+  function updateInvoiceStatus(idx, status) {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem('evahan_finance_invoices') || '[]'); } catch (_) {}
+    if (list[idx]) { list[idx].status = status; localStorage.setItem('evahan_finance_invoices', JSON.stringify(list)); }
+  }
+
+  function printInvoice(idx) {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem('evahan_finance_invoices') || '[]'); } catch (_) {}
+    const inv = list[idx];
+    if (!inv) return;
+    const w = window.open('', '_blank', 'width=760,height=640');
+    if (!w) return;
+    w.document.write(`<html><head><title>${inv.invoiceNo}</title></head><body style="font-family:sans-serif;padding:28px;"><h2>E-VAHAN Partner Commission Invoice</h2><p><strong>Invoice No:</strong> ${inv.invoiceNo} | <strong>Date:</strong> ${inv.createdAt}</p><p><strong>Partner:</strong> ${inv.partner} | <strong>Period:</strong> ${inv.period}</p><table border="1" cellspacing="0" cellpadding="8" style="width:100%;border-collapse:collapse;margin-top:14px;"><tr><td>Commission Gross</td><td>₹${Number(inv.gross).toLocaleString('en-IN')}</td></tr><tr><td>GST (18%)</td><td>₹${Number(inv.gst).toLocaleString('en-IN')}</td></tr><tr><td>TDS (5%)</td><td>- ₹${Number(inv.tds).toLocaleString('en-IN')}</td></tr><tr><th>Net Payable</th><th>₹${Number(inv.net).toLocaleString('en-IN')}</th></tr></table><p style="margin-top:16px;">Status: <strong>${inv.status}</strong></p><script>window.print();</script></body></html>`);
+    w.document.close();
+  }
+
+  function renderApiIntegrations(main) {
+    const partners = financeService.getPartners();
+    const maskUrl = (u) => {
+      if (!u) return '—';
+      try { const parsed = new URL(u); return `${parsed.protocol}//${parsed.hostname.slice(0, 4)}***${parsed.pathname}`; } catch (_) { return '***'; }
+    };
+    main.innerHTML = `
+      <div class="card-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <h3 style="margin:0;">API Integration Management</h3>
+          <span style="font-size:.76rem;color:var(--muted);">Credentials are stored in server env variables only — never exposed here.</span>
+        </div>
+        <div class="table-responsive"><table class="data-table">
+          <thead><tr><th>Partner</th><th>Integration Type</th><th>Masked Base URL</th><th>Capabilities</th><th>Health / Status</th><th>Action</th></tr></thead>
+          <tbody>${partners.map((p, i) => {
+            const intType = String(p.integration || 'MANUAL').toUpperCase();
+            const configured = intType === 'MANUAL' ? true : Boolean(p.apiBaseUrl && p.apiCredentialRef);
+            const caps = intType === 'DIRECT_API' ? ['authenticate','createLead','getOffers','verifyWebhook'] : intType === 'SECURE_REDIRECT' ? ['createLead','verifyWebhook'] : ['manual'];
+            return `<tr>
+              <td><strong>${p.name}</strong></td>
+              <td><span class="badge">${intType}</span></td>
+              <td style="font-family:monospace;font-size:.76rem;">${maskUrl(p.apiBaseUrl)}</td>
+              <td style="font-size:.72rem;">${caps.map(c=>`<span class="badge" style="margin:1px;">${c}</span>`).join('')}</td>
+              <td><span class="badge ${configured && p.isActive ? 'b-green' : ''}">${configured && p.isActive ? 'Active' : 'Not Configured'}</span></td>
+              <td><button class="btn-sm btn-outline" onclick="EVahanAdminFinance.checkPartnerConfig(${i})">Check Config</button></td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table></div>
+      </div>`;
+  }
+
+  function checkPartnerConfig(idx) {
+    const p = financeService.getPartners()[idx];
+    if (!p) return;
+    const intType = String(p.integration || 'MANUAL').toUpperCase();
+    const ok = intType === 'MANUAL' || Boolean(p.apiBaseUrl && p.apiCredentialRef);
+    alert(`${p.name} (${intType}): ${ok ? 'Config references present (env key: ' + (p.apiCredentialRef ? 'SET' : 'MANUAL') + ').' : 'Not Configured — set API Base URL & Credential Env Ref in Finance Partners.'}`);
+  }
+
   global.EVahanAdminFinance = {
     financeService,
     renderFinanceView,
+    openInvoiceForm,
+    saveInvoice,
+    updateInvoiceStatus,
+    printInvoice,
+    checkPartnerConfig,
     openPartnerForm,
     savePartner,
     togglePartner,
