@@ -1576,14 +1576,17 @@
     ];
     let content = '';
     if (tab === 'overview') {
-      content = `<h3 style="margin-bottom:14px;color:var(--primary);">Welcome, ${state.user?.name || 'Customer'}</h3>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;">
-        <div class="dash-kpi" style="cursor:pointer;" onclick="CustomerApp.openDashboard('orders')"><strong>${state.vehicleOrders.length}</strong><span>Vehicle Orders</span></div>
-        <div class="dash-kpi" style="cursor:pointer;" onclick="CustomerApp.openDashboard('testdrives')"><strong>${state.testDrives.length}</strong><span>Test Drives</span></div>
-        <div class="dash-kpi" style="cursor:pointer;" onclick="CustomerApp.openDashboard('quotations')"><strong>${state.quotations.length}</strong><span>Quotations</span></div>
-        <div class="dash-kpi" style="cursor:pointer;" onclick="CustomerApp.openDashboard('spareOrders')"><strong>${state.spareOrders.length}</strong><span>Spare Orders</span></div>
-        <div class="dash-kpi" style="cursor:pointer;" onclick="CustomerApp.openDashboard('services')"><strong>${svcList.length}</strong><span>Service Bookings</span></div>
-        <div class="dash-kpi" style="cursor:pointer;" onclick="CustomerApp.openDashboard('wishlist')"><strong>${state.wishlist.length}</strong><span>Wishlist EVs</span></div>
+      const kpis = [
+        ['orders', state.vehicleOrders.length, 'Vehicle Orders', 'fa-motorcycle'],
+        ['testdrives', state.testDrives.length, 'Test Drives', 'fa-calendar-check'],
+        ['quotations', state.quotations.length, 'Quotations', 'fa-file-invoice'],
+        ['spareOrders', state.spareOrders.length, 'Spare Orders', 'fa-cogs'],
+        ['services', svcList.length, 'Service Bookings', 'fa-tools'],
+        ['wishlist', state.wishlist.length, 'Wishlist EVs', 'fa-heart']
+      ];
+      content = `<h3 style="margin-bottom:14px;color:#064E3B;">Welcome, ${state.user?.name || 'Customer'}</h3>
+      <div class="cd-overview-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;">
+        ${kpis.map(([k, cnt, lbl, ic]) => `<div class="dash-kpi" style="cursor:pointer;background:#FFFFFF;border:1px solid #E5E7EB;border-radius:14px;padding:14px;box-shadow:0 2px 6px rgba(0,0,0,0.03);display:flex;flex-direction:column;align-items:flex-start;gap:4px;" onclick="CustomerApp.openDashboard('${k}')"><i class="fas ${ic}" style="color:#10B981;font-size:1rem;"></i><strong style="color:#064E3B;font-size:1.35rem;line-height:1.1;">${cnt}</strong><span style="font-size:.78rem;color:#4B5563;">${lbl}</span></div>`).join('')}
       </div>`;
     } else if (tab === 'profile') {
       content = `<h3 style="margin-bottom:12px;color:var(--primary);">My Profile</h3>
@@ -1662,17 +1665,63 @@
       content = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h3 style="color:var(--primary);">Support Tickets</h3><button class="btn-primary-sm" onclick="CustomerApp.createTicket()">+ New Support Ticket</button></div>` + (state.tickets.map((t, idx) => `<div class="dash-row" style="background:white;border-radius:10px;margin-bottom:8px;cursor:pointer;" onclick="CustomerApp.openDashRecordDetail('tickets',${idx})"><div><strong>${t.id} — ${t.subject}</strong><div style="font-size:.76rem;color:var(--muted);">${t.category || 'General'}</div></div><div style="display:flex;align-items:center;gap:8px;"><span>${t.status}</span><span class="badge-green">View</span></div></div>`).join('') || 'No support tickets.');
     }
 
+    if (!document.getElementById('cdMobileStyles')) {
+      const st = document.createElement('style');
+      st.id = 'cdMobileStyles';
+      st.textContent = `
+        .cd-mobile-bar, .cd-mobile-bottom, .cd-drawer-backdrop, .cd-drawer-close { display: none; }
+        @media (max-width: 768px) {
+          .cd-layout { display: block !important; overflow-x: hidden; }
+          .cd-mobile-bar { display: flex; align-items: center; gap: 10px; background: #fff; padding: 10px 12px; border: 1px solid #E5E7EB; border-radius: 12px; margin-bottom: 14px; }
+          .cd-sidebar { display: none !important; }
+          .cd-sidebar.open { display: flex !important; flex-direction: column; position: fixed; inset: 0 auto 0 0; width: 280px; z-index: 9999; background: #064E3B; padding: 18px; overflow-y: auto; box-shadow: 8px 0 28px rgba(0,0,0,.25); }
+          .cd-drawer-backdrop.open { display: block; position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 9998; }
+          .cd-drawer-close { display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,.15); color: #fff; border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-weight: 800; }
+          .cd-overview-grid { grid-template-columns: repeat(2, 1fr) !important; }
+          .cd-mobile-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; padding-top: 14px; border-top: 1px solid #E5E7EB; }
+        }
+      `;
+      document.head.appendChild(st);
+    }
+    const activeTabLabel = (tabs.find(t => t[0] === tab) || ['overview', 'Overview'])[1];
     const html = `
-      <div class="cd-layout">
+      <div class="cd-layout" style="overflow-x:hidden;">
+        <div class="cd-mobile-bar">
+          <button type="button" onclick="document.querySelector('.cd-sidebar')?.classList.add('open');document.querySelector('.cd-drawer-backdrop')?.classList.add('open');" style="border:1px solid #D1D5DB;border-radius:8px;padding:6px 12px;background:#FFFFFF;font-weight:600;cursor:pointer;">&#9776; Menu</button>
+          <span style="background:#ECFDF5;color:#065F46;border-radius:999px;padding:4px 12px;font-weight:600;font-size:.8rem;">${activeTabLabel}</span>
+        </div>
+        <div class="cd-drawer-backdrop" onclick="document.querySelector('.cd-sidebar')?.classList.remove('open');this.classList.remove('open');"></div>
         <aside class="cd-sidebar">
-          <div class="cd-side-title">Customer Dashboard</div>
-          ${tabs.map(([k, l, ic]) => `<button class="cd-nav-btn ${tab === k ? 'active' : ''}" onclick="CustomerApp.openDashboard('${k}')"><i class="fas ${ic}" style="width:16px;"></i><span>${l}</span></button>`).join('')}
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div class="cd-side-title" style="margin:0;">Customer Dashboard</div>
+            <button type="button" class="cd-drawer-close" onclick="document.querySelector('.cd-sidebar')?.classList.remove('open');document.querySelector('.cd-drawer-backdrop')?.classList.remove('open');">&times;</button>
+          </div>
+          ${tabs.map(([k, l, ic]) => `<button class="cd-nav-btn ${tab === k ? 'active' : ''}" onclick="document.querySelector('.cd-sidebar')?.classList.remove('open');document.querySelector('.cd-drawer-backdrop')?.classList.remove('open');CustomerApp.openDashboard('${k}')"><i class="fas ${ic}" style="width:16px;"></i><span>${l}</span></button>`).join('')}
           <button class="cd-nav-btn" style="color:#fca5a5;margin-top:6px;border-top:1px solid rgba(255,255,255,0.12);padding-top:11px;" onclick="CustomerApp.logout()"><i class="fas fa-sign-out-alt" style="width:16px;"></i><span>Logout</span></button>
         </aside>
-        <div class="cd-main">${content}</div>
+        <div class="cd-main">
+          ${content}
+          <div class="cd-mobile-bottom">
+            <button type="button" onclick="CustomerApp.logout()" style="border:1px solid #FCA5A5;color:#B91C1C;background:#FFF;border-radius:999px;padding:6px 14px;font-size:.78rem;font-weight:700;cursor:pointer;">Logout</button>
+            <button type="button" onclick="CustomerApp.openDashboard('tickets')" style="background:none;border:none;color:#064E3B;font-size:.8rem;font-weight:700;cursor:pointer;">Support Tickets &rarr;</button>
+          </div>
+        </div>
       </div>
     `;
+    if (typeof window !== 'undefined' && window.history && window.history.pushState && !arguments[1]) {
+      window.history.pushState({ cdTab: tab }, '', '#account-' + tab);
+    }
     openFullView('Customer Dashboard', `Account / ${tab}`, html, '1140px');
+  }
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('popstate', function (ev) {
+      if (ev.state && ev.state.cdTab) {
+        openDashboard(ev.state.cdTab, true);
+      } else if (document.getElementById('fullViewOverlay')) {
+        closeFullView();
+      }
+    });
   }
 
   function openDashRecordDetail(tab, idx) {
