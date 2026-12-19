@@ -602,7 +602,10 @@ async function syncAdminFromBackend(notify = false){
       DB.brands = data.categories.filter(c=>c.level==='brand').map(c=>({ _id:c._id, id:c._id.slice(-6), primaryName:c.parentPrimary, categoryName:c.parentCategory, subCategoryName:c.parentSubCategory||'-', name:c.name, description:c.description||'-', status:c.status }));
     }
     if(notify) showToast('Live data synced');
-    if(!isDetailViewOpen || notify) renderCurrentView();
+    const hasOpenForm = Boolean(document.querySelector('#adminMainContent form'));
+    const hasFinModal = Boolean(document.getElementById('evFinDrawerBackdrop'));
+    const activeInMain = document.activeElement && document.activeElement.closest && document.activeElement.closest('#adminMainContent') && ['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName);
+    if((!isDetailViewOpen && !hasOpenForm && !hasFinModal && !activeInMain) || notify) renderCurrentView();
   } catch(err){
     if(/401|Authentication|Invalid or expired token/i.test(err.message||'')){
       logoutAdmin(); showToast('Session expired — please sign in again');
