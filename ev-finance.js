@@ -189,7 +189,7 @@
     const price = Number(veh.price || 150000);
     const down = Math.round(price * 0.2);
     const loan = Math.max(0, price - down);
-    const stepLabels = ['Vehicle','Personal','Income','Preferences','Lenders & Consent','KYC','Review & Submit','Confirmed'];
+    const stepLabels = ['Vehicle Details','Personal Details','Income & Employment','Finance Requirements','Finance Partner Selection','Customer Consent','KYC & Documents','Review & Submit'];
     const modal = document.createElement('div');
     modal.id = 'evFinWizardModal';
     modal.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;overflow-y:auto;background:#F8FAFC;z-index:9999;';
@@ -256,21 +256,21 @@
         <div class="fw-step" data-step="5" style="display:none;">
           <div style="margin-bottom:10px;font-size:.86rem;font-weight:700;">Select Active Finance Partner(s)</div>
           <div id="fwPartnersGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:14px;"></div>
-          <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:12px 14px;">
-            <label style="display:flex;align-items:flex-start;gap:8px;font-size:.82rem;cursor:pointer;"><input id="fwCons" type="checkbox" checked style="margin-top:3px;"/> <span><strong>Customer Consent:</strong> I authorize E-VAHAN to share my application details with selected finance partners for loan processing.</span></label>
-          </div>
         </div>
         <div class="fw-step" data-step="6" style="display:none;">
-          <div style="font-size:.84rem;font-weight:700;margin-bottom:8px;">KYC &amp; Document Checklist (Reference Only — No Aadhaar OTP/PINs)</div>
-          <label style="display:block;margin-bottom:6px;font-size:.82rem;"><input type="checkbox" checked/> PAN Card Ready</label>
-          <label style="display:block;margin-bottom:6px;font-size:.82rem;"><input type="checkbox" checked/> Address Proof Ready</label>
-          <label style="display:block;font-size:.82rem;"><input type="checkbox" checked/> Income / Bank Statement Ready</label>
+          <div style="margin-bottom:10px;font-size:.86rem;font-weight:700;">Explicit Customer Consent (Per Selected Lender)</div>
+          <div id="fwConsentList" style="display:flex;flex-direction:column;gap:10px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:14px;"></div>
         </div>
         <div class="fw-step" data-step="7" style="display:none;">
-          <div id="fwReviewBox" style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:.84rem;">Ready to submit your EV Finance Application.</div>
+          <div style="font-size:.84rem;font-weight:700;margin-bottom:8px;">KYC &amp; Documents (Lender-Controlled Status &amp; Reference Only)</div>
+          <div style="font-size:.76rem;color:var(--muted);margin-bottom:10px;">E-VAHAN never collects Aadhaar OTPs, passwords, or PINs. KYC verification is conducted directly by the regulated lender.</div>
+          <label style="display:block;margin-bottom:6px;font-size:.82rem;"><input type="checkbox" checked/> PAN Card Reference Ready</label>
+          <label style="display:block;margin-bottom:6px;font-size:.82rem;"><input type="checkbox" checked/> Identity &amp; Address Proof Ready</label>
+          <label style="display:block;font-size:.82rem;"><input type="checkbox" checked/> Income / Bank Statement Ready</label>
         </div>
         <div class="fw-step" data-step="8" style="display:none;">
-          <div id="fwConfirmBox" style="background:#ECFDF5;border:1px solid #10B981;border-radius:12px;padding:18px;text-align:center;"></div>
+          <div id="fwReviewBox" style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:.84rem;">Ready to review and submit your EV Finance Application.</div>
+          <div id="fwConfirmBox" style="display:none;background:#ECFDF5;border:1px solid #10B981;border-radius:12px;padding:18px;text-align:center;"></div>
         </div>
 
         <div id="fwNavBtns" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px;padding-top:16px;border-top:1px solid #E2E8F0;">
@@ -285,9 +285,9 @@
   function wizStep(delta) {
     const modal = document.getElementById('evFinWizardModal');
     if (!modal) return;
-    const titles = ['','Vehicle Details','Personal Details','Employment & Income','Finance Preferences','Partner & Consent','KYC & Docs Checklist','Review & Submit','Confirmation & Tracking ID'];
+    const titles = ['','Vehicle Details','Personal Details','Income & Employment','Finance Requirements','Finance Partner Selection','Customer Consent','KYC & Documents','Application Review & Submission'];
     let cur = modal._step || 1;
-    if (cur === 7 && delta > 0) {
+    if (cur === 8 && delta > 0) {
       const appId = 'EVF-2026-' + String(Math.floor(100000 + Math.random() * 899999));
       const price = Number(document.getElementById('fwPrice').value || 0);
       const down = Number(document.getElementById('fwDown').value || 0);
@@ -299,8 +299,14 @@
       const enq = { enquiryId: appId, fullName: name, mobile: document.getElementById('fwMob').value.trim(), email: document.getElementById('fwEmail').value.trim(), city, pinCode: document.getElementById('fwPin').value.trim(), vehicleCategory: document.getElementById('fwCat').value, vehicleBrand: brand, vehicleModel: model, vehiclePrice: price, downPayment: down, loanAmount: loan, tenureMonths: Number(document.getElementById('fwTen').value || 36), employmentType: document.getElementById('fwEmp').value, status: 'Submitted', createdAt: new Date().toISOString().slice(0,10) };
       try { const eList = JSON.parse(localStorage.getItem(ENQUIRIES_KEY)||'[]'); eList.unshift(enq); localStorage.setItem(ENQUIRIES_KEY, JSON.stringify(eList)); } catch(_){}
       try { const aList = JSON.parse(localStorage.getItem('evahan_finance_applications')||'[]'); aList.unshift({ appId, enquiryId: appId, customerName: name, mobile: enq.mobile, city, vehicleBrand: brand, vehicleModel: model, loanAmount: loan, tenureMonths: enq.tenureMonths, status: 'Submitted', history: [{ status: 'Submitted', at: new Date().toLocaleString('en-IN'), note: 'Submitted via 8-step Wizard' }] }); localStorage.setItem('evahan_finance_applications', JSON.stringify(aList)); } catch(_){}
-      document.getElementById('fwConfirmBox').innerHTML = `<h3 style="color:#064E3B;margin:0 0 6px;">✅ Application Submitted!</h3><div style="font-size:.9rem;">Tracking ID: <strong>${appId}</strong></div><div style="font-size:.82rem;color:var(--muted);margin:6px 0 12px;">${brand} ${model} • Loan: ₹${loan.toLocaleString('en-IN')}</div><button type="button" class="btn-primary-sm" onclick="document.getElementById('evFinWizardModal')?.remove();document.getElementById('finTrackInput').value='${appId}';EVahanFinance.trackFinanceEnquiry();EVahanFinance.scrollToSection('finance-tracking-section');">Track Application Status</button>`;
+      const revBox = document.getElementById('fwReviewBox'); if (revBox) revBox.style.display = 'none';
+      const confBox = document.getElementById('fwConfirmBox');
+      if (confBox) {
+        confBox.style.display = 'block';
+        confBox.innerHTML = `<h3 style="color:#064E3B;margin:0 0 6px;">✅ Application Submitted!</h3><div style="font-size:.9rem;">Tracking ID: <strong>${appId}</strong></div><div style="font-size:.82rem;color:var(--muted);margin:6px 0 12px;">${brand} ${model} • Loan: ₹${loan.toLocaleString('en-IN')}</div><button type="button" class="btn-primary-sm" onclick="document.getElementById('evFinWizardModal')?.remove();document.getElementById('finTrackInput').value='${appId}';EVahanFinance.trackFinanceEnquiry();EVahanFinance.scrollToSection('finance-tracking-section');">Track Application Status</button>`;
+      }
       document.getElementById('fwNavBtns').style.display = 'none';
+      return;
     }
     cur = Math.max(1, Math.min(8, cur + delta));
     modal._step = cur;
@@ -321,8 +327,18 @@
       const dot = w.querySelector('.fw-dot');
       if (dot) { dot.style.background = s <= cur ? '#10B981' : '#E2E8F0'; dot.style.color = s <= cur ? '#fff' : '#475569'; }
     });
+    if (cur === 6) {
+      const cBox = document.getElementById('fwConsentList');
+      if (cBox) {
+        const selected = Array.from(document.querySelectorAll('.fw-part:checked')).map(cb => cb.value);
+        const ts = new Date().toLocaleString('en-IN');
+        cBox.innerHTML = selected.length
+          ? selected.map(name => `<label style="display:flex;align-items:flex-start;gap:8px;font-size:.82rem;cursor:pointer;"><input type="checkbox" class="fw-cons-item" value="${name}" checked style="margin-top:3px;"/><span><strong>${name}:</strong> I explicitly authorize E-VAHAN to share my loan application details with <strong>${name}</strong> for EV loan processing. <span style="color:#64748B;font-size:.72rem;">(Timestamp: ${ts})</span></span></label>`).join('')
+          : `<label style="display:flex;align-items:flex-start;gap:8px;font-size:.82rem;cursor:pointer;"><input id="fwCons" type="checkbox" checked style="margin-top:3px;"/><span><strong>General Finance Consent:</strong> I authorize E-VAHAN to process my EV finance enquiry. <span style="color:#64748B;font-size:.72rem;">(Timestamp: ${ts})</span></span></label>`;
+      }
+    }
     const nb = document.getElementById('fwNextBtn');
-    if (nb) nb.textContent = cur === 7 ? 'Submit Application' : 'Save & Continue →';
+    if (nb) nb.textContent = cur === 8 ? 'Submit Application' : 'Save & Continue →';
   }
 
   function submitQuickGrievance() {
