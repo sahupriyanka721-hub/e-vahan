@@ -135,7 +135,11 @@ const financeCommissionSchema = new mongoose.Schema({
   tdsAmount: Number,
   clawbackAmount: { type: Number, default: 0 },
   netPayable: Number,
-  invoiceStatus: { type: String, default: 'Pending Confirmation' }
+  invoiceStatus: { type: String, enum: ['Not Invoiced', 'Draft', 'Sent', 'Paid', 'Disputed'], default: 'Not Invoiced' },
+  invoiceNo: String,
+  paymentReceivedAmount: { type: Number, default: 0 },
+  paymentReceivedDate: Date,
+  paymentRef: String
 }, { timestamps: true, collection: 'finance_commissions' });
 
 const financeWebhookEventSchema = new mongoose.Schema({

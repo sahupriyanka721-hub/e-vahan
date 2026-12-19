@@ -139,7 +139,7 @@
     } else if (type === 'comm') {
       const r = financeService.getCommRecords()[idx]; if (!r) return;
       const gst = r.gstAmt ?? Math.round((r.amount||0)*0.18), tds = r.tdsAmt ?? Math.round((r.amount||0)*0.05), claw = r.clawbackAmt ?? 0;
-      openFinDrawer(`Commission — ${r.commId}`, 'Commission Management', [['Comm ID', r.commId], ['App ID', r.appId], ['Partner', r.partner], ['Gross', fmt(r.amount)], ['GST (18%)', fmt(gst)], ['TDS (5%)', fmt(tds)], ['Clawback', fmt(claw)], ['Net Payable', fmt(r.netPayable ?? (r.amount+gst-tds-claw))], ['Status', r.status]]);
+      openFinDrawer(`Commission — ${r.commId}`, 'Commission Management', [['Comm ID', r.commId], ['App ID', r.appId], ['Partner', r.partner], ['Gross', fmt(r.amount)], ['GST (18%)', fmt(gst)], ['TDS (5%)', fmt(tds)], ['Clawback', fmt(claw)], ['Net Payable', fmt(r.netPayable ?? (r.amount+gst-tds-claw))], ['Status', r.status], ['Invoice Status', r.invoiceStatus || 'Not Invoiced'], ['Invoice No', r.invoiceNo || '-'], ['Payment Received', fmt(r.paymentReceivedAmount || 0)], ['Payment Date', r.paymentReceivedDate || '-'], ['Payment Ref (UTR)', r.paymentRef || '-']]);
     } else if (type === 'comp') {
       const c = financeService.getFinComplaints()[idx]; if (!c) return;
       openFinDrawer(`Grievance — ${c.id}`, 'Finance Complaints', [['Complaint ID', c.id], ['Category', c.category], ['Escalation', c.escalation], ['Status', c.status]]);
@@ -892,6 +892,28 @@
     const rules = financeService.getCommRules();
     const recs = financeService.getCommRecords();
     const tot = recs.reduce((s, r) => s + Number(r.amount || 0), 0);
+    const disbs = financeService.getDisbursements ? financeService.getDisbursements() : [];
+    const byPartner = {};
+    recs.forEach(r => {
+      const pName = r.partner || 'Unknown';
+      if (!byPartner[pName]) byPartner[pName] = { disbursed: 0, gross: 0, gst: 0, tds: 0, claw: 0, net: 0, received: 0 };
+      const gst = r.gstAmt ?? Math.round((r.amount || 0) * 0.18);
+      const tds = r.tdsAmt ?? Math.round((r.amount || 0) * 0.05);
+      const claw = r.clawbackAmt ?? 0;
+      const net = r.netPayable ?? Math.max(0, (r.amount || 0) + gst - tds - claw);
+      byPartner[pName].gross += Number(r.amount || 0);
+      byPartner[pName].gst += gst;
+      byPartner[pName].tds += tds;
+      byPartner[pName].claw += claw;
+      byPartner[pName].net += net;
+      byPartner[pName].received += Number(r.paymentReceivedAmount || 0);
+    });
+    disbs.forEach(d => {
+      const pName = d.partner || 'Unknown';
+      if (!byPartner[pName]) byPartner[pName] = { disbursed: 0, gross: 0, gst: 0, tds: 0, claw: 0, net: 0, received: 0 };
+      byPartner[pName].disbursed += Number(d.disbursed || 0);
+    });
+    const lenderRows = Object.entries(byPartner).map(([pName, v]) => `<tr><td style="padding:8px;"><strong>${pName}</strong></td><td style="padding:8px;">${fmt(v.disbursed)}</td><td style="padding:8px;">${fmt(v.gross)}</td><td style="padding:8px;">${fmt(v.gst)}</td><td style="padding:8px;">-${fmt(v.tds)}</td><td style="padding:8px;">${fmt(v.claw)}</td><td style="padding:8px;"><strong>${fmt(v.net)}</strong></td><td style="padding:8px;">${fmt(v.received)}</td></tr>`).join('');
     main.innerHTML = `
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:14px;">
         <div class="kpi-card"><div class="kpi-val">${fmt(tot)}</div><div class="kpi-lbl">Total Commission Earned</div></div>
@@ -904,6 +926,7 @@
         <button class="btn-sm btn-primary" onclick="EVahanAdminFinance.openCommRuleForm()">+ Add Commission Rule</button>
       </div>
       <div class="card-box" style="margin-bottom:14px;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:8px;">Partner</th><th style="padding:8px;">Type</th><th style="padding:8px;">Value</th><th style="padding:8px;">Basis</th></tr></thead><tbody>${rules.map(r=>`<tr><td style="padding:8px;"><strong>${r.partner}</strong></td><td style="padding:8px;">${r.type}</td><td style="padding:8px;">${r.type==='Percentage Based'?r.value+'%':fmt(r.value)}</td><td style="padding:8px;">${r.basis}</td></tr>`).join('') || '<tr><td colspan="4" style="padding:12px;text-align:center;color:var(--muted);">No commission rules configured.</td></tr>'}</tbody></table></div>
+      <div class="card-box" style="margin-bottom:14px;"><h3 style="margin:0 0 10px;">Lender-Wise Commission Summary</h3><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:8px;">Partner</th><th style="padding:8px;">Disbursed Loan</th><th style="padding:8px;">Gross Comm.</th><th style="padding:8px;">GST</th><th style="padding:8px;">TDS</th><th style="padding:8px;">Clawback</th><th style="padding:8px;">Net Payable</th><th style="padding:8px;">Payment Received</th></tr></thead><tbody>${lenderRows || '<tr><td colspan="8" style="padding:12px;text-align:center;color:var(--muted);">No lender commission data yet.</td></tr>'}</tbody></table></div></div>
       <div class="card-box"><h3 style="margin:0 0 10px;">Commission Records (${recs.length})</h3><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:8px;">ID</th><th style="padding:8px;">App ID</th><th style="padding:8px;">Partner</th><th style="padding:8px;">Gross</th><th style="padding:8px;">GST (18%)</th><th style="padding:8px;">TDS (5%)</th><th style="padding:8px;">Clawback</th><th style="padding:8px;">Net Payable</th><th style="padding:8px;">Status</th></tr></thead><tbody>${recs.map((r, i)=>{
         const gst = r.gstAmt ?? Math.round((r.amount||0)*0.18);
         const tds = r.tdsAmt ?? Math.round((r.amount||0)*0.05);
