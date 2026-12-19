@@ -2,6 +2,29 @@
 (function (global) {
   const PARTNERS_KEY = 'evahan_finance_partners';
   const ENQUIRIES_KEY = 'evahan_finance_enquiries';
+  const ALL_VEHICLE_CATEGORIES = [
+    'Electric Scooter',
+    'Electric Motorcycle',
+    'Electric Rickshaw',
+    'Electric Auto',
+    'Electric Cargo Loader',
+    'Electric Car',
+    'Electric Commercial Vehicles',
+    'Electric LCV',
+    'Electric Bus'
+  ];
+
+  function partnerSupportsCategory(partner, category) {
+    if (!category) return true;
+    const target = String(category).trim().toLowerCase().replace(/s$/, '');
+    const list = Array.isArray(partner.supportedVehicleCategories) && partner.supportedVehicleCategories.length
+      ? partner.supportedVehicleCategories
+      : String(partner.categories || '').split(',').map(s => s.trim()).filter(Boolean);
+    return list.some(c => {
+      const norm = String(c).trim().toLowerCase().replace(/s$/, '');
+      return norm === target || norm.includes(target) || target.includes(norm);
+    });
+  }
 
   const DEFAULT_PARTNERS = [
     { id: 'prosparity', name: 'ProsParity', categories: 'Electric Scooters, 3-Wheelers, Commercial EVs', products: 'EV Term Loan, Fleet Finance', locations: 'Pan India', isActive: false },
@@ -199,7 +222,7 @@
 
         <div class="fw-step" data-step="1">
           <div class="form-row cols-2">
-            <div class="form-group"><label class="form-label">Category</label><input id="fwCat" class="form-input" value="${veh.category||'Electric Scooter'}"/></div>
+            <div class="form-group"><label class="form-label">Category</label><select id="fwCat" class="form-select">${ALL_VEHICLE_CATEGORIES.map(c => `<option value="${c}" ${String(veh.category||'Electric Scooter').toLowerCase().includes(c.toLowerCase().replace(/s$/,''))?'selected':''}>${c}</option>`).join('')}</select></div>
             <div class="form-group"><label class="form-label">Brand</label><input id="fwBrand" class="form-input" value="${veh.brand||''}"/></div>
             <div class="form-group"><label class="form-label">Model</label><input id="fwModel" class="form-input" value="${veh.model||''}"/></div>
             <div class="form-group"><label class="form-label">Vehicle Price (₹)</label><input id="fwPrice" type="number" class="form-input" value="${price}"/></div>
@@ -232,7 +255,7 @@
         </div>
         <div class="fw-step" data-step="5" style="display:none;">
           <div style="margin-bottom:10px;font-size:.86rem;font-weight:700;">Select Active Finance Partner(s)</div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:14px;">${activePartners.length ? activePartners.map(p=>`<label style="display:flex;align-items:flex-start;gap:10px;padding:12px;border:1.5px solid #10B981;background:#ECFDF5;border-radius:12px;cursor:pointer;font-size:.82rem;"><input type="checkbox" class="fw-part" value="${p.name}" checked style="margin-top:3px;"/><div><strong>${p.name}</strong><div style="font-size:.74rem;color:var(--muted);">${p.categories}</div></div></label>`).join('') : '<div style="grid-column:1/-1;font-size:.84rem;color:var(--muted);padding:14px;background:var(--bg);border-radius:10px;text-align:center;">Finance partnerships are being expanded. Submit your enquiry and our team will assist you.</div>'}</div>
+          <div id="fwPartnersGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:14px;"></div>
           <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:12px 14px;">
             <label style="display:flex;align-items:flex-start;gap:8px;font-size:.82rem;cursor:pointer;"><input id="fwCons" type="checkbox" checked style="margin-top:3px;"/> <span><strong>Customer Consent:</strong> I authorize E-VAHAN to share my application details with selected finance partners for loan processing.</span></label>
           </div>
@@ -281,6 +304,16 @@
     }
     cur = Math.max(1, Math.min(8, cur + delta));
     modal._step = cur;
+    if (cur === 5) {
+      const selCat = document.getElementById('fwCat')?.value || 'Electric Scooter';
+      const grid = document.getElementById('fwPartnersGrid');
+      if (grid) {
+        const matching = getPartners().filter(p => p.isActive && partnerSupportsCategory(p, selCat));
+        grid.innerHTML = matching.length
+          ? matching.map(p => `<label style="display:flex;align-items:flex-start;gap:10px;padding:12px;border:1.5px solid #10B981;background:#ECFDF5;border-radius:12px;cursor:pointer;font-size:.82rem;"><input type="checkbox" class="fw-part" value="${p.name}" checked style="margin-top:3px;"/><div><strong>${p.name}</strong><div style="font-size:.74rem;color:var(--muted);">${Array.isArray(p.supportedVehicleCategories) && p.supportedVehicleCategories.length ? p.supportedVehicleCategories.join(', ') : (p.categories || '')}</div></div></label>`).join('')
+          : `<div style="grid-column:1/-1;font-size:.84rem;color:var(--muted);padding:14px;background:var(--bg);border-radius:10px;text-align:center;">No active finance partners currently support <strong>${selCat}</strong>. Submit your enquiry and our team will assist you.</div>`;
+      }
+    }
     modal.querySelectorAll('.fw-step').forEach(el => { el.style.display = Number(el.dataset.step) === cur ? 'block' : 'none'; });
     document.getElementById('fwStepLbl').textContent = `Step ${cur} of 8: ${titles[cur]}`;
     modal.querySelectorAll('.fw-dot-wrap').forEach(w => {

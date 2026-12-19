@@ -328,7 +328,7 @@
   function openPartnerForm(editIdx = null) {
     const p = editIdx !== null ? (financeService.getPartners()[editIdx] || {}) : {};
     const allCats = ['Electric Scooter','Electric Motorcycle','Electric Rickshaw','Electric Auto','Electric Cargo Loader','Electric Car','Electric Commercial Vehicles','Electric LCV','Electric Bus'];
-    const curCats = String(p.categories || 'Electric Scooter, Electric Auto');
+    const curCats = Array.isArray(p.supportedVehicleCategories) && p.supportedVehicleCategories.length ? p.supportedVehicleCategories.join(', ') : String(p.categories || 'Electric Scooter, Electric Auto');
     document.getElementById('adminMainContent').innerHTML = `
       <div class="card-box"><h3 style="margin:0 0 12px;">${editIdx !== null ? 'Edit' : 'Add'} Finance Partner (17-Field Lender Config)</h3>
         <form onsubmit="event.preventDefault();EVahanAdminFinance.savePartner(${editIdx !== null ? editIdx : 'null'})">
@@ -358,7 +358,8 @@
 
   function savePartner(editIdx = null) {
     const list = financeService.getPartners();
-    const cats = Array.from(document.querySelectorAll('.fp-cat-cb:checked')).map(c => c.value).join(', ');
+    const checkedCats = Array.from(document.querySelectorAll('.fp-cat-cb:checked')).map(c => c.value);
+    const cats = checkedCats.join(', ');
     const doc = {
       id: document.getElementById('fpCode').value.trim().toLowerCase() || ('fp-' + Date.now().toString().slice(-4)),
       partnerCode: document.getElementById('fpCode').value.trim().toUpperCase(),
@@ -369,6 +370,7 @@
       apiBaseUrl: document.getElementById('fpUrl').value.trim(),
       webhookSecretRef: document.getElementById('fpWhSec').value.trim(),
       categories: cats || 'Electric Scooter',
+      supportedVehicleCategories: checkedCats.length ? checkedCats : ['Electric Scooter'],
       locations: document.getElementById('fpLoc').value.trim(),
       products: document.getElementById('fpProd').value.trim(),
       minLoan: Number(document.getElementById('fpMinL').value || 25000),
