@@ -143,6 +143,17 @@
     } else if (type === 'comp') {
       const c = financeService.getFinComplaints()[idx]; if (!c) return;
       openFinDrawer(`Grievance — ${c.id}`, 'Finance Complaints', [['Complaint ID', c.id], ['Category', c.category], ['Escalation', c.escalation], ['Status', c.status]]);
+    } else if (type === 'partner') {
+      const p = financeService.getPartners()[idx]; if (!p) return;
+      openFinDrawer(`Lender — ${p.name}`, 'Finance Partner', [
+        ['Partner Code', p.partnerCode || p.id], ['Company Name', p.name], ['Partner Type', p.type || 'NBFC'],
+        ['Integration', p.integration || 'MANUAL'], ['Credential Ref', p.apiCredentialRef ? '****' + p.apiCredentialRef.slice(-4) : 'Not Set'],
+        ['API Base URL', p.apiBaseUrl || '-'], ['Webhook Active', p.webhookActive ? 'Yes' : 'No'],
+        ['Categories', p.categories || '-'], ['Locations', p.locations || '-'], ['Loan Products', p.products || '-'],
+        ['Loan Range', `${fmt(p.minLoan || 25000)} – ${fmt(p.maxLoan || 2500000)}`],
+        ['Interest Model', p.interestModel || 'Reducing Balance'], ['Tenure', `${p.minTenure || 6}–${p.maxTenure || 60} Months`],
+        ['Commission', `${p.commType || 'Percentage'} (${p.commVal || 1.5})`], ['Public Status', p.isActive ? 'Active' : 'Inactive']
+      ]);
     } else if (type === 'api') {
       const l = financeService.getApiLogs()[idx]; if (!l) return;
       openFinDrawer(`API Log — ${l.id}`, 'API & Webhook Logs', [['Log ID', l.id], ['Partner', l.partner], ['Endpoint', l.endpoint], ['HTTP Code', l.code], ['Status', l.status], ['Timestamp', l.at]], `<pre style="background:#111827;color:#10B981;padding:12px;border-radius:10px;font-size:.74rem;overflow-x:auto;">${JSON.stringify({ partner: l.partner, event: l.endpoint, pii: '***MASKED***', status: l.status }, null, 2)}</pre>`);
@@ -302,41 +313,79 @@
       </div>
       <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;">
         <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:10px;">Partner</th><th style="padding:10px;">Type</th><th style="padding:10px;">Categories</th><th style="padding:10px;">Rate Range</th><th style="padding:10px;">Integration</th><th style="padding:10px;">Public</th><th style="padding:10px;">Action</th></tr></thead>
-        <tbody>${list.map((p, i) => `<tr>
-          <td style="padding:10px;"><strong>${p.name}</strong><br/><small style="color:var(--muted);">${p.locations}</small></td>
+        <tbody>${list.map((p, i) => `<tr style="cursor:pointer;" onclick="EVahanAdminFinance.inspectRecord('partner',${i})">
+          <td style="padding:10px;"><strong>${p.name}</strong> <small class="badge b-blue">${p.partnerCode||p.id}</small><br/><small style="color:var(--muted);">${p.locations}</small></td>
           <td style="padding:10px;">${p.type || 'NBFC'}</td>
           <td style="padding:10px;"><small>${p.categories}</small></td>
           <td style="padding:10px;">${p.rateRange || '-'}</td>
-          <td style="padding:10px;"><span class="badge b-blue">${p.integration || 'Manual'}</span></td>
-          <td style="padding:10px;"><input type="checkbox" ${p.isActive ? 'checked' : ''} onchange="EVahanAdminFinance.togglePartner(${i},this.checked)"/></td>
-          <td style="padding:10px;"><button class="btn-sm btn-red" onclick="EVahanAdminFinance.deletePartner(${i})">Delete</button></td>
+          <td style="padding:10px;"><span class="badge b-blue">${p.integration || 'MANUAL'}</span></td>
+          <td style="padding:10px;" onclick="event.stopPropagation()"><input type="checkbox" ${p.isActive ? 'checked' : ''} onchange="EVahanAdminFinance.togglePartner(${i},this.checked)"/></td>
+          <td style="padding:10px;" onclick="event.stopPropagation()"><button class="btn-sm btn-outline" onclick="EVahanAdminFinance.openPartnerForm(${i})">Edit</button> <button class="btn-sm btn-red" onclick="EVahanAdminFinance.deletePartner(${i})">Delete</button></td>
         </tr>`).join('')}</tbody>
       </table></div></div>`;
   }
 
-  function openPartnerForm() {
+  function openPartnerForm(editIdx = null) {
+    const p = editIdx !== null ? (financeService.getPartners()[editIdx] || {}) : {};
+    const allCats = ['Electric Scooter','Electric Motorcycle','Electric Rickshaw','Electric Auto','Electric Cargo Loader','Electric Car','Electric Commercial Vehicles','Electric LCV','Electric Bus'];
+    const curCats = String(p.categories || 'Electric Scooter, Electric Auto');
     document.getElementById('adminMainContent').innerHTML = `
-      <div class="card-box"><h3 style="margin:0 0 12px;">Add Finance Partner</h3>
-        <form onsubmit="event.preventDefault();EVahanAdminFinance.savePartner()">
+      <div class="card-box"><h3 style="margin:0 0 12px;">${editIdx !== null ? 'Edit' : 'Add'} Finance Partner (17-Field Lender Config)</h3>
+        <form onsubmit="event.preventDefault();EVahanAdminFinance.savePartner(${editIdx !== null ? editIdx : 'null'})">
           <div class="grid-2" style="margin-bottom:12px;">
-            <div><label style="font-size:.78rem;font-weight:700;">Company Name *</label><input id="fpName" class="form-input" style="width:100%;" required/></div>
-            <div><label style="font-size:.78rem;font-weight:700;">Partner Type</label><select id="fpType" class="form-select" style="width:100%;"><option>Bank</option><option>NBFC</option><option>EV Finance</option><option>Aggregator</option></select></div>
-            <div><label style="font-size:.78rem;font-weight:700;">Supported Categories</label><input id="fpCats" class="form-input" style="width:100%;" value="Electric Scooters, Autos"/></div>
-            <div><label style="font-size:.78rem;font-weight:700;">Locations</label><input id="fpLoc" class="form-input" style="width:100%;" value="Pan India"/></div>
-            <div><label style="font-size:.78rem;font-weight:700;">Interest Rate Range</label><input id="fpRate" class="form-input" style="width:100%;" value="9.5% - 14%"/></div>
-            <div><label style="font-size:.78rem;font-weight:700;">Integration Type</label><select id="fpInt" class="form-select" style="width:100%;"><option>Manual</option><option>Direct API</option><option>Redirect</option><option>File-based</option></select></div>
+            <div><label style="font-size:.78rem;font-weight:700;">1. Company Name *</label><input id="fpName" class="form-input" style="width:100%;" required value="${p.name||''}"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">2. Partner Code *</label><input id="fpCode" class="form-input" style="width:100%;text-transform:uppercase;" required value="${p.partnerCode||p.id||''}" placeholder="PROSPARTY"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">3. Partner Type</label><select id="fpType" class="form-select" style="width:100%;">${['Bank','NBFC','Fintech Lender','EV Finance Specialist'].map(t=>`<option ${p.type===t?'selected':''}>${t}</option>`).join('')}</select></div>
+            <div><label style="font-size:.78rem;font-weight:700;">4. Integration Type</label><select id="fpInt" class="form-select" style="width:100%;">${['MANUAL','DIRECT_API','SECURE_REDIRECT'].map(t=>`<option ${p.integration===t?'selected':''}>${t}</option>`).join('')}</select></div>
+            <div><label style="font-size:.78rem;font-weight:700;">5. API Credentials Env Ref</label><input id="fpCred" type="password" class="form-input" style="width:100%;" value="${p.apiCredentialRef||''}" placeholder="PROSPARTY_API_KEY"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">6. API Base URL</label><input id="fpUrl" type="url" class="form-input" style="width:100%;" value="${p.apiBaseUrl||''}" placeholder="https://api.lender.in/v1"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">7. Webhook Secret Env Ref</label><input id="fpWhSec" type="password" class="form-input" style="width:100%;" value="${p.webhookSecretRef||''}" placeholder="PROSPARTY_WEBHOOK_SECRET"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">9. Supported Locations</label><input id="fpLoc" class="form-input" style="width:100%;" value="${p.locations||'Bhopal, Indore, Madhya Pradesh'}"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">10. Loan Products</label><input id="fpProd" class="form-input" style="width:100%;" value="${p.products||'Retail EV Loan, Commercial Auto Loan'}"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">11. Min Loan Amount (₹)</label><input id="fpMinL" type="number" class="form-input" style="width:100%;" value="${p.minLoan||25000}"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">12. Max Loan Amount (₹)</label><input id="fpMaxL" type="number" class="form-input" style="width:100%;" value="${p.maxLoan||2500000}"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">13. Interest Model</label><select id="fpModel" class="form-select" style="width:100%;">${['Reducing Balance','Flat Rate','Both'].map(m=>`<option ${p.interestModel===m?'selected':''}>${m}</option>`).join('')}</select></div>
+            <div><label style="font-size:.78rem;font-weight:700;">14. Tenure Range (Min–Max Months)</label><div style="display:flex;gap:6px;"><input id="fpMinT" type="number" class="form-input" style="width:50%;" value="${p.minTenure||6}"/><input id="fpMaxT" type="number" class="form-input" style="width:50%;" value="${p.maxTenure||60}"/></div></div>
+            <div><label style="font-size:.78rem;font-weight:700;">15. Scheme Eligibility</label><input id="fpElig" class="form-input" style="width:100%;" value="${p.schemeEligibility||'Salaried / Self-Employed / Fleet'}"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">16. Commission (Type &amp; Value)</label><div style="display:flex;gap:6px;"><select id="fpCommT" class="form-select" style="width:50%;"><option>Percentage</option><option>Fixed Fee</option></select><input id="fpCommV" type="number" step="0.1" class="form-input" style="width:50%;" value="${p.commVal||1.5}"/></div></div>
+            <div><label style="font-size:.78rem;font-weight:700;">17. Public Status</label><select id="fpAct" class="form-select" style="width:100%;"><option value="false" ${!p.isActive?'selected':''}>Inactive (Default)</option><option value="true" ${p.isActive?'selected':''}>Active (Public)</option></select></div>
           </div>
-          <div style="display:flex;gap:8px;"><button type="submit" class="btn-sm btn-primary">Save Partner</button><button type="button" class="btn-sm btn-outline" onclick="EVahanAdminFinance.renderFinanceView('fin-partners')">Cancel</button></div>
+          <div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:6px;">8. Supported Vehicle Categories</label><div style="display:flex;flex-wrap:wrap;gap:8px;">${allCats.map(c=>`<label style="font-size:.78rem;background:var(--bg);padding:5px 9px;border:1px solid var(--border);border-radius:8px;"><input type="checkbox" class="fp-cat-cb" value="${c}" ${curCats.includes(c)?'checked':''}/> ${c}</label>`).join('')}</div></div>
+          <div style="display:flex;gap:8px;"><button type="submit" class="btn-sm btn-primary">Save Lender</button><button type="button" class="btn-sm btn-outline" onclick="EVahanAdminFinance.renderFinanceView('fin-partners')">Cancel</button></div>
         </form>
       </div>`;
   }
 
-  function savePartner() {
+  function savePartner(editIdx = null) {
     const list = financeService.getPartners();
-    const doc = { id: 'fp-' + Date.now().toString().slice(-4), name: document.getElementById('fpName').value.trim(), type: document.getElementById('fpType').value, categories: document.getElementById('fpCats').value.trim(), locations: document.getElementById('fpLoc').value.trim(), rateRange: document.getElementById('fpRate').value.trim(), integration: document.getElementById('fpInt').value, isActive: false };
-    list.unshift(doc);
+    const cats = Array.from(document.querySelectorAll('.fp-cat-cb:checked')).map(c => c.value).join(', ');
+    const doc = {
+      id: document.getElementById('fpCode').value.trim().toLowerCase() || ('fp-' + Date.now().toString().slice(-4)),
+      partnerCode: document.getElementById('fpCode').value.trim().toUpperCase(),
+      name: document.getElementById('fpName').value.trim(),
+      type: document.getElementById('fpType').value,
+      integration: document.getElementById('fpInt').value,
+      apiCredentialRef: document.getElementById('fpCred').value.trim(),
+      apiBaseUrl: document.getElementById('fpUrl').value.trim(),
+      webhookSecretRef: document.getElementById('fpWhSec').value.trim(),
+      categories: cats || 'Electric Scooter',
+      locations: document.getElementById('fpLoc').value.trim(),
+      products: document.getElementById('fpProd').value.trim(),
+      minLoan: Number(document.getElementById('fpMinL').value || 25000),
+      maxLoan: Number(document.getElementById('fpMaxL').value || 2500000),
+      interestModel: document.getElementById('fpModel').value,
+      minTenure: Number(document.getElementById('fpMinT').value || 6),
+      maxTenure: Number(document.getElementById('fpMaxT').value || 60),
+      schemeEligibility: document.getElementById('fpElig').value.trim(),
+      commType: document.getElementById('fpCommT').value,
+      commVal: Number(document.getElementById('fpCommV').value || 1.5),
+      rateRange: '9.5% - 14.5%',
+      isActive: document.getElementById('fpAct').value === 'true'
+    };
+    if (editIdx !== null && list[editIdx]) list[editIdx] = { ...list[editIdx], ...doc };
+    else list.unshift(doc);
     financeService.savePartners(list);
-    financeService.logAudit('Added Finance Partner', doc.id, doc.name);
+    financeService.logAudit(editIdx !== null ? 'Updated Finance Partner' : 'Added Finance Partner', doc.partnerCode, doc.name);
     renderFinanceView('fin-partners');
   }
 

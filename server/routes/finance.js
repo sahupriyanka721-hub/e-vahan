@@ -24,8 +24,25 @@ router.post('/calculate-emi', (req, res) => {
 router.get('/partners', async (req, res) => {
   try {
     await financeEngine.ensureProspectivePartners();
-    const partners = await FinancePartner.find({ isActive: true }).select('-__v');
+    const partners = await FinancePartner.find({ isActive: true }).select('-__v -apiCredentialRef -webhookConfig.secretRef');
     res.json({ partners });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+router.post('/partners', requireAuth, requireRole('Finance Admin'), async (req, res) => {
+  try {
+    const doc = await FinancePartner.create({ ...req.body, isActive: Boolean(req.body.isActive) });
+    await FinanceAuditLog.create({ actorId: req.user._id, actorRole: req.user.role, action: 'Created Finance Partner', entityId: doc.partnerCode, details: doc.name });
+    const safe = doc.toObject(); delete safe.apiCredentialRef;
+    res.status(201).json({ partner: safe });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+router.put('/partners/:code', requireAuth, requireRole('Finance Admin'), async (req, res) => {
+  try {
+    const doc = await FinancePartner.findOneAndUpdate({ partnerCode: req.params.code.toUpperCase() }, req.body, { new: true }).select('-apiCredentialRef -webhookConfig.secretRef');
+    await FinanceAuditLog.create({ actorId: req.user._id, actorRole: req.user.role, action: 'Updated Finance Partner', entityId: req.params.code, details: doc?.name || '' });
+    res.json({ partner: doc });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 

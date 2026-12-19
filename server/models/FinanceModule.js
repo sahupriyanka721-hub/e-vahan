@@ -1,14 +1,23 @@
 const mongoose = require('mongoose');
 
 const financePartnerSchema = new mongoose.Schema({
-  partnerCode: { type: String, unique: true, required: true },
+  partnerCode: { type: String, unique: true, required: true, uppercase: true },
   name: { type: String, required: true },
-  partnerType: { type: String, enum: ['Bank', 'NBFC', 'EV Finance', 'Aggregator'], default: 'NBFC' },
+  partnerType: { type: String, enum: ['Bank', 'NBFC', 'Fintech Lender', 'EV Finance Specialist', 'EV Finance', 'Aggregator'], default: 'NBFC' },
   integrationType: { type: String, enum: ['DIRECT_API', 'SECURE_REDIRECT', 'MANUAL'], default: 'MANUAL' },
+  apiCredentialRef: { type: String, default: '' },
+  apiBaseUrl: { type: String, default: '' },
+  webhookConfig: { endpoint: String, secretRef: String, active: { type: Boolean, default: false } },
   categories: [String],
   locations: String,
+  loanProducts: String,
   minLoan: { type: Number, default: 25000 },
   maxLoan: { type: Number, default: 2500000 },
+  interestModel: { type: String, enum: ['Reducing Balance', 'Flat Rate', 'Both'], default: 'Reducing Balance' },
+  minTenureMonths: { type: Number, default: 6 },
+  maxTenureMonths: { type: Number, default: 60 },
+  schemeEligibility: { type: String, default: '' },
+  commissionStructure: { type: { type: String, default: 'Percentage' }, value: Number, gstPct: { type: Number, default: 18 }, tdsPct: { type: Number, default: 5 }, clawbackDays: { type: Number, default: 90 } },
   rateRange: String,
   isActive: { type: Boolean, default: false },
   status: { type: String, default: 'Pending Verification' }
