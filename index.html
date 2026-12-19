@@ -235,7 +235,7 @@ h1:hover .hero-accent-underline::after { background: var(--accent); }
       <button class="icon-pill" onclick="CustomerApp.openDashboard('wishlist')" title="Wishlist"><i class="fas fa-heart"></i> <span class="count-dot" id="hdrWishCount">1</span></button>
       <button class="icon-pill" onclick="CustomerApp.openCartPage()" title="Cart"><i class="fas fa-shopping-cart"></i> <span class="count-dot" id="hdrCartCount">0</span></button>
       <button class="btn-primary-sm hide-mob" onclick="CustomerApp.openAuthPage()"><i class="fas fa-user"></i> <span id="hdrAuthLabel">Sign In / Account</span></button>
-      <button class="hamburger" onclick="document.getElementById('mobileDrawer').classList.toggle('open')" aria-label="Menu"><i class="fas fa-bars"></i></button>
+      <button class="hamburger" onclick="openMobileDrawer()" aria-label="Open Menu"><i class="fas fa-bars"></i></button>
     </div>
   </div>
 
@@ -286,25 +286,65 @@ h1:hover .hero-accent-underline::after { background: var(--accent); }
 </header>
 
 <!-- MOBILE / TABLET DRAWER -->
+<style>
+  #mobileDrawer.mobile-drawer { position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 99999; background: #FFFFFF; overflow-y: auto; -webkit-overflow-scrolling: touch; display: none; flex-direction: column; padding: 0; }
+  #mobileDrawer.mobile-drawer.open { display: flex !important; }
+</style>
 <div class="mobile-drawer" id="mobileDrawer">
-  <button class="mob-group-btn" onclick="this.nextElementSibling.classList.toggle('open')">Electric Scooters &amp; Autos <i class="fas fa-chevron-down"></i></button>
-  <div class="mob-sub">
-    <button onclick="CustomerApp.openVehicleListing('Electric Scooter')">Electric Scooters</button>
-    <button onclick="CustomerApp.openVehicleListing('Electric Passenger Auto')">Electric Passenger Autos</button>
-    <button onclick="CustomerApp.openVehicleListing('Electric Cargo Auto')">Electric Cargo Autos</button>
-    <button onclick="CustomerApp.openComparePage()">Compare EVs</button>
-    <button onclick="EVahanEmiEngine.scrollToEmiSection();document.getElementById('mobileDrawer')?.classList.remove('open')">EMI Calculator</button>
+  <div style="background:#FFFFFF;border-bottom:1px solid #E5E7EB;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;">
+    <span style="font-weight:800;font-size:1.05rem;color:#064E3B;">&#9889; E-VAHAN Menu</span>
+    <button type="button" aria-label="Close Menu" onclick="closeMobileDrawer()" style="border:1px solid #D1D5DB;border-radius:8px;padding:6px 12px;font-weight:600;background:#FFFFFF;cursor:pointer;">&times; Close</button>
   </div>
-  <button class="mob-group-btn" onclick="this.nextElementSibling.classList.toggle('open')">Spare Parts &amp; Services <i class="fas fa-chevron-down"></i></button>
-  <div class="mob-sub">
-    <button onclick="CustomerApp.openSparePartsPage('All')">Spare Parts Marketplace</button>
-    <button onclick="CustomerApp.openTestDrivePage()">Book a Test Drive</button>
-    <button onclick="CustomerApp.openServiceBookingPage('Home Service')">Book Doorstep Service</button>
-    <button onclick="CustomerApp.openQuotationPage()">Get a Quotation</button>
+  <div style="padding:12px 16px;display:flex;flex-direction:column;gap:4px;">
+    <button class="mob-group-btn" onclick="this.nextElementSibling.classList.toggle('open')">Electric Scooters &amp; Autos <i class="fas fa-chevron-down"></i></button>
+    <div class="mob-sub">
+      <button onclick="closeMobileDrawer();CustomerApp.openVehicleListing('Electric Scooter')">Electric Scooters</button>
+      <button onclick="closeMobileDrawer();CustomerApp.openVehicleListing('Electric Passenger Auto')">Passenger Autos</button>
+      <button onclick="closeMobileDrawer();CustomerApp.openVehicleListing('Electric Cargo Auto')">Cargo Autos</button>
+      <button onclick="closeMobileDrawer();CustomerApp.openVehicleListing('Electric Cargo Loader')">Loaders</button>
+    </div>
+    <button class="mob-group-btn" onclick="this.nextElementSibling.classList.toggle('open')">Spare Parts &amp; Services <i class="fas fa-chevron-down"></i></button>
+    <div class="mob-sub">
+      <button onclick="closeMobileDrawer();CustomerApp.openSparePartsPage('All')">Spare Parts</button>
+      <button onclick="closeMobileDrawer();CustomerApp.openTestDrivePage()">Book a Test Drive</button>
+      <button onclick="closeMobileDrawer();CustomerApp.openServiceBookingPage('Home Service')">Book a Service</button>
+      <button onclick="closeMobileDrawer();CustomerApp.openQuotationPage()">Get a Quotation</button>
+    </div>
+    <button class="mob-group-btn" onclick="this.nextElementSibling.classList.toggle('open')">EV Finance &amp; EMI Calculator <i class="fas fa-chevron-down"></i></button>
+    <div class="mob-sub">
+      <a href="ev-finance.html" onclick="closeMobileDrawer()" style="display:block;padding:8px 12px;text-decoration:none;color:inherit;font-weight:600;">EV Finance Marketplace</a>
+      <button onclick="closeMobileDrawer();EVahanEmiEngine.scrollToEmiSection()">EMI Calculator</button>
+    </div>
+    <button class="mob-group-btn" onclick="this.nextElementSibling.classList.toggle('open')">Partners <i class="fas fa-chevron-down"></i></button>
+    <div class="mob-sub">
+      <a href="vendor.html" onclick="closeMobileDrawer()" style="display:block;padding:8px 12px;text-decoration:none;color:inherit;font-weight:600;">Become a Vendor</a>
+      <a href="spare-vendor.html" onclick="closeMobileDrawer()" style="display:block;padding:8px 12px;text-decoration:none;color:inherit;font-weight:600;">Spare Parts Vendor Panel</a>
+      <a href="service-partner.html" onclick="closeMobileDrawer()" style="display:block;padding:8px 12px;text-decoration:none;color:inherit;font-weight:600;">Service Partner Panel</a>
+    </div>
+    <button class="mob-group-btn" onclick="closeMobileDrawer();CustomerApp.openLocationPage()">Location &amp; PIN Check</button>
+    <button class="mob-group-btn" onclick="closeMobileDrawer();CustomerApp.openAuthPage()">Account / Customer Dashboard</button>
   </div>
-  <button class="mob-group-btn" onclick="CustomerApp.openLocationPage()">Location &amp; PIN Check</button>
-  <button class="mob-group-btn" onclick="CustomerApp.openAuthPage()">Account / Customer Dashboard</button>
 </div>
+<script>
+  function openMobileDrawer() {
+    const d = document.getElementById('mobileDrawer');
+    if (!d) return;
+    d.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    if (window.history && window.history.pushState) window.history.pushState({ mobileMenu: true }, '');
+  }
+  function closeMobileDrawer() {
+    const d = document.getElementById('mobileDrawer');
+    if (d) d.classList.remove('open');
+    document.body.style.overflow = '';
+    document.documentElement.style.overflow = '';
+  }
+  window.addEventListener('popstate', function () {
+    const d = document.getElementById('mobileDrawer');
+    if (d && d.classList.contains('open')) closeMobileDrawer();
+  });
+</script>
 
 <!-- B. HERO SECTION -->
 <section class="hero" style="background:radial-gradient(circle at 80% 35%, rgba(183,243,74,.22), transparent 55%), linear-gradient(180deg, #F8FAF8 0%, #FFFFFF 100%);padding:42px 5% 36px;">
