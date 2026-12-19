@@ -443,6 +443,36 @@
         statusPill: d.emiStatus || 'Active',
         customBodyHtml
       });
+    } else if (type === 'settle') {
+      const r = financeService.getCommRecords()[idx]; if (!r) return;
+      const stlRef = `STL-${r.commId}`;
+      const gst = r.gstAmt ?? Math.round((r.amount || 0) * 0.18);
+      const tds = r.tdsAmt ?? Math.round((r.amount || 0) * 0.05);
+      const net = r.netPayable ?? Math.max(0, (r.amount || 0) + gst - tds - (r.clawbackAmt || 0));
+      const app = financeService.getApplications().find(a => a.appId === r.appId) || {};
+      const disb = (financeService.getDisbursements ? financeService.getDisbursements() : []).find(d => d.appId === r.appId) || {};
+      const cardStyle = 'border-radius:12px;border:1px solid #E5E7EB;background:#FFFFFF;padding:20px;';
+      const lblStyle = 'font-size:.72rem;color:#6B7280;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;';
+      const kv = (k, v) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #F3F4F6;font-size:.82rem;"><span style="color:#6B7280;">${k}</span><strong style="text-align:right;">${v ?? '-'}</strong></div>`;
+      const customBodyHtml = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Settlement Summary</div>${kv('Settlement Ref', stlRef)}${kv('Partner Lender', r.partner || '-')}${kv('Status', r.status || 'Pending')}${kv('Settlement Date', r.paymentReceivedDate || r.createdAt || '-')}${kv('Settlement Type', r.settlementType || 'Commission Payout')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Payout Breakdown</div>${kv('Expected Amount', fmt(r.amount || 0))}${kv('Disbursed Base', fmt(disb.disbursed || app.loanAmount || 0))}${kv('Commission Rate', r.rate ? `${r.rate}%` : 'As per Rule')}${kv('TDS Deducted', `-${fmt(tds)}`)}${kv('Base Commission', fmt(r.amount || 0))}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Bank &amp; UTR Details</div>${kv('UTR / Ref No', r.paymentRef || '-')}${kv('Transfer Mode', r.transferMode || 'NEFT / RTGS')}${kv('Credit Account', '****4821')}${kv('Bank Status', r.status === 'Paid' ? 'Credited' : 'Pending')}${kv('Credit Date', r.paymentReceivedDate || '-')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Reconciliation &amp; Invoice</div>${kv('Invoice No', r.invoiceNo || '-')}${kv('GST (18%)', fmt(gst))}${kv('Net Payable', fmt(net))}${kv('Reconciled', r.status === 'Reconciled' || r.status === 'Paid' ? 'Yes' : 'Pending')}${kv('Verified By', 'Finance Admin')}</div>
+        </div>
+        <div style="${cardStyle}"><div style="${lblStyle}">Linked Loan &amp; Commission Ledger</div>
+          <div class="table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.8rem;">
+            <thead><tr style="background:#F8FAF8;text-align:left;"><th style="padding:8px;">App ID</th><th style="padding:8px;">Customer</th><th style="padding:8px;">Loan Amount</th><th style="padding:8px;">Commission</th><th style="padding:8px;">Status</th><th style="padding:8px;">Disbursement Date</th></tr></thead>
+            <tbody><tr style="border-bottom:1px solid #F3F4F6;"><td style="padding:8px;"><strong>${r.appId || '-'}</strong></td><td style="padding:8px;">${app.customerName || disb.customer || '-'}</td><td style="padding:8px;">${fmt(disb.disbursed || app.loanAmount || 0)}</td><td style="padding:8px;"><strong>${fmt(r.amount || 0)}</strong></td><td style="padding:8px;"><span class="badge b-green">${r.status || 'Pending'}</span></td><td style="padding:8px;">${disb.date || '-'}</td></tr></tbody>
+          </table></div>
+        </div>`;
+      openFinDrawer(`Settlement Details — ${stlRef}`, 'Finance Settlement', [], '', {
+        backLabel: 'Settlements',
+        statusPill: r.status || 'Pending',
+        headerRightHtml: `<button type="button" onclick="window.print()" style="background:#10B981;color:#fff;border:none;padding:6px 14px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.82rem;">Print PDF</button>`,
+        customBodyHtml
+      });
     } else if (type === 'api') {
       const l = financeService.getApiLogs()[idx]; if (!l) return;
       openFinDrawer(`API Log — ${l.id}`, 'API & Webhook Logs', [['Log ID', l.id], ['Partner', l.partner], ['Endpoint', l.endpoint], ['HTTP Code', l.code], ['Status', l.status], ['Timestamp', l.at]], `<pre style="background:#111827;color:#10B981;padding:12px;border-radius:10px;font-size:.74rem;overflow-x:auto;">${JSON.stringify({ partner: l.partner, event: l.endpoint, pii: '***MASKED***', status: l.status }, null, 2)}</pre>`);
@@ -1302,7 +1332,7 @@
         <h3 style="margin:0;">Finance Settlements (${recs.length})</h3>
         <div style="display:flex;gap:8px;"><button class="btn-sm btn-outline" onclick="window.print()">Print PDF</button></div>
       </div>
-      <div class="card-box"><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">Settlement Ref</th><th style="padding:9px;">Partner</th><th style="padding:9px;">Expected</th><th style="padding:9px;">Status</th></tr></thead><tbody>${recs.map(r=>`<tr><td style="padding:9px;"><strong>STL-${r.commId}</strong></td><td style="padding:9px;">${r.partner}</td><td style="padding:9px;">${fmt(r.amount)}</td><td style="padding:9px;"><span class="badge b-amber">${r.status}</span></td></tr>`).join('') || '<tr><td colspan="4" style="padding:16px;text-align:center;color:var(--muted);">No finance settlements yet.</td></tr>'}</tbody></table></div>`;
+      <div class="card-box"><div class="table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">Settlement Ref</th><th style="padding:9px;">Partner</th><th style="padding:9px;">Expected</th><th style="padding:9px;">Status</th></tr></thead><tbody>${recs.map((r, i)=>`<tr style="cursor:pointer;" onclick="EVahanAdminFinance.inspectRecord('settle',${i})"><td style="padding:9px;"><strong>STL-${r.commId}</strong></td><td style="padding:9px;">${r.partner}</td><td style="padding:9px;">${fmt(r.amount)}</td><td style="padding:9px;"><span class="badge b-amber">${r.status}</span></td></tr>`).join('') || '<tr><td colspan="4" style="padding:16px;text-align:center;color:var(--muted);">No finance settlements yet.</td></tr>'}</tbody></table></div></div>`;
   }
 
   function renderFinComplaints(main) {
