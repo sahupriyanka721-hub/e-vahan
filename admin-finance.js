@@ -380,6 +380,39 @@
         statusPill: o.status || 'Offer Available',
         customBodyHtml
       });
+    } else if (type === 'track') {
+      const a = financeService.getApplications()[idx]; if (!a) return;
+      const disb = (financeService.getDisbursements ? financeService.getDisbursements() : []).find(d => d.appId === a.appId) || {};
+      const hist = Array.isArray(a.history) ? a.history : [];
+      const cardStyle = 'border-radius:12px;border:1px solid #E5E7EB;background:#FFFFFF;padding:20px;';
+      const lblStyle = 'font-size:.72rem;color:#6B7280;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;';
+      const kv = (k, v) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #F3F4F6;font-size:.82rem;"><span style="color:#6B7280;">${k}</span><strong style="text-align:right;">${v ?? '-'}</strong></div>`;
+      const customBodyHtml = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Application Overview</div>${kv('App ID', a.appId)}${kv('Customer', a.customerName || '-')}${kv('Vehicle', `${a.vehicleBrand || ''} ${a.vehicleModel || ''}`.trim() || '-')}${kv('Assigned Lender', a.assignedPartner || 'Unassigned')}${kv('Loan Amount', fmt(a.loanAmount || 0))}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Current Stage</div>${kv('Status', a.status || 'New Lead')}${kv('Last Updated', hist[0]?.timestamp || hist[0]?.at || '-')}${kv('Stage Owner', 'Finance Desk')}${kv('Source', a.enquiryId ? 'Converted from Enquiry' : '8-step Wizard')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Lender Reference</div>${kv('Lender Ref ID', a.lenderRef || '-')}${kv('Sanction Ref', a.sanctionRef || '-')}${kv('Disbursement UTR', disb.utr || '-')}${kv('Sync Mode', a.assignedPartner ? 'Manual / Webhook' : '-')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Turnaround Metrics</div>${kv('Days in Process', '1 Day')}${kv('Stages Completed', hist.length)}${kv('Pending Actions', a.status === 'Disbursed' ? 'None' : 'Lender / Admin Review')}${kv('Customer Notified', 'Yes')}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Complete Status History Timeline</div><div style="display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;">${hist.length ? hist.map(h => `<div style="border-left:3px solid #10B981;padding:6px 10px;background:#F8FAF8;border-radius:6px;font-size:.78rem;"><strong>${h.status}</strong> <span style="color:#6B7280;">• ${h.timestamp || h.at || '-'}</span><div style="color:#4B5563;font-size:.74rem;margin-top:2px;">By: ${h.updatedBy || 'System'} • Ref: ${h.lenderRef || '-'}</div>${h.note ? `<div style="color:#374151;font-size:.74rem;">${h.note}</div>` : ''}</div>`).join('') : '<div style="font-size:.82rem;color:#6B7280;">No status history recorded yet.</div>'}</div></div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Update Status &amp; Lender Ref</div>
+            <label style="font-size:.74rem;font-weight:700;display:block;margin-bottom:4px;">Status</label>
+            <select id="trkModalStatus" class="form-select" style="width:100%;margin-bottom:8px;">${APP_STATUSES.map(st=>`<option ${a.status===st?'selected':''}>${st}</option>`).join('')}</select>
+            <label style="font-size:.74rem;font-weight:700;display:block;margin-bottom:4px;">Lender Ref ID</label>
+            <input id="trkModalRef" class="form-input" style="width:100%;margin-bottom:8px;" value="${a.lenderRef || ''}" placeholder="e.g. LND-REF-2026-01"/>
+            <label style="font-size:.74rem;font-weight:700;display:block;margin-bottom:4px;">Sanction Ref / Disbursement UTR</label>
+            <input id="trkModalUtr" class="form-input" style="width:100%;margin-bottom:8px;" value="${a.sanctionRef || disb.utr || ''}" placeholder="Optional Sanction / UTR"/>
+            <label style="font-size:.74rem;font-weight:700;display:block;margin-bottom:4px;">Note / Remarks</label>
+            <textarea id="trkModalNote" class="form-input" rows="2" style="width:100%;margin-bottom:10px;" placeholder="Add status update note..."></textarea>
+            <button type="button" class="btn-sm btn-primary" onclick="EVahanAdminFinance.saveTrackModalUpdate(${idx})">Update Status</button>
+          </div>
+        </div>`;
+      openFinDrawer(`Status Tracking — ${a.appId}`, 'Loan Status Tracking', [], '', {
+        backLabel: 'Status Tracking',
+        statusPill: a.status || 'New Lead',
+        customBodyHtml
+      });
     } else if (type === 'api') {
       const l = financeService.getApiLogs()[idx]; if (!l) return;
       openFinDrawer(`API Log — ${l.id}`, 'API & Webhook Logs', [['Log ID', l.id], ['Partner', l.partner], ['Endpoint', l.endpoint], ['HTTP Code', l.code], ['Status', l.status], ['Timestamp', l.at]], `<pre style="background:#111827;color:#10B981;padding:12px;border-radius:10px;font-size:.74rem;overflow-x:auto;">${JSON.stringify({ partner: l.partner, event: l.endpoint, pii: '***MASKED***', status: l.status }, null, 2)}</pre>`);
@@ -839,6 +872,25 @@
       </table></div></div>`;
   }
 
+  function saveTrackModalUpdate(idx) {
+    const apps = financeService.getApplications();
+    const a = apps[idx];
+    if (!a) return;
+    const status = document.getElementById('trkModalStatus')?.value || a.status;
+    const lenderRef = document.getElementById('trkModalRef')?.value.trim() || a.lenderRef || '-';
+    const sanctionRef = document.getElementById('trkModalUtr')?.value.trim() || a.sanctionRef || '';
+    const note = document.getElementById('trkModalNote')?.value.trim() || 'Status updated from Loan Status Tracking';
+    a.status = status;
+    a.lenderRef = lenderRef;
+    if (sanctionRef) a.sanctionRef = sanctionRef;
+    a.history = a.history || [];
+    a.history.unshift({ status, timestamp: new Date().toLocaleString('en-IN'), at: new Date().toLocaleString('en-IN'), updatedBy: 'Admin', lenderRef, note });
+    financeService.saveApplications(apps);
+    financeService.logAudit('Updated Loan Tracking', a.appId, status);
+    closeFinDrawer();
+    renderFinanceView('fin-tracking');
+  }
+
   function saveAppModalUpdate(idx) {
     const apps = financeService.getApplications();
     const a = apps[idx];
@@ -915,7 +967,7 @@
   function renderLoanTracking(main) {
     const apps = financeService.getApplications();
     main.innerHTML = `<div class="card-box"><h3 style="margin:0 0 12px;">Loan Status Tracking (${apps.length})</h3>
-      ${apps.map(a => `<div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;">
+      ${apps.map((a, i) => `<div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer;" onclick="EVahanAdminFinance.inspectRecord('track',${i})">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong>${a.appId} — ${a.customerName} (${a.vehicleBrand} ${a.vehicleModel})</strong><span class="badge b-green">${a.status}</span></div>
         <div style="font-size:.78rem;color:var(--muted);">${(a.history||[]).map(h=>`<div>• <strong>${h.status}</strong> (${h.at}) — ${h.note||''}</div>`).join('')}</div>
       </div>`).join('') || '<div style="color:var(--muted);font-size:.84rem;">No loan applications to track yet.</div>'}
@@ -1519,6 +1571,7 @@
     convertToApplication,
     updateAppStatus,
     saveAppModalUpdate,
+    saveTrackModalUpdate,
     assignPartner,
     routeAssignmentFromModal,
     openOfferForm,
