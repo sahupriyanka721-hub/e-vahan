@@ -258,6 +258,9 @@ h1:hover .hero-accent-underline::after { background: var(--accent); }
         <button onclick="CustomerApp.openServiceBookingPage('Home Service')">Book a Service</button>
       </li>
       <li class="nav-item">
+        <button onclick="EVahanFinance.scrollToSection('ev-finance-section')">Finance</button>
+      </li>
+      <li class="nav-item">
         <button onclick="CustomerApp.openQuotationPage()">Get a Quotation <i class="fas fa-chevron-down" style="font-size:.65rem;"></i></button>
         <div class="dropdown">
           <button onclick="CustomerApp.openQuotationPage()"><i class="fas fa-file-invoice"></i> Request EV Quotation</button>
@@ -641,6 +644,39 @@ function filterHomeSpareGrid(){
       <span class="badge b-green" style="padding:6px 12px;font-size:.78rem;">Finance for Electric Cars</span>
       <span class="badge b-green" style="padding:6px 12px;font-size:.78rem;">Finance for Electric Commercial Vehicles</span>
       <span class="badge b-green" style="padding:6px 12px;font-size:.78rem;">Finance for Electric LCVs and Buses</span>
+    </div>
+    <div class="grid-3" style="margin-bottom:20px;gap:14px;">
+      <div class="quick-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div><h4 style="margin:0 0 4px;">1. EMI Calculator</h4><p style="font-size:.8rem;color:var(--muted);margin:0 0 10px;">Estimate monthly EMI, total interest, and down payment options.</p></div>
+        <button type="button" class="btn-outline-sm" onclick="EVahanEmiEngine.scrollToEmiSection()">Open EMI Calculator &rarr;</button>
+      </div>
+      <div class="quick-card">
+        <h4 style="margin:0 0 6px;">2. Quick Check Loan Eligibility</h4>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
+          <input id="qeInc" type="number" class="form-input" placeholder="Monthly Income ₹" value="45000" style="padding:6px 8px;font-size:.76rem;"/>
+          <input id="qePrice" type="number" class="form-input" placeholder="Vehicle Price ₹" value="150000" style="padding:6px 8px;font-size:.76rem;"/>
+          <input id="qeDown" type="number" class="form-input" placeholder="Down Payment ₹" value="30000" style="padding:6px 8px;font-size:.76rem;"/>
+          <select id="qeTen" class="form-select" style="padding:6px 8px;font-size:.76rem;"><option value="24">24M</option><option value="36" selected>36M</option><option value="48">48M</option><option value="60">60M</option></select>
+        </div>
+        <button type="button" class="btn-primary-sm" style="width:100%;justify-content:center;" onclick="EVahanFinance.checkQuickEligibility()">Check Eligibility</button>
+        <div id="qeResult" style="margin-top:6px;font-size:.78rem;"></div>
+      </div>
+      <div class="quick-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div><h4 style="margin:0 0 4px;">3. Compare Finance Offers</h4><p style="font-size:.8rem;color:var(--muted);margin:0 0 10px;">Explore participating Banks &amp; NBFCs and compare available terms.</p></div>
+        <button type="button" class="btn-outline-sm" onclick="EVahanFinance.scrollToSection('finance-partners-section')">Compare Offers &rarr;</button>
+      </div>
+      <div class="quick-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div><h4 style="margin:0 0 4px;">4. Apply for Finance</h4><p style="font-size:.8rem;color:var(--muted);margin:0 0 10px;">Complete our guided 8-step EV loan application with consent.</p></div>
+        <button type="button" class="btn-primary-sm" onclick="EVahanFinance.open8StepWizard()">Start 8-Step Application &rarr;</button>
+      </div>
+      <div class="quick-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div><h4 style="margin:0 0 4px;">5. Track Application</h4><p style="font-size:.8rem;color:var(--muted);margin:0 0 8px;">Check live status using your <code>EVF-2026-XXXXXX</code> ID.</p></div>
+        <button type="button" class="btn-outline-sm" onclick="EVahanFinance.scrollToSection('finance-tracking-section')">Track Status &rarr;</button>
+      </div>
+      <div class="quick-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div><h4 style="margin:0 0 4px;">6. FAQs, RBI Terms &amp; Grievance</h4><p style="font-size:.8rem;color:var(--muted);margin:0 0 10px;">Read RBI-aligned disclosures, FAQs, or raise a support request.</p></div>
+        <button type="button" class="btn-outline-sm" onclick="EVahanFinance.scrollToSection('finance-faqs-section')">View FAQs &amp; Support &rarr;</button>
+      </div>
     </div>
     <div class="grid-4">
       <div class="quick-card"><h4>Multiple Finance Partners</h4><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Explore financing options from multiple participating Banks and NBFCs.</p></div>

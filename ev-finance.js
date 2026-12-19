@@ -336,6 +336,27 @@
     if (msg) msg.textContent = `✓ Grievance logged for ${appId} in Admin Finance Complaints.`;
   }
 
+  function checkQuickEligibility() {
+    const inc = Number(document.getElementById('qeInc')?.value || 0);
+    const price = Number(document.getElementById('qePrice')?.value || 0);
+    const down = Number(document.getElementById('qeDown')?.value || 0);
+    const ten = Number(document.getElementById('qeTen')?.value || 36);
+    const out = document.getElementById('qeResult');
+    if (!out) return;
+    if (inc <= 0 || price <= 0) {
+      out.innerHTML = '<span style="color:#b91c1c;">Enter valid monthly income and vehicle price.</span>';
+      return;
+    }
+    const requested = Math.max(0, price - down);
+    // Conservative 45% FOIR at ~11% p.a. indicative factor
+    const maxMonthlyEmi = Math.round(inc * 0.45);
+    const r = 0.11 / 12;
+    const maxLoanByIncome = Math.round(maxMonthlyEmi * ((Math.pow(1 + r, ten) - 1) / (r * Math.pow(1 + r, ten))));
+    const minElig = Math.min(requested, Math.round(maxLoanByIncome * 0.75));
+    const maxElig = Math.min(requested, maxLoanByIncome);
+    out.innerHTML = `<div style="color:#064E3B;font-weight:800;">Indicative Eligible Range: ₹${minElig.toLocaleString('en-IN')} – ₹${maxElig.toLocaleString('en-IN')}</div><div style="font-size:.72rem;color:#64748B;margin-top:2px;">*Indicative estimate only. Not a confirmed lender offer.</div>`;
+  }
+
   global.EVahanFinance = {
     getPartners,
     renderFinancePartners,
@@ -348,6 +369,7 @@
     open8StepWizard,
     close8StepWizard,
     wizStep,
-    submitQuickGrievance
+    submitQuickGrievance,
+    checkQuickEligibility
   };
 })(window);
