@@ -348,6 +348,38 @@
         statusPill: '✓ Consent Verified',
         customBodyHtml
       });
+    } else if (type === 'offer') {
+      const allOffers = financeService.getOffers();
+      const o = allOffers[idx]; if (!o) return;
+      const app = financeService.getApplications().find(a => a.appId === o.appId) || {};
+      const sameAppOffers = allOffers.filter(x => x.appId === o.appId);
+      const totalPayable = Number(o.emi || 0) * Number(o.tenure || 36);
+      const totalInt = Math.max(0, totalPayable - Number(o.eligibleAmt || 0));
+      const netDisb = Math.max(0, Number(o.eligibleAmt || 0) - Number(o.fee || 0));
+      const cardStyle = 'border-radius:12px;border:1px solid #E5E7EB;background:#FFFFFF;padding:20px;';
+      const lblStyle = 'font-size:.72rem;color:#6B7280;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;';
+      const kv = (k, v) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #F3F4F6;font-size:.82rem;"><span style="color:#6B7280;">${k}</span><strong style="text-align:right;">${v ?? '-'}</strong></div>`;
+      const customBodyHtml = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Offer Identification</div>${kv('App ID', o.appId)}${kv('Partner Lender', o.partner)}${kv('Offer Ref', o.offerRef || '-')}${kv('Offer Status', o.status || 'Offer Available')}${kv('Decision Date', o.createdAt || '-')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Financial Terms</div>${kv('Eligible Amount', fmt(o.eligibleAmt || 0))}${kv('Interest Rate', `${o.rate || 0}% (${o.rateType || 'Reducing'})`)}${kv('Indicative APR', `${o.apr || o.rate || 0}%`)}${kv('Tenure', `${o.tenure || 36} Months`)}${kv('Monthly EMI', fmt(o.emi || 0))}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Fees &amp; Charges</div>${kv('Processing Fee', fmt(o.fee || 0))}${kv('Documentation Fee', o.docFee ? fmt(o.docFee) : '-')}${kv('Foreclosure Fee', o.foreclosureFee || '-')}${kv('Stamp Duty', o.stampDuty || '-')}${kv('Bounce Charges', o.bounceCharges || '-')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">KFS &amp; Documentation</div>${kv('KFS Status', o.kfs ? 'Available ✓' : 'Pending')}${kv('Loan Agreement', o.agreementStatus || 'Pending')}${kv('Consent Status', 'Verified ✓')}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Customer &amp; Vehicle Eligibility</div>${kv('Applicant', `${app.customerName || '-'} (${app.mobile || '-'})`)}${kv('City', app.city || '-')}${kv('Vehicle Model', `${app.vehicleBrand || ''} ${app.vehicleModel || ''}`.trim() || '-')}${kv('Vehicle Price', app.loanAmount ? fmt(app.loanAmount) : '-')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Multi-Lender Offer Comparison (${sameAppOffers.length})</div><div style="display:flex;flex-direction:column;gap:6px;">${sameAppOffers.map(so => `<div style="padding:8px 10px;border-radius:8px;border:1px solid ${so===o?'#10B981':'#E5E7EB'};background:${so===o?'#ECFDF5':'#F8FAF8'};display:flex;justify-content:space-between;align-items:center;font-size:.8rem;"><div><strong>${so.partner}</strong> • ${fmt(so.emi)}/mo (${so.rate}%)</div><span class="badge ${so.status==='Accepted'?'b-green':''}">${so.status||'Available'}</span></div>`).join('')}</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">Key Fact Statement (KFS) Highlights</div>${kv('Total Interest Payable', fmt(totalInt))}${kv('Total Amount Payable', fmt(totalPayable))}${kv('Net Disbursable', fmt(netDisb))}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Offer Validity</div>${kv('Generated Date', o.createdAt || new Date().toLocaleDateString('en-IN'))}${kv('Expiry Date', o.validTill || '30 Days from Issue')}${kv('Acceptance Date', o.acceptedAt || '-')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">Audit &amp; Actions</div>${kv('Updated By', 'Lender / Admin')}<select class="form-select" style="width:100%;margin-top:8px;" onchange="const list=JSON.parse(localStorage.getItem('evahan_finance_offers')||'[]');if(list[${idx}]){list[${idx}].status=this.value;localStorage.setItem('evahan_finance_offers',JSON.stringify(list));EVahanAdminFinance.closeFinDrawer();EVahanAdminFinance.renderFinanceView('fin-eligibility');}">${['Offer Available','Accepted','Rejected','Expired'].map(st=>`<option ${o.status===st?'selected':''}>${st}</option>`).join('')}</select></div>
+        </div>`;
+      openFinDrawer(`Offer Details — ${o.appId} (${o.partner})`, 'Eligibility & Offer', [], '', {
+        backLabel: 'Offers',
+        statusPill: o.status || 'Offer Available',
+        customBodyHtml
+      });
     } else if (type === 'api') {
       const l = financeService.getApiLogs()[idx]; if (!l) return;
       openFinDrawer(`API Log — ${l.id}`, 'API & Webhook Logs', [['Log ID', l.id], ['Partner', l.partner], ['Endpoint', l.endpoint], ['HTTP Code', l.code], ['Status', l.status], ['Timestamp', l.at]], `<pre style="background:#111827;color:#10B981;padding:12px;border-radius:10px;font-size:.74rem;overflow-x:auto;">${JSON.stringify({ partner: l.partner, event: l.endpoint, pii: '***MASKED***', status: l.status }, null, 2)}</pre>`);
@@ -900,7 +932,7 @@
       </div>
       <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;">
         <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">App ID</th><th style="padding:9px;">Partner</th><th style="padding:9px;">Eligible Amt</th><th style="padding:9px;">Rate / APR</th><th style="padding:9px;">EMI / Tenure</th><th style="padding:9px;">Fee</th><th style="padding:9px;">KFS</th><th style="padding:9px;">Status</th></tr></thead>
-        <tbody>${offers.map(o => `<tr><td style="padding:9px;"><strong>${o.appId}</strong></td><td style="padding:9px;">${o.partner}</td><td style="padding:9px;">${fmt(o.eligibleAmt)}</td><td style="padding:9px;">${o.rate}% (${o.apr}% APR)</td><td style="padding:9px;">${fmt(o.emi)} / ${o.tenure}M</td><td style="padding:9px;">${fmt(o.fee)}</td><td style="padding:9px;">${o.kfs?'Available':'Pending'}</td><td style="padding:9px;"><span class="badge b-green">${o.status}</span></td></tr>`).join('') || `<tr><td colspan="8" style="padding:16px;text-align:center;color:var(--muted);">No lender offers recorded yet (${apps.length} applications).</td></tr>`}</tbody>
+        <tbody>${offers.map((o, i) => `<tr style="cursor:pointer;" onclick="EVahanAdminFinance.inspectRecord('offer',${i})"><td style="padding:9px;"><strong>${o.appId}</strong></td><td style="padding:9px;">${o.partner}</td><td style="padding:9px;">${fmt(o.eligibleAmt)}</td><td style="padding:9px;">${o.rate}% (${o.apr}% APR)</td><td style="padding:9px;">${fmt(o.emi)} / ${o.tenure}M</td><td style="padding:9px;">${fmt(o.fee)}</td><td style="padding:9px;">${o.kfs?'Available':'Pending'}</td><td style="padding:9px;"><span class="badge b-green">${o.status}</span></td></tr>`).join('') || `<tr><td colspan="8" style="padding:16px;text-align:center;color:var(--muted);">No lender offers recorded yet (${apps.length} applications).</td></tr>`}</tbody>
       </table></div></div>`;
   }
 
