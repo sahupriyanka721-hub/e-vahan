@@ -311,7 +311,16 @@
       <div style="margin-bottom:12px;"><button type="button" class="btn-outline" onclick="document.getElementById('vfBanksInit')?.remove();EVahanVendorFinance.renderBanks()">&larr; Back to Finance Companies / Banks</button></div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;">
         <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">1. Company Information</h4>${kv('Name', p.name)}${kv('Type', p.type || 'NBFC')}${kv('Website', p.website || '-')}${kv('Address', p.address || '-')}${kv('Status', p.status || 'Active')}</div>
-        <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">2. Loan Products</h4><div style="font-size:.82rem;">${p.products || '-'}</div></div>
+        <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">2. Loan Products</h4>${(() => {
+          let prods = [];
+          try { prods = JSON.parse(localStorage.getItem('evahan_finance_products') || '[]'); } catch (_) {}
+          const u = getVendorUser();
+          const vName = String(u?.companyName || u?.name || '').trim().toLowerCase();
+          const activeProds = prods.filter(pr => pr.active && pr.partner === p.name && (!Array.isArray(pr.assignedVendors) || !pr.assignedVendors.length || pr.assignedVendors.some(vn => String(vn).trim().toLowerCase() === vName)));
+          return activeProds.length
+            ? activeProds.map(pr => `<div style="padding:6px 0;border-bottom:1px solid #F3F4F6;font-size:.8rem;"><strong>${pr.name}</strong> (${pr.category})<div style="color:#6B7280;font-size:.74rem;">${pr.rate}% ${pr.rateType} • ${fmt(pr.minLoan||25000)}–${fmt(pr.maxLoan||1500000)} • Source: ${pr.rateSource||'Lender'}</div></div>`).join('')
+            : '<div style="font-size:.82rem;color:#6B7280;">No active loan products assigned to your dealership for this lender yet.</div>';
+        })()}</div>
         <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">3. Eligibility Criteria</h4>${kv('Min/Max Loan', `${fmt(p.minLoan || 25000)} – ${fmt(p.maxLoan || 2500000)}`)}${kv('Tenure', `${p.minTenure || 6}–${p.maxTenure || 60} Months`)}${kv('Eligibility', p.schemeEligibility || 'Salaried / Self-Employed')}</div>
         <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">4. Interest Rate Details</h4>${kv('Indicative Range', p.rateRange || '-')}${kv('Rate Source', p.rateSource || 'Lender-Configured')}${kv('Last Updated', p.rateUpdatedAt || 'Not Specified')}<div style="font-size:.72rem;color:#6B7280;margin-top:6px;">Indicative lender-configured rates only — never a guaranteed offer.</div></div>
         <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">5. Processing Fees</h4>${kv('Processing Fee', p.procFee || 'As per lender KFS')}</div>

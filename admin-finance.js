@@ -839,6 +839,16 @@
             <div><label style="font-size:.78rem;font-weight:700;">Interest Rate (%)</label><input id="fprRate" type="number" step="0.1" class="form-input" style="width:100%;" value="9.5"/></div>
             <div><label style="font-size:.78rem;font-weight:700;">Rate Type</label><select id="fprType" class="form-select" style="width:100%;"><option>Reducing Balance</option><option>Flat</option></select></div>
             <div><label style="font-size:.78rem;font-weight:700;">Max Tenure (Months)</label><input id="fprTen" type="number" class="form-input" style="width:100%;" value="60"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Min / Max Loan (₹)</label><div style="display:flex;gap:6px;"><input id="fprMinL" type="number" class="form-input" style="width:50%;" value="25000"/><input id="fprMaxL" type="number" class="form-input" style="width:50%;" value="1500000"/></div></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Min Down Payment</label><input id="fprMinDp" class="form-input" style="width:100%;" value="15%"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Rate Source &amp; Last Updated</label><input id="fprRateSrc" class="form-input" style="width:100%;" value="Lender KFS" placeholder="Source"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Processing Fee</label><input id="fprProcFee" class="form-input" style="width:100%;" value="1.5% + GST"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Eligibility Criteria</label><input id="fprElig" class="form-input" style="width:100%;" value="Age 21-65, Min Income ₹18,000"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Required Documents</label><input id="fprDocs" class="form-input" style="width:100%;" value="PAN, Address Proof, Bank Statement"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Supported Locations</label><input id="fprLoc" class="form-input" style="width:100%;" value="Pan India"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Validity (Start / End)</label><div style="display:flex;gap:6px;"><input id="fprStart" type="date" class="form-input" style="width:50%;"/><input id="fprEnd" type="date" class="form-input" style="width:50%;"/></div></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Assigned Vendors (blank = All)</label><input id="fprVendors" class="form-input" style="width:100%;" placeholder="e.g. GreenDrive Motors"/></div>
+            <div><label style="font-size:.78rem;font-weight:700;">Status</label><select id="fprActive" class="form-select" style="width:100%;"><option value="false" selected>Inactive (Default)</option><option value="true">Active</option></select></div>
           </div>
           <div style="display:flex;gap:8px;"><button type="submit" class="btn-sm btn-primary">Save Product</button><button type="button" class="btn-sm btn-outline" onclick="EVahanAdminFinance.renderFinanceView('fin-products')">Cancel</button></div>
         </form>
@@ -847,7 +857,28 @@
 
   function saveProduct() {
     const list = financeService.getProducts();
-    const doc = { id: 'FPR-' + Date.now().toString().slice(-4), name: document.getElementById('fprName').value.trim(), partner: document.getElementById('fprPartner').value, category: document.getElementById('fprCat').value.trim(), rate: document.getElementById('fprRate').value, rateType: document.getElementById('fprType').value, tenure: document.getElementById('fprTen').value, active: true };
+    const doc = {
+      id: 'FPR-' + Date.now().toString().slice(-4),
+      name: document.getElementById('fprName').value.trim(),
+      partner: document.getElementById('fprPartner').value,
+      category: document.getElementById('fprCat').value.trim(),
+      rate: document.getElementById('fprRate').value,
+      rateType: document.getElementById('fprType').value,
+      tenure: document.getElementById('fprTen').value,
+      minLoan: Number(document.getElementById('fprMinL')?.value || 25000),
+      maxLoan: Number(document.getElementById('fprMaxL')?.value || 1500000),
+      minDownPayment: document.getElementById('fprMinDp')?.value.trim() || '15%',
+      rateSource: document.getElementById('fprRateSrc')?.value.trim() || 'Lender KFS',
+      rateUpdatedAt: new Date().toISOString().slice(0, 10),
+      procFee: document.getElementById('fprProcFee')?.value.trim() || '1.5% + GST',
+      eligibility: document.getElementById('fprElig')?.value.trim() || '',
+      requiredDocs: document.getElementById('fprDocs')?.value.trim() || '',
+      locations: document.getElementById('fprLoc')?.value.trim() || 'Pan India',
+      validFrom: document.getElementById('fprStart')?.value || '',
+      validTo: document.getElementById('fprEnd')?.value || '',
+      assignedVendors: String(document.getElementById('fprVendors')?.value || '').split(',').map(x => x.trim()).filter(Boolean),
+      active: document.getElementById('fprActive')?.value === 'true'
+    };
     list.unshift(doc);
     financeService.saveProducts(list);
     financeService.logAudit('Added Finance Product', doc.id, doc.name);
