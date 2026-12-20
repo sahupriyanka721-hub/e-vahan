@@ -166,6 +166,64 @@ const financeAuditLogSchema = new mongoose.Schema({
   details: String
 }, { timestamps: true, collection: 'finance_audit_logs' });
 
+const financeCompanyVendorSchema = new mongoose.Schema({
+  financeCompanyId: { type: String, required: true, index: true },
+  vendorId: { type: String, required: true, index: true },
+  isEnabled: { type: Boolean, default: true, index: true },
+  assignedBy: String
+}, { timestamps: true, collection: 'finance_company_vendors' });
+financeCompanyVendorSchema.index({ financeCompanyId: 1, vendorId: 1 }, { unique: true });
+
+const financeEligibilityRuleSchema = new mongoose.Schema({
+  financeCompanyId: { type: String, required: true, index: true },
+  productId: String,
+  minMonthlyIncome: { type: Number, default: 0, min: 0 },
+  minAge: { type: Number, default: 21 },
+  maxAge: { type: Number, default: 65 },
+  vehicleCategories: [String],
+  locations: [String],
+  isActive: { type: Boolean, default: true }
+}, { timestamps: true, collection: 'finance_eligibility_rules' });
+
+const vehicleLoanApplicantSchema = new mongoose.Schema({
+  appId: { type: String, required: true, unique: true, index: true },
+  customerId: { type: String, index: true },
+  fullName: { type: String, required: true },
+  mobile: { type: String, required: true },
+  email: String,
+  address: String,
+  city: String,
+  state: String,
+  pinCode: String,
+  employmentType: String,
+  monthlyIncome: { type: Number, min: 0 }
+}, { timestamps: true, collection: 'vehicle_loan_applicants' });
+
+const vehicleLoanAssignmentSchema = new mongoose.Schema({
+  appId: { type: String, required: true, index: true },
+  financeCompanyId: { type: String, required: true, index: true },
+  loanProductId: String,
+  assignedVendorId: { type: String, required: true, index: true },
+  assignedBy: String,
+  assignmentDate: Date,
+  submissionDate: Date,
+  lenderReference: String,
+  submissionMethod: { type: String, enum: ['Direct API', 'Partner Portal', 'Manual Submission', 'Manual Submission with Reference Number'], default: 'Manual Submission with Reference Number' },
+  currentStatus: { type: String, index: true },
+  remarks: String,
+  isActive: { type: Boolean, default: true, index: true }
+}, { timestamps: true, collection: 'vehicle_loan_assignments' });
+
+const financeNotificationSchema = new mongoose.Schema({
+  recipientRole: { type: String, required: true, index: true },
+  recipientId: { type: String, required: true, index: true },
+  applicationId: { type: String, index: true },
+  eventType: { type: String, required: true },
+  title: { type: String, required: true },
+  message: String,
+  isRead: { type: Boolean, default: false, index: true }
+}, { timestamps: true, collection: 'finance_notifications' });
+
 module.exports = {
   FinancePartner: mongoose.model('FinancePartner', financePartnerSchema),
   FinanceProduct: mongoose.model('FinanceProduct', financeProductSchema),
@@ -180,5 +238,10 @@ module.exports = {
   FinanceDisbursement: mongoose.model('FinanceDisbursement', financeDisbursementSchema),
   FinanceCommission: mongoose.model('FinanceCommission', financeCommissionSchema),
   FinanceWebhookEvent: mongoose.model('FinanceWebhookEvent', financeWebhookEventSchema),
-  FinanceAuditLog: mongoose.model('FinanceAuditLog', financeAuditLogSchema)
+  FinanceAuditLog: mongoose.model('FinanceAuditLog', financeAuditLogSchema),
+  FinanceCompanyVendor: mongoose.model('FinanceCompanyVendor', financeCompanyVendorSchema),
+  FinanceEligibilityRule: mongoose.model('FinanceEligibilityRule', financeEligibilityRuleSchema),
+  VehicleLoanApplicant: mongoose.model('VehicleLoanApplicant', vehicleLoanApplicantSchema),
+  VehicleLoanAssignment: mongoose.model('VehicleLoanAssignment', vehicleLoanAssignmentSchema),
+  FinanceNotification: mongoose.model('FinanceNotification', financeNotificationSchema)
 };
