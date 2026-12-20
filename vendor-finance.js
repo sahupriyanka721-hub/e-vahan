@@ -733,5 +733,43 @@
     renderTracking();
   }
 
-  global.EVahanVendorFinance = { renderDashboard, renderApplications, openApplicationDetail, filterAssignProducts, submitVendorAssignment, renderBanks, openBankProfile, renderCalculator, updateCalculator, renderOffers, offerAction, renderDocuments, uploadVendorDoc, docStatus, previewDoc, renderTracking, updateTrackingStatus, applyPreset, resetFilters };
+  function renderDisbursement() {
+    const root = document.getElementById('page-vf-disbursement');
+    if (!root) return;
+    const apps = getVendorApps();
+    const appIds = new Set(apps.map(a => a.appId));
+    let disbs = [];
+    try { disbs = JSON.parse(localStorage.getItem('evahan_finance_disbursements') || '[]').filter(d => appIds.has(d.appId)); } catch (_) {}
+
+    root.innerHTML = `
+      <div class="card-box" style="margin-bottom:14px;">
+        <h3 style="margin:0 0 4px;color:#064E3B;">Loan Approval &amp; Disbursement Management</h3>
+        <small style="color:#6B7280;">Read-only for Vendors: Approval does not confirm funds received. Disbursement must be verified by lender integration or Admin.</small>
+      </div>
+      ${disbs.length ? disbs.map(d => {
+        const app = apps.find(a => a.appId === d.appId) || {};
+        return `<div class="card-box" style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <div><strong>${d.disbId || d.appId}</strong> — ${d.customer || app.customerName || '-'} <small style="color:#6B7280;">(Order: ${d.orderId || app.orderId || 'Pending Link'})</small></div>
+            <span class="badge b-green">${d.status || 'Not Started'}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;font-size:.78rem;">
+            <div style="background:#F8FAF8;border:1px solid #E5E7EB;border-radius:10px;padding:10px;">
+              <strong style="color:#064E3B;">Approval Details</strong>
+              <div>Finance Co.: ${d.partner || app.assignedPartner || '-'} | Ref: ${app.lenderRef || '-'}</div>
+              <div>Approved: ${fmt(d.sanctioned || app.loanAmount || 0)} @ ${app.rate || '-'}% (${app.tenureMonths || 36}M)</div>
+              <div>Sanction Ref: ${app.sanctionRef || '-'} | Validity: ${d.approvalValidity || '-'}</div>
+            </div>
+            <div style="background:#F8FAF8;border:1px solid #E5E7EB;border-radius:10px;padding:10px;">
+              <strong style="color:#064E3B;">Disbursement &amp; Reconciliation</strong>
+              <div>Disbursed: <strong>${fmt(d.disbursed || 0)}</strong> | Date: ${d.date || '-'}</div>
+              <div>Disb. Ref / UTR: ${d.utr || '-'} | Recipient: ${d.recipient || 'Vehicle Vendor'}</div>
+              <div>Vehicle Order ID: ${d.orderId || app.orderId || '-'} | Status: <strong>${d.status || 'Not Started'}</strong></div>
+            </div>
+          </div>
+        </div>`;
+      }).join('') : '<div class="card-box" style="text-align:center;color:#6B7280;">No verified loan disbursements recorded for your dealership yet.</div>'}`;
+  }
+
+  global.EVahanVendorFinance = { renderDashboard, renderApplications, openApplicationDetail, filterAssignProducts, submitVendorAssignment, renderBanks, openBankProfile, renderCalculator, updateCalculator, renderOffers, offerAction, renderDocuments, uploadVendorDoc, docStatus, previewDoc, renderTracking, updateTrackingStatus, renderDisbursement, applyPreset, resetFilters };
 })(window);
