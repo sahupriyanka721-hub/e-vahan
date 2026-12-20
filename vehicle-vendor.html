@@ -560,6 +560,7 @@ function showPage(id, btn){
   }
   document.getElementById('topbarTitle').textContent = titles[id] || 'Overview';
   try { sessionStorage.setItem('evahan_veh_view', id); } catch(e){}
+  if(id === 'vf-dashboard' && window.EVahanVendorFinance) window.EVahanVendorFinance.renderDashboard();
   if(window.innerWidth <= 920) document.getElementById('sidebar').classList.remove('open');
 }
 
@@ -1155,5 +1156,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   await loadAllData();
 });
 </script>
+<script src="vendor-finance.js"></script>
 </body>
 </html>
