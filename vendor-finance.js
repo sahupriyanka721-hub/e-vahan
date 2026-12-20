@@ -1,5 +1,19 @@
 /* E-VAHAN Vehicle Vendor Finance Module */
 (function (global) {
+  if (typeof document !== 'undefined' && !document.getElementById('evahanFinanceTheme')) {
+    const st = document.createElement('style');
+    st.id = 'evahanFinanceTheme';
+    st.textContent = `
+      :root { --vf-dark:#14532D; --vf-green:#16A34A; --vf-lime:#B7F34A; --vf-bg:#F8FAF8; --vf-text:#17211B; }
+      #page-vf-dashboard .card-box, #page-vf-applications .card-box, #page-vf-banks .card-box,
+      #page-vf-calculator .card-box, #page-vf-offers .card-box, #page-vf-documents .card-box,
+      #page-vf-tracking .card-box, #page-vf-disbursement .card-box, #page-vf-reports .card-box,
+      #page-vf-settings .card-box { background:#FFFFFF; border:1px solid #E5E7EB; border-radius:14px; color:#17211B; }
+      .vf-sub-btn.active { background:#16A34A !important; color:#FFFFFF !important; }
+      .badge.b-green { background:#DCFCE7; color:#14532D; border:1px solid #BBF7D0; }
+    `;
+    document.head.appendChild(st);
+  }
   const APPS_KEY = 'evahan_finance_applications';
   const PARTNERS_KEY = 'evahan_finance_partners';
 
