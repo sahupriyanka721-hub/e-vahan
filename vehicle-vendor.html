@@ -81,6 +81,13 @@
       .main-area{margin-left:0;}
       .form-grid,.form-grid-3{grid-template-columns:1fr;}
     }
+    .vf-sub{display:none;flex-direction:column;gap:2px;padding-left:14px;margin:2px 0 6px;}
+    .vf-sub.open{display:flex;}
+    .vf-sub-btn{width:100%;display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;border:none;background:transparent;color:rgba(255,255,255,.8);font-size:.78rem;font-weight:600;cursor:pointer;text-align:left;transition:all .15s;}
+    .vf-sub-btn:hover{background:rgba(255,255,255,.1);color:#fff;}
+    .vf-sub-btn.active{background:#10B981;color:#fff;font-weight:700;}
+    .vf-caret{margin-left:auto;font-size:.7rem;transition:transform .2s;}
+    .vf-caret.open{transform:rotate(180deg);}
   </style>
 </head>
 <body>
@@ -105,6 +112,19 @@
     <button class="nav-btn" onclick="showPage('enquiries',this)"><i class="fas fa-comments"></i> Customer Enquiries</button>
     <button class="nav-btn" onclick="showPage('deliveries',this)"><i class="fas fa-truck"></i> Delivery Management</button>
     <div class="sb-sec">Finance &amp; Insights</div>
+    <button class="nav-btn" id="vfParentBtn" onclick="toggleVehicleFinanceMenu()"><i class="fas fa-university"></i> Vehicle Finance <i class="fas fa-chevron-down vf-caret" id="vfCaret"></i></button>
+    <div class="vf-sub" id="vfSubmenu">
+      <button class="vf-sub-btn" onclick="showPage('vf-dashboard',this)"><i class="fas fa-chart-pie"></i> Finance Dashboard</button>
+      <button class="vf-sub-btn" onclick="showPage('vf-applications',this)"><i class="fas fa-file-signature"></i> Loan Applications</button>
+      <button class="vf-sub-btn" onclick="showPage('vf-banks',this)"><i class="fas fa-university"></i> Finance Companies / Banks</button>
+      <button class="vf-sub-btn" onclick="showPage('vf-calculator',this)"><i class="fas fa-calculator"></i> Loan Eligibility &amp; EMI Calculator</button>
+      <button class="vf-sub-btn" onclick="showPage('vf-offers',this)"><i class="fas fa-tags"></i> Loan Offers</button>
+      <button class="vf-sub-btn" onclick="showPage('vf-documents',this)"><i class="fas fa-folder-open"></i> Document Management</button>
+      <button class="vf-sub-btn" onclick="showPage('vf-tracking',this)"><i class="fas fa-route"></i> Application Tracking</button>
+      <button class="vf-sub-btn" onclick="showPage('vf-disbursement',this)"><i class="fas fa-hand-holding-usd"></i> Loan Disbursement</button>
+      <button class="vf-sub-btn" onclick="showPage('vf-reports',this)"><i class="fas fa-file-alt"></i> Finance Reports</button>
+      <button class="vf-sub-btn" onclick="showPage('vf-settings',this)"><i class="fas fa-cog"></i> Finance Settings</button>
+    </div>
     <button class="nav-btn" onclick="showPage('payments',this)"><i class="fas fa-rupee-sign"></i> Payments &amp; Earnings</button>
     <button class="nav-btn" onclick="showPage('reports',this)"><i class="fas fa-chart-bar"></i> Sales Reports</button>
     <button class="nav-btn" onclick="showPage('reviews',this)"><i class="fas fa-star"></i> Reviews</button>
@@ -452,6 +472,16 @@
         <div id="tktList"></div>
       </div>
     </div>
+  <section class="page" id="page-vf-dashboard"><div class="card-box"><h3>Finance Dashboard</h3><p style="color:var(--muted);font-size:.84rem;">Overview of dealership EV finance applications, approvals, and disbursements.</p></div></section>
+  <section class="page" id="page-vf-applications"><div class="card-box"><h3>Loan Applications</h3><p style="color:var(--muted);font-size:.84rem;">Manage customer EV loan applications linked to your dealership.</p></div></section>
+  <section class="page" id="page-vf-banks"><div class="card-box"><h3>Finance Companies / Banks</h3><p style="color:var(--muted);font-size:.84rem;">View active participating NBFCs and Banks for your EV catalog.</p></div></section>
+  <section class="page" id="page-vf-calculator"><div class="card-box"><h3>Loan Eligibility &amp; EMI Calculator</h3><p style="color:var(--muted);font-size:.84rem;">Calculate indicative monthly EMI and customer eligibility.</p></div></section>
+  <section class="page" id="page-vf-offers"><div class="card-box"><h3>Loan Offers</h3><p style="color:var(--muted);font-size:.84rem;">Compare lender-provided loan offers for your customers.</p></div></section>
+  <section class="page" id="page-vf-documents"><div class="card-box"><h3>Document Management</h3><p style="color:var(--muted);font-size:.84rem;">Track proforma invoice and lender-controlled KYC/document status.</p></div></section>
+  <section class="page" id="page-vf-tracking"><div class="card-box"><h3>Application Tracking</h3><p style="color:var(--muted);font-size:.84rem;">Track live loan application stages and lender references.</p></div></section>
+  <section class="page" id="page-vf-disbursement"><div class="card-box"><h3>Loan Disbursement</h3><p style="color:var(--muted);font-size:.84rem;">View direct-to-dealer loan disbursements and UTR references.</p></div></section>
+  <section class="page" id="page-vf-reports"><div class="card-box"><h3>Finance Reports</h3><p style="color:var(--muted);font-size:.84rem;">Download and review dealership finance conversion and payout reports.</p></div></section>
+  <section class="page" id="page-vf-settings"><div class="card-box"><h3>Finance Settings</h3><p style="color:var(--muted);font-size:.84rem;">Configure dealership bank settlement details and finance preferences.</p></div></section>
   </main>
 </div>
 
@@ -515,11 +545,27 @@ function showPage(id, btn){
     inventory:'Inventory Management', orders:'Vehicle Orders', testdrives:'Test Drive Bookings',
     quotations:'Quotation Requests', enquiries:'Customer Enquiries', deliveries:'Delivery Management',
     payments:'Payments & Earnings', reports:'Sales Reports', reviews:'Customer Reviews',
-    profile:'Business Profile', notifications:'Notifications', support:'Support Tickets'
+    profile:'Business Profile', notifications:'Notifications', support:'Support Tickets',
+    'vf-dashboard':'Finance Dashboard', 'vf-applications':'Loan Applications',
+    'vf-banks':'Finance Companies / Banks', 'vf-calculator':'Loan Eligibility & EMI Calculator',
+    'vf-offers':'Loan Offers', 'vf-documents':'Document Management',
+    'vf-tracking':'Application Tracking', 'vf-disbursement':'Loan Disbursement',
+    'vf-reports':'Finance Reports', 'vf-settings':'Finance Settings'
   };
+  document.querySelectorAll('.vf-sub-btn').forEach(b => b.classList.remove('active'));
+  if(String(id).startsWith('vf-')){
+    document.getElementById('vfSubmenu')?.classList.add('open');
+    document.getElementById('vfCaret')?.classList.add('open');
+    if(btn && btn.classList.contains('vf-sub-btn')) btn.classList.add('active');
+  }
   document.getElementById('topbarTitle').textContent = titles[id] || 'Overview';
   try { sessionStorage.setItem('evahan_veh_view', id); } catch(e){}
   if(window.innerWidth <= 920) document.getElementById('sidebar').classList.remove('open');
+}
+
+function toggleVehicleFinanceMenu(){
+  document.getElementById('vfSubmenu')?.classList.toggle('open');
+  document.getElementById('vfCaret')?.classList.toggle('open');
 }
 
 function logoutVendor(){
