@@ -441,6 +441,7 @@
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn-primary-sm" onclick="CustomerApp.openBuyNowMenu(this,'${v.id}',event)">Buy Now ▾</button>
+            <button class="btn-outline-sm" onclick="EVahanFinance.open8StepWizard({category:'${v.category}',brand:'${v.brand}',model:'${v.name}',price:${v.exShowroom}})">Check EMI / Apply for Finance</button>
             <button class="btn-outline-sm" onclick="CustomerApp.openTestDrivePage('${v.id}')">Book Test Drive</button>
             <button class="btn-outline-sm" onclick="CustomerApp.openQuotationPage('${v.id}')">Get Quotation</button>
             <button class="btn-outline-sm" onclick="CustomerApp.toggleCompare('${v.id}');CustomerApp.openComparePage()">Compare</button>
@@ -1569,7 +1570,7 @@
       ['quotations', 'Quotations', 'fa-file-invoice'],
       ['spareOrders', 'Spare Orders', 'fa-cogs'],
       ['services', 'Service Bookings', 'fa-tools'],
-      ['finance', 'My Finance', 'fa-university'],
+      ['finance', 'My Vehicle Loans', 'fa-university'],
       ['wishlist', 'Wishlist', 'fa-heart'],
       ['notifications', 'Notifications', 'fa-bell'],
       ['tickets', 'Support Tickets', 'fa-headset']
