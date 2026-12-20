@@ -332,5 +332,87 @@
       </div>`;
   }
 
-  global.EVahanVendorFinance = { renderDashboard, renderApplications, openApplicationDetail, renderBanks, openBankProfile, applyPreset, resetFilters };
+  function renderCalculator() {
+    const root = document.getElementById('page-vf-calculator');
+    if (!root) return;
+    if (!document.getElementById('vfCalcInit')) {
+      root.innerHTML = `
+        <div id="vfCalcInit" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
+          <div class="card-box">
+            <h3 style="margin:0 0 12px;color:#064E3B;">Loan Eligibility &amp; EMI Calculator</h3>
+            <label style="font-size:.78rem;font-weight:700;">Vehicle Price (₹)</label>
+            <input id="vfcPrice" type="number" class="form-input" value="150000" style="width:100%;margin-bottom:10px;" oninput="EVahanVendorFinance.updateCalculator()"/>
+            <div style="display:flex;justify-content:space-between;font-size:.78rem;font-weight:700;"><span>Down Payment (₹)</span><input id="vfcDown" type="number" class="form-input" value="30000" style="width:110px;padding:4px 8px;" oninput="document.getElementById('vfcDownR').value=this.value;EVahanVendorFinance.updateCalculator()"/></div>
+            <input id="vfcDownR" type="range" min="0" max="150000" step="1000" value="30000" style="width:100%;accent-color:#064E3B;margin-bottom:10px;" oninput="document.getElementById('vfcDown').value=this.value;EVahanVendorFinance.updateCalculator()"/>
+            <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:10px;padding:8px 12px;margin-bottom:10px;display:flex;justify-content:space-between;font-size:.82rem;"><span>Loan Amount</span><strong id="vfcLoanAmt" style="color:#064E3B;">₹1,20,000</strong></div>
+            <div style="display:flex;justify-content:space-between;font-size:.78rem;font-weight:700;"><span>Annual Interest Rate (% p.a.)</span><input id="vfcRate" type="number" step="0.1" min="0" max="30" class="form-input" value="9.5" style="width:90px;padding:4px 8px;" oninput="document.getElementById('vfcRateR').value=this.value;EVahanVendorFinance.updateCalculator()"/></div>
+            <input id="vfcRateR" type="range" min="0" max="24" step="0.1" value="9.5" style="width:100%;accent-color:#064E3B;margin-bottom:10px;" oninput="document.getElementById('vfcRate').value=this.value;EVahanVendorFinance.updateCalculator()"/>
+            <div style="display:flex;justify-content:space-between;font-size:.78rem;font-weight:700;margin-bottom:6px;"><span>Loan Tenure (Months)</span><input id="vfcTen" type="number" min="6" max="84" class="form-input" value="36" style="width:90px;padding:4px 8px;" oninput="EVahanVendorFinance.updateCalculator()"/></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">${[6,12,18,24,36,48,60,72,84].map(m=>`<button type="button" class="btn-outline" style="padding:4px 8px;font-size:.74rem;" onclick="document.getElementById('vfcTen').value=${m};EVahanVendorFinance.updateCalculator()">${m}M</button>`).join('')}</div>
+          </div>
+          <div class="card-box">
+            <div style="background:linear-gradient(135deg,#064E3B,#10B981);color:#fff;border-radius:12px;padding:16px;margin-bottom:12px;">
+              <div style="font-size:.72rem;opacity:.85;">ESTIMATED MONTHLY EMI</div>
+              <div id="vfcEmi" style="font-size:1.9rem;font-weight:800;">₹3,844</div>
+            </div>
+            <div id="vfcSummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px;font-size:.78rem;"></div>
+            <div id="vfcBreakdown" style="margin-bottom:12px;"></div>
+            <div style="font-size:.74rem;color:#6B7280;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:8px 10px;">Calculator results are <strong>estimates</strong> only. Actual EMI, interest rate, and repayment amounts may differ based on the lender's final terms, processing fees, insurance, taxes, and credit approval.</div>
+          </div>
+        </div>
+        <div class="card-box" style="margin-top:14px;"><h4 style="margin:0 0 10px;color:#064E3B;">Finance Company Comparison</h4><div id="vfcCompare" style="overflow-x:auto;"></div></div>
+        <details class="card-box" style="margin-top:14px;"><summary style="cursor:pointer;font-weight:700;color:#064E3B;">View Amortization Schedule</summary><div style="overflow-x:auto;max-height:260px;margin-top:10px;"><table style="width:100%;border-collapse:collapse;font-size:.76rem;text-align:right;"><thead><tr style="background:#ECFDF5;color:#064E3B;"><th style="padding:6px;text-align:left;">Month</th><th style="padding:6px;">Opening</th><th style="padding:6px;">EMI</th><th style="padding:6px;">Principal</th><th style="padding:6px;">Interest</th><th style="padding:6px;">Closing</th></tr></thead><tbody id="vfcSched"></tbody></table></div></details>`;
+    }
+    updateCalculator();
+  }
+
+  function updateCalculator() {
+    const price = Math.max(0, Number(document.getElementById('vfcPrice')?.value || 0));
+    const downEl = document.getElementById('vfcDown');
+    const downR = document.getElementById('vfcDownR');
+    if (downR) downR.max = String(price);
+    const down = Math.min(price, Math.max(0, Number(downEl?.value || 0)));
+    if (downEl) downEl.value = down;
+    if (downR) downR.value = down;
+    const rate = Math.max(0, Number(document.getElementById('vfcRate')?.value || 0));
+    const ten = Math.max(1, Math.round(Number(document.getElementById('vfcTen')?.value || 36)));
+    const calc = (p, rAnn, n) => {
+      const r = rAnn / 12 / 100;
+      const emi = p <= 0 ? 0 : (r === 0 ? p / n : (p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1));
+      const total = Math.round(emi * n);
+      return { emi: Math.round(emi), total, interest: Math.max(0, total - p) };
+    };
+    const P = Math.max(0, price - down);
+    const res = calc(P, rate, ten);
+    document.getElementById('vfcLoanAmt').textContent = fmt(P);
+    document.getElementById('vfcEmi').textContent = fmt(res.emi);
+    document.getElementById('vfcSummary').innerHTML = [
+      ['Vehicle Price', fmt(price)], ['Down Payment', fmt(down)], ['Loan Amount', fmt(P)],
+      ['Interest Rate', `${rate}% p.a.`], ['Loan Tenure', `${ten} Months`],
+      ['Total Interest', fmt(res.interest)], ['Total Repayment', fmt(res.total)]
+    ].map(([k, v]) => `<div style="background:#F8FAF8;border:1px solid #E5E7EB;border-radius:8px;padding:8px;"><div style="color:#6B7280;font-size:.68rem;">${k}</div><strong>${v}</strong></div>`).join('');
+
+    const pPct = res.total > 0 ? Math.round((P / res.total) * 100) : 100;
+    document.getElementById('vfcBreakdown').innerHTML = `<div style="font-size:.76rem;display:flex;justify-content:space-between;margin-bottom:4px;"><span>Principal (${pPct}%)</span><span>Interest (${100 - pPct}%)</span></div><div style="height:10px;border-radius:999px;background:#F97316;overflow:hidden;"><div style="height:100%;width:${pPct}%;background:#10B981;"></div></div>`;
+
+    const activePartners = getPartners().filter(p => p.isActive || p.status === 'Active');
+    document.getElementById('vfcCompare').innerHTML = activePartners.length
+      ? `<table style="width:100%;border-collapse:collapse;font-size:.8rem;"><thead><tr style="background:#ECFDF5;color:#064E3B;text-align:left;"><th style="padding:8px;">Finance Company</th><th style="padding:8px;">Indicative Rate</th><th style="padding:8px;">Est. EMI</th><th style="padding:8px;">Total Interest</th><th style="padding:8px;">Total Repayment</th></tr></thead><tbody>${activePartners.map(pt => { const rNum = parseFloat(String(pt.rateRange || '10').match(/[\d.]+/)?.[0] || '10'); const c = calc(P, rNum, ten); return `<tr style="border-bottom:1px solid #F3F4F6;"><td style="padding:8px;"><strong>${pt.name}</strong></td><td style="padding:8px;">${pt.rateRange || rNum + '%'}</td><td style="padding:8px;"><strong>${fmt(c.emi)}</strong></td><td style="padding:8px;">${fmt(c.interest)}</td><td style="padding:8px;">${fmt(c.total)}</td></tr>`; }).join('')}</tbody></table>`
+      : '<div style="font-size:.82rem;color:#6B7280;">No active finance companies configured for comparison yet.</div>';
+
+    let bal = P;
+    const rM = rate / 12 / 100;
+    const rows = [];
+    for (let m = 1; m <= ten; m++) {
+      const open = bal;
+      const intr = Math.round(open * rM);
+      const prin = m === ten ? Math.max(0, Math.round(open)) : Math.max(0, res.emi - intr);
+      const close = Math.max(0, Math.round(open - prin));
+      rows.push(`<tr style="border-bottom:1px solid #F3F4F6;"><td style="padding:5px;text-align:left;">M${m}</td><td style="padding:5px;">${fmt(open)}</td><td style="padding:5px;">${fmt(res.emi)}</td><td style="padding:5px;">${fmt(prin)}</td><td style="padding:5px;">${fmt(intr)}</td><td style="padding:5px;">${fmt(close)}</td></tr>`);
+      bal = close;
+    }
+    document.getElementById('vfcSched').innerHTML = rows.join('');
+  }
+
+  global.EVahanVendorFinance = { renderDashboard, renderApplications, openApplicationDetail, renderBanks, openBankProfile, renderCalculator, updateCalculator, applyPreset, resetFilters };
 })(window);
