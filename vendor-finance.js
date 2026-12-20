@@ -771,5 +771,47 @@
       }).join('') : '<div class="card-box" style="text-align:center;color:#6B7280;">No verified loan disbursements recorded for your dealership yet.</div>'}`;
   }
 
-  global.EVahanVendorFinance = { renderDashboard, renderApplications, openApplicationDetail, filterAssignProducts, submitVendorAssignment, renderBanks, openBankProfile, renderCalculator, updateCalculator, renderOffers, offerAction, renderDocuments, uploadVendorDoc, docStatus, previewDoc, renderTracking, updateTrackingStatus, renderDisbursement, applyPreset, resetFilters };
+  const NOTIFS_KEY = 'evahan_finance_notifications';
+
+  function notify({ recipientRole, recipientId = 'ALL', applicationId = '', eventType, title, message }) {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(NOTIFS_KEY) || '[]'); } catch (_) {}
+    list.unshift({
+      id: 'FNTF-' + Date.now().toString().slice(-6) + '-' + Math.floor(Math.random() * 90 + 10),
+      recipientRole,
+      recipientId,
+      applicationId,
+      eventType,
+      title,
+      message,
+      isRead: false,
+      channels: { inApp: 'Delivered', email: 'Channel Not Configured', sms: 'Channel Not Configured', whatsapp: 'Channel Not Configured' },
+      createdAt: new Date().toLocaleString('en-IN')
+    });
+    localStorage.setItem(NOTIFS_KEY, JSON.stringify(list.slice(0, 300)));
+  }
+
+  function getNotifications(role, recipientId) {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(NOTIFS_KEY) || '[]'); } catch (_) {}
+    return list.filter(n => (!role || n.recipientRole === role) && (!recipientId || n.recipientId === 'ALL' || n.recipientId === recipientId));
+  }
+
+  function markNotifRead(id) {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(NOTIFS_KEY) || '[]'); } catch (_) {}
+    const item = list.find(n => n.id === id);
+    if (item) { item.isRead = true; localStorage.setItem(NOTIFS_KEY, JSON.stringify(list)); }
+  }
+
+  function markAllNotifsRead(role, recipientId) {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(NOTIFS_KEY) || '[]'); } catch (_) {}
+    list.forEach(n => {
+      if ((!role || n.recipientRole === role) && (!recipientId || n.recipientId === 'ALL' || n.recipientId === recipientId)) n.isRead = true;
+    });
+    localStorage.setItem(NOTIFS_KEY, JSON.stringify(list));
+  }
+
+  global.EVahanVendorFinance = { renderDashboard, renderApplications, openApplicationDetail, filterAssignProducts, submitVendorAssignment, renderBanks, openBankProfile, renderCalculator, updateCalculator, renderOffers, offerAction, renderDocuments, uploadVendorDoc, docStatus, previewDoc, renderTracking, updateTrackingStatus, renderDisbursement, notify, getNotifications, markNotifRead, markAllNotifsRead, applyPreset, resetFilters };
 })(window);
