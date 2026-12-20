@@ -174,5 +174,80 @@
       : '<tr><td colspan="9" style="padding:18px;text-align:center;color:#6B7280;">No loan applications match the selected filters.</td></tr>';
   }
 
-  global.EVahanVendorFinance = { renderDashboard, applyPreset, resetFilters };
+  function renderApplications(page = 1) {
+    const root = document.getElementById('page-vf-applications');
+    if (!root) return;
+    const allApps = getVendorApps();
+    if (!document.getElementById('vfAppsInit')) {
+      root.innerHTML = `
+        <div id="vfAppsInit" class="card-box" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <h3 style="margin:0;color:#064E3B;">Loan Applications</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="vfAppSearch" class="form-input" placeholder="Search App ID, Name, Mobile..." style="width:220px;" oninput="EVahanVendorFinance.renderApplications(1)"/>
+            <select id="vfAppStatusFilter" class="form-select" onchange="EVahanVendorFinance.renderApplications(1)">
+              <option value="All">All Statuses</option>
+              ${['New','Under Review','Documents Pending','Submitted to Finance Company','Approved','Rejected','Disbursement Pending','Disbursed'].map(s => `<option>${s}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.78rem;white-space:nowrap;">
+          <thead><tr style="background:#ECFDF5;color:#064E3B;text-align:left;">
+            <th style="padding:8px;">App ID</th><th style="padding:8px;">Customer Name</th><th style="padding:8px;">Mobile</th><th style="padding:8px;">Email</th>
+            <th style="padding:8px;">Category</th><th style="padding:8px;">Brand</th><th style="padding:8px;">Model</th><th style="padding:8px;">Variant</th>
+            <th style="padding:8px;">Vehicle Price</th><th style="padding:8px;">Down Payment</th><th style="padding:8px;">Required Loan</th><th style="padding:8px;">Tenure</th>
+            <th style="padding:8px;">Preferred Co.</th><th style="padding:8px;">Date</th><th style="padding:8px;">Assigned Co.</th><th style="padding:8px;">Status</th><th style="padding:8px;">Action</th>
+          </tr></thead>
+          <tbody id="vfAppsBody"></tbody>
+        </table></div><div id="vfAppsPager" style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;"></div></div>`;
+    }
+    const q = (document.getElementById('vfAppSearch')?.value || '').trim().toLowerCase();
+    const st = document.getElementById('vfAppStatusFilter')?.value || 'All';
+    const filtered = allApps.filter(a => {
+      if (st !== 'All' && a.status !== st) return false;
+      if (q && !`${a.appId} ${a.customerName} ${a.mobile} ${a.vehicleModel}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const perPage = 10;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+    const curPage = Math.min(Math.max(1, page), totalPages);
+    const slice = filtered.slice((curPage - 1) * perPage, curPage * perPage);
+    document.getElementById('vfAppsBody').innerHTML = slice.length
+      ? slice.map(a => `<tr style="border-bottom:1px solid #F3F4F6;">
+          <td style="padding:8px;"><strong>${a.appId}</strong></td><td style="padding:8px;">${a.customerName || '-'}</td><td style="padding:8px;">${a.mobile || '-'}</td><td style="padding:8px;">${a.email || '-'}</td>
+          <td style="padding:8px;">${a.vehicleCategory || '-'}</td><td style="padding:8px;">${a.vehicleBrand || '-'}</td><td style="padding:8px;">${a.vehicleModel || '-'}</td><td style="padding:8px;">${a.vehicleVariant || '-'}</td>
+          <td style="padding:8px;">${fmt(a.vehiclePrice || 0)}</td><td style="padding:8px;">${fmt(a.downPayment || 0)}</td><td style="padding:8px;"><strong>${fmt(a.loanAmount || 0)}</strong></td><td style="padding:8px;">${a.tenureMonths || 36}M</td>
+          <td style="padding:8px;">${a.preferredPartner || '-'}</td><td style="padding:8px;">${a.createdAt || '-'}</td><td style="padding:8px;">${a.assignedPartner || 'Unassigned'}</td>
+          <td style="padding:8px;"><span class="badge b-green">${a.status}</span></td>
+          <td style="padding:8px;"><button type="button" class="btn-outline" style="padding:4px 8px;font-size:.72rem;" onclick="EVahanVendorFinance.openApplicationDetail('${a.appId}')">View Details</button></td>
+        </tr>`).join('')
+      : '<tr><td colspan="17" style="padding:18px;text-align:center;color:#6B7280;">No loan applications found.</td></tr>';
+    document.getElementById('vfAppsPager').innerHTML = totalPages > 1
+      ? `<button type="button" class="btn-outline" ${curPage<=1?'disabled':''} onclick="EVahanVendorFinance.renderApplications(${curPage-1})">Prev</button><span style="font-size:.8rem;align-self:center;">Page ${curPage} / ${totalPages}</span><button type="button" class="btn-outline" ${curPage>=totalPages?'disabled':''} onclick="EVahanVendorFinance.renderApplications(${curPage+1})">Next</button>`
+      : '';
+  }
+
+  function openApplicationDetail(appId) {
+    const root = document.getElementById('page-vf-applications');
+    const a = getVendorApps().find(x => x.appId === appId);
+    if (!root || !a) return;
+    const kv = (k, v) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #F3F4F6;font-size:.8rem;"><span style="color:#6B7280;">${k}</span><strong style="text-align:right;">${v ?? '-'}</strong></div>`;
+    const docs = Array.isArray(a.documents) && a.documents.length ? a.documents : [
+      { name: 'PAN Card Reference', status: 'Uploaded' },
+      { name: 'Address Proof', status: 'Under Verification' },
+      { name: 'Income / Bank Statement', status: 'Uploaded' }
+    ];
+    const hist = Array.isArray(a.history) ? a.history : [];
+    root.innerHTML = `
+      <div style="margin-bottom:12px;"><button type="button" class="btn-outline" onclick="document.getElementById('vfAppsInit')?.remove();EVahanVendorFinance.renderApplications(1)">&larr; Back to Loan Applications</button></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;">
+        <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">A. Customer Information</h4>${kv('Full Name', a.customerName)}${kv('Mobile', a.mobile)}${kv('Email', a.email)}${kv('DOB', a.dob)}${kv('Address', a.address)}${kv('City / State / PIN', `${a.city || '-'}, ${a.state || '-'} ${a.pinCode || ''}`)}</div>
+        <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">B. Vehicle Information</h4>${kv('Category', a.vehicleCategory)}${kv('Brand', a.vehicleBrand)}${kv('Model', a.vehicleModel)}${kv('Variant', a.vehicleVariant)}${kv('Ex-Showroom Price', fmt(a.vehiclePrice || 0))}${kv('On-Road Price', fmt(a.onRoadPrice || a.vehiclePrice || 0))}${kv('Vendor', a.vendorName || 'Assigned Dealership')}</div>
+        <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">C. Loan Requirements</h4>${kv('Total Vehicle Price', fmt(a.vehiclePrice || 0))}${kv('Down Payment', fmt(a.downPayment || 0))}${kv('Required Loan', fmt(a.loanAmount || 0))}${kv('Preferred Rate', a.preferredRate ? `${a.preferredRate}%` : '-')}${kv('Tenure', `${a.tenureMonths || 36} Months`)}${kv('Preferred Lender', a.preferredPartner || '-')}${kv('Remarks', a.remarks || '-')}</div>
+        <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">D. Employment &amp; Income</h4>${kv('Employment Type', a.employmentType || 'Salaried')}${kv('Monthly Income', fmt(a.monthlyIncome || 0))}${kv('Company / Business', a.employerName || '-')}${kv('Existing EMIs', fmt(a.existingEmi || 0))}<div style="font-size:.72rem;color:#6B7280;margin-top:8px;">Collected only as required by the lender with explicit customer consent.</div></div>
+        <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">E. Documents</h4>${docs.map(d => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #F3F4F6;font-size:.8rem;"><span>${d.name}</span><span class="badge b-green">${d.status}</span></div>`).join('')}<div style="font-size:.72rem;color:#6B7280;margin-top:8px;">Authorized vendor preview only — no public document URLs.</div></div>
+        <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">F. Application Activity</h4><div style="max-height:220px;overflow-y:auto;">${hist.length ? hist.map(h => `<div style="border-left:3px solid #10B981;padding:6px 10px;margin-bottom:6px;background:#F8FAF8;font-size:.76rem;"><strong>${h.status}</strong> • ${h.timestamp || h.at || '-'}<div style="color:#6B7280;">By: ${h.updatedBy || 'System'} ${h.note ? '— ' + h.note : ''}</div></div>`).join('') : '<div style="font-size:.8rem;color:#6B7280;">No activity recorded yet.</div>'}</div></div>
+      </div>`;
+  }
+
+  global.EVahanVendorFinance = { renderDashboard, renderApplications, openApplicationDetail, applyPreset, resetFilters };
 })(window);
