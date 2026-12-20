@@ -246,7 +246,84 @@
         <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">D. Employment &amp; Income</h4>${kv('Employment Type', a.employmentType || 'Salaried')}${kv('Monthly Income', fmt(a.monthlyIncome || 0))}${kv('Company / Business', a.employerName || '-')}${kv('Existing EMIs', fmt(a.existingEmi || 0))}<div style="font-size:.72rem;color:#6B7280;margin-top:8px;">Collected only as required by the lender with explicit customer consent.</div></div>
         <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">E. Documents</h4>${docs.map(d => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #F3F4F6;font-size:.8rem;"><span>${d.name}</span><span class="badge b-green">${d.status}</span></div>`).join('')}<div style="font-size:.72rem;color:#6B7280;margin-top:8px;">Authorized vendor preview only — no public document URLs.</div></div>
         <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">F. Application Activity</h4><div style="max-height:220px;overflow-y:auto;">${hist.length ? hist.map(h => `<div style="border-left:3px solid #10B981;padding:6px 10px;margin-bottom:6px;background:#F8FAF8;font-size:.76rem;"><strong>${h.status}</strong> • ${h.timestamp || h.at || '-'}<div style="color:#6B7280;">By: ${h.updatedBy || 'System'} ${h.note ? '— ' + h.note : ''}</div></div>`).join('') : '<div style="font-size:.8rem;color:#6B7280;">No activity recorded yet.</div>'}</div></div>
+        <div class="card-box" style="grid-column:1/-1;"><h4 style="margin:0 0 10px;color:#064E3B;">G. Finance Application Assignment &amp; History</h4>
+          ${(() => {
+            const activePartners = getPartners().filter(p => p.isActive || p.status === 'Active');
+            let assigns = [];
+            try { assigns = JSON.parse(localStorage.getItem('evahan_vehicle_loan_assignments') || '[]').filter(x => x.appId === a.appId); } catch (_) {}
+            return `
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:10px;">
+                <div><label style="font-size:.74rem;font-weight:700;">Finance Company *</label><select id="vfaPartner" class="form-select" style="width:100%;" onchange="EVahanVendorFinance.filterAssignProducts()"><option value="">-- Select Lender --</option>${activePartners.map(p=>`<option value="${p.id}" data-name="${p.name}" data-int="${p.integration||'MANUAL'}">${p.name} (${p.integration||'MANUAL'})</option>`).join('')}</select></div>
+                <div><label style="font-size:.74rem;font-weight:700;">Loan Product</label><select id="vfaProduct" class="form-select" style="width:100%;"><option value="">-- Select Product --</option></select></div>
+                <div><label style="font-size:.74rem;font-weight:700;">Submission Method</label><input id="vfaMethod" class="form-input" style="width:100%;" readonly value="Manual Submission with Reference Number"/></div>
+                <div><label style="font-size:.74rem;font-weight:700;">Lender Reference No. *</label><input id="vfaRef" class="form-input" style="width:100%;" placeholder="e.g. LND-2026-001"/></div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+                <input id="vfaRemarks" class="form-input" style="flex:1;min-width:200px;" placeholder="Assignment / submission remarks..."/>
+                <button type="button" class="btn-primary" style="padding:8px 16px;" onclick="EVahanVendorFinance.submitVendorAssignment('${a.appId}')">Assign &amp; Submit Application</button>
+              </div>
+              <div style="font-size:.78rem;font-weight:700;color:#064E3B;margin-bottom:6px;">Assignment History (${assigns.length})</div>
+              ${assigns.length ? assigns.map(asg => `<div style="padding:8px 10px;border:1px solid ${asg.isActive?'#10B981':'#E5E7EB'};background:${asg.isActive?'#ECFDF5':'#F8FAF8'};border-radius:8px;margin-bottom:6px;font-size:.76rem;"><strong>${asg.financeCompanyName}</strong> (${asg.submissionMethod}) • Ref: <strong>${asg.lenderRefNo}</strong> • <span class="badge b-green">${asg.isActive?'Active':'Previous'}</span><div style="color:#6B7280;">Assigned: ${asg.assignmentDate} by ${asg.assignedBy} — ${asg.remarks || ''}</div></div>`).join('') : '<div style="font-size:.78rem;color:#6B7280;">No assignments recorded yet.</div>'}`;
+          })()}
+        </div>
       </div>`;
+  }
+
+  function filterAssignProducts() {
+    const sel = document.getElementById('vfaPartner');
+    const prodSel = document.getElementById('vfaProduct');
+    const methEl = document.getElementById('vfaMethod');
+    if (!sel || !prodSel) return;
+    const opt = sel.options[sel.selectedIndex];
+    const pName = opt?.dataset?.name || '';
+    const intType = String(opt?.dataset?.int || 'MANUAL').toUpperCase();
+    if (methEl) methEl.value = intType === 'DIRECT_API' ? 'Direct API' : intType === 'SECURE_REDIRECT' ? 'Partner Portal' : 'Manual Submission with Reference Number';
+    let prods = [];
+    try { prods = JSON.parse(localStorage.getItem('evahan_finance_products') || '[]'); } catch (_) {}
+    const matching = prods.filter(pr => pr.active && pr.partner === pName);
+    prodSel.innerHTML = '<option value="">-- Select Product --</option>' + matching.map(pr => `<option value="${pr.id}">${pr.name}</option>`).join('');
+  }
+
+  function submitVendorAssignment(appId) {
+    const sel = document.getElementById('vfaPartner');
+    const partnerId = sel?.value;
+    const partnerName = sel?.options[sel.selectedIndex]?.dataset?.name || '';
+    const refNo = document.getElementById('vfaRef')?.value.trim();
+    if (!partnerId || !refNo) { alert('Please select a Finance Company and enter the Lender Reference Number.'); return; }
+    const u = getVendorUser();
+    const now = new Date().toLocaleString('en-IN');
+    let assigns = [];
+    try { assigns = JSON.parse(localStorage.getItem('evahan_vehicle_loan_assignments') || '[]'); } catch (_) {}
+    assigns.forEach(x => { if (x.appId === appId) x.isActive = false; });
+    assigns.unshift({
+      appId,
+      financeCompanyId: partnerId,
+      financeCompanyName: partnerName,
+      loanProductId: document.getElementById('vfaProduct')?.value || '',
+      assignedVendorId: u?.id || u?._id || 'VENDOR',
+      assignedBy: u?.name || 'Vehicle Vendor',
+      assignmentDate: now,
+      submissionDate: now,
+      lenderRefNo: refNo,
+      submissionMethod: document.getElementById('vfaMethod')?.value || 'Manual Submission with Reference Number',
+      currentStatus: 'Submitted to Finance Company',
+      remarks: document.getElementById('vfaRemarks')?.value.trim() || '',
+      isActive: true
+    });
+    localStorage.setItem('evahan_vehicle_loan_assignments', JSON.stringify(assigns));
+
+    let apps = [];
+    try { apps = JSON.parse(localStorage.getItem(APPS_KEY) || '[]'); } catch (_) {}
+    const idx = apps.findIndex(a => a.appId === appId);
+    if (idx >= 0) {
+      apps[idx].assignedPartner = partnerName;
+      apps[idx].lenderRef = refNo;
+      apps[idx].status = 'Submitted to Finance Company';
+      apps[idx].history = apps[idx].history || [];
+      apps[idx].history.unshift({ status: 'Submitted to Finance Company', timestamp: now, at: now, updatedBy: u?.name || 'Vehicle Vendor', lenderRef: refNo, note: `Assigned to ${partnerName}` });
+      localStorage.setItem(APPS_KEY, JSON.stringify(apps));
+    }
+    openApplicationDetail(appId);
   }
 
   function renderBanks() {
@@ -482,5 +559,5 @@
     renderOffers();
   }
 
-  global.EVahanVendorFinance = { renderDashboard, renderApplications, openApplicationDetail, renderBanks, openBankProfile, renderCalculator, updateCalculator, renderOffers, offerAction, applyPreset, resetFilters };
+  global.EVahanVendorFinance = { renderDashboard, renderApplications, openApplicationDetail, filterAssignProducts, submitVendorAssignment, renderBanks, openBankProfile, renderCalculator, updateCalculator, renderOffers, offerAction, applyPreset, resetFilters };
 })(window);
