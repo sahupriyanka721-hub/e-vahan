@@ -755,6 +755,8 @@
             <div><label style="font-size:.78rem;font-weight:700;">15. Scheme Eligibility</label><input id="fpElig" class="form-input" style="width:100%;" value="${p.schemeEligibility||'Salaried / Self-Employed / Fleet'}"/></div>
             <div><label style="font-size:.78rem;font-weight:700;">16. Commission (Type &amp; Value)</label><div style="display:flex;gap:6px;"><select id="fpCommT" class="form-select" style="width:50%;"><option>Percentage</option><option>Fixed Fee</option></select><input id="fpCommV" type="number" step="0.1" class="form-input" style="width:50%;" value="${p.commVal||1.5}"/></div></div>
             <div><label style="font-size:.78rem;font-weight:700;">17. Public Status</label><select id="fpAct" class="form-select" style="width:100%;"><option value="false" ${!p.isActive?'selected':''}>Inactive (Default)</option><option value="true" ${p.isActive?'selected':''}>Active (Public)</option></select></div>
+            <div><label style="font-size:.78rem;font-weight:700;">18. Lender Lifecycle Status</label><select id="fpLifeStatus" class="form-select" style="width:100%;">${['Active','Inactive','Temporarily Unavailable','Integration Pending','Suspended'].map(s=>`<option ${(p.status||'Inactive')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+            <div><label style="font-size:.78rem;font-weight:700;">19. Assigned Vendors (comma-separated, blank = All)</label><input id="fpVendors" class="form-input" style="width:100%;" value="${Array.isArray(p.assignedVendors)?p.assignedVendors.join(', '):''}" placeholder="e.g. GreenDrive Motors, Bhopal EV Hub"/></div>
           </div>
           <div style="margin-bottom:12px;"><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:6px;">8. Supported Vehicle Categories</label><div style="display:flex;flex-wrap:wrap;gap:8px;">${allCats.map(c=>`<label style="font-size:.78rem;background:var(--bg);padding:5px 9px;border:1px solid var(--border);border-radius:8px;"><input type="checkbox" class="fp-cat-cb" value="${c}" ${curCats.includes(c)?'checked':''}/> ${c}</label>`).join('')}</div></div>
           <div style="display:flex;gap:8px;"><button type="submit" class="btn-sm btn-primary">Save Lender</button><button type="button" class="btn-sm btn-outline" onclick="EVahanAdminFinance.renderFinanceView('fin-partners')">Cancel</button></div>
@@ -788,7 +790,9 @@
       commType: document.getElementById('fpCommT').value,
       commVal: Number(document.getElementById('fpCommV').value || 1.5),
       rateRange: '9.5% - 14.5%',
-      isActive: document.getElementById('fpAct').value === 'true'
+      isActive: document.getElementById('fpAct').value === 'true',
+      status: document.getElementById('fpLifeStatus')?.value || (document.getElementById('fpAct').value === 'true' ? 'Active' : 'Inactive'),
+      assignedVendors: String(document.getElementById('fpVendors')?.value || '').split(',').map(x => x.trim()).filter(Boolean)
     };
     if (editIdx !== null && list[editIdx]) list[editIdx] = { ...list[editIdx], ...doc };
     else list.unshift(doc);

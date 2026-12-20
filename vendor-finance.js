@@ -249,5 +249,79 @@
       </div>`;
   }
 
-  global.EVahanVendorFinance = { renderDashboard, renderApplications, openApplicationDetail, applyPreset, resetFilters };
+  function renderBanks() {
+    const root = document.getElementById('page-vf-banks');
+    if (!root) return;
+    const u = getVendorUser();
+    const vName = String(u?.companyName || u?.name || '').trim().toLowerCase();
+    const partners = getPartners().filter(p => {
+      if (!p.isActive && p.status !== 'Active') return false;
+      if (Array.isArray(p.assignedVendors) && p.assignedVendors.length && vName) {
+        return p.assignedVendors.some(vn => String(vn).trim().toLowerCase() === vName);
+      }
+      return true;
+    });
+    if (!document.getElementById('vfBanksInit')) {
+      root.innerHTML = `
+        <div id="vfBanksInit" class="card-box" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div><h3 style="margin:0;color:#064E3B;">Finance Companies / Banks</h3><small style="color:#6B7280;">Read-only list of Admin-enabled lenders for your dealership.</small></div>
+          <input id="vfBankSearch" class="form-input" placeholder="Search lender, category, location..." style="width:240px;" oninput="EVahanVendorFinance.renderBanks()"/>
+        </div>
+        <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.78rem;white-space:nowrap;">
+          <thead><tr style="background:#ECFDF5;color:#064E3B;text-align:left;">
+            <th style="padding:8px;">Company</th><th style="padding:8px;">Logo</th><th style="padding:8px;">Category</th><th style="padding:8px;">Contact</th><th style="padding:8px;">Phone</th><th style="padding:8px;">Email</th><th style="padding:8px;">Website</th>
+            <th style="padding:8px;">Loan Products</th><th style="padding:8px;">Vehicle Categories</th><th style="padding:8px;">Min Loan</th><th style="padding:8px;">Max Loan</th><th style="padding:8px;">Interest Rate (Indicative)</th>
+            <th style="padding:8px;">Tenure</th><th style="padding:8px;">Proc. Fee</th><th style="padding:8px;">Locations</th><th style="padding:8px;">Status</th><th style="padding:8px;">Action</th>
+          </tr></thead>
+          <tbody id="vfBanksBody"></tbody>
+        </table></div></div>`;
+    }
+    const q = (document.getElementById('vfBankSearch')?.value || '').trim().toLowerCase();
+    const filtered = partners.filter(p => !q || `${p.name} ${p.type} ${p.categories} ${p.locations}`.toLowerCase().includes(q));
+    document.getElementById('vfBanksBody').innerHTML = filtered.length
+      ? filtered.map(p => `<tr style="border-bottom:1px solid #F3F4F6;">
+          <td style="padding:8px;"><strong>${p.name}</strong></td>
+          <td style="padding:8px;">${p.logo ? `<img src="${p.logo}" alt="${p.name}" style="height:24px;object-fit:contain;"/>` : '🏦'}</td>
+          <td style="padding:8px;">${p.type || 'NBFC'}</td>
+          <td style="padding:8px;">${p.contactPerson || '-'}</td>
+          <td style="padding:8px;">${p.contactPhone || '-'}</td>
+          <td style="padding:8px;">${p.contactEmail || '-'}</td>
+          <td style="padding:8px;">${p.website ? `<a href="${p.website}" target="_blank" rel="noopener">Visit</a>` : '-'}</td>
+          <td style="padding:8px;">${p.products || '-'}</td>
+          <td style="padding:8px;">${p.categories || '-'}</td>
+          <td style="padding:8px;">${fmt(p.minLoan || 25000)}</td>
+          <td style="padding:8px;">${fmt(p.maxLoan || 2500000)}</td>
+          <td style="padding:8px;">${p.rateRange || '-'}<br/><small style="color:#6B7280;">Source: ${p.rateSource || 'Lender'} (${p.rateUpdatedAt || 'Verified'})</small></td>
+          <td style="padding:8px;">${p.minTenure || 6}–${p.maxTenure || 60}M</td>
+          <td style="padding:8px;">${p.procFee || '-'}</td>
+          <td style="padding:8px;">${p.locations || 'Pan India'}</td>
+          <td style="padding:8px;"><span class="badge b-green">${p.status || 'Active'}</span></td>
+          <td style="padding:8px;"><button type="button" class="btn-outline" style="padding:4px 8px;font-size:.72rem;" onclick="EVahanVendorFinance.openBankProfile('${p.id}')">View Profile</button></td>
+        </tr>`).join('')
+      : '<tr><td colspan="17" style="padding:18px;text-align:center;color:#6B7280;">No active finance companies enabled for your dealership yet.</td></tr>';
+  }
+
+  function openBankProfile(partnerId) {
+    const root = document.getElementById('page-vf-banks');
+    const p = getPartners().find(x => x.id === partnerId);
+    if (!root || !p) return;
+    const apps = getVendorApps().filter(a => a.assignedPartner === p.name);
+    const kv = (k, v) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #F3F4F6;font-size:.8rem;"><span style="color:#6B7280;">${k}</span><strong style="text-align:right;">${v ?? '-'}</strong></div>`;
+    root.innerHTML = `
+      <div style="margin-bottom:12px;"><button type="button" class="btn-outline" onclick="document.getElementById('vfBanksInit')?.remove();EVahanVendorFinance.renderBanks()">&larr; Back to Finance Companies / Banks</button></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;">
+        <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">1. Company Information</h4>${kv('Name', p.name)}${kv('Type', p.type || 'NBFC')}${kv('Website', p.website || '-')}${kv('Address', p.address || '-')}${kv('Status', p.status || 'Active')}</div>
+        <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">2. Loan Products</h4><div style="font-size:.82rem;">${p.products || '-'}</div></div>
+        <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">3. Eligibility Criteria</h4>${kv('Min/Max Loan', `${fmt(p.minLoan || 25000)} – ${fmt(p.maxLoan || 2500000)}`)}${kv('Tenure', `${p.minTenure || 6}–${p.maxTenure || 60} Months`)}${kv('Eligibility', p.schemeEligibility || 'Salaried / Self-Employed')}</div>
+        <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">4. Interest Rate Details</h4>${kv('Indicative Range', p.rateRange || '-')}${kv('Rate Source', p.rateSource || 'Lender-Configured')}${kv('Last Updated', p.rateUpdatedAt || 'Not Specified')}<div style="font-size:.72rem;color:#6B7280;margin-top:6px;">Indicative lender-configured rates only — never a guaranteed offer.</div></div>
+        <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">5. Processing Fees</h4>${kv('Processing Fee', p.procFee || 'As per lender KFS')}</div>
+        <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">6. Supported Locations</h4>${kv('States & Cities', p.locations || 'Pan India')}${kv('PIN Codes', p.supportedPins || 'All Serviceable PINs')}</div>
+        <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">7. Required Documents</h4><div style="font-size:.82rem;">${p.requiredDocs || 'PAN, Address Proof, Income Proof, Proforma Invoice'}</div></div>
+        <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">8. Application Contact</h4>${kv('Contact Person', p.contactPerson || '-')}${kv('Phone', p.contactPhone || '-')}${kv('Email', p.contactEmail || '-')}</div>
+        <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">9. Integration Status</h4>${kv('Submission Method', p.submissionMethod || 'Digital / Manual')}${kv('Integration Type', p.integration || 'MANUAL')}${kv('Live Status', p.isActive ? 'Active' : 'Inactive')}</div>
+        <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">10. Performance Reports</h4>${kv('Applications Received', apps.length)}${kv('Approved', apps.filter(a => a.status === 'Approved').length)}${kv('Rejected', apps.filter(a => a.status === 'Rejected').length)}${kv('Disbursed', apps.filter(a => a.status === 'Disbursed').length)}</div>
+      </div>`;
+  }
+
+  global.EVahanVendorFinance = { renderDashboard, renderApplications, openApplicationDetail, renderBanks, openBankProfile, applyPreset, resetFilters };
 })(window);

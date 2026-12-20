@@ -562,6 +562,7 @@ function showPage(id, btn){
   try { sessionStorage.setItem('evahan_veh_view', id); } catch(e){}
   if(id === 'vf-dashboard' && window.EVahanVendorFinance) window.EVahanVendorFinance.renderDashboard();
   if(id === 'vf-applications' && window.EVahanVendorFinance) window.EVahanVendorFinance.renderApplications(1);
+  if(id === 'vf-banks' && window.EVahanVendorFinance) window.EVahanVendorFinance.renderBanks();
   if(window.innerWidth <= 920) document.getElementById('sidebar').classList.remove('open');
 }
 
