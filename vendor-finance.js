@@ -414,5 +414,73 @@
     document.getElementById('vfcSched').innerHTML = rows.join('');
   }
 
-  global.EVahanVendorFinance = { renderDashboard, renderApplications, openApplicationDetail, renderBanks, openBankProfile, renderCalculator, updateCalculator, applyPreset, resetFilters };
+  function renderOffers() {
+    const root = document.getElementById('page-vf-offers');
+    if (!root) return;
+    const apps = getVendorApps();
+    let allOffers = [];
+    try { allOffers = JSON.parse(localStorage.getItem('evahan_finance_offers') || '[]'); } catch (_) {}
+    const appIds = new Set(apps.map(a => a.appId));
+    const vendorOffers = allOffers.filter(o => appIds.has(o.appId));
+    const selAppId = document.getElementById('vfOfferAppSel')?.value || apps[0]?.appId || '';
+    const appOffers = selAppId ? vendorOffers.filter(o => o.appId === selAppId) : vendorOffers;
+    const minEmi = appOffers.length ? Math.min(...appOffers.map(o => Number(o.emi || Infinity))) : Infinity;
+
+    root.innerHTML = `
+      <div class="card-box" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div><h3 style="margin:0;color:#064E3B;">Loan Offer Comparison</h3><small style="color:#6B7280;">Compare lender offers side-by-side. Never generate fake approvals.</small></div>
+        <select id="vfOfferAppSel" class="form-select" style="min-width:220px;" onchange="EVahanVendorFinance.renderOffers()">
+          ${apps.length ? apps.map(a => `<option value="${a.appId}" ${a.appId===selAppId?'selected':''}>${a.appId} — ${a.customerName || 'Customer'}</option>`).join('') : '<option value="">No applications</option>'}
+        </select>
+      </div>
+      <div class="card-box" style="margin-bottom:14px;">
+        <h4 style="margin:0 0 10px;color:#064E3B;">Available Offers (${appOffers.length})</h4>
+        ${appOffers.length ? `<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.8rem;">
+          <thead><tr style="background:#ECFDF5;color:#064E3B;text-align:left;"><th style="padding:8px;">Partner</th><th style="padding:8px;">Offer Type</th><th style="padding:8px;">Loan / EMI</th><th style="padding:8px;">Status</th><th style="padding:8px;">Actions</th></tr></thead>
+          <tbody>${appOffers.map((o, i) => `<tr style="border-bottom:1px solid #F3F4F6;">
+            <td style="padding:8px;"><strong>${o.partner}</strong>${o.preferred?' <span class="badge b-green">Preferred</span>':''}</td>
+            <td style="padding:8px;"><span class="badge">${o.offerType || 'Indicative Offer'}</span></td>
+            <td style="padding:8px;">${fmt(o.eligibleAmt)} • <strong>${fmt(o.emi)}/mo</strong></td>
+            <td style="padding:8px;">${o.status || 'Available'}</td>
+            <td style="padding:8px;display:flex;gap:4px;flex-wrap:wrap;">
+              <button type="button" class="btn-outline" style="padding:3px 7px;font-size:.7rem;" onclick="EVahanVendorFinance.offerAction('${o.appId}','${o.partner}','prefer')">Mark Preferred</button>
+              <button type="button" class="btn-outline" style="padding:3px 7px;font-size:.7rem;" onclick="EVahanVendorFinance.offerAction('${o.appId}','${o.partner}','share')">Share</button>
+              <button type="button" class="btn-outline" style="padding:3px 7px;font-size:.7rem;" onclick="EVahanVendorFinance.offerAction('${o.appId}','${o.partner}','select')">Record Selected</button>
+            </td>
+          </tr>`).join('')}</tbody>
+        </table></div>` : '<div style="font-size:.82rem;color:#6B7280;">No finance offers recorded for this application yet.</div>'}
+      </div>
+      ${appOffers.length ? `<div class="card-box"><h4 style="margin:0 0 10px;color:#064E3B;">Side-by-Side Comparison</h4><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.8rem;">
+        <thead><tr style="background:#ECFDF5;color:#064E3B;text-align:left;"><th style="padding:8px;">Parameter</th>${appOffers.map(o => `<th style="padding:8px;">${o.partner}${Number(o.emi)===minEmi?' <span class="badge b-green">Lowest EMI</span>':''}</th>`).join('')}</tr></thead>
+        <tbody>
+          ${[
+            ['Loan Amount', o => fmt(o.eligibleAmt || 0)],
+            ['Interest Rate', o => `${o.rate || 0}% p.a. (${o.rateSource || 'Lender'})`],
+            ['Down Payment', o => fmt(o.downPayment || 0)],
+            ['Loan Tenure', o => `${o.tenure || 36} Months`],
+            ['Monthly EMI', o => `<strong>${fmt(o.emi || 0)}</strong>`],
+            ['Processing Fee', o => fmt(o.fee || 0)],
+            ['Total Interest', o => fmt(Math.max(0, (Number(o.emi||0)*Number(o.tenure||36)) - Number(o.eligibleAmt||0)))],
+            ['Total Repayment', o => fmt(Number(o.emi||0)*Number(o.tenure||36))]
+          ].map(([lbl, fn]) => `<tr style="border-bottom:1px solid #F3F4F6;"><td style="padding:8px;font-weight:700;">${lbl}</td>${appOffers.map(o => `<td style="padding:8px;${Number(o.emi)===minEmi?'background:#ECFDF5;':''}">${fn(o)}</td>`).join('')}</tr>`).join('')}
+        </tbody>
+      </table></div></div>` : ''}`;
+  }
+
+  function offerAction(appId, partner, action) {
+    let allOffers = [];
+    try { allOffers = JSON.parse(localStorage.getItem('evahan_finance_offers') || '[]'); } catch (_) {}
+    const idx = allOffers.findIndex(o => o.appId === appId && o.partner === partner);
+    if (idx < 0) return;
+    const o = allOffers[idx];
+    o.history = o.history || [];
+    const ts = new Date().toLocaleString('en-IN');
+    if (action === 'prefer') { o.preferred = true; o.history.unshift({ action: 'Marked Preferred by Vendor', at: ts }); }
+    else if (action === 'share') { o.sharedWithCustomer = true; o.history.unshift({ action: 'Shared with Customer', at: ts }); }
+    else if (action === 'select') { o.status = 'Accepted'; o.selectedAt = ts; o.history.unshift({ action: 'Customer Selection Recorded', at: ts }); }
+    localStorage.setItem('evahan_finance_offers', JSON.stringify(allOffers));
+    renderOffers();
+  }
+
+  global.EVahanVendorFinance = { renderDashboard, renderApplications, openApplicationDetail, renderBanks, openBankProfile, renderCalculator, updateCalculator, renderOffers, offerAction, applyPreset, resetFilters };
 })(window);
