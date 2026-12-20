@@ -878,5 +878,50 @@
     a.click();
   }
 
-  global.EVahanVendorFinance = { renderDashboard, renderApplications, openApplicationDetail, filterAssignProducts, submitVendorAssignment, renderBanks, openBankProfile, renderCalculator, updateCalculator, renderOffers, offerAction, renderDocuments, uploadVendorDoc, docStatus, previewDoc, renderTracking, updateTrackingStatus, renderDisbursement, renderReports, exportVendorReport, notify, getNotifications, markNotifRead, markAllNotifsRead, applyPreset, resetFilters };
+  function renderSettings() {
+    const root = document.getElementById('page-vf-settings');
+    if (!root) return;
+    let globalCfg = {};
+    try { globalCfg = JSON.parse(localStorage.getItem('evahan_finance_settings') || '{}'); } catch (_) {}
+    let prefs = { inAppAssigned: true, inAppDocs: true, inAppDisb: true };
+    try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem('evahan_vendor_fin_prefs') || '{}') }; } catch (_) {}
+    const kv = (k, v) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #F3F4F6;font-size:.8rem;"><span style="color:#6B7280;">${k}</span><strong>${v}</strong></div>`;
+
+    root.innerHTML = `
+      <div class="card-box" style="margin-bottom:14px;">
+        <h3 style="margin:0 0 4px;color:#064E3B;">Finance Settings</h3>
+        <small style="color:#6B7280;">Global rules are Admin-controlled (read-only). Vendors may configure basic notification preferences below.</small>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;">
+        <div class="card-box">
+          <h4 style="margin:0 0 8px;color:#064E3B;">Global Finance Rules (Admin-Controlled)</h4>
+          ${kv('Default Tenure Options', globalCfg.tenures || '12, 18, 24, 36, 48, 60, 72, 84M')}
+          ${kv('Min Down Payment', globalCfg.minDownPayment || '15%')}
+          ${kv('Assignment Mode', globalCfg.assignmentMode || 'Manual Admin Assignment')}
+          ${kv('Application Validity', `${globalCfg.validityDays || 30} Days`)}
+          ${kv('Customer Consent', globalCfg.consentRequired !== false ? 'Mandatory (Explicit)' : 'Optional')}
+        </div>
+        <div class="card-box">
+          <h4 style="margin:0 0 8px;color:#064E3B;">Vendor Notification Preferences</h4>
+          <label style="display:block;margin-bottom:8px;font-size:.82rem;"><input id="vfpAssigned" type="checkbox" ${prefs.inAppAssigned?'checked':''}/> In-App Alert: New Loan Application Assigned</label>
+          <label style="display:block;margin-bottom:8px;font-size:.82rem;"><input id="vfpDocs" type="checkbox" ${prefs.inAppDocs?'checked':''}/> In-App Alert: Customer Uploaded Documents</label>
+          <label style="display:block;margin-bottom:12px;font-size:.82rem;"><input id="vfpDisb" type="checkbox" ${prefs.inAppDisb?'checked':''}/> In-App Alert: Disbursement Update</label>
+          <div style="font-size:.74rem;color:#6B7280;margin-bottom:10px;">Email / SMS / WhatsApp channels: <em>Not Configured</em></div>
+          <button type="button" class="btn-primary" style="padding:7px 14px;" onclick="EVahanVendorFinance.saveVendorSettings()">Save Preferences</button>
+        </div>
+      </div>`;
+  }
+
+  function saveVendorSettings() {
+    const prefs = {
+      inAppAssigned: Boolean(document.getElementById('vfpAssigned')?.checked),
+      inAppDocs: Boolean(document.getElementById('vfpDocs')?.checked),
+      inAppDisb: Boolean(document.getElementById('vfpDisb')?.checked),
+      updatedAt: new Date().toLocaleString('en-IN')
+    };
+    localStorage.setItem('evahan_vendor_fin_prefs', JSON.stringify(prefs));
+    alert('Vendor finance notification preferences saved.');
+  }
+
+  global.EVahanVendorFinance = { renderDashboard, renderApplications, openApplicationDetail, filterAssignProducts, submitVendorAssignment, renderBanks, openBankProfile, renderCalculator, updateCalculator, renderOffers, offerAction, renderDocuments, uploadVendorDoc, docStatus, previewDoc, renderTracking, updateTrackingStatus, renderDisbursement, renderReports, exportVendorReport, renderSettings, saveVendorSettings, notify, getNotifications, markNotifRead, markAllNotifsRead, applyPreset, resetFilters };
 })(window);
