@@ -813,5 +813,70 @@
     localStorage.setItem(NOTIFS_KEY, JSON.stringify(list));
   }
 
-  global.EVahanVendorFinance = { renderDashboard, renderApplications, openApplicationDetail, filterAssignProducts, submitVendorAssignment, renderBanks, openBankProfile, renderCalculator, updateCalculator, renderOffers, offerAction, renderDocuments, uploadVendorDoc, docStatus, previewDoc, renderTracking, updateTrackingStatus, renderDisbursement, notify, getNotifications, markNotifRead, markAllNotifsRead, applyPreset, resetFilters };
+  function renderReports() {
+    const root = document.getElementById('page-vf-reports');
+    if (!root) return;
+    const apps = getVendorApps();
+    const partners = Array.from(new Set(apps.map(a => a.assignedPartner).filter(Boolean)));
+    const from = document.getElementById('vfrFrom')?.value || '';
+    const to = document.getElementById('vfrTo')?.value || '';
+    const part = document.getElementById('vfrPart')?.value || 'All';
+    const cat = document.getElementById('vfrCat')?.value || 'All';
+    const st = document.getElementById('vfrSt')?.value || 'All';
+
+    const filtered = apps.filter(a => {
+      const dt = String(a.createdAt || '').slice(0, 10);
+      if (from && dt && dt < from) return false;
+      if (to && dt && dt > to) return false;
+      if (part !== 'All' && a.assignedPartner !== part) return false;
+      if (cat !== 'All' && !String(a.vehicleCategory || '').toLowerCase().includes(cat.toLowerCase())) return false;
+      if (st !== 'All' && a.status !== st) return false;
+      return true;
+    });
+
+    const cnt = (s) => filtered.filter(a => a.status === s).length;
+    const approved = filtered.filter(a => ['Approved', 'Disbursed', 'Disbursement Pending'].includes(a.status));
+    const disbursed = filtered.filter(a => a.status === 'Disbursed');
+    const sum = (list, key) => list.reduce((s, a) => s + Number(a[key] || 0), 0);
+    const avg = (list, key) => list.length ? Math.round(sum(list, key) / list.length) : 0;
+
+    root.innerHTML = `
+      <div class="card-box" style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <h3 style="margin:0;color:#064E3B;">Finance Reports &amp; Analytics</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn-outline" style="padding:5px 10px;font-size:.76rem;" onclick="EVahanVendorFinance.exportVendorReport('csv')">Export CSV</button>
+            <button type="button" class="btn-outline" style="padding:5px 10px;font-size:.76rem;" onclick="EVahanVendorFinance.exportVendorReport('xls')">Export Excel</button>
+            <button type="button" class="btn-primary" style="padding:5px 10px;font-size:.76rem;" onclick="window.print()">Export PDF</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;">
+          <input id="vfrFrom" type="date" class="form-input" value="${from}" onchange="EVahanVendorFinance.renderReports()"/>
+          <input id="vfrTo" type="date" class="form-input" value="${to}" onchange="EVahanVendorFinance.renderReports()"/>
+          <select id="vfrPart" class="form-select" onchange="EVahanVendorFinance.renderReports()"><option value="All">All Lenders</option>${partners.map(p=>`<option ${part===p?'selected':''}>${p}</option>`).join('')}</select>
+          <select id="vfrCat" class="form-select" onchange="EVahanVendorFinance.renderReports()"><option value="All">All Categories</option><option ${cat==='Electric Scooter'?'selected':''}>Electric Scooter</option><option ${cat==='Electric Auto'?'selected':''}>Electric Auto</option></select>
+          <select id="vfrSt" class="form-select" onchange="EVahanVendorFinance.renderReports()"><option value="All">All Statuses</option>${TRACKING_STATUSES.map(s=>`<option ${st===s?'selected':''}>${s}</option>`).join('')}</select>
+          <button type="button" class="btn-outline" onclick="['vfrFrom','vfrTo'].forEach(i=>{const e=document.getElementById(i);if(e)e.value='';});['vfrPart','vfrCat','vfrSt'].forEach(i=>{const e=document.getElementById(i);if(e)e.value='All';});EVahanVendorFinance.renderReports()">Reset Filters</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:14px;">
+        <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">A. Application Reports</h4><div style="font-size:.8rem;line-height:1.8;">Total: <strong>${filtered.length}</strong> | New: <strong>${cnt('New Application')+cnt('Submitted')}</strong><br/>Approved: <strong>${approved.length}</strong> | Rejected: <strong>${cnt('Rejected')}</strong><br/>Pending: <strong>${filtered.length-approved.length-cnt('Rejected')-cnt('Cancelled')}</strong> | Cancelled: <strong>${cnt('Cancelled')}</strong></div></div>
+        <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">C. Vehicle Reports</h4><div style="font-size:.8rem;line-height:1.8;">Electric Scooter: <strong>${filtered.filter(a=>String(a.vehicleCategory||'').includes('Scooter')).length}</strong><br/>Electric Auto: <strong>${filtered.filter(a=>String(a.vehicleCategory||'').includes('Auto')).length}</strong></div></div>
+        <div class="card-box"><h4 style="margin:0 0 8px;color:#064E3B;">D. Financial Reports</h4><div style="font-size:.8rem;line-height:1.8;">Requested: <strong>${fmt(sum(filtered,'loanAmount'))}</strong><br/>Approved: <strong>${fmt(sum(approved,'loanAmount'))}</strong> | Disbursed: <strong>${fmt(sum(disbursed,'loanAmount'))}</strong><br/>Avg Loan: <strong>${fmt(avg(filtered,'loanAmount'))}</strong> | Avg DP: <strong>${fmt(avg(filtered,'downPayment'))}</strong></div></div>
+      </div>`;
+  }
+
+  function exportVendorReport(type) {
+    const apps = getVendorApps();
+    const header = ['App ID','Customer','Vehicle','Loan Amount','Down Payment','Partner','Status','Date'];
+    const rows = apps.map(a => [a.appId, a.customerName||'', `${a.vehicleBrand||''} ${a.vehicleModel||''}`.trim(), a.loanAmount||0, a.downPayment||0, a.assignedPartner||'', a.status||'', a.createdAt||'']);
+    const csv = '\uFEFF' + [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: type === 'xls' ? 'application/vnd.ms-excel' : 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `evahan-vendor-finance-report.${type === 'xls' ? 'xls' : 'csv'}`;
+    a.click();
+  }
+
+  global.EVahanVendorFinance = { renderDashboard, renderApplications, openApplicationDetail, filterAssignProducts, submitVendorAssignment, renderBanks, openBankProfile, renderCalculator, updateCalculator, renderOffers, offerAction, renderDocuments, uploadVendorDoc, docStatus, previewDoc, renderTracking, updateTrackingStatus, renderDisbursement, renderReports, exportVendorReport, notify, getNotifications, markNotifRead, markAllNotifsRead, applyPreset, resetFilters };
 })(window);
