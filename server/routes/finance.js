@@ -67,10 +67,26 @@ router.post('/applications', async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-router.get('/applications/:id', async (req, res) => {
+async function enforceAppAccess(req, res, app) {
+  const role = req.user?.role || '';
+  if (role === 'Super Admin' || role === 'Finance Admin') return true;
+  const uid = String(req.user?._id || '');
+  const isOwner = role === 'Vehicle Vendor'
+    ? String(app.vendorId || '') === uid
+    : (String(app.customerId || '') === uid || (req.user?.mobile && app.mobile === req.user.mobile));
+  if (!isOwner) {
+    await FinanceAuditLog.create({ actorId: uid, actorRole: role, action: 'UNAUTHORIZED_ACCESS_ATTEMPT', entityId: app.appId, details: `Blocked ${role} access to ${app.appId}` });
+    res.status(403).json({ error: 'Forbidden: you do not have access to this application' });
+    return false;
+  }
+  return true;
+}
+
+router.get('/applications/:id', requireAuth, async (req, res) => {
   try {
     const app = await FinanceApplication.findOne({ appId: req.params.id });
     if (!app) return res.status(404).json({ error: 'Application not found' });
+    if (!(await enforceAppAccess(req, res, app))) return;
     res.json({ application: app });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
@@ -82,15 +98,21 @@ router.post('/applications/:id/consent', async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-router.get('/applications/:id/offers', async (req, res) => {
+router.get('/applications/:id/offers', requireAuth, async (req, res) => {
   try {
+    const app = await FinanceApplication.findOne({ appId: req.params.id });
+    if (!app) return res.status(404).json({ error: 'Application not found' });
+    if (!(await enforceAppAccess(req, res, app))) return;
     const offers = await FinanceOffer.find({ appId: req.params.id });
     res.json({ offers });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-router.post('/applications/:id/select-offer', async (req, res) => {
+router.post('/applications/:id/select-offer', requireAuth, async (req, res) => {
   try {
+    const app = await FinanceApplication.findOne({ appId: req.params.id });
+    if (!app) return res.status(404).json({ error: 'Application not found' });
+    if (!(await enforceAppAccess(req, res, app))) return;
     const offer = await FinanceOffer.findByIdAndUpdate(req.body.offerId, { status: 'Accepted' }, { new: true });
     await FinanceApplication.updateOne({ appId: req.params.id }, { status: 'Offer Accepted' });
     await FinanceStatusHistory.create({ appId: req.params.id, status: 'Offer Accepted', note: `Selected offer ${req.body.offerId}` });
@@ -98,15 +120,21 @@ router.post('/applications/:id/select-offer', async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-router.post('/applications/:id/documents', async (req, res) => {
+router.post('/applications/:id/documents', requireAuth, async (req, res) => {
   try {
+    const app = await FinanceApplication.findOne({ appId: req.params.id });
+    if (!app) return res.status(404).json({ error: 'Application not found' });
+    if (!(await enforceAppAccess(req, res, app))) return;
     const doc = await FinanceDocument.create({ appId: req.params.id, docType: req.body.docType, refCode: req.body.refCode, status: 'Submitted to Lender' });
     res.status(201).json({ document: doc });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-router.get('/applications/:id/status', async (req, res) => {
+router.get('/applications/:id/status', requireAuth, async (req, res) => {
   try {
+    const appCheck = await FinanceApplication.findOne({ appId: req.params.id });
+    if (!appCheck) return res.status(404).json({ error: 'Application not found' });
+    if (!(await enforceAppAccess(req, res, appCheck))) return;
     const [app, history] = await Promise.all([
       FinanceApplication.findOne({ appId: req.params.id }),
       FinanceStatusHistory.find({ appId: req.params.id }).sort({ createdAt: -1 })
