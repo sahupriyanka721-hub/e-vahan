@@ -1684,7 +1684,6 @@
     }
     const html = `
       <div class="cd-layout" style="overflow-x:hidden;">
-        <button type="button" class="cd-mob-ham" aria-label="Menu" onclick="document.querySelector('.cd-sidebar')?.classList.add('open');document.querySelector('.cd-drawer-backdrop')?.classList.add('open');">&#9776;</button>
         <div class="cd-drawer-backdrop" onclick="document.querySelector('.cd-sidebar')?.classList.remove('open');this.classList.remove('open');"></div>
         <aside class="cd-sidebar">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -1701,18 +1700,19 @@
       window.history.pushState({ cdTab: tab }, '', '#account-' + tab);
     }
     openFullView('Customer Dashboard', `Account / ${tab}`, html, '1140px');
-    const fvHeading = document.querySelector('#fullViewOverlay h2, #fullViewOverlay .fv-title, #fvTitle');
-    if (fvHeading && !fvHeading.querySelector('.cd-mob-ham')) {
+    const fvTitle = document.getElementById('custFullViewTitle');
+    if (fvTitle && !fvTitle.parentElement?.querySelector('.cd-mob-ham')) {
       const ham = document.createElement('button');
       ham.type = 'button';
       ham.className = 'cd-mob-ham';
       ham.setAttribute('aria-label', 'Menu');
       ham.textContent = '\u2630';
+      ham.style.display = '';
       ham.addEventListener('click', () => {
         document.querySelector('.cd-sidebar')?.classList.add('open');
         document.querySelector('.cd-drawer-backdrop')?.classList.add('open');
       });
-      fvHeading.prepend(ham);
+      fvTitle.parentElement.insertBefore(ham, fvTitle);
     }
   }
 
