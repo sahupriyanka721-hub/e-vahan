@@ -647,5 +647,91 @@
     alert(`Secure Authenticated Preview\nApplication: ${appId}\nDocument: ${docType}\nStorage: Private (No Public URL)\nAccess Logged.`);
   }
 
-  global.EVahanVendorFinance = { renderDashboard, renderApplications, openApplicationDetail, filterAssignProducts, submitVendorAssignment, renderBanks, openBankProfile, renderCalculator, updateCalculator, renderOffers, offerAction, renderDocuments, uploadVendorDoc, docStatus, previewDoc, applyPreset, resetFilters };
+  const TRACKING_STATUSES = [
+    'Draft','Submitted by Customer','New Application','Under Vendor Review','Documents Pending',
+    'Documents Verified','Finance Company Assigned','Submitted to Finance Company','Under Lender Verification',
+    'Additional Information Required','Credit Assessment','Conditionally Approved','Approved','Rejected',
+    'Disbursement Pending','Partially Disbursed','Disbursed','Cancelled','Expired'
+  ];
+
+  function getPendingLabel(status) {
+    if (['Draft','Submitted by Customer','New Application','Under Vendor Review'].includes(status)) return 'Pending with Vendor';
+    if (['Documents Pending','Additional Information Required'].includes(status)) return 'Pending Customer Documents';
+    if (['Finance Company Assigned','Submitted to Finance Company','Under Lender Verification','Credit Assessment','Conditionally Approved'].includes(status)) return 'Pending Lender Verification';
+    if (['Disbursement Pending','Partially Disbursed'].includes(status)) return 'Disbursement Pending';
+    return status;
+  }
+
+  function renderTracking() {
+    const root = document.getElementById('page-vf-tracking');
+    if (!root) return;
+    const apps = getVendorApps();
+    const q = (document.getElementById('vfTrkSearch')?.value || '').trim().toLowerCase();
+    const stFilter = document.getElementById('vfTrkFilter')?.value || 'All';
+    const filtered = apps.filter(a => (stFilter === 'All' || a.status === stFilter) && (!q || `${a.appId} ${a.customerName}`.toLowerCase().includes(q)));
+
+    root.innerHTML = `
+      <div class="card-box" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h3 style="margin:0;color:#064E3B;">Application Tracking (${filtered.length})</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="vfTrkSearch" class="form-input" placeholder="Search App ID, Name..." value="${q}" style="width:200px;" oninput="EVahanVendorFinance.renderTracking()"/>
+          <select id="vfTrkFilter" class="form-select" onchange="EVahanVendorFinance.renderTracking()">
+            <option value="All">All 19 Statuses</option>
+            ${TRACKING_STATUSES.map(s=>`<option ${stFilter===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      ${filtered.length ? filtered.map(a => {
+        const hist = Array.isArray(a.history) ? a.history : [];
+        return `<div class="card-box" style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <div><strong>${a.appId}</strong> — ${a.customerName || 'Customer'} <small style="color:#6B7280;">(${a.vehicleBrand || ''} ${a.vehicleModel || ''})</small></div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <span class="badge" style="background:#FFFBEB;color:#B45309;border:1px solid #FDE68A;">${getPendingLabel(a.status)}</span>
+              <span class="badge b-green">${a.status}</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+            <select id="vfTrkSt-${a.appId}" class="form-select" style="min-width:200px;">${TRACKING_STATUSES.map(s=>`<option ${a.status===s?'selected':''}>${s}</option>`).join('')}</select>
+            <input id="vfTrkRef-${a.appId}" class="form-input" style="width:150px;" value="${a.lenderRef||''}" placeholder="Lender Ref (optional)"/>
+            <input id="vfTrkNote-${a.appId}" class="form-input" style="flex:1;min-width:180px;" placeholder="Mandatory remarks..."/>
+            <button type="button" class="btn-primary" style="padding:7px 14px;" onclick="EVahanVendorFinance.updateTrackingStatus('${a.appId}')">Update Status</button>
+          </div>
+          <div style="border-top:1px solid #F3F4F6;padding-top:8px;max-height:150px;overflow-y:auto;">
+            ${hist.length ? hist.map(h => `<div style="border-left:3px solid #10B981;padding:4px 8px;margin-bottom:4px;font-size:.75rem;"><strong>${h.previousStatus ? h.previousStatus + ' → ' : ''}${h.newStatus || h.status}</strong> • ${h.updatedAt || h.timestamp || h.at || '-'} <span style="color:#6B7280;">by ${h.updatedBy || 'System'}${h.lenderRef ? ' • Ref: ' + h.lenderRef : ''}</span>${h.remarks || h.note ? `<div>${h.remarks || h.note}</div>` : ''}</div>`).join('') : '<div style="font-size:.76rem;color:#6B7280;">No status history recorded yet.</div>'}
+          </div>
+        </div>`;
+      }).join('') : '<div class="card-box" style="text-align:center;color:#6B7280;">No loan applications to track yet.</div>'}`;
+  }
+
+  function updateTrackingStatus(appId) {
+    const newStatus = document.getElementById(`vfTrkSt-${appId}`)?.value;
+    const remarks = document.getElementById(`vfTrkNote-${appId}`)?.value.trim();
+    const lenderRef = document.getElementById(`vfTrkRef-${appId}`)?.value.trim() || '';
+    if (!remarks) { alert('Please enter remarks explaining the status update.'); return; }
+    const u = getVendorUser();
+    let apps = [];
+    try { apps = JSON.parse(localStorage.getItem(APPS_KEY) || '[]'); } catch (_) {}
+    const idx = apps.findIndex(a => a.appId === appId);
+    if (idx < 0) return;
+    const prev = apps[idx].status;
+    const now = new Date().toLocaleString('en-IN');
+    apps[idx].status = newStatus;
+    if (lenderRef) apps[idx].lenderRef = lenderRef;
+    apps[idx].history = apps[idx].history || [];
+    apps[idx].history.unshift({
+      previousStatus: prev,
+      newStatus,
+      status: newStatus,
+      updatedBy: `${u?.name || 'Vehicle Vendor'} (${u?.id || 'VENDOR'})`,
+      updatedAt: now,
+      timestamp: now,
+      remarks,
+      lenderRef
+    });
+    localStorage.setItem(APPS_KEY, JSON.stringify(apps));
+    renderTracking();
+  }
+
+  global.EVahanVendorFinance = { renderDashboard, renderApplications, openApplicationDetail, filterAssignProducts, submitVendorAssignment, renderBanks, openBankProfile, renderCalculator, updateCalculator, renderOffers, offerAction, renderDocuments, uploadVendorDoc, docStatus, previewDoc, renderTracking, updateTrackingStatus, applyPreset, resetFilters };
 })(window);
