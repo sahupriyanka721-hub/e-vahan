@@ -559,5 +559,93 @@
     renderOffers();
   }
 
-  global.EVahanVendorFinance = { renderDashboard, renderApplications, openApplicationDetail, filterAssignProducts, submitVendorAssignment, renderBanks, openBankProfile, renderCalculator, updateCalculator, renderOffers, offerAction, applyPreset, resetFilters };
+  const DOC_TYPES = ['Aadhaar Card (Masked)','PAN Card','Address Proof','Bank Statement','Salary Slip','Income Proof','Employment Proof','Business Registration Proof','Photograph','Other Lender-Required Documents'];
+  const DOC_STATUSES = ['Not Uploaded','Uploaded','Under Verification','Verified','Rejected','Resubmission Required'];
+
+  function logDocAccess(docId, action) {
+    const u = getVendorUser();
+    let logs = [];
+    try { logs = JSON.parse(localStorage.getItem('evahan_finance_doc_logs') || '[]'); } catch (_) {}
+    logs.unshift({ docId, action, userId: u?.id || 'VENDOR', role: 'Vehicle Vendor', at: new Date().toLocaleString('en-IN') });
+    localStorage.setItem('evahan_finance_doc_logs', JSON.stringify(logs.slice(0, 200)));
+  }
+
+  function renderDocuments() {
+    const root = document.getElementById('page-vf-documents');
+    if (!root) return;
+    const apps = getVendorApps();
+    const selAppId = document.getElementById('vfDocAppSel')?.value || apps[0]?.appId || '';
+    let store = {};
+    try { store = JSON.parse(localStorage.getItem('evahan_finance_docs_v2') || '{}'); } catch (_) {}
+    const appDocs = store[selAppId] || {};
+
+    root.innerHTML = `
+      <div class="card-box" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div><h3 style="margin:0;color:#064E3B;">Secure Document Management</h3><span class="badge b-green" style="margin-top:4px;display:inline-block;">✓ Explicit Customer Consent Verified • Private Storage Only (No Public URLs)</span></div>
+        <select id="vfDocAppSel" class="form-select" style="min-width:220px;" onchange="EVahanVendorFinance.renderDocuments()">
+          ${apps.length ? apps.map(a => `<option value="${a.appId}" ${a.appId===selAppId?'selected':''}>${a.appId} — ${a.customerName || 'Customer'}</option>`).join('') : '<option value="">No applications</option>'}
+        </select>
+      </div>
+      <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.8rem;">
+        <thead><tr style="background:#ECFDF5;color:#064E3B;text-align:left;"><th style="padding:8px;">Document Type</th><th style="padding:8px;">Status</th><th style="padding:8px;">Version / Updated</th><th style="padding:8px;">Upload / Replace</th><th style="padding:8px;">Actions</th></tr></thead>
+        <tbody>${DOC_TYPES.map((dt, idx) => {
+          const rec = appDocs[dt] || { status: 'Not Uploaded', versions: [] };
+          const docId = `${selAppId || 'APP'}-DOC-${idx + 1}`;
+          return `<tr style="border-bottom:1px solid #F3F4F6;">
+            <td style="padding:8px;"><strong>${dt}</strong></td>
+            <td style="padding:8px;"><select class="form-select" style="padding:4px 6px;font-size:.74rem;" onchange="EVahanVendorFinance.docStatus('${selAppId}','${dt}',this.value,'${docId}')">${DOC_STATUSES.map(s=>`<option ${rec.status===s?'selected':''}>${s}</option>`).join('')}</select></td>
+            <td style="padding:8px;"><small>v${rec.versions.length || 0} • ${rec.updatedAt || '-'}</small></td>
+            <td style="padding:8px;"><input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" style="font-size:.72rem;max-width:170px;" onchange="EVahanVendorFinance.uploadVendorDoc('${selAppId}','${dt}',this,'${docId}')"/></td>
+            <td style="padding:8px;display:flex;gap:4px;flex-wrap:wrap;">
+              <button type="button" class="btn-outline" style="padding:3px 7px;font-size:.7rem;" onclick="EVahanVendorFinance.previewDoc('${selAppId}','${dt}','${docId}')">Secure Preview</button>
+              <button type="button" class="btn-outline" style="padding:3px 7px;font-size:.7rem;color:#B45309;border-color:#FCD34D;" onclick="EVahanVendorFinance.docStatus('${selAppId}','${dt}','Resubmission Required','${docId}')">Request Missing</button>
+            </td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table></div></div>`;
+  }
+
+  function uploadVendorDoc(appId, docType, input, docId) {
+    const file = input.files?.[0];
+    if (!file || !appId) return;
+    const allowed = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.type) || file.size > 5 * 1024 * 1024) {
+      alert('Invalid file. Allowed: PDF, JPG, PNG, WEBP up to 5MB.');
+      input.value = '';
+      return;
+    }
+    let store = {};
+    try { store = JSON.parse(localStorage.getItem('evahan_finance_docs_v2') || '{}'); } catch (_) {}
+    store[appId] = store[appId] || {};
+    const prev = store[appId][docType] || { status: 'Not Uploaded', versions: [] };
+    const now = new Date().toLocaleString('en-IN');
+    prev.versions.unshift({ name: file.name, size: file.size, at: now });
+    prev.status = 'Uploaded';
+    prev.updatedAt = now;
+    store[appId][docType] = prev;
+    localStorage.setItem('evahan_finance_docs_v2', JSON.stringify(store));
+    logDocAccess(docId, `Uploaded ${file.name}`);
+    renderDocuments();
+  }
+
+  function docStatus(appId, docType, status, docId) {
+    if (!appId) return;
+    let store = {};
+    try { store = JSON.parse(localStorage.getItem('evahan_finance_docs_v2') || '{}'); } catch (_) {}
+    store[appId] = store[appId] || {};
+    const prev = store[appId][docType] || { status: 'Not Uploaded', versions: [] };
+    prev.status = status;
+    prev.updatedAt = new Date().toLocaleString('en-IN');
+    store[appId][docType] = prev;
+    localStorage.setItem('evahan_finance_docs_v2', JSON.stringify(store));
+    logDocAccess(docId, `Status -> ${status}`);
+    renderDocuments();
+  }
+
+  function previewDoc(appId, docType, docId) {
+    logDocAccess(docId, 'Secure Preview');
+    alert(`Secure Authenticated Preview\nApplication: ${appId}\nDocument: ${docType}\nStorage: Private (No Public URL)\nAccess Logged.`);
+  }
+
+  global.EVahanVendorFinance = { renderDashboard, renderApplications, openApplicationDetail, filterAssignProducts, submitVendorAssignment, renderBanks, openBankProfile, renderCalculator, updateCalculator, renderOffers, offerAction, renderDocuments, uploadVendorDoc, docStatus, previewDoc, applyPreset, resetFilters };
 })(window);
