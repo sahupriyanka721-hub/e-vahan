@@ -1106,14 +1106,31 @@
     main.innerHTML = `
       <div class="card-box" style="margin-bottom:14px;"><h3 style="margin:0;">Lender Assignment (Consent-Gated)</h3><small style="color:var(--muted);">Only Active Finance Partners (${partners.length}) appear below. Customer consent is verified before routing.</small></div>
       <div class="card-box"><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;">
-        <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">App ID</th><th style="padding:9px;">Customer &amp; Consent</th><th style="padding:9px;">Loan</th><th style="padding:9px;">Assign Active Partner</th></tr></thead>
+        <thead><tr style="background:var(--bg);text-align:left;"><th style="padding:9px;">App ID</th><th style="padding:9px;">Customer &amp; Consent</th><th style="padding:9px;">Loan</th><th style="padding:9px;">Assigned Vendor</th><th style="padding:9px;">Assign Active Partner</th></tr></thead>
         <tbody>${apps.map((a, i) => `<tr style="cursor:pointer;" onclick="EVahanAdminFinance.inspectRecord('assignment',${i})">
           <td style="padding:9px;"><strong>${a.appId}</strong></td>
           <td style="padding:9px;">${a.customerName}<br/><span class="badge b-green">✓ Consent Verified</span></td>
           <td style="padding:9px;">${fmt(a.loanAmount)}</td>
+          <td style="padding:9px;" onclick="event.stopPropagation()">
+            <input class="form-input" style="padding:4px 6px;font-size:.76rem;width:140px;" value="${a.vendorName || ''}" placeholder="Assign Vendor..." onchange="EVahanAdminFinance.assignVendorFromAdmin(${i},this.value)"/>
+            <div style="margin-top:3px;"><span class="badge" style="font-size:.66rem;">${a.vendorAcceptanceStatus || (a.vendorName ? 'Pending Acceptance' : 'Unassigned')}</span></div>
+          </td>
           <td style="padding:9px;" onclick="event.stopPropagation()"><select class="form-select" onchange="EVahanAdminFinance.assignPartner(${i},this.value)"><option value="">-- Select Active Partner --</option>${partners.map(p=>`<option ${a.assignedPartner===p.name?'selected':''}>${p.name}</option>`).join('')}</select></td>
-        </tr>`).join('') || '<tr><td colspan="4" style="padding:16px;text-align:center;color:var(--muted);">No applications available for assignment.</td></tr>'}</tbody>
+        </tr>`).join('') || '<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--muted);">No applications available for assignment.</td></tr>'}</tbody>
       </table></div></div>`;
+  }
+
+  function assignVendorFromAdmin(idx, vendorName) {
+    const apps = financeService.getApplications();
+    const v = String(vendorName || '').trim();
+    if (!apps[idx] || !v) return;
+    apps[idx].vendorName = v;
+    apps[idx].vendorAcceptanceStatus = 'Pending Acceptance';
+    apps[idx].history = apps[idx].history || [];
+    apps[idx].history.unshift({ status: apps[idx].status, timestamp: new Date().toLocaleString('en-IN'), at: new Date().toLocaleString('en-IN'), updatedBy: 'Admin', note: `Assigned to Vehicle Vendor: ${v}` });
+    financeService.saveApplications(apps);
+    financeService.logAudit('Assigned Vendor', apps[idx].appId, v);
+    renderFinanceView('fin-assignment');
   }
 
   function routeAssignmentFromModal(idx) {
@@ -1759,6 +1776,7 @@
     saveAppModalUpdate,
     saveTrackModalUpdate,
     assignPartner,
+    assignVendorFromAdmin,
     routeAssignmentFromModal,
     openOfferForm,
     saveOffer,
