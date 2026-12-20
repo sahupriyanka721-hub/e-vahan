@@ -2,6 +2,20 @@ const express = require('express');
 const crypto = require('crypto');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const financeEngine = require('../services/finance/financeEngine');
+
+const _rateHits = new Map();
+function financeRateLimit(max = 120, windowMs = 60000) {
+  return (req, res, next) => {
+    const key = `${req.ip}:${req.path}`;
+    const now = Date.now();
+    const rec = _rateHits.get(key) || { count: 0, resetAt: now + windowMs };
+    if (now > rec.resetAt) { rec.count = 0; rec.resetAt = now + windowMs; }
+    rec.count += 1;
+    _rateHits.set(key, rec);
+    if (rec.count > max) return res.status(429).json({ error: 'Too many requests. Please try again later.' });
+    next();
+  };
+}
 const {
   FinancePartner,
   FinanceScheme,
