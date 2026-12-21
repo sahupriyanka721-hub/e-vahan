@@ -194,6 +194,7 @@
     overlay.scrollTop = 0;
   }
   function closeFullView() {
+    document.querySelector('#custFullView .cd-mob-ham')?.remove();
     document.getElementById('custFullView').style.display = 'none';
     document.body.style.overflow = '';
   }
@@ -1701,19 +1702,21 @@
       window.history.pushState({ cdTab: tab }, '', '#account-' + tab);
     }
     openFullView('Customer Dashboard', `Account / ${tab}`, html, '1140px');
-    const fvTitle = document.getElementById('custFullViewTitle');
-    if (fvTitle && !fvTitle.parentElement?.querySelector('.cd-mob-ham')) {
+    const topHeader = document.getElementById('custFullViewCrumb')?.parentElement?.parentElement;
+    document.querySelector('#custFullView .cd-mob-ham')?.remove();
+    if (topHeader) {
       const ham = document.createElement('button');
       ham.type = 'button';
       ham.className = 'cd-mob-ham';
       ham.setAttribute('aria-label', 'Menu');
       ham.textContent = '\u2630';
-      ham.style.display = '';
+      ham.style.marginBottom = '0';
+      ham.style.marginRight = '8px';
       ham.addEventListener('click', () => {
         document.querySelector('.cd-sidebar')?.classList.add('open');
         document.querySelector('.cd-drawer-backdrop')?.classList.add('open');
       });
-      fvTitle.parentElement.insertBefore(ham, fvTitle);
+      topHeader.prepend(ham);
     }
   }
 
