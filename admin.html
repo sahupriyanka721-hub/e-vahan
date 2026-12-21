@@ -614,7 +614,15 @@ async function syncAdminFromBackend(notify = false){
 }
 
 // ── SIDEBAR, THEME & ROUTER ──
-function toggleSidebar(){ document.getElementById('sidebar').classList.toggle('collapsed'); document.getElementById('mainArea').classList.toggle('expanded'); }
+function toggleSidebar(){
+  const sb = document.getElementById('sidebar');
+  if (window.innerWidth <= 1024) { sb.classList.remove('mob-open', 'open'); return; }
+  sb.classList.toggle('collapsed');
+  document.getElementById('mainArea').classList.toggle('expanded');
+}
+document.getElementById('mainArea')?.addEventListener('click', () => {
+  if (window.innerWidth <= 1024) document.getElementById('sidebar')?.classList.remove('mob-open', 'open');
+});
 function toggleSub(btn){
   const was = btn.classList.contains('open');
   document.querySelectorAll('.sb-link.open').forEach(b=>{ if(b!==btn){b.classList.remove('open'); b.nextElementSibling?.classList.remove('open');} });
