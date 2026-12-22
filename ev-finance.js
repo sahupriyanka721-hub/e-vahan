@@ -182,7 +182,54 @@
     document.body.style.overflow = '';
   }
 
+  function getWizCatalog() {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem('evahan_vehicles') || '[]'); } catch (_) {}
+    if (!Array.isArray(list) || !list.length) {
+      list = [
+        { category: 'Electric Scooter', brand: 'Ather', name: '450X', exShowroom: 145000 },
+        { category: 'Electric Scooter', brand: 'Ola Electric', name: 'S1 Pro', exShowroom: 135000 },
+        { category: 'Electric Scooter', brand: 'TVS', name: 'iQube', exShowroom: 125000 },
+        { category: 'Electric Scooter', brand: 'Bajaj', name: 'Chetak', exShowroom: 130000 },
+        { category: 'Electric Auto', brand: 'Mahindra', name: 'Treo Passenger', exShowroom: 295000 },
+        { category: 'Electric Cargo Loader', brand: 'Mahindra', name: 'Treo Zor Cargo', exShowroom: 315000 },
+        { category: 'Electric Cargo Loader', brand: 'Piaggio', name: 'Ape E-Xtra FX', exShowroom: 345000 }
+      ];
+    }
+    return list;
+  }
+
+  function updateWizBrandOptions(preBrand = '', preModel = '') {
+    const cat = document.getElementById('fwCat')?.value || '';
+    const brandSel = document.getElementById('fwBrand');
+    if (!brandSel) return;
+    const catNorm = cat.toLowerCase().replace(/s$/, '');
+    const items = getWizCatalog().filter(v => !catNorm || String(v.category || '').toLowerCase().includes(catNorm));
+    const brands = Array.from(new Set(items.map(v => v.brand).filter(Boolean)));
+    brandSel.innerHTML = '<option value="">Select Brand</option>' + brands.map(b => `<option value="${b}" ${preBrand && b.toLowerCase()===preBrand.toLowerCase()?'selected':''}>${b}</option>`).join('') + '<option value="Other">Other</option>';
+    updateWizModelOptions(preModel);
+  }
+
+  function updateWizModelOptions(preModel = '') {
+    const cat = document.getElementById('fwCat')?.value || '';
+    const brand = document.getElementById('fwBrand')?.value || '';
+    const modSel = document.getElementById('fwModel');
+    if (!modSel) return;
+    const catNorm = cat.toLowerCase().replace(/s$/, '');
+    const items = getWizCatalog().filter(v => (!catNorm || String(v.category || '').toLowerCase().includes(catNorm)) && (!brand || String(v.brand || '').toLowerCase() === brand.toLowerCase()));
+    modSel.innerHTML = '<option value="">Select Model</option>' + items.map(m => `<option value="${m.name}" data-price="${m.exShowroom || m.price || 150000}" ${preModel && m.name.toLowerCase().includes(preModel.toLowerCase())?'selected':''}>${m.name}</option>`).join('') + '<option value="Other">Other</option>';
+  }
+
+  function onWizModelChange() {
+    const modSel = document.getElementById('fwModel');
+    const opt = modSel?.options[modSel.selectedIndex];
+    const p = Number(opt?.dataset?.price || 0);
+    const priceEl = document.getElementById('fwPrice');
+    if (p > 0 && priceEl) priceEl.value = p;
+  }
+
   function open8StepWizard(veh = {}) {
+    if (!veh || !veh.price) veh = window._evFinSelectedVeh || veh || {};
     close8StepWizard();
     document.body.style.overflow = 'hidden';
     const activePartners = getPartners().filter(p => p.isActive);
@@ -222,9 +269,9 @@
 
         <div class="fw-step" data-step="1">
           <div class="form-row cols-2">
-            <div class="form-group"><label class="form-label">Category</label><select id="fwCat" class="form-select">${ALL_VEHICLE_CATEGORIES.map(c => `<option value="${c}" ${String(veh.category||'Electric Scooter').toLowerCase().includes(c.toLowerCase().replace(/s$/,''))?'selected':''}>${c}</option>`).join('')}</select></div>
-            <div class="form-group"><label class="form-label">Brand</label><input id="fwBrand" class="form-input" value="${veh.brand||''}"/></div>
-            <div class="form-group"><label class="form-label">Model</label><input id="fwModel" class="form-input" value="${veh.model||''}"/></div>
+            <div class="form-group"><label class="form-label">Category</label><select id="fwCat" class="form-select" onchange="EVahanFinance.updateWizBrandOptions()">${ALL_VEHICLE_CATEGORIES.map(c => `<option value="${c}" ${String(veh.category||'Electric Scooter').toLowerCase().includes(c.toLowerCase().replace(/s$/,''))?'selected':''}>${c}</option>`).join('')}</select></div>
+            <div class="form-group"><label class="form-label">Brand</label><select id="fwBrand" class="form-select" onchange="EVahanFinance.updateWizModelOptions()"><option value="">Select Brand</option></select></div>
+            <div class="form-group"><label class="form-label">Model</label><select id="fwModel" class="form-select" onchange="EVahanFinance.onWizModelChange()"><option value="">Select Model</option></select></div>
             <div class="form-group"><label class="form-label">Vehicle Price (₹)</label><input id="fwPrice" type="number" class="form-input" value="${price}"/></div>
           </div>
         </div>
@@ -293,6 +340,7 @@
       </div>`;
     document.body.appendChild(modal);
     modal._step = 1;
+    updateWizBrandOptions(veh.brand || '', veh.model || '');
   }
 
   function wizStep(delta) {
@@ -413,6 +461,9 @@
     submitFinanceEnquiry,
     trackFinanceEnquiry,
     open8StepWizard,
+    updateWizBrandOptions,
+    updateWizModelOptions,
+    onWizModelChange,
     close8StepWizard,
     wizStep,
     submitQuickGrievance,
