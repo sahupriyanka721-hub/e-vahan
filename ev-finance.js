@@ -189,7 +189,7 @@
     const price = Number(veh.price || 150000);
     const down = Math.round(price * 0.2);
     const loan = Math.max(0, price - down);
-    const stepLabels = ['Vehicle Details','Personal Details','Income & Employment','Finance Requirements','Finance Partner Selection','Customer Consent','KYC & Documents','Review & Submit'];
+    const stepLabels = ['Vehicle Details','Personal Details','Family Details','Income & Employment','Finance Requirements','Finance Partner Selection','Customer Consent','KYC & Documents','Review & Submit'];
     const modal = document.createElement('div');
     modal.id = 'evFinWizardModal';
     modal.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;overflow-y:auto;background:#F8FAFC;z-index:9999;';
@@ -205,7 +205,7 @@
       <div style="max-width:960px;margin:28px auto;padding:28px 32px;background:#FFFFFF;border-radius:16px;border:1px solid #E2E8F0;box-shadow:0 6px 24px rgba(15,23,42,.05);">
         <div style="margin-bottom:18px;">
           <h2 style="margin:0 0 4px;color:#0F172A;font-size:1.35rem;">EV Finance Application</h2>
-          <div id="fwStepLbl" style="font-size:.82rem;color:var(--muted);font-weight:600;">Step 1 of 8: Vehicle Details</div>
+          <div id="fwStepLbl" style="font-size:.82rem;color:var(--muted);font-weight:600;">Step 1 of 9: Vehicle Details</div>
         </div>
 
         <div id="fwStepper" style="display:flex;gap:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;margin-bottom:18px;">
@@ -240,35 +240,47 @@
         </div>
         <div class="fw-step" data-step="3" style="display:none;">
           <div class="form-row cols-2">
+            <div class="form-group"><label class="form-label">Marital Status</label><select id="fwMarital" class="form-select" onchange="document.getElementById('fwSpouseWrap').style.display=this.value==='Married'?'block':'none'"><option>Single</option><option>Married</option><option>Widowed</option><option>Divorced</option></select></div>
+            <div class="form-group"><label class="form-label">Father's Name *</label><input id="fwFather" class="form-input" required/></div>
+            <div class="form-group"><label class="form-label">Mother's Name *</label><input id="fwMother" class="form-input" required/></div>
+            <div id="fwSpouseWrap" class="form-group" style="display:none;"><label class="form-label">Spouse Name</label><input id="fwSpouse" class="form-input"/></div>
+            <div class="form-group"><label class="form-label">Number of Dependents</label><select id="fwDependents" class="form-select"><option>0</option><option>1</option><option>2</option><option>3</option><option>4+</option></select></div>
+            <div class="form-group"><label class="form-label">Emergency Contact Name *</label><input id="fwEmgName" class="form-input" required/></div>
+            <div class="form-group"><label class="form-label">Relationship with Emergency Contact</label><select id="fwEmgRel" class="form-select"><option>Parent</option><option>Spouse</option><option>Sibling</option><option>Friend</option><option>Other</option></select></div>
+            <div class="form-group"><label class="form-label">Emergency Contact Mobile *</label><input id="fwEmgMob" maxlength="10" class="form-input" placeholder="10-digit mobile" required/></div>
+          </div>
+        </div>
+        <div class="fw-step" data-step="4" style="display:none;">
+          <div class="form-row cols-2">
             <div class="form-group"><label class="form-label">Employment Type</label><select id="fwEmp" class="form-select"><option>Salaried</option><option>Self-Employed</option><option>Business Owner</option></select></div>
             <div class="form-group"><label class="form-label">Monthly Income (₹)</label><input id="fwInc" type="number" class="form-input" value="45000"/></div>
             <div class="form-group"><label class="form-label">Existing Monthly EMIs (₹)</label><input id="fwExEmi" type="number" class="form-input" value="0"/></div>
             <div class="form-group"><label class="form-label">Work/Business Duration (Yrs)</label><input id="fwDur" type="number" class="form-input" value="3"/></div>
           </div>
         </div>
-        <div class="fw-step" data-step="4" style="display:none;">
+        <div class="fw-step" data-step="5" style="display:none;">
           <div class="form-row cols-2">
             <div class="form-group"><label class="form-label">Down Payment (₹)</label><input id="fwDown" type="number" class="form-input" value="${down}"/></div>
             <div class="form-group"><label class="form-label">Preferred Tenure (Months)</label><select id="fwTen" class="form-select"><option value="24">24 Months</option><option value="36" selected>36 Months</option><option value="48">48 Months</option><option value="60">60 Months</option></select></div>
             <div class="form-group"><label class="form-label">Co-Applicant</label><select id="fwCo" class="form-select"><option>No</option><option>Yes (Spouse / Parent)</option></select></div>
           </div>
         </div>
-        <div class="fw-step" data-step="5" style="display:none;">
+        <div class="fw-step" data-step="6" style="display:none;">
           <div style="margin-bottom:10px;font-size:.86rem;font-weight:700;">Select Active Finance Partner(s)</div>
           <div id="fwPartnersGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:14px;"></div>
         </div>
-        <div class="fw-step" data-step="6" style="display:none;">
+        <div class="fw-step" data-step="7" style="display:none;">
           <div style="margin-bottom:10px;font-size:.86rem;font-weight:700;">Explicit Customer Consent (Per Selected Lender)</div>
           <div id="fwConsentList" style="display:flex;flex-direction:column;gap:10px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:14px;"></div>
         </div>
-        <div class="fw-step" data-step="7" style="display:none;">
+        <div class="fw-step" data-step="8" style="display:none;">
           <div style="font-size:.84rem;font-weight:700;margin-bottom:8px;">KYC &amp; Documents (Lender-Controlled Status &amp; Reference Only)</div>
           <div style="font-size:.76rem;color:var(--muted);margin-bottom:10px;">E-VAHAN never collects Aadhaar OTPs, passwords, or PINs. KYC verification is conducted directly by the regulated lender.</div>
           <label style="display:block;margin-bottom:6px;font-size:.82rem;"><input type="checkbox" checked/> PAN Card Reference Ready</label>
           <label style="display:block;margin-bottom:6px;font-size:.82rem;"><input type="checkbox" checked/> Identity &amp; Address Proof Ready</label>
           <label style="display:block;font-size:.82rem;"><input type="checkbox" checked/> Income / Bank Statement Ready</label>
         </div>
-        <div class="fw-step" data-step="8" style="display:none;">
+        <div class="fw-step" data-step="9" style="display:none;">
           <div id="fwReviewBox" style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:.84rem;">Ready to review and submit your EV Finance Application.</div>
           <div id="fwConfirmBox" style="display:none;background:#ECFDF5;border:1px solid #10B981;border-radius:12px;padding:18px;text-align:center;"></div>
         </div>
@@ -285,9 +297,9 @@
   function wizStep(delta) {
     const modal = document.getElementById('evFinWizardModal');
     if (!modal) return;
-    const titles = ['','Vehicle Details','Personal Details','Income & Employment','Finance Requirements','Finance Partner Selection','Customer Consent','KYC & Documents','Application Review & Submission'];
+    const titles = ['','Vehicle Details','Personal Details','Family Details','Income & Employment','Finance Requirements','Finance Partner Selection','Customer Consent','KYC & Documents','Application Review & Submission'];
     let cur = modal._step || 1;
-    if (cur === 8 && delta > 0) {
+    if (cur === 9 && delta > 0) {
       const appId = 'EVF-2026-' + String(Math.floor(100000 + Math.random() * 899999));
       const price = Number(document.getElementById('fwPrice').value || 0);
       const down = Number(document.getElementById('fwDown').value || 0);
@@ -296,9 +308,19 @@
       const brand = document.getElementById('fwBrand').value.trim();
       const model = document.getElementById('fwModel').value.trim();
       const city = document.getElementById('fwCity').value.trim() || 'India';
-      const enq = { enquiryId: appId, fullName: name, mobile: document.getElementById('fwMob').value.trim(), email: document.getElementById('fwEmail').value.trim(), city, pinCode: document.getElementById('fwPin').value.trim(), vehicleCategory: document.getElementById('fwCat').value, vehicleBrand: brand, vehicleModel: model, vehiclePrice: price, downPayment: down, loanAmount: loan, tenureMonths: Number(document.getElementById('fwTen').value || 36), employmentType: document.getElementById('fwEmp').value, status: 'Submitted', createdAt: new Date().toISOString().slice(0,10) };
+      const familyDetails = {
+        maritalStatus: document.getElementById('fwMarital')?.value || 'Single',
+        fatherName: document.getElementById('fwFather')?.value.trim() || '',
+        motherName: document.getElementById('fwMother')?.value.trim() || '',
+        spouseName: document.getElementById('fwSpouse')?.value.trim() || '',
+        dependents: document.getElementById('fwDependents')?.value || '0',
+        emergencyContactName: document.getElementById('fwEmgName')?.value.trim() || '',
+        emergencyRelationship: document.getElementById('fwEmgRel')?.value || 'Parent',
+        emergencyMobile: document.getElementById('fwEmgMob')?.value.trim() || ''
+      };
+      const enq = { enquiryId: appId, fullName: name, mobile: document.getElementById('fwMob').value.trim(), email: document.getElementById('fwEmail').value.trim(), city, pinCode: document.getElementById('fwPin').value.trim(), vehicleCategory: document.getElementById('fwCat').value, vehicleBrand: brand, vehicleModel: model, vehiclePrice: price, downPayment: down, loanAmount: loan, tenureMonths: Number(document.getElementById('fwTen').value || 36), employmentType: document.getElementById('fwEmp').value, familyDetails, status: 'Submitted', createdAt: new Date().toISOString().slice(0,10) };
       try { const eList = JSON.parse(localStorage.getItem(ENQUIRIES_KEY)||'[]'); eList.unshift(enq); localStorage.setItem(ENQUIRIES_KEY, JSON.stringify(eList)); } catch(_){}
-      try { const aList = JSON.parse(localStorage.getItem('evahan_finance_applications')||'[]'); aList.unshift({ appId, enquiryId: appId, customerName: name, mobile: enq.mobile, city, vehicleBrand: brand, vehicleModel: model, loanAmount: loan, tenureMonths: enq.tenureMonths, status: 'Submitted', history: [{ status: 'Submitted', at: new Date().toLocaleString('en-IN'), note: 'Submitted via 8-step Wizard' }] }); localStorage.setItem('evahan_finance_applications', JSON.stringify(aList)); } catch(_){}
+      try { const aList = JSON.parse(localStorage.getItem('evahan_finance_applications')||'[]'); aList.unshift({ appId, enquiryId: appId, customerName: name, mobile: enq.mobile, city, vehicleBrand: brand, vehicleModel: model, loanAmount: loan, tenureMonths: enq.tenureMonths, familyDetails, status: 'Submitted', history: [{ status: 'Submitted', at: new Date().toLocaleString('en-IN'), note: 'Submitted via 9-step Wizard' }] }); localStorage.setItem('evahan_finance_applications', JSON.stringify(aList)); } catch(_){}
       const revBox = document.getElementById('fwReviewBox'); if (revBox) revBox.style.display = 'none';
       const confBox = document.getElementById('fwConfirmBox');
       if (confBox) {
@@ -308,9 +330,9 @@
       document.getElementById('fwNavBtns').style.display = 'none';
       return;
     }
-    cur = Math.max(1, Math.min(8, cur + delta));
+    cur = Math.max(1, Math.min(9, cur + delta));
     modal._step = cur;
-    if (cur === 5) {
+    if (cur === 6) {
       const selCat = document.getElementById('fwCat')?.value || 'Electric Scooter';
       const grid = document.getElementById('fwPartnersGrid');
       if (grid) {
@@ -321,13 +343,13 @@
       }
     }
     modal.querySelectorAll('.fw-step').forEach(el => { el.style.display = Number(el.dataset.step) === cur ? 'block' : 'none'; });
-    document.getElementById('fwStepLbl').textContent = `Step ${cur} of 8: ${titles[cur]}`;
+    document.getElementById('fwStepLbl').textContent = `Step ${cur} of 9: ${titles[cur]}`;
     modal.querySelectorAll('.fw-dot-wrap').forEach(w => {
       const s = Number(w.dataset.step);
       const dot = w.querySelector('.fw-dot');
       if (dot) { dot.style.background = s <= cur ? '#10B981' : '#E2E8F0'; dot.style.color = s <= cur ? '#fff' : '#475569'; }
     });
-    if (cur === 6) {
+    if (cur === 7) {
       const cBox = document.getElementById('fwConsentList');
       if (cBox) {
         const selected = Array.from(document.querySelectorAll('.fw-part:checked')).map(cb => cb.value);
@@ -337,8 +359,14 @@
           : `<label style="display:flex;align-items:flex-start;gap:8px;font-size:.82rem;cursor:pointer;"><input id="fwCons" type="checkbox" checked style="margin-top:3px;"/><span><strong>General Finance Consent:</strong> I authorize E-VAHAN to process my EV finance enquiry. <span style="color:#64748B;font-size:.72rem;">(Timestamp: ${ts})</span></span></label>`;
       }
     }
+    if (cur === 9) {
+      const rev = document.getElementById('fwReviewBox');
+      if (rev) {
+        rev.innerHTML = `<strong>Review Summary</strong><div style="margin-top:6px;line-height:1.6;">Applicant: <strong>${document.getElementById('fwName')?.value||'-'}</strong> • Father: <strong>${document.getElementById('fwFather')?.value||'-'}</strong> • Mother: <strong>${document.getElementById('fwMother')?.value||'-'}</strong> • Marital: <strong>${document.getElementById('fwMarital')?.value||'Single'}</strong> • Emergency: <strong>${document.getElementById('fwEmgName')?.value||'-'} (${document.getElementById('fwEmgMob')?.value||'-'})</strong></div>`;
+      }
+    }
     const nb = document.getElementById('fwNextBtn');
-    if (nb) nb.textContent = cur === 8 ? 'Submit Application' : 'Save & Continue →';
+    if (nb) nb.textContent = cur === 9 ? 'Submit Application' : 'Save & Continue →';
   }
 
   function submitQuickGrievance() {
