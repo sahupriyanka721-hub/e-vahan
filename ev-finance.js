@@ -244,7 +244,7 @@
       <div style="position:sticky;top:0;z-index:20;background:#FFFFFF;border-bottom:1px solid #E2E8F0;padding:12px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;">
         <div style="display:flex;align-items:center;gap:12px;">
           <button type="button" class="btn-outline-sm" onclick="EVahanFinance.close8StepWizard()">&larr; Back to Vehicle</button>
-          <strong style="color:#064E3B;font-size:1.05rem;">⚡ E-VAHAN Finance</strong>
+          <strong style="color:#064E3B;font-size:1.05rem;">E-VAHAN Finance</strong>
         </div>
         <button type="button" class="btn-outline-sm" onclick="EVahanFinance.close8StepWizard()">Save &amp; Exit</button>
       </div>
