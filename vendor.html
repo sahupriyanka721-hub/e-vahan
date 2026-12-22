@@ -41,8 +41,8 @@
       <a href="#partner-banks">Partner Banks</a>
     </nav>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button type="button" class="btn-out" onclick="openVvModal('login')">Vehicle Vendor Login</button>
-      <button type="button" class="btn-pri" onclick="openVvModal('register')">Register as Vendor</button>
+      <a href="vehicle-vendor.html?mode=login" class="btn-out" style="text-decoration:none;">Vehicle Vendor Login</a>
+      <a href="vehicle-vendor.html?mode=register" class="btn-pri" style="text-decoration:none;">Register as Vendor</a>
     </div>
   </header>
 
@@ -114,41 +114,5 @@
     <h2 style="margin:0 0 8px;font-size:1.65rem;">Ready to Accelerate Your EV Dealership?</h2>
     <p style="margin:0;opacity:.88;font-size:.94rem;">Join 500+ authorized dealerships processing vehicle sales and instant EV loans nationwide.</p>
   </section>
-
-  <div id="vvAuthModal" class="modal-bg" onclick="if(event.target===this)this.classList.remove('open')">
-    <div class="card" style="max-width:440px;width:100%;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <h3 id="vvModalTitle" style="margin:0;color:var(--dark);">Vehicle Vendor Login</h3>
-        <button type="button" onclick="document.getElementById('vvAuthModal').classList.remove('open')" style="border:none;background:#F3F4F6;width:30px;height:30px;border-radius:50%;cursor:pointer;font-weight:800;">&times;</button>
-      </div>
-      <form onsubmit="event.preventDefault();window.location.href='vehicle-vendor.html';">
-        <input id="vvDealership" class="form-input" placeholder="Dealership Name *" style="display:none;" />
-        <input class="form-input" type="email" placeholder="Business Email *" required />
-        <input class="form-input" type="password" placeholder="Password *" required />
-        <button type="submit" id="vvSubmitBtn" class="btn-pri" style="width:100%;">Continue to Vendor Dashboard</button>
-      </form>
-    </div>
-  </div>
-
-  <script>
-    function openVvModal(mode) {
-      const m = document.getElementById('vvAuthModal');
-      const t = document.getElementById('vvModalTitle');
-      const d = document.getElementById('vvDealership');
-      const b = document.getElementById('vvSubmitBtn');
-      if (mode === 'register') {
-        t.textContent = 'Register as Vehicle Vendor';
-        d.style.display = 'block';
-        d.required = true;
-        b.textContent = 'Submit Vendor Registration';
-      } else {
-        t.textContent = 'Vehicle Vendor Login';
-        d.style.display = 'none';
-        d.required = false;
-        b.textContent = 'Login to Vendor Dashboard';
-      }
-      m.classList.add('open');
-    }
-  </script>
 </body>
 </html>
