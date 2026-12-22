@@ -261,6 +261,18 @@
       document.getElementById('highlights-section')?.scrollIntoView({ behavior: 'smooth' });
     }
     document.addEventListener('DOMContentLoaded', function () {
+      const qp = new URLSearchParams(window.location.search);
+      const qPrice = Number(qp.get('price') || 0);
+      const qName = qp.get('vehicleName') || '';
+      const qCat = qp.get('category') || '';
+      if (qPrice > 0) {
+        const pEl = document.getElementById('emiAdvPrice');
+        const dEl = document.getElementById('emiAdvDown');
+        if (pEl) pEl.value = qPrice;
+        if (dEl) dEl.value = Math.round(qPrice * 0.2);
+        if (window.EVahanEmiEngine) EVahanEmiEngine.updateEmiDashboard();
+        window._evFinSelectedVeh = { category: qCat || 'Electric Scooter', brand: qName.split(' ')[0] || '', model: qName, price: qPrice };
+      }
       const pBox = document.getElementById('evFinPagePartners');
       if (pBox && window.EVahanFinance) {
         const active = EVahanFinance.getPartners().filter(p => p.isActive);

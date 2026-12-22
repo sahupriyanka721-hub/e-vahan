@@ -494,6 +494,14 @@
 
   function buyWithFinance(id) {
     const v = VEHICLES.find(x => x.id === id) || VEHICLES[0];
+    const params = new URLSearchParams({
+      vehicleId: v.id || '',
+      vehicleName: `${v.brand || ''} ${v.name || ''}`.trim(),
+      price: String(v.exShowroom || 150000),
+      category: v.category || 'Electric Scooter'
+    });
+    window.location.href = `ev-finance.html?${params.toString()}`;
+    return;
     closeFullView();
     const down = Math.round(v.exShowroom * 0.2);
     const loan = Math.max(0, v.exShowroom - down);
