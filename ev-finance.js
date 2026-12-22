@@ -234,6 +234,7 @@
             <div class="form-group"><label class="form-label">Date of Birth</label><input id="fwDob" type="date" class="form-input"/></div>
             <div class="form-group"><label class="form-label">Mobile Number *</label><input id="fwMob" class="form-input" required/></div>
             <div class="form-group"><label class="form-label">Email *</label><input id="fwEmail" type="email" class="form-input" required/></div>
+            <div class="form-group" style="grid-column:1/-1;"><label class="form-label">Full Address *</label><textarea id="fwAddress" rows="2" class="form-input" placeholder="House/Flat No., Street, Area, Landmark" required></textarea></div>
             <div class="form-group"><label class="form-label">City *</label><input id="fwCity" class="form-input" required/></div>
             <div class="form-group"><label class="form-label">PIN Code *</label><input id="fwPin" maxlength="6" class="form-input" required/></div>
           </div>
@@ -318,9 +319,10 @@
         emergencyRelationship: document.getElementById('fwEmgRel')?.value || 'Parent',
         emergencyMobile: document.getElementById('fwEmgMob')?.value.trim() || ''
       };
-      const enq = { enquiryId: appId, fullName: name, mobile: document.getElementById('fwMob').value.trim(), email: document.getElementById('fwEmail').value.trim(), city, pinCode: document.getElementById('fwPin').value.trim(), vehicleCategory: document.getElementById('fwCat').value, vehicleBrand: brand, vehicleModel: model, vehiclePrice: price, downPayment: down, loanAmount: loan, tenureMonths: Number(document.getElementById('fwTen').value || 36), employmentType: document.getElementById('fwEmp').value, familyDetails, status: 'Submitted', createdAt: new Date().toISOString().slice(0,10) };
+      const address = document.getElementById('fwAddress')?.value.trim() || '';
+      const enq = { enquiryId: appId, fullName: name, mobile: document.getElementById('fwMob').value.trim(), email: document.getElementById('fwEmail').value.trim(), address, city, pinCode: document.getElementById('fwPin').value.trim(), vehicleCategory: document.getElementById('fwCat').value, vehicleBrand: brand, vehicleModel: model, vehiclePrice: price, downPayment: down, loanAmount: loan, tenureMonths: Number(document.getElementById('fwTen').value || 36), employmentType: document.getElementById('fwEmp').value, familyDetails, status: 'Submitted', createdAt: new Date().toISOString().slice(0,10) };
       try { const eList = JSON.parse(localStorage.getItem(ENQUIRIES_KEY)||'[]'); eList.unshift(enq); localStorage.setItem(ENQUIRIES_KEY, JSON.stringify(eList)); } catch(_){}
-      try { const aList = JSON.parse(localStorage.getItem('evahan_finance_applications')||'[]'); aList.unshift({ appId, enquiryId: appId, customerName: name, mobile: enq.mobile, city, vehicleBrand: brand, vehicleModel: model, loanAmount: loan, tenureMonths: enq.tenureMonths, familyDetails, status: 'Submitted', history: [{ status: 'Submitted', at: new Date().toLocaleString('en-IN'), note: 'Submitted via 9-step Wizard' }] }); localStorage.setItem('evahan_finance_applications', JSON.stringify(aList)); } catch(_){}
+      try { const aList = JSON.parse(localStorage.getItem('evahan_finance_applications')||'[]'); aList.unshift({ appId, enquiryId: appId, customerName: name, mobile: enq.mobile, email: enq.email, address, city, pinCode: enq.pinCode, vehicleBrand: brand, vehicleModel: model, loanAmount: loan, tenureMonths: enq.tenureMonths, familyDetails, status: 'Submitted', history: [{ status: 'Submitted', at: new Date().toLocaleString('en-IN'), note: 'Submitted via 9-step Wizard' }] }); localStorage.setItem('evahan_finance_applications', JSON.stringify(aList)); } catch(_){}
       const revBox = document.getElementById('fwReviewBox'); if (revBox) revBox.style.display = 'none';
       const confBox = document.getElementById('fwConfirmBox');
       if (confBox) {
@@ -362,7 +364,7 @@
     if (cur === 9) {
       const rev = document.getElementById('fwReviewBox');
       if (rev) {
-        rev.innerHTML = `<strong>Review Summary</strong><div style="margin-top:6px;line-height:1.6;">Applicant: <strong>${document.getElementById('fwName')?.value||'-'}</strong> • Father: <strong>${document.getElementById('fwFather')?.value||'-'}</strong> • Mother: <strong>${document.getElementById('fwMother')?.value||'-'}</strong> • Marital: <strong>${document.getElementById('fwMarital')?.value||'Single'}</strong> • Emergency: <strong>${document.getElementById('fwEmgName')?.value||'-'} (${document.getElementById('fwEmgMob')?.value||'-'})</strong></div>`;
+        rev.innerHTML = `<strong>Review Summary</strong><div style="margin-top:6px;line-height:1.6;">Applicant: <strong>${document.getElementById('fwName')?.value||'-'}</strong> • Address: <strong>${document.getElementById('fwAddress')?.value||'-'}</strong> • Father: <strong>${document.getElementById('fwFather')?.value||'-'}</strong> • Mother: <strong>${document.getElementById('fwMother')?.value||'-'}</strong> • Marital: <strong>${document.getElementById('fwMarital')?.value||'Single'}</strong> • Emergency: <strong>${document.getElementById('fwEmgName')?.value||'-'} (${document.getElementById('fwEmgMob')?.value||'-'})</strong></div>`;
       }
     }
     const nb = document.getElementById('fwNextBtn');
