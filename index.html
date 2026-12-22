@@ -298,32 +298,35 @@ h1:hover .hero-accent-underline::after { background: var(--accent); }
     <button type="button" aria-label="Close Menu" onclick="closeMobileDrawer()" style="border:1px solid #D1D5DB;border-radius:8px;padding:6px 12px;font-weight:600;background:#FFFFFF;cursor:pointer;">&times; Close</button>
   </div>
   <div style="padding:12px 16px;display:flex;flex-direction:column;gap:4px;">
+    <button class="mob-group-btn" onclick="closeMobileDrawer();window.scrollTo({top:0,behavior:'smooth'})">Home</button>
     <button class="mob-group-btn" onclick="this.nextElementSibling.classList.toggle('open')">Electric Scooters &amp; Autos <i class="fas fa-chevron-down"></i></button>
     <div class="mob-sub">
       <button onclick="closeMobileDrawer();CustomerApp.openVehicleListing('Electric Scooter')">Electric Scooters</button>
-      <button onclick="closeMobileDrawer();CustomerApp.openVehicleListing('Electric Passenger Auto')">Passenger Autos</button>
-      <button onclick="closeMobileDrawer();CustomerApp.openVehicleListing('Electric Cargo Auto')">Cargo Autos</button>
-      <button onclick="closeMobileDrawer();CustomerApp.openVehicleListing('Electric Cargo Loader')">Loaders</button>
+      <button onclick="closeMobileDrawer();CustomerApp.openVehicleListing('Electric Passenger Auto')">Electric Autos</button>
+      <button onclick="closeMobileDrawer();CustomerApp.openVehicleListing('Electric Cargo Auto')">Cargo EVs</button>
+      <button onclick="closeMobileDrawer();CustomerApp.openComparePage()">Compare Vehicles</button>
     </div>
     <button class="mob-group-btn" onclick="this.nextElementSibling.classList.toggle('open')">Spare Parts &amp; Services <i class="fas fa-chevron-down"></i></button>
     <div class="mob-sub">
       <button onclick="closeMobileDrawer();CustomerApp.openSparePartsPage('All')">Spare Parts</button>
-      <button onclick="closeMobileDrawer();CustomerApp.openTestDrivePage()">Book a Test Drive</button>
       <button onclick="closeMobileDrawer();CustomerApp.openServiceBookingPage('Home Service')">Book a Service</button>
-      <button onclick="closeMobileDrawer();CustomerApp.openQuotationPage()">Get a Quotation</button>
+      <button onclick="closeMobileDrawer();CustomerApp.openTestDrivePage()">Book a Test Drive</button>
     </div>
     <button class="mob-group-btn" onclick="this.nextElementSibling.classList.toggle('open')">EV Finance &amp; EMI Calculator <i class="fas fa-chevron-down"></i></button>
     <div class="mob-sub">
-      <a href="ev-finance.html" onclick="closeMobileDrawer()" style="display:block;padding:8px 12px;text-decoration:none;color:inherit;font-weight:600;">EV Finance Marketplace</a>
+      <a href="ev-finance.html" onclick="closeMobileDrawer()" style="display:block;padding:8px 12px;text-decoration:none;color:inherit;font-weight:600;">EV Finance Application</a>
       <button onclick="closeMobileDrawer();EVahanEmiEngine.scrollToEmiSection()">EMI Calculator</button>
     </div>
+    <button class="mob-group-btn" onclick="closeMobileDrawer();CustomerApp.openQuotationPage()">Get a Quotation</button>
     <button class="mob-group-btn" onclick="this.nextElementSibling.classList.toggle('open')">Partners <i class="fas fa-chevron-down"></i></button>
     <div class="mob-sub">
-      <a href="vendor.html" onclick="closeMobileDrawer()" style="display:block;padding:8px 12px;text-decoration:none;color:inherit;font-weight:600;">Become a Vendor</a>
+      <a href="vendor.html" onclick="closeMobileDrawer()" style="display:block;padding:8px 12px;text-decoration:none;color:inherit;font-weight:600;">Become a Partner / Vendor Registration</a>
+      <a href="vehicle-vendor.html" onclick="closeMobileDrawer()" style="display:block;padding:8px 12px;text-decoration:none;color:inherit;font-weight:600;">Partner Login</a>
       <a href="spare-vendor.html" onclick="closeMobileDrawer()" style="display:block;padding:8px 12px;text-decoration:none;color:inherit;font-weight:600;">Spare Parts Vendor Panel</a>
       <a href="service-partner.html" onclick="closeMobileDrawer()" style="display:block;padding:8px 12px;text-decoration:none;color:inherit;font-weight:600;">Service Partner Panel</a>
     </div>
     <button class="mob-group-btn" onclick="closeMobileDrawer();CustomerApp.openLocationPage()">Location &amp; PIN Check</button>
+    <button class="mob-group-btn" onclick="closeMobileDrawer();CustomerApp.openCartPage()">Wishlist / Cart</button>
     <button class="mob-group-btn" onclick="closeMobileDrawer();CustomerApp.openAuthPage()">Account / Customer Dashboard</button>
   </div>
 </div>
