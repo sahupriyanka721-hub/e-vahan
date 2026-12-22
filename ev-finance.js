@@ -282,8 +282,8 @@
             <div class="form-group"><label class="form-label">Mobile Number *</label><input id="fwMob" class="form-input" required/></div>
             <div class="form-group"><label class="form-label">Email *</label><input id="fwEmail" type="email" class="form-input" required/></div>
             <div class="form-group" style="grid-column:1/-1;"><label class="form-label">Full Address *</label><textarea id="fwAddress" rows="2" class="form-input" placeholder="House/Flat No., Street, Area, Landmark" required></textarea></div>
-            <div class="form-group"><label class="form-label">City *</label><input id="fwCity" class="form-input" required/></div>
-            <div class="form-group"><label class="form-label">PIN Code *</label><input id="fwPin" maxlength="6" class="form-input" required/></div>
+            <div class="form-group"><label class="form-label">City *</label><input id="fwCity" class="form-input" oninput="EVahanFinance.onCityInput(this.value)" required/></div>
+            <div class="form-group"><label class="form-label">PIN Code *</label><input id="fwPin" maxlength="6" list="fwPinList" class="form-input" required/><datalist id="fwPinList"></datalist><small id="fwPinHint" style="font-size:.7rem;color:#6B7280;"></small></div>
           </div>
         </div>
         <div class="fw-step" data-step="3" style="display:none;">
@@ -451,6 +451,31 @@
     out.innerHTML = `<div style="color:#064E3B;font-weight:800;">Indicative Eligible Range: ₹${minElig.toLocaleString('en-IN')} – ₹${maxElig.toLocaleString('en-IN')}</div><div style="font-size:.72rem;color:#64748B;margin-top:2px;">*Indicative estimate only. Not a confirmed lender offer.</div>`;
   }
 
+  let _cityPinTimer = null;
+  function onCityInput(val) {
+    clearTimeout(_cityPinTimer);
+    const city = String(val || '').trim();
+    const hint = document.getElementById('fwPinHint');
+    if (city.length < 3) { if (hint) hint.textContent = ''; return; }
+    _cityPinTimer = setTimeout(async () => {
+      if (hint) hint.textContent = 'Fetching PIN code...';
+      try {
+        const res = await fetch(`https://api.postalpincode.in/postoffice/${encodeURIComponent(city)}`);
+        const data = await res.json();
+        const offices = data?.[0]?.Status === 'Success' ? (data[0].PostOffice || []) : [];
+        if (offices.length) {
+          const pinEl = document.getElementById('fwPin');
+          const listEl = document.getElementById('fwPinList');
+          const seen = new Set();
+          const unique = offices.filter(o => o.Pincode && !seen.has(o.Pincode) && seen.add(o.Pincode));
+          if (pinEl && unique[0]) pinEl.value = unique[0].Pincode;
+          if (listEl) listEl.innerHTML = unique.slice(0, 15).map(o => `<option value="${o.Pincode}">${o.Name} (${o.District || city})</option>`).join('');
+        }
+      } catch (_) {}
+      if (hint) hint.textContent = '';
+    }, 500);
+  }
+
   global.EVahanFinance = {
     getPartners,
     renderFinancePartners,
@@ -466,6 +491,7 @@
     onWizModelChange,
     close8StepWizard,
     wizStep,
+    onCityInput,
     submitQuickGrievance,
     checkQuickEligibility
   };
