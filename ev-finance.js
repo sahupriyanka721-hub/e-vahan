@@ -236,7 +236,7 @@
     const price = Number(veh.price || 150000);
     const down = Math.round(price * 0.2);
     const loan = Math.max(0, price - down);
-    const stepLabels = ['Vehicle Details','Personal Details','Family Details','Income & Employment','Finance Requirements','Finance Partner Selection','Customer Consent','KYC & Documents','Review & Submit'];
+    const stepLabels = ['Vehicle Details','Personal Details','Family Details','Income & Employment','Finance Requirements','Finance Partner Selection','KYC & Documents','Customer Consent','Review & Submit'];
     const modal = document.createElement('div');
     modal.id = 'evFinWizardModal';
     modal.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;overflow-y:auto;background:#F8FAFC;z-index:9999;';
@@ -317,11 +317,11 @@
           <div style="margin-bottom:10px;font-size:.86rem;font-weight:700;">Select Active Finance Partner(s)</div>
           <div id="fwPartnersGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:14px;"></div>
         </div>
-        <div class="fw-step" data-step="7" style="display:none;">
+        <div class="fw-step" data-step="8" style="display:none;">
           <div style="margin-bottom:10px;font-size:.86rem;font-weight:700;">Explicit Customer Consent (Per Selected Lender)</div>
           <div id="fwConsentList" style="display:flex;flex-direction:column;gap:10px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:14px;"></div>
         </div>
-        <div class="fw-step" data-step="8" style="display:none;">
+        <div class="fw-step" data-step="7" style="display:none;">
           <div style="font-size:.84rem;font-weight:700;margin-bottom:6px;">KYC &amp; Documents (Lender-Controlled Status &amp; Reference Only)</div>
           <div style="font-size:.76rem;color:var(--muted);margin-bottom:12px;">E-VAHAN never collects Aadhaar OTPs, passwords, or PINs. KYC verification is conducted directly by the regulated lender.</div>
           <div class="form-row cols-2" style="margin-bottom:10px;">
@@ -350,7 +350,7 @@
   function wizStep(delta) {
     const modal = document.getElementById('evFinWizardModal');
     if (!modal) return;
-    const titles = ['','Vehicle Details','Personal Details','Family Details','Income & Employment','Finance Requirements','Finance Partner Selection','Customer Consent','KYC & Documents','Application Review & Submission'];
+    const titles = ['','Vehicle Details','Personal Details','Family Details','Income & Employment','Finance Requirements','Finance Partner Selection','KYC & Documents','Customer Consent','Application Review & Submission'];
     let cur = modal._step || 1;
     if (cur === 9 && delta > 0) {
       const appId = 'EVF-2026-' + String(Math.floor(100000 + Math.random() * 899999));
@@ -403,7 +403,7 @@
       const dot = w.querySelector('.fw-dot');
       if (dot) { dot.style.background = s <= cur ? '#10B981' : '#E2E8F0'; dot.style.color = s <= cur ? '#fff' : '#475569'; }
     });
-    if (cur === 7) {
+    if (cur === 8) {
       const cBox = document.getElementById('fwConsentList');
       if (cBox) {
         const selected = Array.from(document.querySelectorAll('.fw-part:checked')).map(cb => cb.value);
