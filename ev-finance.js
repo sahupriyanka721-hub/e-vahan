@@ -526,7 +526,8 @@
       if (info) info.textContent = '';
       return;
     }
-    if (info) info.textContent = `✓ ${file.name} (${Math.round(file.size / 1024)} KB)`;
+    const objUrl = URL.createObjectURL(file);
+    if (info) info.innerHTML = `✓ ${file.name} (${Math.round(file.size / 1024)} KB) <button type="button" class="btn-outline-sm" style="padding:2px 8px;font-size:.72rem;margin-left:6px;" onclick="window.open('${objUrl}','_blank')">View</button>`;
   }
 
   global.EVahanFinance = {
