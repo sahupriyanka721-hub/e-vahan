@@ -416,10 +416,35 @@
     if (cur === 9) {
       const rev = document.getElementById('fwReviewBox');
       if (rev) {
+        const g = (id) => document.getElementById(id)?.value?.trim() || '—';
+        const price = Number(document.getElementById('fwPrice')?.value || 0);
+        const down = Number(document.getElementById('fwDown')?.value || 0);
+        const loan = Math.max(0, price - down);
         const rawAad = (document.getElementById('fwAadhaarNo')?.value || '').replace(/\D/g, '');
-        const maskedAad = rawAad.length >= 4 ? `XXXX XXXX ${rawAad.slice(-4)}` : '-';
-        const panVal = document.getElementById('fwPanNo')?.value || '-';
-        rev.innerHTML = `<strong>Review Summary</strong><div style="margin-top:6px;line-height:1.6;">Applicant: <strong>${document.getElementById('fwName')?.value||'-'}</strong> • Address: <strong>${document.getElementById('fwAddress')?.value||'-'}</strong> • PAN: <strong>${panVal}</strong> • Aadhaar: <strong>${maskedAad}</strong> • Father: <strong>${document.getElementById('fwFather')?.value||'-'}</strong> • Mother: <strong>${document.getElementById('fwMother')?.value||'-'}</strong> • Marital: <strong>${document.getElementById('fwMarital')?.value||'Single'}</strong> • Emergency: <strong>${document.getElementById('fwEmgName')?.value||'-'} (${document.getElementById('fwEmgMob')?.value||'-'})</strong></div>`;
+        const maskedAad = rawAad.length >= 4 ? `XXXX XXXX ${rawAad.slice(-4)}` : '—';
+        const panFile = document.getElementById('fwPanFile')?.files?.[0]?.name || 'Not Uploaded';
+        const aadFile = document.getElementById('fwAadhaarFile')?.files?.[0]?.name || 'Not Uploaded';
+        const selParts = Array.from(document.querySelectorAll('.fw-part:checked')).map(c => c.value).join(', ') || 'None selected';
+        const card = (num, title, rows) => `
+          <div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #F3F4F6;">
+              <strong style="color:#064E3B;font-size:.84rem;">${num}. ${title}</strong>
+              <button type="button" class="btn-outline-sm" style="padding:3px 10px;font-size:.72rem;" onclick="EVahanFinance.goToWizStep(${num})">Edit</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px;font-size:.78rem;">
+              ${rows.map(([k, v]) => `<div><span style="color:#6B7280;">${k}:</span> <strong>${v}</strong></div>`).join('')}
+            </div>
+          </div>`;
+        rev.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;">
+          ${card(1, 'Vehicle Details', [['Category', g('fwCat')], ['Brand', g('fwBrand')], ['Model', g('fwModel')], ['Vehicle Price', `₹${price.toLocaleString('en-IN')}`]])}
+          ${card(2, 'Personal Details', [['Full Name', g('fwName')], ['DOB', g('fwDob')], ['Mobile', g('fwMob')], ['Email', g('fwEmail')], ['Address', g('fwAddress')], ['City / PIN', `${g('fwCity')} - ${g('fwPin')}`]])}
+          ${card(3, 'Family Details', [['Marital Status', g('fwMarital')], ["Father's Name", g('fwFather')], ["Mother's Name", g('fwMother')], ['Dependents', g('fwDependents')], ['Emergency Contact', `${g('fwEmgName')} (${g('fwEmgRel')})`], ['Emergency Mobile', g('fwEmgMob')]])}
+          ${card(4, 'Income & Employment', [['Employment Type', g('fwEmp')], ['Monthly Income', `₹${Number(document.getElementById('fwInc')?.value||0).toLocaleString('en-IN')}`], ['Existing EMIs', `₹${Number(document.getElementById('fwExEmi')?.value||0).toLocaleString('en-IN')}`], ['Duration', `${g('fwDur')} Yrs`]])}
+          ${card(5, 'Finance Requirements', [['Down Payment', `₹${down.toLocaleString('en-IN')}`], ['Requested Loan', `₹${loan.toLocaleString('en-IN')}`], ['Tenure', `${g('fwTen')} Months`], ['Co-Applicant', g('fwCo')]])}
+          ${card(6, 'Finance Partner Selection', [['Selected Lender(s)', selParts]])}
+          ${card(7, 'KYC & Documents', [['PAN Number', g('fwPanNo')], ['PAN File', panFile], ['Masked Aadhaar', maskedAad], ['Aadhaar File', aadFile]])}
+          ${card(8, 'Customer Consent', [['Consent Status', 'Explicit Consent Granted ✓'], ['Timestamp', new Date().toLocaleString('en-IN')]])}
+        </div>`;
       }
     }
     const nb = document.getElementById('fwNextBtn');
@@ -483,6 +508,13 @@
     }, 500);
   }
 
+  function goToWizStep(targetStep) {
+    const modal = document.getElementById('evFinWizardModal');
+    if (!modal) return;
+    const cur = modal._step || 1;
+    wizStep(targetStep - cur);
+  }
+
   function handleKycFile(input, infoId) {
     const file = input.files?.[0];
     const info = document.getElementById(infoId);
@@ -512,6 +544,7 @@
     onWizModelChange,
     close8StepWizard,
     wizStep,
+    goToWizStep,
     onCityInput,
     handleKycFile,
     submitQuickGrievance,
