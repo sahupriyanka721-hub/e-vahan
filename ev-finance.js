@@ -322,10 +322,14 @@
           <div id="fwConsentList" style="display:flex;flex-direction:column;gap:10px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:14px;"></div>
         </div>
         <div class="fw-step" data-step="8" style="display:none;">
-          <div style="font-size:.84rem;font-weight:700;margin-bottom:8px;">KYC &amp; Documents (Lender-Controlled Status &amp; Reference Only)</div>
-          <div style="font-size:.76rem;color:var(--muted);margin-bottom:10px;">E-VAHAN never collects Aadhaar OTPs, passwords, or PINs. KYC verification is conducted directly by the regulated lender.</div>
-          <label style="display:block;margin-bottom:6px;font-size:.82rem;"><input type="checkbox" checked/> PAN Card Reference Ready</label>
-          <label style="display:block;margin-bottom:6px;font-size:.82rem;"><input type="checkbox" checked/> Identity &amp; Address Proof Ready</label>
+          <div style="font-size:.84rem;font-weight:700;margin-bottom:6px;">KYC &amp; Documents (Lender-Controlled Status &amp; Reference Only)</div>
+          <div style="font-size:.76rem;color:var(--muted);margin-bottom:12px;">E-VAHAN never collects Aadhaar OTPs, passwords, or PINs. KYC verification is conducted directly by the regulated lender.</div>
+          <div class="form-row cols-2" style="margin-bottom:10px;">
+            <div class="form-group"><label class="form-label">PAN Number</label><input id="fwPanNo" maxlength="10" class="form-input" placeholder="ABCDE1234F" style="text-transform:uppercase;" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')"/></div>
+            <div class="form-group"><label class="form-label">Upload PAN Card (JPG/PNG/PDF, max 5MB)</label><input id="fwPanFile" type="file" accept=".jpg,.jpeg,.png,.pdf" class="form-input" onchange="EVahanFinance.handleKycFile(this,'fwPanFileInfo')"/><small id="fwPanFileInfo" style="font-size:.72rem;color:#064E3B;"></small></div>
+            <div class="form-group"><label class="form-label">Aadhaar Number</label><input id="fwAadhaarNo" maxlength="14" class="form-input" placeholder="XXXX XXXX XXXX" oninput="const d=this.value.replace(/\D/g,'').slice(0,12);this.value=d.replace(/(\d{4})(?=\d)/g,'$1 ')"/></div>
+            <div class="form-group"><label class="form-label">Upload Aadhaar Card (JPG/PNG/PDF, max 5MB)</label><input id="fwAadhaarFile" type="file" accept=".jpg,.jpeg,.png,.pdf" class="form-input" onchange="EVahanFinance.handleKycFile(this,'fwAadhaarFileInfo')"/><small id="fwAadhaarFileInfo" style="font-size:.72rem;color:#064E3B;"></small></div>
+          </div>
           <label style="display:block;font-size:.82rem;"><input type="checkbox" checked/> Income / Bank Statement Ready</label>
         </div>
         <div class="fw-step" data-step="9" style="display:none;">
@@ -412,7 +416,10 @@
     if (cur === 9) {
       const rev = document.getElementById('fwReviewBox');
       if (rev) {
-        rev.innerHTML = `<strong>Review Summary</strong><div style="margin-top:6px;line-height:1.6;">Applicant: <strong>${document.getElementById('fwName')?.value||'-'}</strong> • Address: <strong>${document.getElementById('fwAddress')?.value||'-'}</strong> • Father: <strong>${document.getElementById('fwFather')?.value||'-'}</strong> • Mother: <strong>${document.getElementById('fwMother')?.value||'-'}</strong> • Marital: <strong>${document.getElementById('fwMarital')?.value||'Single'}</strong> • Emergency: <strong>${document.getElementById('fwEmgName')?.value||'-'} (${document.getElementById('fwEmgMob')?.value||'-'})</strong></div>`;
+        const rawAad = (document.getElementById('fwAadhaarNo')?.value || '').replace(/\D/g, '');
+        const maskedAad = rawAad.length >= 4 ? `XXXX XXXX ${rawAad.slice(-4)}` : '-';
+        const panVal = document.getElementById('fwPanNo')?.value || '-';
+        rev.innerHTML = `<strong>Review Summary</strong><div style="margin-top:6px;line-height:1.6;">Applicant: <strong>${document.getElementById('fwName')?.value||'-'}</strong> • Address: <strong>${document.getElementById('fwAddress')?.value||'-'}</strong> • PAN: <strong>${panVal}</strong> • Aadhaar: <strong>${maskedAad}</strong> • Father: <strong>${document.getElementById('fwFather')?.value||'-'}</strong> • Mother: <strong>${document.getElementById('fwMother')?.value||'-'}</strong> • Marital: <strong>${document.getElementById('fwMarital')?.value||'Single'}</strong> • Emergency: <strong>${document.getElementById('fwEmgName')?.value||'-'} (${document.getElementById('fwEmgMob')?.value||'-'})</strong></div>`;
       }
     }
     const nb = document.getElementById('fwNextBtn');
@@ -476,6 +483,20 @@
     }, 500);
   }
 
+  function handleKycFile(input, infoId) {
+    const file = input.files?.[0];
+    const info = document.getElementById(infoId);
+    if (!file) { if (info) info.textContent = ''; return; }
+    const allowed = ['application/pdf', 'image/jpeg', 'image/png'];
+    if (!allowed.includes(file.type) || file.size > 5 * 1024 * 1024) {
+      alert('Invalid file. Allowed: JPG, PNG, PDF up to 5MB.');
+      input.value = '';
+      if (info) info.textContent = '';
+      return;
+    }
+    if (info) info.textContent = `✓ ${file.name} (${Math.round(file.size / 1024)} KB)`;
+  }
+
   global.EVahanFinance = {
     getPartners,
     renderFinancePartners,
@@ -492,6 +513,7 @@
     close8StepWizard,
     wizStep,
     onCityInput,
+    handleKycFile,
     submitQuickGrievance,
     checkQuickEligibility
   };
