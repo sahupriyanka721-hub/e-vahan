@@ -339,7 +339,7 @@
 
         <div id="fwNavBtns" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px;padding-top:16px;border-top:1px solid #E2E8F0;">
           <button type="button" class="btn-outline-sm" style="min-height:44px;flex:1;min-width:120px;justify-content:center;" onclick="EVahanFinance.wizStep(-1)">&larr; Back</button>
-          <button type="button" id="fwNextBtn" class="btn-primary-sm" style="background:#10B981;min-height:44px;flex:1;min-width:140px;justify-content:center;" onclick="EVahanFinance.wizStep(1)">Save &amp; Continue &rarr;</button>
+          <button type="button" id="fwNextBtn" class="btn-primary-sm" style="background:#10B981;min-height:44px;flex:1;min-width:140px;justify-content:center;" onclick="EVahanFinance.wizStep(1)">Save &amp; Continue</button>
         </div>
       </div>`;
     document.body.appendChild(modal);
@@ -448,7 +448,7 @@
       }
     }
     const nb = document.getElementById('fwNextBtn');
-    if (nb) nb.textContent = cur === 9 ? 'Submit Application' : 'Save & Continue →';
+    if (nb) nb.textContent = cur === 9 ? 'Submit Application' : 'Save & Continue';
   }
 
   function submitQuickGrievance() {
