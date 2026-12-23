@@ -77,6 +77,44 @@
     }
   };
 
+  function makePartnerClient(basePath, expectedRole, tokenKey, userKey, appsKey) {
+    return {
+      KEYS: { tokenKey, userKey, appsKey, expectedRole },
+      async register(payload) {
+        return EVahanAPI.request(`${basePath}/register`, {
+          method: 'POST',
+          body: JSON.stringify({ ...payload, role: expectedRole, partnerType: expectedRole })
+        });
+      },
+      async login(credentials) {
+        const res = await EVahanAPI.request(`${basePath}/login`, {
+          method: 'POST',
+          body: JSON.stringify({ ...credentials, role: expectedRole })
+        });
+        if (res?.user?.role && res.user.role !== expectedRole) {
+          throw new Error(`Access denied: account role is ${res.user.role}, expected ${expectedRole}`);
+        }
+        if (res?.token) localStorage.setItem(tokenKey, res.token);
+        if (res?.user) localStorage.setItem(userKey, JSON.stringify(res.user));
+        return res;
+      },
+      getSession() {
+        try {
+          const u = JSON.parse(localStorage.getItem(userKey) || 'null');
+          return u && u.role === expectedRole ? u : null;
+        } catch (_) { return null; }
+      },
+      logout() {
+        localStorage.removeItem(tokenKey);
+        localStorage.removeItem(userKey);
+      }
+    };
+  }
+
+  EVahanAPI.vehicleVendor = makePartnerClient('/api/v1/vehicle-vendors', 'vehicle_vendor', 'evahan_vehicle_vendor_token', 'evahan_vehicle_vendor_user', 'evahan_vehicle_vendor_apps');
+  EVahanAPI.spareVendor = makePartnerClient('/api/v1/spare-vendors', 'spare_parts_vendor', 'evahan_spare_vendor_token', 'evahan_spare_vendor_user', 'evahan_spare_vendor_apps');
+  EVahanAPI.servicePartner = makePartnerClient('/api/v1/service-partners', 'service_partner', 'evahan_service_partner_token', 'evahan_service_partner_user', 'evahan_service_partner_apps');
+
   window.EVahanAPI = EVahanAPI;
 
   const BANK_PREFIX_MAP = {
