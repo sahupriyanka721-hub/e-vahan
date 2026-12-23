@@ -146,7 +146,25 @@
       openFinDrawer(`Documents — ${a.appId}`, 'Document Management', [['App ID', a.appId], ['Customer', a.customerName], ['Vehicle Quote', d.quote], ['Income Proof', d.income], ['Dealer Invoice', d.invoice], ['Storage', 'Private Encrypted Ref']]);
     } else if (type === 'disb') {
       const d = financeService.getDisbursements()[idx]; if (!d) return;
-      openFinDrawer(`Disbursement — ${d.disbId}`, 'Disbursement', [['Disb ID', d.disbId], ['App ID', d.appId], ['Customer', d.customer], ['Partner', d.partner], ['Sanctioned', fmt(d.sanctioned)], ['Disbursed', fmt(d.disbursed)], ['UTR / Ref', d.utr || '-'], ['Status', d.status]]);
+      const app = financeService.getApplications().find(a => a.appId === d.appId) || {};
+      const offer = financeService.getOffers().find(o => o.appId === d.appId && o.partner === d.partner) || {};
+      const balance = Math.max(0, Number(d.sanctioned || 0) - Number(d.disbursed || 0));
+      const mob = String(app.mobile || d.mobile || '');
+      const maskedMob = mob.length >= 4 ? `XXXXXX${mob.slice(-4)}` : '—';
+      const hist = Array.isArray(app.history) ? app.history : [];
+      const cardStyle = 'border-radius:12px;border:1px solid #E5E7EB;background:#FFFFFF;padding:20px;';
+      const lblStyle = 'font-size:.72rem;color:#6B7280;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;';
+      const kv = (k, v) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #F3F4F6;font-size:.82rem;"><span style="color:#6B7280;">${k}</span><strong style="text-align:right;">${v ?? '—'}</strong></div>`;
+      const customBodyHtml = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">1. Disbursement Summary</div>${kv('Disbursement ID', d.disbId)}${kv('Application ID', d.appId)}${kv('Status', d.status)}${kv('Disbursed Date', d.date || '—')}${kv('Payment Mode', d.mode || 'NEFT / RTGS')}${kv('UTR / Bank Ref', d.utr || '—')}${kv('Approved By', d.approvedBy || 'Finance Admin')}${kv('Remarks', d.remarks || '—')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">2. Financial Breakdown</div>${kv('Vehicle Price', app.vehiclePrice ? fmt(app.vehiclePrice) : '—')}${kv('Down Payment', app.downPayment ? fmt(app.downPayment) : '—')}${kv('Sanctioned Loan', fmt(d.sanctioned || 0))}${kv('Processing Fee', offer.fee ? fmt(offer.fee) : '—')}${kv('Net Disbursed', fmt(d.disbursed || 0))}${kv('Balance Pending', fmt(balance))}${kv('Interest Rate / Tenure', `${offer.rate || app.rate || '—'}% / ${app.tenureMonths || 36}M`)}${kv('Monthly EMI', offer.emi ? fmt(offer.emi) : '—')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">3. Customer Details</div>${kv('Full Name', d.customer || app.customerName || '—')}${kv('Mobile', maskedMob)}${kv('Email', app.email || '—')}${kv('City / Address', `${app.city || '—'}${app.address ? ', ' + app.address : ''}`)}${kv('KYC Status', 'Verified (Lender)')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">4. Vehicle &amp; Dealer / Vendor Details</div>${kv('Vehicle', `${app.vehicleBrand || ''} ${app.vehicleModel || ''}`.trim() || '—')}${kv('Variant / Color', app.vehicleVariant || '—')}${kv('VIN / Chassis', d.vin || '—')}${kv('Dealer / Vendor', app.vendorName || d.dealer || 'Assigned Dealership')}${kv('Payout Recipient', d.recipient || 'Dealer Account')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">5. Finance Partner &amp; Bank Transfer</div>${kv('Finance Partner', d.partner || '—')}${kv('IFSC / Branch', d.ifsc || '—')}${kv('Beneficiary Account', d.accLast4 ? `XXXX XXXX ${d.accLast4}` : 'XXXX XXXX 4821')}${kv('Sanction Ref', app.sanctionRef || '—')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">6. Audit Timeline</div><div style="max-height:200px;overflow-y:auto;">${hist.length ? hist.map(h => `<div style="border-left:3px solid #10B981;padding:4px 8px;margin-bottom:6px;font-size:.76rem;"><strong>${h.status}</strong> • ${h.timestamp || h.at || '—'}<div style="color:#6B7280;">By: ${h.updatedBy || 'System'}</div></div>`).join('') : '<div style="font-size:.8rem;color:#6B7280;">No timeline events recorded yet.</div>'}</div></div>
+        </div>`;
+      openFinDrawer(`Disbursement — ${d.disbId}`, 'Disbursement', [], '', { backLabel: 'Disbursement', statusPill: d.status || 'Pending', customBodyHtml });
     } else if (type === 'comm') {
       const r = financeService.getCommRecords()[idx]; if (!r) return;
       const gst = r.gstAmt ?? Math.round((r.amount||0)*0.18), tds = r.tdsAmt ?? Math.round((r.amount||0)*0.05), claw = r.clawbackAmt ?? 0;
