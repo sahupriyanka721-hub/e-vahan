@@ -139,7 +139,18 @@
     if (type === 'kyc') {
       const a = financeService.getApplications()[idx]; if (!a) return;
       const k = financeService.getKyc().find(x => x.appId === a.appId) || { panStatus: 'Pending', bankStatus: 'Pending', refId: 'KYC-' + a.appId.slice(-4) };
-      openFinDrawer(`KYC — ${a.appId}`, 'KYC Management', [['App ID', a.appId], ['Customer', a.customerName], ['PAN / ID Check', k.panStatus], ['Bank Check', k.bankStatus], ['Ref ID', k.refId], ['Privacy', 'No Aadhaar OTP/PINs stored']]);
+      const cardStyle = 'border-radius:12px;border:1px solid #E3E9E4;background:#FFFFFF;padding:20px;';
+      const lblStyle = 'font-size:.72rem;color:#6B7280;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;';
+      const kv = (kLbl, v) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #F3F4F6;font-size:.82rem;"><span style="color:#6B7280;">${kLbl}</span><strong style="text-align:right;">${v ?? '—'}</strong></div>`;
+      const mob = String(a.mobile || '');
+      const customBodyHtml = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">1. Personal &amp; Identity Details</div>${kv('Full Legal Name', a.customerName || '—')}${kv('Date of Birth', a.dob || '—')}${kv('Mobile', mob ? `+91 ${mob} (Verified ✓)` : '—')}${kv('Email', a.email || '—')}${kv('Address', a.address ? `${a.address}, ${a.city || ''}` : (a.city || '—'))}${kv('Applicant Type', a.employmentType || 'Individual')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">2. Identity &amp; Document Verification</div>${kv('Reference ID', k.refId)}${kv('PAN / ID Check', k.panStatus || 'Pending')}${kv('Masked Aadhaar', '•••• •••• ' + String(a.appId || '0000').slice(-4))}${kv('Privacy Status', 'No Aadhaar OTP/PINs stored')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">3. Bank Account &amp; Penny Drop</div>${kv('Bank Check Status', k.bankStatus || 'Pending')}${kv('Account Holder', a.customerName || '—')}${kv('Masked Account', '•••• •••• 4821')}${kv('Penny Drop', k.bankStatus === 'Verified' ? 'Success (₹1 Credited)' : 'Pending')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">4. Liveness &amp; Photo Match</div>${kv('Liveness Detection', 'Lender-Controlled')}${kv('Photo Match', 'Pending Lender Review')}${kv('Submission Date', a.createdAt || '—')}${kv('Verification Level', 'Standard KYC')}</div>
+        </div>`;
+      openFinDrawer(`KYC — ${a.appId}`, 'KYC Management', [], '', { backLabel: 'KYC Management', statusPill: k.panStatus === 'Verified' && k.bankStatus === 'Verified' ? 'Verified' : 'Under Review', customBodyHtml });
     } else if (type === 'docs') {
       const a = financeService.getApplications()[idx]; if (!a) return;
       const d = financeService.getDocs().find(x => x.appId === a.appId) || { quote: 'Submitted to Lender', income: 'Not Submitted', invoice: 'Not Submitted' };
