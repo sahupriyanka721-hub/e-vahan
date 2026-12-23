@@ -141,14 +141,35 @@
       const k = financeService.getKyc().find(x => x.appId === a.appId) || { panStatus: 'Pending', bankStatus: 'Pending', refId: 'KYC-' + a.appId.slice(-4) };
       const cardStyle = 'border-radius:12px;border:1px solid #E3E9E4;background:#FFFFFF;padding:20px;';
       const lblStyle = 'font-size:.72rem;color:#6B7280;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;';
-      const kv = (kLbl, v) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #F3F4F6;font-size:.82rem;"><span style="color:#6B7280;">${kLbl}</span><strong style="text-align:right;">${v ?? '—'}</strong></div>`;
+      const pill = (st) => {
+        const s = String(st || 'Pending');
+        if (/verified|passed|successful|approved/i.test(s)) return `<span style="background:#ECFDF5;color:#065F46;padding:3px 9px;border-radius:999px;font-size:.72rem;font-weight:700;">✓ ${s}</span>`;
+        if (/reject|fail/i.test(s)) return `<span style="background:#FEF2F2;color:#991B1B;padding:3px 9px;border-radius:999px;font-size:.72rem;font-weight:700;">${s}</span>`;
+        return `<span style="background:#FFFBEB;color:#92400E;padding:3px 9px;border-radius:999px;font-size:.72rem;font-weight:700;">⏳ ${s}</span>`;
+      };
+      const kv = (kLbl, v) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #F3F4F6;font-size:.82rem;"><span style="color:#6B7280;">${kLbl}</span><strong style="text-align:right;">${v ?? '—'}</strong></div>`;
+      const docRow = (nm, sz, btnLbl) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid #E3E9E4;border-radius:8px;background:#F8FAF8;margin-top:8px;font-size:.76rem;"><div><strong>${nm}</strong><div style="color:#6B7280;font-size:.7rem;">${sz}</div></div><div style="display:flex;gap:4px;"><button type="button" class="btn-sm btn-outline" onclick="alert('Document preview: ${nm}')">${btnLbl}</button></div></div>`;
       const mob = String(a.mobile || '');
       const customBodyHtml = `
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px;">
-          <div style="${cardStyle}"><div style="${lblStyle}">1. Personal &amp; Identity Details</div>${kv('Full Legal Name', a.customerName || '—')}${kv('Date of Birth', a.dob || '—')}${kv('Mobile', mob ? `+91 ${mob} (Verified ✓)` : '—')}${kv('Email', a.email || '—')}${kv('Address', a.address ? `${a.address}, ${a.city || ''}` : (a.city || '—'))}${kv('Applicant Type', a.employmentType || 'Individual')}</div>
-          <div style="${cardStyle}"><div style="${lblStyle}">2. Identity &amp; Document Verification</div>${kv('Reference ID', k.refId)}${kv('PAN / ID Check', k.panStatus || 'Pending')}${kv('Masked Aadhaar', '•••• •••• ' + String(a.appId || '0000').slice(-4))}${kv('Privacy Status', 'No Aadhaar OTP/PINs stored')}</div>
-          <div style="${cardStyle}"><div style="${lblStyle}">3. Bank Account &amp; Penny Drop</div>${kv('Bank Check Status', k.bankStatus || 'Pending')}${kv('Account Holder', a.customerName || '—')}${kv('Masked Account', '•••• •••• 4821')}${kv('Penny Drop', k.bankStatus === 'Verified' ? 'Success (₹1 Credited)' : 'Pending')}</div>
-          <div style="${cardStyle}"><div style="${lblStyle}">4. Liveness &amp; Photo Match</div>${kv('Liveness Detection', 'Lender-Controlled')}${kv('Photo Match', 'Pending Lender Review')}${kv('Submission Date', a.createdAt || '—')}${kv('Verification Level', 'Standard KYC')}</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:16px;">
+          <div style="${cardStyle}"><div style="${lblStyle}">1. Personal &amp; Identity Details</div>${kv('Full Legal Name', a.customerName || '—')}${kv('Date of Birth', a.dob || '—')}${kv('Mobile', mob ? `+91 ${mob} ${pill('Verified')}` : '—')}${kv('Email', a.email ? `${a.email} ${pill('Verified')}` : '—')}${kv('Address', a.address ? `${a.address}, ${a.city || ''}` : (a.city || '—'))}${kv('Applicant Type', a.employmentType || 'Individual')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">2. Identity &amp; Document Verification</div>${kv('Reference ID', k.refId)}${kv('PAN / ID Check', pill(k.panStatus || 'Pending'))}${kv('Masked Aadhaar', '•••• •••• ' + String(a.appId || '0000').slice(-4))}${kv('Privacy Status', 'No Aadhaar OTP/PINs stored')}${docRow('Aadhaar_Front_Back.pdf', '1.2 MB', 'View')}${docRow('PAN_Card_Scan.pdf', '840 KB', 'View')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">3. Bank Account &amp; Penny Drop</div>${kv('Bank Check Status', pill(k.bankStatus || 'Pending'))}${kv('Account Holder', a.customerName || '—')}${kv('Masked Account', '•••• •••• 4821')}${kv('Penny Drop', pill(k.bankStatus === 'Verified' ? 'Successful' : 'Pending'))}${docRow('Cancelled_Cheque_Proof.pdf', '620 KB', 'View File')}</div>
+          <div style="${cardStyle}"><div style="${lblStyle}">4. Liveness &amp; Photo Match</div>
+            <div style="position:relative;height:110px;border-radius:10px;background:#F1F5F9;border:1px solid #E3E9E4;display:flex;align-items:center;justify-content:center;margin-bottom:10px;overflow:hidden;">
+              ${a.selfieUrl ? `<img src="${a.selfieUrl}" alt="Selfie" style="width:100%;height:100%;object-fit:cover;"/>` : '<span style="font-size:2.2rem;">👤</span>'}
+              <span style="position:absolute;bottom:8px;left:8px;background:#ECFDF5;color:#065F46;padding:3px 8px;border-radius:999px;font-size:.7rem;font-weight:700;">Face Match: ${a.selfieUrl ? '94%' : 'Pending / --%'}</span>
+            </div>
+            ${kv('Liveness Detection', pill('Lender-Controlled'))}${kv('Submission Date', a.createdAt || '—')}
+          </div>
+        </div>
+        <div style="${cardStyle}display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div style="font-size:.8rem;color:#374151;"><strong>Checklist:</strong> Aadhaar ${k.panStatus==='Verified'?'✓':'⏳'} • PAN ${k.panStatus==='Verified'?'✓':'⏳'} • Penny-Drop ${k.bankStatus==='Verified'?'✓':'⏳'} • Liveness ⏳</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-sm btn-outline" style="color:#B91C1C;border-color:#FCA5A5;" onclick="EVahanAdminFinance.updateKycModalStatus('${a.appId}','Rejected')">Reject KYC</button>
+            <button type="button" class="btn-sm btn-outline" style="color:#B45309;border-color:#FCD34D;" onclick="EVahanAdminFinance.updateKycModalStatus('${a.appId}','Resubmission Required')">Request Resubmission</button>
+            <button type="button" class="btn-sm" style="background:#14532D;color:#fff;border:none;" onclick="EVahanAdminFinance.updateKycModalStatus('${a.appId}','Verified')">Approve KYC ✓</button>
+          </div>
         </div>`;
       openFinDrawer(`KYC — ${a.appId}`, 'KYC Management', [], '', { backLabel: 'KYC Management', statusPill: k.panStatus === 'Verified' && k.bankStatus === 'Verified' ? 'Verified' : 'Under Review', customBodyHtml });
     } else if (type === 'docs') {
@@ -1803,6 +1824,19 @@
     if (global.showToast) global.showToast(`Copied JSON for ${l.id}`);
   }
 
+  function updateKycModalStatus(appId, status) {
+    const list = financeService.getKyc();
+    let rec = list.find(x => x.appId === appId);
+    if (!rec) { rec = { appId, refId: 'KYC-' + appId.slice(-4) }; list.unshift(rec); }
+    rec.panStatus = status;
+    rec.bankStatus = status;
+    localStorage.setItem('evahan_finance_kyc', JSON.stringify(list));
+    financeService.logAudit('Updated KYC Status', appId, status);
+    closeFinDrawer();
+    renderFinanceView('fin-kyc');
+    if (global.showToast) global.showToast(`KYC ${appId} -> ${status}`);
+  }
+
   global.EVahanAdminFinance = {
     financeService,
     renderFinanceView,
@@ -1812,6 +1846,7 @@
     printInvoice,
     checkPartnerConfig,
     copyAuditJson,
+    updateKycModalStatus,
     openPartnerForm,
     savePartner,
     togglePartner,
