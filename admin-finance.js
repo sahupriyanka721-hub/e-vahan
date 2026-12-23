@@ -154,7 +154,31 @@
     } else if (type === 'docs') {
       const a = financeService.getApplications()[idx]; if (!a) return;
       const d = financeService.getDocs().find(x => x.appId === a.appId) || { quote: 'Submitted to Lender', income: 'Not Submitted', invoice: 'Not Submitted' };
-      openFinDrawer(`Documents — ${a.appId}`, 'Document Management', [['App ID', a.appId], ['Customer', a.customerName], ['Vehicle Quote', d.quote], ['Income Proof', d.income], ['Dealer Invoice', d.invoice], ['Storage', 'Private Encrypted Ref']]);
+      const cardStyle = 'border-radius:12px;border:1px solid #E3E9E4;background:#FFFFFF;padding:18px;';
+      const docTbl = (rows) => `<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.76rem;"><thead><tr style="background:#F8FAF8;text-align:left;color:#6B7280;"><th style="padding:6px;">Document</th><th style="padding:6px;">Size</th><th style="padding:6px;">Status</th><th style="padding:6px;">Actions</th></tr></thead><tbody>${rows.map(([nm, sz, st, act]) => `<tr style="border-bottom:1px solid #F3F4F6;"><td style="padding:6px;"><strong>${nm}</strong></td><td style="padding:6px;">${sz}</td><td style="padding:6px;"><span class="badge ${st.includes('Verified')||st.includes('Approved')?'b-green':''}">${st}</span></td><td style="padding:6px;">${act}</td></tr>`).join('')}</tbody></table></div>`;
+      const customBodyHtml = `
+        <div style="${cardStyle}margin-bottom:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;font-size:.8rem;">
+          <div><span style="color:#6B7280;">APP ID</span><br/><strong>${a.appId}</strong></div>
+          <div><span style="color:#6B7280;">Customer</span><br/><strong>${a.customerName || '—'}</strong></div>
+          <div><span style="color:#6B7280;">Vehicle Model</span><br/><strong>${a.vehicleBrand || ''} ${a.vehicleModel || '—'}</strong></div>
+          <div><span style="color:#6B7280;">Storage Encryption</span><br/><span class="badge b-green">Private Encrypted (ENC-DOC-${String(a.appId).slice(-6)})</span></div>
+          <div><span style="color:#6B7280;">Last Updated</span><br/><strong>${d.updatedAt || a.createdAt || '—'}</strong></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:16px;">
+          <div style="${cardStyle}"><div style="font-weight:800;color:#14532D;font-size:.84rem;margin-bottom:8px;">1. Identity &amp; KYC Documents</div>${docTbl([['Aadhaar Card (Masked)', '1.2 MB', 'Verified ✓', '<button class="btn-sm btn-outline" onclick="alert(\'Private Encrypted Preview\')">View</button>'], ['PAN Card (Scan)', '840 KB', 'Verified ✓', '<button class="btn-sm btn-outline" onclick="alert(\'Private Encrypted Preview\')">View</button>'], ['Applicant Photograph', '420 KB', 'Verified ✓', '<button class="btn-sm btn-outline" onclick="alert(\'Private Encrypted Preview\')">View</button>']])}</div>
+          <div style="${cardStyle}"><div style="font-weight:800;color:#14532D;font-size:.84rem;margin-bottom:8px;">2. Vehicle &amp; Purchase Documents</div>${docTbl([['Vehicle Booking Quote', '940 KB', d.quote || 'Submitted', '<button class="btn-sm btn-outline" onclick="alert(\'Private Encrypted Preview\')">View</button>'], ['Dealer Proforma Invoice', '—', d.invoice || 'Not Submitted', '<button class="btn-sm btn-outline" onclick="alert(\'Requested Dealer\')">Request Dealer</button>']])}</div>
+          <div style="${cardStyle}"><div style="font-weight:800;color:#14532D;font-size:.84rem;margin-bottom:8px;">3. Income &amp; Financial Proofs</div>${docTbl([['Income / Bank Statement', '2.4 MB', d.income || 'Pending Review', '<button class="btn-sm btn-outline" onclick="alert(\'Private Encrypted Preview\')">Preview</button>'], ['ITR / Form 16', '—', 'Not Submitted', '<button class="btn-sm btn-outline" onclick="alert(\'Requested Customer\')">Request</button>']])}</div>
+          <div style="${cardStyle}"><div style="font-weight:800;color:#14532D;font-size:.84rem;margin-bottom:8px;">4. Address &amp; Collateral Documents</div>${docTbl([['Address Proof', '1.5 MB', 'Verified ✓', '<button class="btn-sm btn-outline" onclick="alert(\'Private Encrypted Preview\')">View</button>'], ['Loan Agreement / NACH', '—', 'Pending E-Sign', '<button class="btn-sm btn-outline" onclick="alert(\'Draft Ready\')">View Draft</button>']])}</div>
+        </div>
+        <div style="${cardStyle}display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div style="font-size:.78rem;color:#374151;"><strong>Checklist:</strong> Identity: ✓ Verified • Vehicle: ⏳ ${d.invoice || 'Pending'} • Income: ⏳ ${d.income || 'Pending'} • Address: ✓ Verified</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-sm btn-outline" style="color:#B91C1C;border-color:#FCA5A5;" onclick="EVahanAdminFinance.closeFinDrawer()">Reject Document</button>
+            <button type="button" class="btn-sm btn-outline" style="color:#B45309;border-color:#FCD34D;" onclick="EVahanAdminFinance.closeFinDrawer()">Request Missing</button>
+            <button type="button" class="btn-sm btn-primary" onclick="EVahanAdminFinance.closeFinDrawer()">Approve Verified ✓</button>
+          </div>
+        </div>`;
+      openFinDrawer(`Documents — ${a.appId}`, 'Document Management', [], '', { backLabel: 'Document Management', statusPill: 'Partially Verified', customBodyHtml });
     } else if (type === 'disb') {
       const d = financeService.getDisbursements()[idx]; if (!d) return;
       const app = financeService.getApplications().find(a => a.appId === d.appId) || {};
