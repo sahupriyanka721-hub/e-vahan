@@ -693,16 +693,13 @@ tbody td{padding:12px 16px;font-size:.84rem;color:var(--text);vertical-align:mid
       <div class="form-wrap">
         <div class="form-section-header"><i class="fas fa-images"></i> B. Product Images & Media</div>
         <div class="form-body">
-          <div class="upload-zone" onclick="triggerUpload()">
+          <div class="upload-zone" id="productUploadZone" onclick="triggerUpload()" ondragover="event.preventDefault();this.style.borderColor='var(--primary-mid)';this.style.background='var(--bg-soft)'" ondragleave="this.style.borderColor='';this.style.background=''" ondrop="handleProductDrop(event)">
             <i class="fas fa-cloud-upload-alt"></i>
             <div class="upload-zone-title">Drag & Drop images or click to upload</div>
             <div class="upload-zone-hint">Main image + gallery images. JPEG, JPG, PNG, WEBP. Max 5MB each.</div>
           </div>
-          <div class="img-preview-row">
-            <div class="img-preview" style="border:2px solid var(--primary-mid);position:relative;">🔋<span class="img-remove"><i class="fas fa-times"></i></span><span style="position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:.5rem;background:var(--primary-mid);color:white;font-weight:700;">MAIN</span></div>
-            <div class="img-preview">📷<span class="img-remove"><i class="fas fa-times"></i></span></div>
-            <div class="img-preview">📷<span class="img-remove"><i class="fas fa-times"></i></span></div>
-            <div class="img-preview" style="border-style:dashed;cursor:pointer;color:var(--text-mid)"><i class="fas fa-plus"></i></div>
+          <div class="img-preview-row" id="imgPreviewRow">
+            <div class="img-preview" style="border-style:dashed;cursor:pointer;color:var(--text-mid)" onclick="triggerUpload()" title="Add Product Image"><i class="fas fa-plus"></i></div>
           </div>
           <div class="form-row full" style="margin-top:16px;">
             <div class="form-group"><label class="form-label">Product Video URL (optional)</label><input type="url" class="form-input" placeholder="YouTube or video URL"/></div>
@@ -1608,9 +1605,57 @@ function addCompatRow(){
 }
 function removeCompatRow(btn){btn.closest('.compatibility-row').remove();}
 
-// ── FILE UPLOAD TRIGGER ──
+// ── FILE UPLOAD & IMAGE PREVIEW ──
+let productImages = [];
+function handleProductFiles(files){
+  const allowed = ['image/jpeg','image/jpg','image/png','image/webp'];
+  Array.from(files || []).forEach(file => {
+    if(!allowed.includes(file.type)){
+      showToast('Only JPEG, JPG, PNG, WEBP images are allowed.', 'Invalid File', 'error');
+      return;
+    }
+    if(file.size > 5 * 1024 * 1024){
+      showToast(file.name + ' exceeds 5MB limit.', 'File Too Large', 'error');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function(e){
+      if(e.target && e.target.result){
+        productImages.push(e.target.result);
+        renderProductImages();
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function handleProductDrop(e){
+  e.preventDefault();
+  const zone = document.getElementById('productUploadZone');
+  if(zone){ zone.style.borderColor=''; zone.style.background=''; }
+  if(e.dataTransfer && e.dataTransfer.files) handleProductFiles(e.dataTransfer.files);
+}
+function renderProductImages(){
+  const row = document.getElementById('imgPreviewRow');
+  if(!row) return;
+  const thumbs = productImages.map((imgDataUrl, idx) => `
+    <div class="img-preview" style="${idx===0 ? 'border:2px solid var(--primary-mid);' : ''}position:relative;overflow:hidden;">
+      <img src="${imgDataUrl}" alt="Product Image" style="width:100%;height:100%;object-fit:cover;display:block;" />
+      <span class="img-remove" onclick="removeProductImage(${idx})" title="Remove image"><i class="fas fa-times"></i></span>
+      ${idx===0 ? '<span style="position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:.5rem;background:var(--primary-mid);color:white;font-weight:700;">MAIN</span>' : ''}
+    </div>`).join('');
+  row.innerHTML = thumbs + '<div class="img-preview" style="border-style:dashed;cursor:pointer;color:var(--text-mid)" onclick="triggerUpload()" title="Add Product Image"><i class="fas fa-plus"></i></div>';
+}
+function removeProductImage(idx){
+  productImages.splice(idx, 1);
+  renderProductImages();
+}
 function triggerUpload(){
-  const i=document.createElement('input');i.type='file';i.accept='image/*,.pdf';i.click();
+  const i=document.createElement('input');
+  i.type='file';
+  i.accept='image/jpeg,image/jpg,image/png,image/webp';
+  i.multiple=true;
+  i.onchange=function(){ if(i.files) handleProductFiles(i.files); };
+  i.click();
 }
 
 // ── CONFIRM LOGOUT ──
@@ -2096,7 +2141,7 @@ async function submitSpareProductToBackend(){
     try {
       await window.EVahanAPI.request('/vendor/products', {
         method:'POST',
-        body: JSON.stringify({ name, brand, sku, category, subcategory, sellingPrice, mrp, stock, description: desc })
+        body: JSON.stringify({ name, brand, sku, category, subcategory, sellingPrice, mrp, stock, description: desc, images: productImages })
       });
       showToast('Product submitted to Admin Panel for approval (Pending Approval)!', 'Submitted for Approval', 'success');
       await loadVendorProducts();
