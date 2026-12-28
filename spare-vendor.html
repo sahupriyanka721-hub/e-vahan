@@ -498,8 +498,8 @@ tbody td{padding:12px 16px;font-size:.84rem;color:var(--text);vertical-align:mid
       </div>
       <div class="stats-grid">
         <div class="stat-card">
-          <div class="stat-card-top"><div class="stat-icon" style="background:#f0fdf4">📦</div><div class="stat-trend trend-up">↑ 12%</div></div>
-          <div class="stat-value">248</div><div class="stat-label">Total Products</div>
+          <div class="stat-card-top"><div class="stat-icon" style="background:#f0fdf4">📦</div></div>
+          <div class="stat-value" id="svKpiTotal">0</div><div class="stat-label">Total Products</div>
         </div>
         <div class="stat-card">
           <div class="stat-card-top"><div class="stat-icon" style="background:#dcfce7">✅</div></div>
@@ -555,15 +555,10 @@ tbody td{padding:12px 16px;font-size:.84rem;color:var(--text);vertical-align:mid
             <svg class="donut-svg" viewBox="0 0 36 36">
               <circle cx="18" cy="18" r="15.9" fill="none" stroke="#E3E9E4" stroke-width="3.8"/>
               <circle cx="18" cy="18" r="15.9" fill="none" stroke="#16A34A" stroke-width="3.8" stroke-dasharray="35 65" stroke-dashoffset="25"/>
-              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#B7F34A" stroke-width="3.8" stroke-dasharray="25 75" stroke-dashoffset="-10"/>
-              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#0ea5e9" stroke-width="3.8" stroke-dasharray="20 80" stroke-dashoffset="-35"/>
-              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#f59e0b" stroke-width="3.8" stroke-dasharray="20 80" stroke-dashoffset="-55"/>
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#E5E7EB" stroke-width="3.8"/>
             </svg>
-            <div class="donut-legend">
-              <div class="donut-leg-item"><div class="donut-dot" style="background:#16A34A"></div><span>Batteries (35%)</span></div>
-              <div class="donut-leg-item"><div class="donut-dot" style="background:#B7F34A"></div><span>Chargers (25%)</span></div>
-              <div class="donut-leg-item"><div class="donut-dot" style="background:#0ea5e9"></div><span>Motors (20%)</span></div>
-              <div class="donut-leg-item"><div class="donut-dot" style="background:#f59e0b"></div><span>Others (20%)</span></div>
+            <div class="donut-legend" id="svDonutLegend">
+              <div style="font-size:.82rem;color:#6B7280;">No sales yet</div>
             </div>
           </div>
         </div>
@@ -574,21 +569,15 @@ tbody td{padding:12px 16px;font-size:.84rem;color:var(--text);vertical-align:mid
         <div class="section-card">
           <div class="section-card-header"><span class="section-card-title">Recent Orders</span><a class="link-btn" onclick="showPage('orders',null)">View All →</a></div>
           <table><thead><tr><th>Order ID</th><th>Product</th><th>Amount</th><th>Status</th></tr></thead>
-          <tbody>
-            <tr><td>#ORD-5821</td><td>EV Battery 60V</td><td>₹8,500</td><td><span class="badge badge-yellow">Pending</span></td></tr>
-            <tr><td>#ORD-5820</td><td>Motor Controller</td><td>₹3,200</td><td><span class="badge badge-blue">Processing</span></td></tr>
-            <tr><td>#ORD-5819</td><td>Charger 72V</td><td>₹1,800</td><td><span class="badge badge-green">Delivered</span></td></tr>
-            <tr><td>#ORD-5818</td><td>Tyre Set 10"</td><td>₹2,400</td><td><span class="badge badge-green">Delivered</span></td></tr>
+          <tbody id="svRecentOrdersBody">
+            <tr><td colspan="4" style="text-align:center;color:#6B7280;padding:16px;">No orders yet</td></tr>
           </tbody></table>
         </div>
         <div class="section-card">
           <div class="section-card-header"><span class="section-card-title">Low Stock Alerts</span><a class="link-btn" onclick="showPage('inventory',null)">Manage →</a></div>
           <table><thead><tr><th>Product</th><th>SKU</th><th>Stock</th></tr></thead>
-          <tbody>
-            <tr><td>EV Battery 48V 20Ah</td><td>BAT-4820</td><td><span class="badge badge-red">3 left</span></td></tr>
-            <tr><td>Hub Motor 250W</td><td>MOT-250</td><td><span class="badge badge-orange">5 left</span></td></tr>
-            <tr><td>LED Headlight Kit</td><td>LGT-HD1</td><td><span class="badge badge-yellow">8 left</span></td></tr>
-            <tr><td>Brake Caliper Set</td><td>BRK-C01</td><td><span class="badge badge-orange">6 left</span></td></tr>
+          <tbody id="svLowStockBody">
+            <tr><td colspan="3" style="text-align:center;color:#6B7280;padding:16px;">No low stock alerts</td></tr>
           </tbody></table>
         </div>
       </div>
@@ -597,19 +586,15 @@ tbody td{padding:12px 16px;font-size:.84rem;color:var(--text);vertical-align:mid
         <div class="section-card">
           <div class="section-card-header"><span class="section-card-title">Top Selling Products</span></div>
           <table><thead><tr><th>Product</th><th>Sold</th><th>Revenue</th></tr></thead>
-          <tbody>
-            <tr><td><div class="product-cell"><div class="product-thumb">🔋</div><div><div class="product-name">EV Battery 60V 30Ah</div></div></div></td><td>142</td><td>₹5.68L</td></tr>
-            <tr><td><div class="product-cell"><div class="product-thumb">⚡</div><div><div class="product-name">Fast Charger 72V</div></div></div></td><td>98</td><td>₹1.76L</td></tr>
-            <tr><td><div class="product-cell"><div class="product-thumb">⚙️</div><div><div class="product-name">BLDC Motor 350W</div></div></div></td><td>76</td><td>₹2.28L</td></tr>
+          <tbody id="svTopSellingBody">
+            <tr><td colspan="3" style="text-align:center;color:#6B7280;padding:16px;">No sales data yet</td></tr>
           </tbody></table>
         </div>
         <div class="section-card">
           <div class="section-card-header"><span class="section-card-title">Recent Enquiries</span><a class="link-btn" onclick="showPage('enquiries',null)">View All →</a></div>
           <table><thead><tr><th>Customer</th><th>Product</th><th>Status</th></tr></thead>
-          <tbody>
-            <tr><td>Ramesh K.</td><td>Battery 60V</td><td><span class="badge badge-yellow">New</span></td></tr>
-            <tr><td>Sunita P.</td><td>Charger 48V</td><td><span class="badge badge-blue">In Progress</span></td></tr>
-            <tr><td>Arun M.</td><td>Motor 250W</td><td><span class="badge badge-green">Resolved</span></td></tr>
+          <tbody id="svRecentEnqBody">
+            <tr><td colspan="3" style="text-align:center;color:#6B7280;padding:16px;">No enquiries yet</td></tr>
           </tbody></table>
         </div>
       </div>
