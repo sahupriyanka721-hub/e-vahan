@@ -663,7 +663,15 @@ tbody td{padding:12px 16px;font-size:.84rem;color:var(--text);vertical-align:mid
                 <option value="other">Other EV Spare Parts</option>
               </select>
             </div>
-            <div class="form-group"><label class="form-label">Subcategory</label><input type="text" class="form-input" placeholder="e.g. Lithium Battery"/></div>
+            <div class="form-group">
+              <label class="form-label">Subcategory</label>
+              <select id="productSubcategory" class="form-select" onchange="toggleCustomSubcategory(this.value)">
+                <option value="">Select category first</option>
+              </select>
+              <div id="customSubcategoryWrap" style="display:none;margin-top:6px;">
+                <input id="customProductSubcategory" type="text" class="form-input" placeholder="Enter Subcategory *"/>
+              </div>
+            </div>
           </div>
           <div class="form-row" style="grid-template-columns:1fr 1fr;align-items:start;">
             <div class="form-group">
@@ -1542,7 +1550,51 @@ const specTemplates={
   tyres:`<div class="form-row"><div class="form-group"><label class="form-label">Tyre Size</label><input type="text" class="form-input" placeholder="90/90-10"/></div><div class="form-group"><label class="form-label">Type</label><select class="form-select"><option>Tubeless</option><option>Tube Type</option></select></div></div><div class="form-row"><div class="form-group"><label class="form-label">Load Rating</label><input type="text" class="form-input" placeholder="52J"/></div><div class="form-group"><label class="form-label">Compatible Models</label><input type="text" class="form-input" placeholder="Ola S1 Pro, Ather 450X"/></div></div>`,
   brakes:`<div class="form-row"><div class="form-group"><label class="form-label">Brake Type</label><select class="form-select"><option>Disc Brake</option><option>Drum Brake</option><option>Regenerative</option></select></div><div class="form-group"><label class="form-label">Component Type</label><input type="text" class="form-input" placeholder="Caliper / Disc / Pad"/></div></div><div class="form-row"><div class="form-group"><label class="form-label">Material</label><input type="text" class="form-input" placeholder="Cast Iron / Alloy"/></div><div class="form-group"><label class="form-label">Compatible Models</label><input type="text" class="form-input" placeholder="Enter compatible vehicles"/></div></div>`
 };
+const subcategoryMap = {
+  battery: ['Lithium-ion Battery', 'LiFePO4 Battery', 'Lead-Acid Battery', 'Swappable Battery Pack', 'Battery Management System (BMS)', 'Battery Tray / Enclosure', 'Other'],
+  charger: ['Fast Charger', 'Portable Charger', 'Home Wallbox Charger', 'DC Charger', 'Charging Cable / Gun', 'Adapter / Connector', 'Other'],
+  motor: ['BLDC Hub Motor', 'Mid-Drive Motor', 'Motor Sensor / Bearing', 'Rotor / Stator', 'Other'],
+  controller: ['Motor Controller', 'Throttle / Accelerator', 'Hall Sensor', 'Regenerative Controller', 'Other'],
+  brakes: ['Disc Brake Pad', 'Brake Caliper', 'Brake Lever', 'Drum Brake Shoe', 'Brake Cable / Hose', 'Other'],
+  tyres: ['Tubeless Tyre', 'Tube Tyre', 'Alloy Wheel / Rim', 'Inner Tube', 'Valve / Rim Tape', 'Other'],
+  suspension: ['Front Fork Assembly', 'Rear Shock Absorber', 'Swingarm Bush', 'Spring / Damper', 'Other'],
+  electrical: ['Relay / Fuse', 'Horn / Buzzer', 'Ignition Lock / Key Set', 'Flasher Unit', 'Other'],
+  lights: ['LED Headlight', 'Tail Light / Brake Light', 'Indicator / Turn Signal', 'DRL / Fog Light', 'Other'],
+  wiring: ['Main Wiring Harness', 'Waterproof Connector', 'Charging Port / Socket', 'Battery Terminal Cable', 'Other'],
+  body: ['Body Panel / Fairing', 'Mudguard / Fender', 'Footrest / Stand', 'Visor / Windshield', 'Other'],
+  mirrors: ['Side Mirror', 'Handlebar Grip', 'Mobile Holder / Guard', 'Crash Guard', 'Other'],
+  display: ['Digital Speedometer / Display', 'Instrument Cluster', 'SOC / Battery Indicator', 'Display Bracket', 'Other'],
+  'dc-dc': ['12V DC-DC Converter', 'Isolated DC-DC Converter', 'Step-Down Regulator', 'Other'],
+  switches: ['Handlebar Switchgear', 'Kill / Mode Switch', 'Brake Cut-off Switch', 'Indicator Switch', 'Other'],
+  seats: ['Complete Seat Assembly', 'Seat Cover', 'Backrest / Grab Rail', 'Seat Lock', 'Other'],
+  other: ['Hardware / Fasteners', 'Lubricant / Coolant', 'Diagnostic Tool', 'Other']
+};
+function updateSubcategoryOptions(cat){
+  const subSel = document.getElementById('productSubcategory');
+  const wrap = document.getElementById('customSubcategoryWrap');
+  const customInput = document.getElementById('customProductSubcategory');
+  if(!subSel) return;
+  if(wrap) wrap.style.display = 'none';
+  if(customInput) customInput.value = '';
+  if(!cat || !subcategoryMap[cat]){
+    subSel.innerHTML = '<option value="">Select category first</option>';
+    return;
+  }
+  subSel.innerHTML = '<option value="">Select subcategory</option>' +
+    subcategoryMap[cat].map(s => `<option value="${s}">${s === 'Other' ? 'Other — Specify below' : s}</option>`).join('');
+}
+function toggleCustomSubcategory(val){
+  const wrap = document.getElementById('customSubcategoryWrap');
+  if(wrap) wrap.style.display = val === 'Other' ? 'block' : 'none';
+}
+function getSelectedSubcategory(){
+  const subSel = document.getElementById('productSubcategory');
+  if(!subSel) return '';
+  if(subSel.value === 'Other') return (document.getElementById('customProductSubcategory')?.value || '').trim();
+  return subSel.value || '';
+}
 function updateSpecFields(cat){
+  updateSubcategoryOptions(cat);
   const f=document.getElementById('specFields');
   f.innerHTML=specTemplates[cat]||'<p style="color:var(--text-mid);font-size:.85rem;text-align:center;padding:16px;">Enter basic details for the specification fields of this category.</p>';
 }
@@ -2025,10 +2077,12 @@ async function submitSpareProductToBackend(){
   const form = document.getElementById('page-add-product');
   const inputs = form ? form.querySelectorAll('input, select, textarea') : [];
   const name = (inputs[0]?.value || '').trim();
-  const brand = (inputs[1]?.value || '').trim();
+  const brandSel = document.getElementById('productBrand');
+  const brand = brandSel ? (brandSel.value === 'Other' ? (document.getElementById('customProductBrand')?.value || '').trim() : brandSel.value) : (inputs[1]?.value || '').trim();
   const sku = (inputs[2]?.value || '').trim() || ('SP-' + Date.now().toString().slice(-5));
   const catSel = form ? form.querySelector('select[onchange*="updateSpecFields"]') : null;
   const category = (catSel && catSel.selectedIndex > 0) ? catSel.options[catSel.selectedIndex].text : 'EV Batteries';
+  const subcategory = getSelectedSubcategory();
   const mrp = Number(document.getElementById('mrp')?.value) || Number(document.getElementById('sellPrice')?.value) || 1499;
   const sellingPrice = Number(document.getElementById('sellPrice')?.value) || mrp || 1499;
   const stockInput = form ? form.querySelector('input[placeholder="0"]') : null;
@@ -2042,7 +2096,7 @@ async function submitSpareProductToBackend(){
     try {
       await window.EVahanAPI.request('/vendor/products', {
         method:'POST',
-        body: JSON.stringify({ name, brand, sku, category, sellingPrice, mrp, stock, description: desc })
+        body: JSON.stringify({ name, brand, sku, category, subcategory, sellingPrice, mrp, stock, description: desc })
       });
       showToast('Product submitted to Admin Panel for approval (Pending Approval)!', 'Submitted for Approval', 'success');
       await loadVendorProducts();
