@@ -617,7 +617,7 @@ tbody td{padding:12px 16px;font-size:.84rem;color:var(--text);vertical-align:mid
       <div class="form-wrap">
         <div class="form-section-header"><i class="fas fa-info-circle"></i> A. Basic Product Information</div>
         <div class="form-body">
-          <div class="form-row">
+          <div class="form-row" style="grid-template-columns:1fr 1fr;align-items:start;">
             <div class="form-group"><label class="form-label">Product Name <span class="req">*</span></label><input type="text" class="form-input" placeholder="e.g. EV Battery 60V 30Ah"/></div>
             <div class="form-group"><label class="form-label">Brand <span class="req">*</span></label><input type="text" class="form-input" placeholder="e.g. Loom Solar, Exide"/></div>
           </div>
@@ -626,7 +626,7 @@ tbody td{padding:12px 16px;font-size:.84rem;color:var(--text);vertical-align:mid
             <div class="form-group"><label class="form-label">Product Code</label><input type="text" class="form-input" placeholder="Internal code"/></div>
             <div class="form-group"><label class="form-label">Manufacturer</label><input type="text" class="form-input" placeholder="Manufacturer name"/></div>
           </div>
-          <div class="form-row">
+          <div class="form-row" style="grid-template-columns:1fr 1fr;align-items:start;">
             <div class="form-group">
               <label class="form-label">Product Category <span class="req">*</span></label>
               <select class="form-select" onchange="updateSpecFields(this.value)">
@@ -652,7 +652,7 @@ tbody td{padding:12px 16px;font-size:.84rem;color:var(--text);vertical-align:mid
             </div>
             <div class="form-group"><label class="form-label">Subcategory</label><input type="text" class="form-input" placeholder="e.g. Lithium Battery"/></div>
           </div>
-          <div class="form-row">
+          <div class="form-row" style="grid-template-columns:1fr 1fr;align-items:start;">
             <div class="form-group">
               <label class="form-label">Product Condition <span class="req">*</span></label>
               <select class="form-select"><option>New</option><option>Refurbished</option></select>
@@ -698,7 +698,7 @@ tbody td{padding:12px 16px;font-size:.84rem;color:var(--text);vertical-align:mid
             <div class="form-group"><label class="form-label">Selling Price <span class="req">*</span></label><input type="number" class="form-input" id="sellPrice" placeholder="₹0.00" oninput="calcPrice()"/></div>
             <div class="form-group"><label class="form-label">Purchase Price</label><input type="number" class="form-input" placeholder="₹0.00"/></div>
           </div>
-          <div class="form-row">
+          <div class="form-row" style="grid-template-columns:1fr 1fr;align-items:start;">
             <div class="form-group">
               <label class="form-label">Discount Type</label>
               <select class="form-select"><option>No Discount</option><option>Flat Amount</option><option>Percentage</option></select>
@@ -758,7 +758,7 @@ tbody td{padding:12px 16px;font-size:.84rem;color:var(--text);vertical-align:mid
             <div class="form-group"><label class="form-label">Min. Stock Level</label><input type="number" class="form-input" placeholder="5"/></div>
             <div class="form-group"><label class="form-label">Low Stock Alert At</label><input type="number" class="form-input" placeholder="10"/></div>
           </div>
-          <div class="form-row">
+          <div class="form-row" style="grid-template-columns:1fr 1fr;align-items:start;">
             <div class="form-group">
               <label class="form-label">Stock Status</label>
               <select class="form-select"><option>In Stock</option><option>Out of Stock</option><option>Pre-Order</option></select>
@@ -780,7 +780,7 @@ tbody td{padding:12px 16px;font-size:.84rem;color:var(--text);vertical-align:mid
             <div class="form-group"><label class="form-label">Length (cm)</label><input type="number" class="form-input" placeholder="0"/></div>
             <div class="form-group"><label class="form-label">Width (cm)</label><input type="number" class="form-input" placeholder="0"/></div>
           </div>
-          <div class="form-row">
+          <div class="form-row" style="grid-template-columns:1fr 1fr;align-items:start;">
             <div class="form-group"><label class="form-label">Height (cm)</label><input type="number" class="form-input" placeholder="0"/></div>
             <div class="form-group"><label class="form-label">Dispatch Time</label><select class="form-select"><option>Same Day</option><option>1-2 Days</option><option>2-3 Days</option><option>3-5 Days</option><option>5-7 Days</option></select></div>
           </div>
@@ -797,14 +797,14 @@ tbody td{padding:12px 16px;font-size:.84rem;color:var(--text);vertical-align:mid
       <div class="form-wrap">
         <div class="form-section-header"><i class="fas fa-shield-alt"></i> H. Warranty & Returns</div>
         <div class="form-body">
-          <div class="form-row">
+          <div class="form-row" style="grid-template-columns:1fr 1fr;align-items:start;">
             <div class="form-group"><label class="form-label">Warranty Available</label><select class="form-select"><option>Yes</option><option>No</option></select></div>
             <div class="form-group"><label class="form-label">Warranty Duration</label><input type="text" class="form-input" placeholder="e.g. 12 Months"/></div>
           </div>
           <div class="form-row full">
             <div class="form-group"><label class="form-label">Warranty Terms</label><textarea class="form-textarea" placeholder="Warranty coverage details..." style="min-height:60px;"></textarea></div>
           </div>
-          <div class="form-row">
+          <div class="form-row" style="grid-template-columns:1fr 1fr;align-items:start;">
             <div class="form-group"><label class="form-label">Return Eligible</label><select class="form-select"><option>Yes</option><option>No</option></select></div>
             <div class="form-group"><label class="form-label">Return Window</label><select class="form-select"><option>7 Days</option><option>10 Days</option><option>15 Days</option><option>30 Days</option><option>No Return</option></select></div>
           </div>
@@ -1147,22 +1147,22 @@ tbody td{padding:12px 16px;font-size:.84rem;color:var(--text);vertical-align:mid
           <span class="ptab" onclick="switchPTab(this,'pBrands')">EV Brands</span>
         </div>
         <div class="profile-tab-content active" id="pPersonal">
-          <div class="form-row"><div class="form-group"><label class="form-label">Full Name</label><input type="text" class="form-input" value="Suresh Sharma"/></div><div class="form-group"><label class="form-label">Mobile Number</label><input type="text" class="form-input" value="+91 98765 43210"/></div></div>
-          <div class="form-row"><div class="form-group"><label class="form-label">Email Address</label><input type="email" class="form-input" value="suresh@speedparts.in"/></div><div class="form-group"><label class="form-label">Designation</label><input type="text" class="form-input" value="Owner"/></div></div>
+          <div class="form-row" style="grid-template-columns:1fr 1fr;align-items:start;"><div class="form-group"><label class="form-label">Full Name</label><input type="text" class="form-input" value="Suresh Sharma"/></div><div class="form-group"><label class="form-label">Mobile Number</label><input type="text" class="form-input" value="+91 98765 43210"/></div></div>
+          <div class="form-row" style="grid-template-columns:1fr 1fr;align-items:start;"><div class="form-group"><label class="form-label">Email Address</label><input type="email" class="form-input" value="suresh@speedparts.in"/></div><div class="form-group"><label class="form-label">Designation</label><input type="text" class="form-input" value="Owner"/></div></div>
           <div style="display:flex;justify-content:flex-end;padding-top:16px;"><button class="btn-submit" onclick="showToast('Profile updated!','Saved','success')">Save Changes</button></div>
         </div>
         <div class="profile-tab-content" id="pBusiness">
-          <div class="form-row"><div class="form-group"><label class="form-label">Business Name</label><input type="text" class="form-input" value="SpeedParts Pvt. Ltd."/></div><div class="form-group"><label class="form-label">Business Type</label><select class="form-select"><option selected>Private Limited Company</option></select></div></div>
-          <div class="form-row"><div class="form-group"><label class="form-label">GST Number</label><input type="text" class="form-input" value="27AABCS1234D1Z5"/></div><div class="form-group"><label class="form-label">PAN Number</label><input type="text" class="form-input" value="AABCS1234D"/></div></div>
+          <div class="form-row" style="grid-template-columns:1fr 1fr;align-items:start;"><div class="form-group"><label class="form-label">Business Name</label><input type="text" class="form-input" value="SpeedParts Pvt. Ltd."/></div><div class="form-group"><label class="form-label">Business Type</label><select class="form-select"><option selected>Private Limited Company</option></select></div></div>
+          <div class="form-row" style="grid-template-columns:1fr 1fr;align-items:start;"><div class="form-group"><label class="form-label">GST Number</label><input type="text" class="form-input" value="27AABCS1234D1Z5"/></div><div class="form-group"><label class="form-label">PAN Number</label><input type="text" class="form-input" value="AABCS1234D"/></div></div>
           <div style="display:flex;justify-content:flex-end;padding-top:16px;"><button class="btn-submit" onclick="showToast('Business info saved!','Saved','success')">Save Changes</button></div>
         </div>
         <div class="profile-tab-content" id="pAddress"><p style="color:var(--text-mid);padding:20px;">Business and warehouse address details here.</p></div>
         <div class="profile-tab-content" id="pWarehouse"><p style="color:var(--text-mid);padding:20px;">Warehouse details management here.</p></div>
         <div class="profile-tab-content" id="pBank">
           <p style="font-size:.82rem;color:var(--warning);background:#fffbeb;border:1px solid #fde68a;border-radius:9px;padding:12px;margin-bottom:16px;">⚠️ Bank account changes require additional verification. Contact support to update bank details.</p>
-          <div class="form-row"><div class="form-group"><label class="form-label">Account Holder</label><input type="text" class="form-input" value="Suresh Sharma" readonly/></div><div class="form-group"><label class="form-label">IFSC Code</label><input type="text" id="spareIfsc" maxlength="11" class="form-input" value="SBIN0012345" oninput="if(window.lookupIFSC) lookupIFSC(this, document.getElementById('spareBankName'), document.getElementById('spareBranchName'), document.getElementById('spareIfscStatus'))"/><span class="form-hint" id="spareIfscStatus"></span></div></div>
-          <div class="form-row"><div class="form-group"><label class="form-label">Bank Name</label><input type="text" id="spareBankName" class="form-input" value="State Bank of India" readonly/></div><div class="form-group"><label class="form-label">Branch Name</label><input type="text" id="spareBranchName" class="form-input" value="Pune Main Branch" readonly/></div></div>
-          <div class="form-row"><div class="form-group"><label class="form-label">Account Number</label><input type="text" class="form-input" value="XXXX XXXX 4321" readonly/></div></div>
+          <div class="form-row" style="grid-template-columns:1fr 1fr;align-items:start;"><div class="form-group"><label class="form-label">Account Holder</label><input type="text" class="form-input" value="Suresh Sharma" readonly/></div><div class="form-group"><label class="form-label">IFSC Code</label><input type="text" id="spareIfsc" maxlength="11" class="form-input" value="SBIN0012345" oninput="if(window.lookupIFSC) lookupIFSC(this, document.getElementById('spareBankName'), document.getElementById('spareBranchName'), document.getElementById('spareIfscStatus'))"/><span class="form-hint" id="spareIfscStatus"></span></div></div>
+          <div class="form-row" style="grid-template-columns:1fr 1fr;align-items:start;"><div class="form-group"><label class="form-label">Bank Name</label><input type="text" id="spareBankName" class="form-input" value="State Bank of India" readonly/></div><div class="form-group"><label class="form-label">Branch Name</label><input type="text" id="spareBranchName" class="form-input" value="Pune Main Branch" readonly/></div></div>
+          <div class="form-row" style="grid-template-columns:1fr 1fr;align-items:start;"><div class="form-group"><label class="form-label">Account Number</label><input type="text" class="form-input" value="XXXX XXXX 4321" readonly/></div></div>
         </div>
         <div class="profile-tab-content" id="pCategories"><p style="color:var(--text-mid);padding:20px;">Product category management here.</p></div>
         <div class="profile-tab-content" id="pBrands"><p style="color:var(--text-mid);padding:20px;">Supported EV brands management here.</p></div>
@@ -1446,7 +1446,8 @@ function showPage(id, btn){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   const pg = document.getElementById('page-'+id);
   if(pg) pg.classList.add('active');
-  document.getElementById('topbarTitle').textContent = btn ? btn.querySelector('.nav-link-text')?.textContent.trim() || id : id.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+  const fmtSlug = id.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+  document.getElementById('topbarTitle').textContent = btn ? (btn.querySelector('.nav-link-text')?.textContent.trim() || btn.textContent.trim() || fmtSlug) : fmtSlug;
   document.querySelectorAll('.nav-link,.nav-sub-link').forEach(l=>l.classList.remove('active'));
   if(btn) btn.classList.add('active');
   try { sessionStorage.setItem('evahan_spare_view', id); } catch(e){}
