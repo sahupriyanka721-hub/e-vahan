@@ -1146,6 +1146,18 @@
           <div id="cartCodFeeRow" style="display:${initialCodFee > 0 ? 'flex' : 'none'};justify-content:space-between;margin-bottom:8px;font-size:.86rem;"><span>COD Extra Charge</span><strong>₹${codExtraCharge.toLocaleString('en-IN')}</strong></div>
           <div style="display:flex;justify-content:space-between;padding-top:10px;margin-bottom:14px;border-top:1.5px solid var(--border);font-size:1.05rem;"><strong>Net Payable</strong><strong id="cartNetPayable" style="color:var(--primary);">₹${netPayable.toLocaleString('en-IN')}</strong></div>
           <div style="margin-bottom:14px;padding:12px;background:#fff;border:1px solid var(--border);border-radius:10px;">
+            <div style="font-size:.82rem;font-weight:700;margin-bottom:8px;">Delivery &amp; Contact Details</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+              <input id="cartCustName" class="form-input" placeholder="Full Name *" value="${(state.user?.name || '').replace(/"/g,'&quot;')}" required/>
+              <input id="cartCustPhone" class="form-input" placeholder="Mobile Number *" value="${(state.user?.phone || '').replace(/"/g,'&quot;')}" required/>
+            </div>
+            <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:8px;">
+              <input id="cartCustEmail" type="email" class="form-input" placeholder="Email Address" value="${(state.user?.email || '').replace(/"/g,'&quot;')}"/>
+              <input id="cartCustPin" class="form-input" placeholder="PIN Code *" value="${(state.location?.pin || '').replace(/"/g,'&quot;')}" required/>
+            </div>
+            <input id="cartCustAddress" class="form-input" placeholder="Full Delivery Address (House/Street/Area/City) *" value="${(state.user?.address || state.location?.city || '').replace(/"/g,'&quot;')}" required/>
+          </div>
+          <div style="margin-bottom:14px;padding:12px;background:#fff;border:1px solid var(--border);border-radius:10px;">
             <div style="font-size:.82rem;font-weight:700;margin-bottom:8px;">Select Payment Method</div>
             ${allowOnline ? `<label style="display:flex;align-items:center;gap:8px;font-size:.85rem;margin-bottom:8px;cursor:pointer;"><input type="radio" name="cartPayMethod" value="Online" ${defaultMethod === 'Online' ? 'checked' : ''} onchange="CustomerApp.onPaymentMethodChange(${sub + deliveryCharge}, ${codExtraCharge})"/> <span>Online Payment (UPI / Card / Net Banking)</span></label>` : ''}
             ${allowCod ? `<label style="display:flex;align-items:center;gap:8px;font-size:.85rem;cursor:pointer;"><input type="radio" name="cartPayMethod" value="COD" ${defaultMethod === 'COD' ? 'checked' : ''} onchange="CustomerApp.onPaymentMethodChange(${sub + deliveryCharge}, ${codExtraCharge})"/> <span>Cash on Delivery (COD)${codExtraCharge > 0 ? ' (+₹' + codExtraCharge + ')' : ''}</span></label>` : ''}
@@ -1247,11 +1259,19 @@
   }
 
   async function finalizeSpareOrder(orderPayload) {
-    const { cartItems, total, codCharge, paymentMethod, paymentStatus, transactionId, itemSummary, totalQty, first } = orderPayload;
+    const { cartItems, total, codCharge, paymentMethod, paymentStatus, transactionId, itemSummary, totalQty, first, customerId, customerName, customerPhone, customerEmail, shippingAddress, pincode } = orderPayload;
+    const amountPaid = paymentStatus === 'Paid' ? total : 0;
     const ord = {
       id: 'SO-' + Math.floor(10000 + Math.random() * 89999),
       items: cartItems,
       total,
+      amountPaid,
+      customerId: customerId || '',
+      customerName,
+      customerPhone,
+      customerEmail,
+      shippingAddress,
+      pincode,
       paymentMethod,
       paymentStatus,
       transactionId: transactionId || '',
@@ -1266,19 +1286,24 @@
         method: 'POST',
         body: JSON.stringify({
           orderType: 'Spare Part',
-          customerName: state.user?.name || 'Customer',
-          customerPhone: state.user?.phone || '',
+          customerId: customerId || '',
+          customerName,
+          customerPhone,
+          customerEmail,
+          shippingAddress,
+          pincode,
           itemName: itemSummary,
           sku: first?.sku || '',
           quantity: totalQty,
           grossAmount: total,
           finalAmount: total,
+          amountPaid,
           codCharge: codCharge || 0,
           paymentMethod,
           paymentStatus,
           transactionId: transactionId || '',
           city: state.location.city,
-          pin: state.location.pin,
+          pin: pincode || state.location.pin,
           vendorId: first?.vendorId || '',
           vendorName: first?.vendor || ''
         })
@@ -1293,6 +1318,16 @@
   async function checkoutCart() {
     const cartItems = [...state.cart];
     if (!cartItems.length) return;
+    const customerName = (document.getElementById('cartCustName')?.value || state.user?.name || '').trim();
+    const customerPhone = (document.getElementById('cartCustPhone')?.value || state.user?.phone || '').trim();
+    const customerEmail = (document.getElementById('cartCustEmail')?.value || state.user?.email || '').trim();
+    const shippingAddress = (document.getElementById('cartCustAddress')?.value || state.user?.address || '').trim();
+    const pincode = (document.getElementById('cartCustPin')?.value || state.location?.pin || '').trim();
+    if (!customerName || !customerPhone || !shippingAddress) {
+      showToast('Please enter Full Name, Mobile Number, and Delivery Address', 'error');
+      return;
+    }
+    const customerId = state.user?.id || state.user?._id || '';
     const items = cartItems.map(ci => {
       const p = SPARE_PARTS.find(x => x.id === ci.id);
       return p ? { ...p, qty: ci.qty } : null;
@@ -1305,7 +1340,7 @@
     const first = items[0];
     const itemSummary = items.map(i => `${i.name} (×${i.qty})`).join(', ');
     const totalQty = items.reduce((a, i) => a + (i.qty || 1), 0);
-    const payload = { cartItems, total, codCharge, itemSummary, totalQty, first };
+    const payload = { cartItems, total, codCharge, itemSummary, totalQty, first, customerId, customerName, customerPhone, customerEmail, shippingAddress, pincode };
     if (selectedMethod === 'Online') {
       openPaymentGateway(payload);
       return;

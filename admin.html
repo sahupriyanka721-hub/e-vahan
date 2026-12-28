@@ -1092,17 +1092,21 @@ function openOrderDetail(id){
     .filter(v=>v.status==='Active' && v.approval==='Approved')
     .map(v=>({ _id:v._id, name: v.dealer || v.store, label:`${v.id} — ${v.dealer || v.store} (${v.city})` }));
 
-  const cust = DB.customers.find(c => c.name === o.customer) || {};
-  const custPhone = [o.mobile, o.phone, o.customerPhone, cust.phone].find(x => x && x !== '-') || '—';
-  const custEmail = [o.email, o.customerEmail, cust.email].find(x => x && x !== '-') || '—';
-  const custAddr = [o.shippingAddress, o.deliveryAddress, o.address, cust.address].find(x => x && x !== '-') || '—';
+  const cust = DB.customers.find(c => (o.customerId && (c._id === o.customerId || c.id === o.customerId)) || c.name === (o.customerName || o.customer)) || {};
+  const custName = [o.customerName, o.customer?.name, o.buyerName, o.name, o.customer, cust.name].find(x => x && x !== '-') || '—';
+  const custPhone = [o.customerPhone, o.customer?.phone, o.phone, o.mobile, cust.phone].find(x => x && x !== '-') || '—';
+  const custEmail = [o.customerEmail, o.customer?.email, o.email, cust.email].find(x => x && x !== '-') || '—';
+  const baseAddr = [o.shippingAddress, o.address, o.deliveryAddress, cust.address].find(x => x && x !== '-') || '—';
+  const custPin = o.pincode || o.pin || cust.pincode || '';
+  const custAddr = (baseAddr !== '—' && custPin && !String(baseAddr).includes(custPin)) ? `${baseAddr} - ${custPin}` : baseAddr;
   const resolvedVendor = (o.vendor && o.vendor !== 'Unassigned') ? o.vendor : (o.assignedVendorName || o.vendorName || 'E-VAHAN Authorized EV Hub');
   const tokenPaidAmt = Number(o.tokenAmount || o.tokenPaid || 1000);
   const balanceAtDelivery = Math.max(0, Number(o.amount || 0) - tokenPaidAmt);
   const isSpare = String(o.orderType || '').toLowerCase().includes('spare');
   const cleanItemTitle = String(o.item || '').includes('(×') ? o.item : `${o.item} (×${o.qty||1})`;
   const payMethodLabel = o.paymentMethod || o.paymentMode || o.payMode || 'Online';
-  const spareAmtPaid = o.paymentStatus === 'Paid' ? Number(o.amount || 0) : 0;
+  const spareAmtPaid = o.paymentStatus === 'Paid' ? Number(o.amountPaid || o.totalAmount || o.total || o.amount || 0) : 0;
+  const spareTxnId = o.transactionId || o.txnId || o.paymentId || '—';
   const stageLabels = isSpare
     ? ['Order Received by Vendor', 'Packed & Shipped', 'Delivered']
     : ['Order Received by Vendor', 'PDI & Documentation', 'Delivered & Balance Collected'];
@@ -1125,7 +1129,7 @@ function openOrderDetail(id){
       <div class="card-box" style="margin:0;">
         <strong style="display:block;margin-bottom:10px;color:var(--primary);font-size:.94rem;"><i class="fas fa-user"></i> Customer &amp; Delivery Information</strong>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          ${infoTile('Customer Name', o.customer)}
+          ${infoTile('Customer Name', custName)}
           ${infoTile('Mobile Number', custPhone)}
           ${infoTile('Email Address', custEmail)}
           ${infoTile('Order Date', o.date || '-')}
@@ -1143,7 +1147,7 @@ function openOrderDetail(id){
             ${infoTile('Order Amount', `₹${Number(o.amount||0).toLocaleString('en-IN')}`)}
             ${infoTile('Payment Method', payMethodLabel)}
             ${infoTile('Amount Paid', `₹${spareAmtPaid.toLocaleString('en-IN')}`)}
-            ${(payMethodLabel === 'Online' || o.transactionId) ? infoTile('Transaction ID', o.transactionId || '—') : ''}
+            ${(payMethodLabel === 'Online' || spareTxnId !== '—') ? infoTile('Transaction ID', spareTxnId) : ''}
           ` : `
             ${infoTile('Final Order Amount', `₹${Number(o.amount||0).toLocaleString('en-IN')}`)}
             ${infoTile('Booking Token Paid', `₹${tokenPaidAmt.toLocaleString('en-IN')} <span class="badge b-green" style="font-size:.66rem;">${o.paymentMode||o.payMode||'UPI'} — Token Paid</span>`)}
