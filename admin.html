@@ -1099,12 +1099,19 @@ function openOrderDetail(id){
   const resolvedVendor = (o.vendor && o.vendor !== 'Unassigned') ? o.vendor : (o.assignedVendorName || o.vendorName || 'E-VAHAN Authorized EV Hub');
   const tokenPaidAmt = Number(o.tokenAmount || o.tokenPaid || 1000);
   const balanceAtDelivery = Math.max(0, Number(o.amount || 0) - tokenPaidAmt);
+  const isSpare = String(o.orderType || '').toLowerCase().includes('spare');
+  const cleanItemTitle = String(o.item || '').includes('(×') ? o.item : `${o.item} (×${o.qty||1})`;
+  const payMethodLabel = o.paymentMethod || o.paymentMode || o.payMode || 'Online';
+  const spareAmtPaid = o.paymentStatus === 'Paid' ? Number(o.amount || 0) : 0;
+  const stageLabels = isSpare
+    ? ['Order Received by Vendor', 'Packed & Shipped', 'Delivered']
+    : ['Order Received by Vendor', 'PDI & Documentation', 'Delivered & Balance Collected'];
   const infoTile = (lbl, val) => `<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;"><div style="font-size:.71rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px;">${lbl}</div><div style="font-size:.86rem;font-weight:700;color:var(--text);word-break:break-word;">${val || '-'}</div></div>`;
 
   renderFullPageWrapper(`${o.orderType} Order — ${o.id}`, `
     <div style="background:linear-gradient(135deg,#f0fdf4,#ffffff);border:1px solid #bbf7d0;border-radius:14px;padding:16px 20px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
       <div>
-        <div style="font-size:1.1rem;font-weight:800;color:var(--primary);">${o.item} (×${o.qty||1})</div>
+        <div style="font-size:1.1rem;font-weight:800;color:var(--primary);">${cleanItemTitle}</div>
         <div style="font-size:.82rem;color:var(--muted);margin-top:2px;">Order ID: <strong>${o.id}</strong> • Type: <strong>${o.orderType}</strong> • Placed: <strong>${o.date || '-'}</strong></div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -1132,9 +1139,16 @@ function openOrderDetail(id){
           <div style="grid-column:span 2;">${infoTile('Ordered Item', o.item)}</div>
           ${infoTile('Order Quantity', `${o.qty || 1} Unit(s)`)}
           ${infoTile('Order Category', o.orderType)}
-          ${infoTile('Final Order Amount', `₹${Number(o.amount||0).toLocaleString('en-IN')}`)}
-          ${infoTile('Booking Token Paid', `₹${tokenPaidAmt.toLocaleString('en-IN')} <span class="badge b-green" style="font-size:.66rem;">${o.paymentMode||o.payMode||'UPI'} — Token Paid</span>`)}
-          ${infoTile('Balance Payable at Delivery', `₹${balanceAtDelivery.toLocaleString('en-IN')}`)}
+          ${isSpare ? `
+            ${infoTile('Order Amount', `₹${Number(o.amount||0).toLocaleString('en-IN')}`)}
+            ${infoTile('Payment Method', payMethodLabel)}
+            ${infoTile('Amount Paid', `₹${spareAmtPaid.toLocaleString('en-IN')}`)}
+            ${(payMethodLabel === 'Online' || o.transactionId) ? infoTile('Transaction ID', o.transactionId || '—') : ''}
+          ` : `
+            ${infoTile('Final Order Amount', `₹${Number(o.amount||0).toLocaleString('en-IN')}`)}
+            ${infoTile('Booking Token Paid', `₹${tokenPaidAmt.toLocaleString('en-IN')} <span class="badge b-green" style="font-size:.66rem;">${o.paymentMode||o.payMode||'UPI'} — Token Paid</span>`)}
+            ${infoTile('Balance Payable at Delivery', `₹${balanceAtDelivery.toLocaleString('en-IN')}`)}
+          `}
           ${infoTile('Assigned Vendor / Dealership', `${resolvedVendor} <div style="margin-top:4px;"><span class="badge b-green" style="font-size:.68rem;">Auto-Assigned • Awaiting Vendor Acceptance</span></div>`)}
         </div>
       </div>
@@ -1146,7 +1160,7 @@ function openOrderDetail(id){
         <button type="button" class="btn-sm btn-outline" onclick="const el=document.getElementById('ordEmergencyReassign');el.style.display=el.style.display==='none'?'block':'none';">Reassign Vendor (Emergency Override Only)</button>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-        ${['Order Received by Vendor','PDI & Documentation','Delivered & Balance Collected'].map((st,i)=>`<div style="flex:1;min-width:160px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;"><div style="font-size:.68rem;color:var(--muted);font-weight:700;">STAGE ${i+1}</div><div style="font-size:.8rem;font-weight:700;color:${i===0?'var(--primary)':'var(--text)'};margin-top:2px;">${st}</div></div>`).join('')}
+        ${stageLabels.map((st,i)=>`<div style="flex:1;min-width:160px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;"><div style="font-size:.68rem;color:var(--muted);font-weight:700;">STAGE ${i+1}</div><div style="font-size:.8rem;font-weight:700;color:${i===0?'var(--primary)':'var(--text)'};margin-top:2px;">${st}</div></div>`).join('')}
       </div>
       <div id="ordEmergencyReassign" style="display:none;margin-bottom:12px;padding:12px;background:#fff;border:1px dashed #dc2626;border-radius:10px;">
         <label style="font-size:.76rem;font-weight:700;color:#991b1b;display:block;margin-bottom:4px;">Emergency Vendor Reassignment</label>
@@ -1158,7 +1172,7 @@ function openOrderDetail(id){
       <div class="grid-2" style="margin-bottom:12px;">
         <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Payment Verification Status</label>
           <select id="ordPaySel" class="form-select" style="width:100%;">
-            ${['Pending','Payment Confirmed','Paid','Refunded'].map(p=>`<option ${o.paymentStatus===p?'selected':''}>${p}</option>`).join('')}
+            ${['Pending','COD Pending','Payment Confirmed','Paid','Refunded'].map(p=>`<option ${o.paymentStatus===p?'selected':''}>${p}</option>`).join('')}
           </select>
         </div>
         <div><label style="font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;">Order / Delivery Status</label>
