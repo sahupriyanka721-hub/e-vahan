@@ -832,39 +832,6 @@ tbody td{padding:12px 16px;font-size:.84rem;color:var(--text);vertical-align:mid
         </div>
       </div>
 
-      <div class="form-wrap">
-        <div class="form-section-header"><i class="fas fa-credit-card"></i> I. Payment Options</div>
-        <div class="form-body">
-          <div class="form-row" style="grid-template-columns:1fr 1fr;align-items:start;">
-            <div class="form-group">
-              <label class="form-label">Cash on Delivery (COD)</label>
-              <select id="prodCodAvailable" class="form-select" onchange="toggleCodChargeField(this.value)">
-                <option value="true" selected>Available</option>
-                <option value="false">Not Available</option>
-              </select>
-            </div>
-            <div class="form-group" id="codChargeWrap">
-              <label class="form-label">COD Extra Charge (₹)</label>
-              <input id="prodCodCharge" type="number" min="0" class="form-input" value="0" placeholder="0"/>
-            </div>
-          </div>
-          <div class="form-row" style="grid-template-columns:1fr 1fr;align-items:start;">
-            <div class="form-group">
-              <label class="form-label">Online Payment (UPI / Card / Net Banking)</label>
-              <select id="prodOnlinePayment" class="form-select" onchange="validatePaymentOptions()">
-                <option value="true" selected>Enabled</option>
-                <option value="false">Disabled</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Payment Note (Optional)</label>
-              <input id="prodPaymentNote" type="text" class="form-input" placeholder="e.g. Prepaid orders get priority dispatch"/>
-            </div>
-          </div>
-          <div id="paymentOptionError" style="display:none;color:#dc2626;font-size:.78rem;font-weight:600;margin-top:4px;">Please enable at least one payment method (COD or Online Payment).</div>
-        </div>
-      </div>
-
       <div class="form-footer" style="border-radius:var(--radius);border:1px solid var(--border);background:white;">
         <button class="btn-draft" onclick="showToast('Product saved!','Draft Saved','success')">Save as Draft</button>
         <button class="btn-sm btn-outline-sm"><i class="fas fa-eye"></i> Preview Product</button>
@@ -2112,11 +2079,6 @@ function openProductModal(id, mode = 'view'){
         <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);"><div style="font-size:.72rem;color:var(--text-mid);">Available Stock</div><strong>${p.stock ?? 0} units</strong></div>
         <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);"><div style="font-size:.72rem;color:var(--text-mid);">Warranty</div><strong>${p.warranty || 'Standard'}</strong></div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-        <span class="badge ${p.codAvailable !== false ? 'badge-green' : 'badge-gray'}">${p.codAvailable !== false ? ('COD Available' + (Number(p.codCharge) > 0 ? ' (+₹' + Number(p.codCharge).toLocaleString('en-IN') + ')' : '')) : 'COD Not Available'}</span>
-        <span class="badge ${p.onlinePayment !== false ? 'badge-green' : 'badge-gray'}">${p.onlinePayment !== false ? 'Online Payment' : 'Online Payment Disabled'}</span>
-        ${p.paymentNote ? `<span style="font-size:.78rem;color:var(--text-mid);align-self:center;">Note: ${p.paymentNote}</span>` : ''}
-      </div>
       <div style="margin-bottom:14px;"><strong style="font-size:.84rem;">Description:</strong><p style="font-size:.85rem;color:var(--text-mid);margin-top:4px;">${p.description || 'No description provided.'}</p></div>
       ${p.adminRemarks ? `<div style="background:#fef9c3;border:1px solid #fde047;padding:10px 12px;border-radius:8px;font-size:.82rem;margin-bottom:14px;"><strong>Admin Remarks:</strong> ${p.adminRemarks}</div>` : ''}
       <div><strong style="font-size:.84rem;">Approval History:</strong><div style="margin-top:6px;">${hist}</div></div>
@@ -2140,8 +2102,6 @@ function openProductModal(id, mode = 'view'){
       <div class="form-row"><div class="form-group"><label class="form-label">Product Name *</label><input id="epName" class="form-input" value="${(p.name||'').replace(/"/g,'&quot;')}"/></div><div class="form-group"><label class="form-label">Brand</label><input id="epBrand" class="form-input" value="${(p.brand||'').replace(/"/g,'&quot;')}"/></div></div>
       <div class="form-row cols-3"><div class="form-group"><label class="form-label">SKU *</label><input id="epSku" class="form-input" value="${(p.sku||'').replace(/"/g,'&quot;')}"/></div><div class="form-group"><label class="form-label">Category *</label><input id="epCat" class="form-input" value="${(p.category||'').replace(/"/g,'&quot;')}"/></div><div class="form-group"><label class="form-label">Warranty</label><input id="epWarranty" class="form-input" value="${(p.warranty||'').replace(/"/g,'&quot;')}"/></div></div>
       <div class="form-row cols-3"><div class="form-group"><label class="form-label">MRP (₹)</label><input id="epMrp" type="number" class="form-input" value="${p.mrp || p.sellingPrice || 0}"/></div><div class="form-group"><label class="form-label">Selling Price (₹) *</label><input id="epSell" type="number" class="form-input" value="${p.sellingPrice || 0}"/></div><div class="form-group"><label class="form-label">Stock *</label><input id="epStock" type="number" class="form-input" value="${p.stock ?? 0}"/></div></div>
-      <div class="form-row cols-3"><div class="form-group"><label class="form-label">Cash on Delivery (COD)</label><select id="epCodAvailable" class="form-select"><option value="true" ${p.codAvailable!==false?'selected':''}>Available</option><option value="false" ${p.codAvailable===false?'selected':''}>Not Available</option></select></div><div class="form-group"><label class="form-label">COD Extra Charge (₹)</label><input id="epCodCharge" type="number" min="0" class="form-input" value="${p.codCharge ?? 0}"/></div><div class="form-group"><label class="form-label">Online Payment</label><select id="epOnlinePayment" class="form-select"><option value="true" ${p.onlinePayment!==false?'selected':''}>Enabled</option><option value="false" ${p.onlinePayment===false?'selected':''}>Disabled</option></select></div></div>
-      <div class="form-row full"><div class="form-group"><label class="form-label">Payment Note (Optional)</label><input id="epPaymentNote" type="text" class="form-input" value="${(p.paymentNote||'').replace(/"/g,'&quot;')}" placeholder="e.g. Prepaid orders get priority dispatch"/></div></div>
       <div class="form-row full"><div class="form-group"><label class="form-label">Description</label><textarea id="epDesc" class="form-textarea">${p.description || ''}</textarea></div></div>
     `;
     footEl.innerHTML = `<button class="btn-draft" onclick="closeModal('productDetailModal')">Cancel</button><button class="btn-submit" onclick="saveEditedProduct('${p._id}')">Save &amp; Submit for Admin Approval</button>`;
@@ -2159,16 +2119,8 @@ async function saveEditedProduct(id){
     mrp: Number(document.getElementById('epMrp').value) || 0,
     sellingPrice: Number(document.getElementById('epSell').value) || 0,
     stock: Number(document.getElementById('epStock').value) || 0,
-    codAvailable: document.getElementById('epCodAvailable')?.value !== 'false',
-    codCharge: Number(document.getElementById('epCodCharge')?.value) || 0,
-    onlinePayment: document.getElementById('epOnlinePayment')?.value !== 'false',
-    paymentNote: (document.getElementById('epPaymentNote')?.value || '').trim(),
     description: document.getElementById('epDesc').value.trim()
   };
-  if(!payload.codAvailable && !payload.onlinePayment){
-    showToast('Please enable at least one payment method (COD or Online Payment).','Validation','error');
-    return;
-  }
   if(!payload.name || !payload.sellingPrice){
     showToast('Product Name and Selling Price are required','Validation','error');
     return;
@@ -2197,19 +2149,6 @@ async function deleteVendorProduct(id){
   }
 }
 
-function toggleCodChargeField(val){
-  const wrap = document.getElementById('codChargeWrap');
-  if(wrap) wrap.style.display = val === 'true' ? 'block' : 'none';
-  validatePaymentOptions();
-}
-function validatePaymentOptions(){
-  const cod = document.getElementById('prodCodAvailable')?.value !== 'false';
-  const online = document.getElementById('prodOnlinePayment')?.value !== 'false';
-  const errEl = document.getElementById('paymentOptionError');
-  const valid = cod || online;
-  if(errEl) errEl.style.display = valid ? 'none' : 'block';
-  return valid;
-}
 async function submitSpareProductToBackend(){
   const form = document.getElementById('page-add-product');
   const inputs = form ? form.querySelectorAll('input, select, textarea') : [];
@@ -2237,19 +2176,11 @@ async function submitSpareProductToBackend(){
     showToast('Please enter Product Name','Required','error');
     return;
   }
-  if(!validatePaymentOptions()){
-    showToast('Please enable at least one payment method (COD or Online Payment).', 'Payment Option Required', 'error');
-    return;
-  }
-  const codAvailable = document.getElementById('prodCodAvailable')?.value !== 'false';
-  const codCharge = codAvailable ? (Number(document.getElementById('prodCodCharge')?.value) || 0) : 0;
-  const onlinePayment = document.getElementById('prodOnlinePayment')?.value !== 'false';
-  const paymentNote = (document.getElementById('prodPaymentNote')?.value || '').trim();
   if(window.EVahanAPI && window.EVahanAPI.token){
     try {
       await window.EVahanAPI.request('/vendor/products', {
         method:'POST',
-        body: JSON.stringify({ name, brand, sku, category, subcategory, sellingPrice: finalSell, mrp: finalMrp, stock, description: desc, images: productImages, codAvailable, codCharge, onlinePayment, paymentNote })
+        body: JSON.stringify({ name, brand, sku, category, subcategory, sellingPrice: finalSell, mrp: finalMrp, stock, description: desc, images: productImages })
       });
       showToast('Product submitted to Admin Panel for approval (Pending Approval)!', 'Submitted for Approval', 'success');
       await loadVendorProducts();
