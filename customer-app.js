@@ -1882,22 +1882,25 @@
     let svcList = [];
     try { svcList = JSON.parse(localStorage.getItem(SHARED_BOOKINGS_KEY) || '[]'); } catch (e) {}
     const map = {
-      orders: { title: 'Vehicle Order Details', list: state.vehicleOrders },
-      testdrives: { title: 'Test Drive Booking Details', list: state.testDrives },
-      quotations: { title: 'Quotation Request Details', list: state.quotations },
-      spareOrders: { title: 'Spare Parts Order Details', list: state.spareOrders },
-      services: { title: 'Service Booking Details', list: svcList },
-      tickets: { title: 'Support Ticket Details', list: state.tickets }
+      orders: { title: 'Vehicle Order Details', label: 'Vehicle Orders', list: state.vehicleOrders },
+      testdrives: { title: 'Test Drive Booking Details', label: 'Test Drives', list: state.testDrives },
+      quotations: { title: 'Quotation Request Details', label: 'Quotations', list: state.quotations },
+      spareOrders: { title: 'Spare Parts Order Details', label: 'Spare Orders', list: state.spareOrders },
+      services: { title: 'Service Booking Details', label: 'Service Bookings', list: svcList },
+      tickets: { title: 'Support Ticket Details', label: 'Support Tickets', list: state.tickets }
     };
     const cfg = map[tab];
     const item = cfg && cfg.list ? cfg.list[idx] : null;
     if (!item) { openDashboard(tab); return; }
     const skip = new Set(['items', 'history']);
+    const currencyKeys = new Set(['total', 'amount', 'codCharge', 'finalAmount', 'grossAmount']);
     const rows = Object.entries(item)
       .filter(([k, v]) => !skip.has(k) && v !== undefined && v !== null && v !== '')
       .map(([k, v]) => {
         const label = k.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
-        const val = typeof v === 'object' ? JSON.stringify(v) : String(v);
+        const val = currencyKeys.has(k) && !isNaN(Number(v))
+          ? '₹' + Number(v).toLocaleString('en-IN')
+          : (typeof v === 'object' ? JSON.stringify(v) : String(v));
         return `<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;">
           <div style="font-size:.72rem;color:var(--muted);font-weight:600;margin-bottom:3px;">${label}</div>
           <div style="font-size:.9rem;font-weight:700;color:var(--text);word-break:break-word;">${val}</div>
@@ -1905,7 +1908,13 @@
       }).join('');
     const itemsHtml = Array.isArray(item.items) && item.items.length
       ? `<div style="margin-top:16px;"><h4 style="color:var(--primary);margin-bottom:8px;">Ordered Items</h4>` +
-        item.items.map(it => `<div class="dash-row" style="background:var(--bg);border-radius:8px;margin-bottom:6px;"><strong>${it.name} (×${it.qty})</strong><span>₹${Number((it.price || 0) * (it.qty || 1)).toLocaleString('en-IN')}</span></div>`).join('') +
+        item.items.map(it => {
+          const prod = (typeof SPARE_PARTS !== 'undefined' ? SPARE_PARTS.find(p => p.id === it.id) : null) || {};
+          const itName = it.name || it.productName || it.title || prod.name || 'Spare Part';
+          const itPrice = Number(it.price ?? it.sellingPrice ?? it.unitPrice ?? it.offerPrice ?? prod.price ?? 0);
+          const itQty = Number(it.qty || it.quantity || 1);
+          return `<div class="dash-row" style="background:var(--bg);border-radius:8px;margin-bottom:6px;"><strong>${itName} (×${itQty})</strong><span>₹${(itPrice * itQty).toLocaleString('en-IN')}</span></div>`;
+        }).join('') +
         `</div>`
       : '';
     const histHtml = Array.isArray(item.history) && item.history.length
@@ -1921,7 +1930,7 @@
              <button class="btn-outline-sm" style="color:#dc2626;border-color:#fecaca;" onclick="CustomerApp.decideQuotation(${idx},'Rejected')">Reject Quotation</button>`
           : '')
       : '';
-    openFullView(cfg.title, `Account / ${tab} / ${item.id || ''}`, `
+    openFullView(cfg.title, `Account / ${cfg.label || tab} / ${item.id || ''}`, `
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">${rows}</div>
       ${itemsHtml}
       ${histHtml}
