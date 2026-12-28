@@ -1568,7 +1568,7 @@ function renderChart(containerId, data, labels, labelContainerId){
   const lc=document.getElementById(labelContainerId);
   if(lc)lc.innerHTML=labels.map(l=>`<span style="font-size:.64rem;color:var(--text-mid);">${l}</span>`).join('');
 }
-renderChart('revenueChart',[84000,96000,120000,108000,132000,148000,168000,156000,180000,196000,172000,210000],['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],'revenueLabels');
+const rc = document.getElementById('revenueChart'); if (rc) rc.innerHTML = '<div style="width:100%;text-align:center;color:#6B7280;font-size:.82rem;padding:40px 0;">No revenue data yet</div>';
 renderChart('earningsChart',[60000,72000,88000,76000,96000,110000,124000,112000,136000,148000,128000,158000],['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],'earningsLabels');
 renderChart('analyticsChart',[80000,92000,110000,98000,124000,142000],['Jul','Aug','Sep','Oct','Nov','Dec'],null);
 
