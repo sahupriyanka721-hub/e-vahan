@@ -1376,21 +1376,35 @@ function openProductReview(key, id){
     </div>
   </div>`;
 
+  const isSpareListing = String(p.productType || p.type || '').toLowerCase().includes('spare') || (!p.vehicleType || p.vehicleType === '-');
+  const cleanModelSuffix = (p.model && p.model !== '-') ? ` (${p.model})` : '';
+  const compatText = Array.isArray(p.compatibility) && p.compatibility.length ? p.compatibility.join(', ') : '-';
   const overviewGrid = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
     ${fieldCard('Product ID', p.id)}
     ${fieldCard('Vendor / Store', p.vendor||'-')}
     ${fieldCard('Brand / Make', p.brand||p.make||'-')}
-    ${fieldCard('Product / Model Name', `${p.name||'-'} ${p.model?`(${p.model})`:''}`)}
+    ${fieldCard(isSpareListing ? 'Product Name' : 'Product / Model Name', `${p.name||'-'}${cleanModelSuffix}`)}
     ${fieldCard('Category', p.category||'-')}
     ${fieldCard('SKU / Code', p.sku||'-')}
-    ${fieldCard('Vehicle Type', p.vehicleType||'-')}
+    ${isSpareListing ? fieldCard(p.subcategory ? 'Subcategory' : 'Compatibility', p.subcategory || compatText) : fieldCard('Vehicle Type', p.vehicleType||'-')}
     ${fieldCard('Submitted Date', p.createdAt||'-')}
   </div>`;
 
   const rtoAmt = Number(p.specs?.rto || 0);
   const insAmt = Number(p.specs?.insurance || 0);
   const finalOnRoad = Math.max(0, sell + rtoAmt + insAmt);
-  const pricingGrid = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+  const codLabel = p.codAvailable !== false ? ('Available' + (Number(p.codCharge) > 0 ? ` (+₹${Number(p.codCharge).toLocaleString('en-IN')})` : '')) : 'Not Available';
+  const onlineLabel = p.onlinePayment !== false ? 'Enabled' : 'Disabled';
+  const pricingGrid = isSpareListing ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+    ${fieldCard('Selling Price (₹)', `₹${sell.toLocaleString('en-IN')}`)}
+    ${fieldCard('MRP (₹)', mrp ? `₹${mrp.toLocaleString('en-IN')}` : `₹${sell.toLocaleString('en-IN')}`)}
+    ${fieldCard('Discount & Savings', discAmt > 0 ? `- ₹${discAmt.toLocaleString('en-IN')} (${discPct}% OFF)` : '₹0 (No Discount)')}
+    ${fieldCard('Available Stock', p.stock!==undefined ? `${p.stock} Units` : '-')}
+    ${fieldCard('Warranty Details', p.warranty||'-')}
+    ${fieldCard('Cash on Delivery (COD)', codLabel)}
+    ${fieldCard('Online Payment', onlineLabel)}
+    ${fieldCard('Storefront Visibility', p.approval==='Approved'&&p.active ? 'Live' : 'Hidden until Approved')}
+  </div>` : `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
     ${fieldCard('Ex-Showroom Price (₹)', `₹${sell.toLocaleString('en-IN')}`)}
     ${fieldCard('(-) Discount & Savings', discAmt > 0 ? `- ₹${discAmt.toLocaleString('en-IN')} (${discPct}% OFF)` : '₹0 (No Discount)')}
     ${fieldCard('(+) RTO Charges (₹)', `₹${rtoAmt.toLocaleString('en-IN')}`)}
@@ -1400,7 +1414,7 @@ function openProductReview(key, id){
     ${fieldCard('Customer Rating', ratingText)}
     ${fieldCard('Available Stock', p.stock!==undefined ? `${p.stock} Units` : '-')}
     ${fieldCard('Warranty Details', p.warranty||'-')}
-    ${fieldCard('Compatibility', Array.isArray(p.compatibility)&&p.compatibility.length ? p.compatibility.join(', ') : '-')}
+    ${fieldCard('Compatibility', compatText)}
     ${fieldCard('Storefront Visibility', p.approval==='Approved'&&p.active ? 'Visible to Customers' : 'Hidden until Approved')}
   </div>`;
 
