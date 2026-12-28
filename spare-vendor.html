@@ -424,12 +424,12 @@ tbody td{padding:12px 16px;font-size:.84rem;color:var(--text);vertical-align:mid
     <button class="nav-link" onclick="showPage('inventory',this)"><i class="fas fa-warehouse"></i><span class="nav-link-text">Inventory Management</span></button>
 
     <div class="nav-section-label">Orders</div>
-    <button class="nav-link" onclick="showPage('orders',this)"><i class="fas fa-shopping-bag"></i><span class="nav-link-text">Customer Orders</span><span class="nav-badge">5</span></button>
+    <button class="nav-link" onclick="showPage('orders',this)"><i class="fas fa-shopping-bag"></i><span class="nav-link-text">Customer Orders</span><span class="nav-badge" id="svBadgeOrders" style="display:none;">0</span></button>
     <button class="nav-link" onclick="showPage('returns',this)"><i class="fas fa-undo"></i><span class="nav-link-text">Order Returns</span></button>
     <button class="nav-link" onclick="showPage('shipping',this)"><i class="fas fa-truck"></i><span class="nav-link-text">Shipping Management</span></button>
 
     <div class="nav-section-label">Customers</div>
-    <button class="nav-link" onclick="showPage('enquiries',this)"><i class="fas fa-comments"></i><span class="nav-link-text">Customer Enquiries</span><span class="nav-badge">3</span></button>
+    <button class="nav-link" onclick="showPage('enquiries',this)"><i class="fas fa-comments"></i><span class="nav-link-text">Customer Enquiries</span><span class="nav-badge" id="svBadgeEnq" style="display:none;">0</span></button>
     <button class="nav-link" onclick="showPage('reviews',this)"><i class="fas fa-star"></i><span class="nav-link-text">Customer Reviews</span></button>
     <button class="nav-link" onclick="showPage('coupons',this)"><i class="fas fa-tags"></i><span class="nav-link-text">Coupons & Discounts</span></button>
 
@@ -442,7 +442,7 @@ tbody td{padding:12px 16px;font-size:.84rem;color:var(--text);vertical-align:mid
     <button class="nav-link" onclick="showPage('profile',this)"><i class="fas fa-building"></i><span class="nav-link-text">Business Profile</span></button>
     <button class="nav-link" onclick="showPage('documents',this)"><i class="fas fa-file-alt"></i><span class="nav-link-text">Documents</span></button>
     <button class="nav-link" onclick="showPage('team',this)"><i class="fas fa-users"></i><span class="nav-link-text">Team Members</span></button>
-    <button class="nav-link" onclick="showPage('notifications',this)"><i class="fas fa-bell"></i><span class="nav-link-text">Notifications</span><span class="nav-badge">8</span></button>
+    <button class="nav-link" onclick="showPage('notifications',this)"><i class="fas fa-bell"></i><span class="nav-link-text">Notifications</span><span class="nav-badge" id="svBadgeNotif" style="display:none;">0</span></button>
     <button class="nav-link" onclick="showPage('support',this)"><i class="fas fa-headset"></i><span class="nav-link-text">Support Tickets</span></button>
     <button class="nav-link" onclick="showPage('settings',this)"><i class="fas fa-cog"></i><span class="nav-link-text">Settings</span></button>
     <button class="nav-link" onclick="confirmLogout()" style="color:rgba(255,100,100,0.85)"><i class="fas fa-sign-out-alt"></i><span class="nav-link-text">Logout</span></button>
@@ -502,40 +502,40 @@ tbody td{padding:12px 16px;font-size:.84rem;color:var(--text);vertical-align:mid
           <div class="stat-value">248</div><div class="stat-label">Total Products</div>
         </div>
         <div class="stat-card">
-          <div class="stat-card-top"><div class="stat-icon" style="background:#dcfce7">✅</div><div class="stat-trend trend-up">↑ 5%</div></div>
-          <div class="stat-value">201</div><div class="stat-label">Active Products</div>
+          <div class="stat-card-top"><div class="stat-icon" style="background:#dcfce7">✅</div></div>
+          <div class="stat-value" id="svKpiActive">0</div><div class="stat-label">Active Products</div>
         </div>
         <div class="stat-card">
-          <div class="stat-card-top"><div class="stat-icon" style="background:#fef9c3">⏳</div><div class="stat-trend trend-dn">↓ 2</div></div>
-          <div class="stat-value">12</div><div class="stat-label">Pending Approval</div>
+          <div class="stat-card-top"><div class="stat-icon" style="background:#fef9c3">⏳</div></div>
+          <div class="stat-value" id="svKpiPendingApp">0</div><div class="stat-label">Pending Approval</div>
         </div>
         <div class="stat-card">
-          <div class="stat-card-top"><div class="stat-icon" style="background:#fee2e2">⚠️</div><div class="stat-trend trend-dn">↓ 3</div></div>
-          <div class="stat-value">7</div><div class="stat-label">Out of Stock</div>
+          <div class="stat-card-top"><div class="stat-icon" style="background:#fee2e2">⚠️</div></div>
+          <div class="stat-value" id="svKpiOos">0</div><div class="stat-label">Out of Stock</div>
         </div>
         <div class="stat-card">
-          <div class="stat-card-top"><div class="stat-icon" style="background:#eff6ff">🛍️</div><div class="stat-trend trend-up">↑ 18%</div></div>
-          <div class="stat-value">1,420</div><div class="stat-label">Total Orders</div>
+          <div class="stat-card-top"><div class="stat-icon" style="background:#eff6ff">🛍️</div></div>
+          <div class="stat-value" id="svKpiTotalOrders">0</div><div class="stat-label">Total Orders</div>
         </div>
         <div class="stat-card">
-          <div class="stat-card-top"><div class="stat-icon" style="background:#fef3c7">🔄</div><div class="stat-trend trend-up">5 new</div></div>
-          <div class="stat-value">24</div><div class="stat-label">Pending Orders</div>
+          <div class="stat-card-top"><div class="stat-icon" style="background:#fef3c7">🔄</div></div>
+          <div class="stat-value" id="svKpiPendOrders">0</div><div class="stat-label">Pending Orders</div>
         </div>
         <div class="stat-card">
-          <div class="stat-card-top"><div class="stat-icon" style="background:#ecfdf5">🏆</div><div class="stat-trend trend-up">↑ 22%</div></div>
-          <div class="stat-value">1,318</div><div class="stat-label">Completed Orders</div>
+          <div class="stat-card-top"><div class="stat-icon" style="background:#ecfdf5">🏆</div></div>
+          <div class="stat-value" id="svKpiCompOrders">0</div><div class="stat-label">Completed Orders</div>
         </div>
         <div class="stat-card">
-          <div class="stat-card-top"><div class="stat-icon" style="background:#f0fdf4">💰</div><div class="stat-trend trend-up">↑ 31%</div></div>
-          <div class="stat-value">₹18.4L</div><div class="stat-label">Total Sales</div>
+          <div class="stat-card-top"><div class="stat-icon" style="background:#f0fdf4">💰</div></div>
+          <div class="stat-value" id="svKpiTotalSales">₹0</div><div class="stat-label">Total Sales</div>
         </div>
         <div class="stat-card">
-          <div class="stat-card-top"><div class="stat-icon" style="background:#fef9c3">⏱️</div><div class="stat-trend trend-dn">↓ 5%</div></div>
-          <div class="stat-value">₹2.1L</div><div class="stat-label">Pending Payments</div>
+          <div class="stat-card-top"><div class="stat-icon" style="background:#fef9c3">⏱️</div></div>
+          <div class="stat-value" id="svKpiPendPay">₹0</div><div class="stat-label">Pending Payments</div>
         </div>
         <div class="stat-card">
-          <div class="stat-card-top"><div class="stat-icon" style="background:#ecfdf5">💵</div><div class="stat-trend trend-up">↑ 28%</div></div>
-          <div class="stat-value">₹15.8L</div><div class="stat-label">Net Earnings</div>
+          <div class="stat-card-top"><div class="stat-icon" style="background:#ecfdf5">💵</div></div>
+          <div class="stat-value" id="svKpiNetEarn">₹0</div><div class="stat-label">Net Earnings</div>
         </div>
       </div>
 
@@ -2058,5 +2058,34 @@ async function submitSpareProductToBackend(){
 }
 </script>
 <script src="api-client.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  let u = null;
+  try { u = JSON.parse(localStorage.getItem('evahan_spare_vendor_user') || localStorage.getItem('evahan_partner_user') || 'null'); } catch (_) {}
+  const vid = u?.id || u?._id || '';
+  const matchV = (x) => vid ? (x.vendorId === vid) : false;
+  let parts = [], orders = [], enqs = [];
+  try { parts = JSON.parse(localStorage.getItem('evahan_spare_parts') || '[]').filter(matchV); } catch (_) {}
+  try { orders = JSON.parse(localStorage.getItem('evahan_spare_orders') || '[]').filter(matchV); } catch (_) {}
+  try { enqs = JSON.parse(localStorage.getItem('evahan_spare_enquiries') || '[]').filter(matchV); } catch (_) {}
+  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const setBadge = (id, n) => { const el = document.getElementById(id); if (el) { el.textContent = n; el.style.display = n > 0 ? 'inline-block' : 'none'; } };
+  const pendOrd = orders.filter(o => !['Delivered','Completed','Cancelled'].includes(o.status));
+  const compOrd = orders.filter(o => ['Delivered','Completed'].includes(o.status));
+  const totSales = orders.reduce((s, o) => s + Number(o.total || 0), 0);
+  setTxt('svKpiActive', parts.filter(p => p.approvalStatus === 'Approved').length);
+  setTxt('svKpiPendingApp', parts.filter(p => (p.approvalStatus || 'Pending Approval') === 'Pending Approval').length);
+  setTxt('svKpiOos', parts.filter(p => Number(p.stockCount || 0) <= 0).length);
+  setTxt('svKpiTotalOrders', orders.length);
+  setTxt('svKpiPendOrders', pendOrd.length);
+  setTxt('svKpiCompOrders', compOrd.length);
+  setTxt('svKpiTotalSales', '₹' + totSales.toLocaleString('en-IN'));
+  setTxt('svKpiPendPay', '₹' + pendOrd.reduce((s, o) => s + Number(o.total || 0), 0).toLocaleString('en-IN'));
+  setTxt('svKpiNetEarn', '₹' + compOrd.reduce((s, o) => s + Number(o.total || 0), 0).toLocaleString('en-IN'));
+  setBadge('svBadgeOrders', pendOrd.length);
+  setBadge('svBadgeEnq', enqs.length);
+  setBadge('svBadgeNotif', 0);
+});
+</script>
 </body>
 </html>
