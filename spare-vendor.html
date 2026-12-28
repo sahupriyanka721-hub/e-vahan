@@ -713,7 +713,7 @@ tbody td{padding:12px 16px;font-size:.84rem;color:var(--text);vertical-align:mid
         <div class="form-body">
           <div class="form-row cols-3">
             <div class="form-group"><label class="form-label">MRP <span class="req">*</span></label><input type="number" class="form-input" id="mrp" placeholder="₹0.00" oninput="calcPrice()"/></div>
-            <div class="form-group"><label class="form-label">Selling Price <span class="req">*</span></label><input type="number" class="form-input" id="sellPrice" placeholder="₹0.00" oninput="calcPrice()"/></div>
+            <div class="form-group"><label class="form-label">Selling Price <span class="req">*</span></label><input type="number" class="form-input" id="sellPrice" placeholder="₹0.00" oninput="calcPrice()"/><div id="sellPriceError" style="display:none;color:#dc2626;font-size:.76rem;margin-top:4px;font-weight:600;">Selling Price cannot be greater than MRP</div></div>
             <div class="form-group"><label class="form-label">Purchase Price</label><input type="number" class="form-input" placeholder="₹0.00"/></div>
           </div>
           <div class="form-row" style="grid-template-columns:1fr 1fr;align-items:start;">
@@ -1528,6 +1528,15 @@ function showToast(msg,title,type){
 function calcPrice(){
   const mrp=parseFloat(document.getElementById('mrp').value)||0;
   const sell=parseFloat(document.getElementById('sellPrice').value)||0;
+  const errEl=document.getElementById('sellPriceError');
+  const sellEl=document.getElementById('sellPrice');
+  if(mrp > 0 && sell > mrp){
+    if(errEl) errEl.style.display='block';
+    if(sellEl) sellEl.style.borderColor='#dc2626';
+  } else {
+    if(errEl) errEl.style.display='none';
+    if(sellEl) sellEl.style.borderColor='';
+  }
   const disc=parseFloat(document.getElementById('discount').value)||0;
   const ship=parseFloat(document.getElementById('shipping').value)||0;
   const finalSell=sell-disc;
@@ -2048,7 +2057,18 @@ function openProductModal(id, mode = 'view'){
     const hist = Array.isArray(p.approvalHistory) && p.approvalHistory.length
       ? p.approvalHistory.map(h => `<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:.8rem;"><strong>${h.status}</strong> by ${h.actor || 'System'} — ${h.note || ''}</div>`).join('')
       : '<div style="font-size:.8rem;color:var(--text-mid);">No approval history yet.</div>';
+    const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
+    const imgGalleryHtml = imgs.length ? `
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+        ${imgs.map((src, idx) => `
+          <div style="position:relative;width:${idx===0?'110px':'76px'};height:${idx===0?'110px':'76px'};border-radius:10px;overflow:hidden;border:${idx===0?'2px solid var(--primary-mid)':'1px solid var(--border)'};background:#f8faf8;">
+            <img src="${src}" alt="${(p.name||'Product').replace(/"/g,'&quot;')}" style="width:100%;height:100%;object-fit:cover;display:block;" />
+            ${idx===0?'<span style="position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:.55rem;background:var(--primary-mid);color:#fff;font-weight:700;padding:1px 0;">MAIN</span>':''}
+          </div>
+        `).join('')}
+      </div>` : '';
     bodyEl.innerHTML = `
+      ${imgGalleryHtml}
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px;">
         <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);"><div style="font-size:.72rem;color:var(--text-mid);">Product Code</div><strong>${p.productCode || '-'}</strong></div>
         <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);"><div style="font-size:.72rem;color:var(--text-mid);">Approval Status</div><span class="badge ${appBadge}">${app}</span></div>
@@ -2066,7 +2086,18 @@ function openProductModal(id, mode = 'view'){
     footEl.innerHTML = `<button class="btn-draft" onclick="closeModal('productDetailModal')">Close</button><button class="btn-submit" onclick="openProductModal('${p._id}','edit')">Edit Product</button>`;
   } else {
     titleEl.textContent = `Edit Product — ${p.name || 'EV Spare Part'}`;
+    const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
+    const imgGalleryHtml = imgs.length ? `
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+        ${imgs.map((src, idx) => `
+          <div style="position:relative;width:${idx===0?'110px':'76px'};height:${idx===0?'110px':'76px'};border-radius:10px;overflow:hidden;border:${idx===0?'2px solid var(--primary-mid)':'1px solid var(--border)'};background:#f8faf8;">
+            <img src="${src}" alt="${(p.name||'Product').replace(/"/g,'&quot;')}" style="width:100%;height:100%;object-fit:cover;display:block;" />
+            ${idx===0?'<span style="position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:.55rem;background:var(--primary-mid);color:#fff;font-weight:700;padding:1px 0;">MAIN</span>':''}
+          </div>
+        `).join('')}
+      </div>` : '';
     bodyEl.innerHTML = `
+      ${imgGalleryHtml}
       <div style="background:#fef9c3;border:1px solid #fde047;color:#854d0e;padding:10px 12px;border-radius:8px;font-size:.8rem;margin-bottom:14px;">⚠️ Editing a product will set its status back to <strong>Pending Approval</strong> until Admin reviews and approves it.</div>
       <div class="form-row"><div class="form-group"><label class="form-label">Product Name *</label><input id="epName" class="form-input" value="${(p.name||'').replace(/"/g,'&quot;')}"/></div><div class="form-group"><label class="form-label">Brand</label><input id="epBrand" class="form-input" value="${(p.brand||'').replace(/"/g,'&quot;')}"/></div></div>
       <div class="form-row cols-3"><div class="form-group"><label class="form-label">SKU *</label><input id="epSku" class="form-input" value="${(p.sku||'').replace(/"/g,'&quot;')}"/></div><div class="form-group"><label class="form-label">Category *</label><input id="epCat" class="form-input" value="${(p.category||'').replace(/"/g,'&quot;')}"/></div><div class="form-group"><label class="form-label">Warranty</label><input id="epWarranty" class="form-input" value="${(p.warranty||'').replace(/"/g,'&quot;')}"/></div></div>
@@ -2128,8 +2159,16 @@ async function submitSpareProductToBackend(){
   const catSel = form ? form.querySelector('select[onchange*="updateSpecFields"]') : null;
   const category = (catSel && catSel.selectedIndex > 0) ? catSel.options[catSel.selectedIndex].text : 'EV Batteries';
   const subcategory = getSelectedSubcategory();
-  const mrp = Number(document.getElementById('mrp')?.value) || Number(document.getElementById('sellPrice')?.value) || 1499;
-  const sellingPrice = Number(document.getElementById('sellPrice')?.value) || mrp || 1499;
+  const mrp = Number(document.getElementById('mrp')?.value) || 0;
+  const sellingPrice = Number(document.getElementById('sellPrice')?.value) || 0;
+  if(mrp > 0 && sellingPrice > mrp){
+    const errEl = document.getElementById('sellPriceError');
+    if(errEl) errEl.style.display = 'block';
+    showToast('Selling Price cannot be greater than MRP', 'Invalid Price', 'error');
+    return;
+  }
+  const finalMrp = mrp || sellingPrice || 1499;
+  const finalSell = sellingPrice || finalMrp || 1499;
   const stockInput = form ? form.querySelector('input[placeholder="0"]') : null;
   const stock = Number(stockInput?.value) || 10;
   const desc = form ? (form.querySelector('textarea')?.value || '').trim() : '';
@@ -2141,7 +2180,7 @@ async function submitSpareProductToBackend(){
     try {
       await window.EVahanAPI.request('/vendor/products', {
         method:'POST',
-        body: JSON.stringify({ name, brand, sku, category, subcategory, sellingPrice, mrp, stock, description: desc, images: productImages })
+        body: JSON.stringify({ name, brand, sku, category, subcategory, sellingPrice: finalSell, mrp: finalMrp, stock, description: desc, images: productImages })
       });
       showToast('Product submitted to Admin Panel for approval (Pending Approval)!', 'Submitted for Approval', 'success');
       await loadVendorProducts();
