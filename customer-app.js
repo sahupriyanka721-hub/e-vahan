@@ -1115,7 +1115,12 @@
     const totalMrp = items.reduce((a, i) => a + Math.max(i.mrp || i.price, i.price) * i.qty, 0);
     const totalDiscount = Math.max(0, totalMrp - sub);
     const deliveryCharge = sub > 1000 ? 0 : 99;
-    const netPayable = sub + deliveryCharge;
+    const allowCod = items.length ? items.every(i => i.codAvailable !== false) : true;
+    const allowOnline = items.length ? (items.every(i => i.onlinePayment !== false) || !allowCod) : true;
+    const codExtraCharge = allowCod ? items.reduce((a, i) => a + (Number(i.codCharge) || 0), 0) : 0;
+    const defaultMethod = allowOnline ? 'Online' : 'COD';
+    const initialCodFee = defaultMethod === 'COD' ? codExtraCharge : 0;
+    const netPayable = sub + deliveryCharge + initialCodFee;
     const vendors = [...new Set(items.map(i => i.vendor))];
     const html = items.length ? `
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;">
@@ -1137,9 +1142,15 @@
           <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:.86rem;"><span>Product MRP</span><strong>₹${totalMrp.toLocaleString('en-IN')}</strong></div>
           <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:.86rem;color:#16A34A;"><span>(-) Discount</span><strong>- ₹${totalDiscount.toLocaleString('en-IN')}</strong></div>
           <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:.86rem;"><span>Offer Price</span><strong>₹${sub.toLocaleString('en-IN')}</strong></div>
-          <div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:.86rem;"><span>Delivery Charges (PIN ${state.location.pin})</span><strong>${deliveryCharge === 0 ? 'Free (₹0)' : '₹' + deliveryCharge}</strong></div>
-          <div style="display:flex;justify-content:space-between;padding-top:10px;margin-bottom:14px;border-top:1.5px solid var(--border);font-size:1.05rem;"><strong>Net Payable</strong><strong style="color:var(--primary);">₹${netPayable.toLocaleString('en-IN')}</strong></div>
-          <button class="btn-primary-sm" style="width:100%;justify-content:center;padding:11px;" onclick="CustomerApp.checkoutCart()">Place Order (Sandbox Checkout)</button>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:.86rem;"><span>Delivery Charges (PIN ${state.location.pin})</span><strong>${deliveryCharge === 0 ? 'Free (₹0)' : '₹' + deliveryCharge}</strong></div>
+          <div id="cartCodFeeRow" style="display:${initialCodFee > 0 ? 'flex' : 'none'};justify-content:space-between;margin-bottom:8px;font-size:.86rem;"><span>COD Extra Charge</span><strong>₹${codExtraCharge.toLocaleString('en-IN')}</strong></div>
+          <div style="display:flex;justify-content:space-between;padding-top:10px;margin-bottom:14px;border-top:1.5px solid var(--border);font-size:1.05rem;"><strong>Net Payable</strong><strong id="cartNetPayable" style="color:var(--primary);">₹${netPayable.toLocaleString('en-IN')}</strong></div>
+          <div style="margin-bottom:14px;padding:12px;background:#fff;border:1px solid var(--border);border-radius:10px;">
+            <div style="font-size:.82rem;font-weight:700;margin-bottom:8px;">Select Payment Method</div>
+            ${allowOnline ? `<label style="display:flex;align-items:center;gap:8px;font-size:.85rem;margin-bottom:8px;cursor:pointer;"><input type="radio" name="cartPayMethod" value="Online" ${defaultMethod === 'Online' ? 'checked' : ''} onchange="CustomerApp.onPaymentMethodChange(${sub + deliveryCharge}, ${codExtraCharge})"/> <span>Online Payment (UPI / Card / Net Banking)</span></label>` : ''}
+            ${allowCod ? `<label style="display:flex;align-items:center;gap:8px;font-size:.85rem;cursor:pointer;"><input type="radio" name="cartPayMethod" value="COD" ${defaultMethod === 'COD' ? 'checked' : ''} onchange="CustomerApp.onPaymentMethodChange(${sub + deliveryCharge}, ${codExtraCharge})"/> <span>Cash on Delivery (COD)${codExtraCharge > 0 ? ' (+₹' + codExtraCharge + ')' : ''}</span></label>` : ''}
+          </div>
+          <button id="cartCheckoutBtn" class="btn-primary-sm" style="width:100%;justify-content:center;padding:11px;" onclick="CustomerApp.checkoutCart()">${defaultMethod === 'Online' ? 'Pay Now' : 'Place Order'}</button>
         </div>
       </div>
     ` : `<div style="text-align:center;padding:36px;">Your spare parts cart is empty. <button class="btn-primary-sm" onclick="CustomerApp.openSparePartsPage()">Browse Spare Parts</button></div>`;
@@ -1155,17 +1166,102 @@
     openCartPage();
   }
 
-  async function checkoutCart() {
-    const cartItems = [...state.cart];
-    const total = cartItems.reduce((a, ci) => a + (SPARE_PARTS.find(p => p.id === ci.id)?.price || 0) * ci.qty, 0);
-    const ord = { id: 'SO-' + Math.floor(10000 + Math.random() * 89999), items: cartItems, total, status: 'Order Placed (Pending Vendor)', date: new Date().toISOString().slice(0, 10) };
+  function onPaymentMethodChange(basePayable, codExtra) {
+    const sel = document.querySelector('input[name="cartPayMethod"]:checked')?.value || 'Online';
+    const feeRow = document.getElementById('cartCodFeeRow');
+    const netEl = document.getElementById('cartNetPayable');
+    const btn = document.getElementById('cartCheckoutBtn');
+    const total = basePayable + (sel === 'COD' ? codExtra : 0);
+    if (feeRow) feeRow.style.display = (sel === 'COD' && codExtra > 0) ? 'flex' : 'none';
+    if (netEl) netEl.textContent = '₹' + total.toLocaleString('en-IN');
+    if (btn) btn.textContent = sel === 'Online' ? 'Pay Now' : 'Place Order';
+  }
+
+  let _pendingGatewayOrder = null;
+  function openPaymentGateway(orderPayload) {
+    _pendingGatewayOrder = orderPayload;
+    let modal = document.getElementById('evahanPayGatewayModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'evahanPayGatewayModal';
+      modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.65);display:flex;align-items:center;justify-content:center;padding:16px;';
+      document.body.appendChild(modal);
+    }
+    const amt = Number(orderPayload.total || 0).toLocaleString('en-IN');
+    modal.innerHTML = `
+      <div style="background:#fff;border-radius:16px;max-width:440px;width:100%;overflow:hidden;box-shadow:0 20px 45px rgba(0,0,0,.25);border:1px solid #e2e8f0;">
+        <div style="background:#14532D;color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:.75rem;opacity:.85;">E-VAHAN Secure Checkout</div>
+            <div style="font-size:1.1rem;font-weight:700;">Pay ₹${amt}</div>
+          </div>
+          <button onclick="document.getElementById('evahanPayGatewayModal').style.display='none'" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:700;">×</button>
+        </div>
+        <div style="padding:18px 20px;">
+          <div style="font-size:.8rem;color:#475569;margin-bottom:12px;padding:8px 10px;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0;">${orderPayload.itemSummary}</div>
+          <div style="display:flex;gap:8px;margin-bottom:14px;">
+            <button type="button" class="gw-tab btn-primary-sm" data-tab="upi" onclick="CustomerApp.selectGatewayTab('upi', this)" style="flex:1;justify-content:center;">UPI</button>
+            <button type="button" class="gw-tab btn-outline-sm" data-tab="card" onclick="CustomerApp.selectGatewayTab('card', this)" style="flex:1;justify-content:center;">Card</button>
+            <button type="button" class="gw-tab btn-outline-sm" data-tab="nb" onclick="CustomerApp.selectGatewayTab('nb', this)" style="flex:1;justify-content:center;">Net Banking</button>
+          </div>
+          <div id="gwPane-upi">
+            <label style="font-size:.78rem;font-weight:600;display:block;margin-bottom:4px;">UPI ID / QR</label>
+            <input id="gwUpiId" class="form-input" placeholder="yourname@okicici" style="margin-bottom:8px;"/>
+            <div style="font-size:.75rem;color:#64748b;text-align:center;padding:10px;border:1px dashed #cbd5e1;border-radius:8px;">Scan QR in any UPI App (GPay / PhonePe / Paytm)</div>
+          </div>
+          <div id="gwPane-card" style="display:none;">
+            <input class="form-input" placeholder="Card Number (•••• •••• •••• 4242)" style="margin-bottom:8px;"/>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <input class="form-input" placeholder="MM/YY"/>
+              <input class="form-input" placeholder="CVV"/>
+            </div>
+          </div>
+          <div id="gwPane-nb" style="display:none;">
+            <select class="form-select"><option>State Bank of India</option><option>HDFC Bank</option><option>ICICI Bank</option><option>Axis Bank</option><option>Kotak Mahindra Bank</option></select>
+          </div>
+          <button onclick="CustomerApp.confirmGatewayPayment()" style="width:100%;margin-top:16px;background:#14532D;color:#fff;border:none;border-radius:10px;padding:12px;font-weight:700;font-size:.95rem;cursor:pointer;">Pay ₹${amt}</button>
+          <div style="text-align:center;font-size:.72rem;color:#64748b;margin-top:8px;">Demo/Test Mode — Ready for Razorpay/Cashfree API keys</div>
+        </div>
+      </div>
+    `;
+    modal.style.display = 'flex';
+  }
+
+  function selectGatewayTab(tab, btn) {
+    ['upi', 'card', 'nb'].forEach(t => {
+      const pane = document.getElementById('gwPane-' + t);
+      if (pane) pane.style.display = t === tab ? 'block' : 'none';
+    });
+    document.querySelectorAll('.gw-tab').forEach(b => {
+      b.className = b === btn ? 'gw-tab btn-primary-sm' : 'gw-tab btn-outline-sm';
+    });
+  }
+
+  async function confirmGatewayPayment() {
+    if (!_pendingGatewayOrder) return;
+    const modal = document.getElementById('evahanPayGatewayModal');
+    if (modal) modal.style.display = 'none';
+    const txnId = 'TXN-' + Date.now().toString().slice(-8);
+    await finalizeSpareOrder({ ..._pendingGatewayOrder, paymentMethod: 'Online', paymentStatus: 'Paid', transactionId: txnId });
+    _pendingGatewayOrder = null;
+  }
+
+  async function finalizeSpareOrder(orderPayload) {
+    const { cartItems, total, codCharge, paymentMethod, paymentStatus, transactionId, itemSummary, totalQty, first } = orderPayload;
+    const ord = {
+      id: 'SO-' + Math.floor(10000 + Math.random() * 89999),
+      items: cartItems,
+      total,
+      paymentMethod,
+      paymentStatus,
+      transactionId: transactionId || '',
+      status: 'Order Placed (Pending Vendor)',
+      date: new Date().toISOString().slice(0, 10)
+    };
     state.spareOrders.unshift(ord);
     state.cart = [];
     saveState();
     if (window.EVahanAPI && cartItems.length) {
-      const first = SPARE_PARTS.find(p => p.id === cartItems[0].id);
-      const itemSummary = cartItems.map(ci => `${SPARE_PARTS.find(p => p.id === ci.id)?.name || ci.id} (×${ci.qty})`).join(', ');
-      const totalQty = cartItems.reduce((a, ci) => a + (ci.qty || 1), 0);
       await window.EVahanAPI.request('/marketplace/orders', {
         method: 'POST',
         body: JSON.stringify({
@@ -1177,6 +1273,10 @@
           quantity: totalQty,
           grossAmount: total,
           finalAmount: total,
+          codCharge: codCharge || 0,
+          paymentMethod,
+          paymentStatus,
+          transactionId: transactionId || '',
           city: state.location.city,
           pin: state.location.pin,
           vendorId: first?.vendorId || '',
@@ -1184,7 +1284,33 @@
         })
       }).catch(() => {});
     }
-    document.getElementById('custFullViewBody').innerHTML = `<div style="text-align:center;padding:28px;"><div style="font-size:3rem;">📦</div><h3>Spare Parts Order #${ord.id}</h3><p style="color:var(--muted);margin:8px 0 16px;">Total: ₹${ord.total.toLocaleString('en-IN')} • Status: ${ord.status}</p><button class="btn-primary-sm" onclick="CustomerApp.openDashboard('spareOrders')">View in Dashboard</button></div>`;
+    const body = document.getElementById('custFullViewBody');
+    if (body) {
+      body.innerHTML = `<div style="text-align:center;padding:28px;"><div style="font-size:3rem;">✅</div><h3>Order Confirmed — #${ord.id}</h3><p style="color:var(--muted);margin:8px 0 6px;">Total: ₹${ord.total.toLocaleString('en-IN')} • Payment: <strong>${paymentMethod} (${paymentStatus})</strong></p>${transactionId ? `<p style="font-size:.82rem;color:#14532D;font-weight:600;margin-bottom:14px;">Transaction ID: ${transactionId}</p>` : ''}<button class="btn-primary-sm" onclick="CustomerApp.openDashboard('spareOrders')">View in Dashboard</button></div>`;
+    }
+  }
+
+  async function checkoutCart() {
+    const cartItems = [...state.cart];
+    if (!cartItems.length) return;
+    const items = cartItems.map(ci => {
+      const p = SPARE_PARTS.find(x => x.id === ci.id);
+      return p ? { ...p, qty: ci.qty } : null;
+    }).filter(Boolean);
+    const sub = items.reduce((a, i) => a + i.price * i.qty, 0);
+    const deliveryCharge = sub > 1000 ? 0 : 99;
+    const selectedMethod = document.querySelector('input[name="cartPayMethod"]:checked')?.value || 'Online';
+    const codCharge = selectedMethod === 'COD' ? items.reduce((a, i) => a + (Number(i.codCharge) || 0), 0) : 0;
+    const total = sub + deliveryCharge + codCharge;
+    const first = items[0];
+    const itemSummary = items.map(i => `${i.name} (×${i.qty})`).join(', ');
+    const totalQty = items.reduce((a, i) => a + (i.qty || 1), 0);
+    const payload = { cartItems, total, codCharge, itemSummary, totalQty, first };
+    if (selectedMethod === 'Online') {
+      openPaymentGateway(payload);
+      return;
+    }
+    await finalizeSpareOrder({ ...payload, paymentMethod: 'COD', paymentStatus: 'COD Pending' });
   }
 
   // ── 7. 6-STEP DOORSTEP SERVICE BOOKING + TRACKING ──
@@ -1954,7 +2080,7 @@
   window.CustomerApp = {
     openFullView, closeFullView, openVehicleListing, renderListingResults, openVehicleDetail, selectVehicleThumb, updateVariantPrice,
     openPurchaseFlow, openBuyNowMenu, buyWithFinance, handleDirectVehicleBooking, submitVehicleOrder, openTestDrivePage, submitTestDrive, openQuotationPage, submitQuotation,
-    openSparePartsPage, renderSpareCatalog, openSpareDetail, closeSpareDetail, switchSpareTab, checkPartCompat, addToCart, openCartPage, updateCartQty, checkoutCart,
+    openSparePartsPage, renderSpareCatalog, openSpareDetail, closeSpareDetail, switchSpareTab, checkPartCompat, addToCart, openCartPage, updateCartQty, checkoutCart, onPaymentMethodChange, openPaymentGateway, selectGatewayTab, confirmGatewayPayment,
     openServiceBookingPage, submitDoorstepService, toggleCompare, clearCompare, openComparePage, toggleWishlist,
     openLocationPage, lookupPinCity, lookupCityPin, saveLocation, openAuthPage, handleAuth, handleSignup, openDashboard, openDashRecordDetail, decideQuotation, addAddress, deleteAddress, createTicket, submitTicketForm, logout,
     runFinder, resetFinder, openEmiCalculator, calcEmi, handleGlobalSearch, openInfoPage
