@@ -619,7 +619,20 @@ tbody td{padding:12px 16px;font-size:.84rem;color:var(--text);vertical-align:mid
         <div class="form-body">
           <div class="form-row" style="grid-template-columns:1fr 1fr;align-items:start;">
             <div class="form-group"><label class="form-label">Product Name <span class="req">*</span></label><input type="text" class="form-input" placeholder="e.g. EV Battery 60V 30Ah"/></div>
-            <div class="form-group"><label class="form-label">Brand <span class="req">*</span></label><input type="text" class="form-input" placeholder="e.g. Loom Solar, Exide"/></div>
+            <div class="form-group">
+              <label class="form-label">Brand <span class="req">*</span></label>
+              <select id="productBrand" class="form-select" required onchange="document.getElementById('customBrandWrap').style.display=this.value==='Other'?'block':'none'">
+                <option value="" disabled selected>Select brand</option>
+                <option>Exide</option><option>Amaron</option><option>Loom Solar</option><option>Okaya</option>
+                <option>Luminous</option><option>Tata AutoComp</option><option>Bosch</option><option>Minda</option>
+                <option>Endurance</option><option>Varroc</option><option>Ola Electric</option><option>Ather Energy</option>
+                <option>TVS iQube</option><option>Bajaj Chetak</option><option>Hero Electric</option><option>Greaves Electric</option>
+                <option>Kinetic Green</option><option>OEM / Generic</option><option value="Other">Other — Specify below</option>
+              </select>
+              <div id="customBrandWrap" style="display:none;margin-top:6px;">
+                <input id="customProductBrand" type="text" class="form-input" placeholder="Enter Brand Name *"/>
+              </div>
+            </div>
           </div>
           <div class="form-row cols-3">
             <div class="form-group"><label class="form-label">Product SKU <span class="req">*</span></label><input type="text" class="form-input" placeholder="BAT-6030-01"/></div>
