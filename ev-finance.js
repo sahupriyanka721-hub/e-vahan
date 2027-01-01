@@ -292,10 +292,6 @@
             <div class="form-group"><label class="form-label">Father's Name *</label><input id="fwFather" class="form-input" required/></div>
             <div class="form-group"><label class="form-label">Mother's Name *</label><input id="fwMother" class="form-input" required/></div>
             <div id="fwSpouseWrap" class="form-group" style="display:none;"><label class="form-label">Spouse Name</label><input id="fwSpouse" class="form-input"/></div>
-            <div class="form-group"><label class="form-label">Number of Dependents</label><select id="fwDependents" class="form-select"><option>0</option><option>1</option><option>2</option><option>3</option><option>4+</option></select></div>
-            <div class="form-group"><label class="form-label">Emergency Contact Name *</label><input id="fwEmgName" class="form-input" required/></div>
-            <div class="form-group"><label class="form-label">Relationship with Emergency Contact</label><select id="fwEmgRel" class="form-select"><option>Parent</option><option>Spouse</option><option>Sibling</option><option>Friend</option><option>Other</option></select></div>
-            <div class="form-group"><label class="form-label">Emergency Contact Mobile *</label><input id="fwEmgMob" maxlength="10" class="form-input" placeholder="10-digit mobile" required/></div>
           </div>
         </div>
         <div class="fw-step" data-step="4" style="display:none;">
@@ -365,11 +361,7 @@
         maritalStatus: document.getElementById('fwMarital')?.value || 'Single',
         fatherName: document.getElementById('fwFather')?.value.trim() || '',
         motherName: document.getElementById('fwMother')?.value.trim() || '',
-        spouseName: document.getElementById('fwSpouse')?.value.trim() || '',
-        dependents: document.getElementById('fwDependents')?.value || '0',
-        emergencyContactName: document.getElementById('fwEmgName')?.value.trim() || '',
-        emergencyRelationship: document.getElementById('fwEmgRel')?.value || 'Parent',
-        emergencyMobile: document.getElementById('fwEmgMob')?.value.trim() || ''
+        spouseName: document.getElementById('fwSpouse')?.value.trim() || ''
       };
       const address = document.getElementById('fwAddress')?.value.trim() || '';
       const enq = { enquiryId: appId, fullName: name, mobile: document.getElementById('fwMob').value.trim(), email: document.getElementById('fwEmail').value.trim(), address, city, pinCode: document.getElementById('fwPin').value.trim(), vehicleCategory: document.getElementById('fwCat').value, vehicleBrand: brand, vehicleModel: model, vehiclePrice: price, downPayment: down, loanAmount: loan, tenureMonths: Number(document.getElementById('fwTen').value || 36), employmentType: document.getElementById('fwEmp').value, familyDetails, status: 'Submitted', createdAt: new Date().toISOString().slice(0,10) };
@@ -438,7 +430,7 @@
         rev.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;">
           ${card(1, 'Vehicle Details', [['Category', g('fwCat')], ['Brand', g('fwBrand')], ['Model', g('fwModel')], ['Vehicle Price', `₹${price.toLocaleString('en-IN')}`]])}
           ${card(2, 'Personal Details', [['Full Name', g('fwName')], ['DOB', g('fwDob')], ['Mobile', g('fwMob')], ['Email', g('fwEmail')], ['Address', g('fwAddress')], ['City / PIN', `${g('fwCity')} - ${g('fwPin')}`]])}
-          ${card(3, 'Family Details', [['Marital Status', g('fwMarital')], ["Father's Name", g('fwFather')], ["Mother's Name", g('fwMother')], ['Dependents', g('fwDependents')], ['Emergency Contact', `${g('fwEmgName')} (${g('fwEmgRel')})`], ['Emergency Mobile', g('fwEmgMob')]])}
+          ${card(3, 'Family Details', [['Marital Status', g('fwMarital')], ["Father's Name", g('fwFather')], ["Mother's Name", g('fwMother')]])}
           ${card(4, 'Income & Employment', [['Employment Type', g('fwEmp')], ['Monthly Income', `₹${Number(document.getElementById('fwInc')?.value||0).toLocaleString('en-IN')}`], ['Existing EMIs', `₹${Number(document.getElementById('fwExEmi')?.value||0).toLocaleString('en-IN')}`], ['Duration', `${g('fwDur')} Yrs`]])}
           ${card(5, 'Finance Requirements', [['Down Payment', `₹${down.toLocaleString('en-IN')}`], ['Requested Loan', `₹${loan.toLocaleString('en-IN')}`], ['Tenure', `${g('fwTen')} Months`], ['Co-Applicant', g('fwCo')]])}
           ${card(6, 'Finance Partner Selection', [['Selected Lender(s)', selParts]])}
