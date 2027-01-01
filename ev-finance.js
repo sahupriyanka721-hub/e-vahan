@@ -304,9 +304,65 @@
         </div>
         <div class="fw-step" data-step="5" style="display:none;">
           <div class="form-row cols-2">
-            <div class="form-group"><label class="form-label">Down Payment (₹)</label><input id="fwDown" type="number" class="form-input" value="${down}"/></div>
-            <div class="form-group"><label class="form-label">Preferred Tenure (Months)</label><select id="fwTen" class="form-select"><option value="24">24 Months</option><option value="36" selected>36 Months</option><option value="48">48 Months</option><option value="60">60 Months</option></select></div>
-            <div class="form-group"><label class="form-label">Co-Applicant</label><select id="fwCo" class="form-select"><option>No</option><option>Yes (Spouse / Parent)</option></select></div>
+            <div class="form-group">
+              <label class="form-label">Loan Basis</label>
+              <select id="fwLoanBasis" class="form-select" onchange="EVahanFinance.updateStep5Calc()">
+                <option value="ex_showroom" selected>Ex-Showroom Price</option>
+                <option value="on_road">On-Road Price (incl. RTO &amp; Insurance)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Down Payment (₹) *</label>
+              <input id="fwDown" type="number" min="0" class="form-input" value="${down}" oninput="EVahanFinance.updateStep5Calc()"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Required Loan Amount (₹)</label>
+              <input id="fwReqLoan" type="text" class="form-input" readonly style="background:#f8fafc;font-weight:700;color:#064E3B;" value="₹${Math.max(0, price - down).toLocaleString('en-IN')}"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Preferred Tenure (Months)</label>
+              <select id="fwTen" class="form-select" onchange="EVahanFinance.updateStep5Calc()">
+                <option value="12">12 Months</option>
+                <option value="24">24 Months</option>
+                <option value="36" selected>36 Months</option>
+                <option value="48">48 Months</option>
+                <option value="60">60 Months</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Estimated Interest Rate (% p.a. indicative)</label>
+              <input id="fwRate" type="number" step="0.1" min="0" max="36" class="form-input" value="10.5" oninput="EVahanFinance.updateStep5Calc()"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Existing Running Loans / Monthly EMI (₹)</label>
+              <input id="fwExistingLoanEmi" type="number" min="0" class="form-input" value="0" placeholder="0 if no active loan"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Co-Applicant</label>
+              <select id="fwCo" class="form-select" onchange="EVahanFinance.toggleCoApplicant(this.value)">
+                <option value="No" selected>No</option>
+                <option value="Yes">Yes</option>
+              </select>
+            </div>
+          </div>
+          <div id="fwCoWrap" style="display:none;margin-top:10px;padding:12px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;">
+            <div style="font-size:.82rem;font-weight:700;color:#064E3B;margin-bottom:8px;">Co-Applicant Details</div>
+            <div class="form-row cols-2">
+              <div class="form-group"><label class="form-label">Co-Applicant Full Name *</label><input id="fwCoName" class="form-input"/></div>
+              <div class="form-group"><label class="form-label">Relationship *</label><select id="fwCoRel" class="form-select"><option>Spouse</option><option>Parent</option><option>Sibling</option><option>Other</option></select></div>
+              <div class="form-group"><label class="form-label">Co-Applicant Mobile Number *</label><input id="fwCoMob" maxlength="10" class="form-input" placeholder="10-digit mobile"/></div>
+              <div class="form-group"><label class="form-label">Co-Applicant Monthly Income (₹) *</label><input id="fwCoInc" type="number" min="0" class="form-input" placeholder="e.g. 30000"/></div>
+            </div>
+          </div>
+          <div style="margin-top:12px;background:#ECFDF5;border:1px solid #10B981;border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <div style="font-size:.74rem;color:#065F46;font-weight:600;">Approx. Monthly EMI</div>
+              <div id="fwEmiPreview" style="font-size:1.2rem;font-weight:800;color:#064E3B;">₹0 / mo</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:.74rem;color:#065F46;font-weight:600;">Total Payable Amount</div>
+              <div id="fwTotalPayPreview" style="font-size:1rem;font-weight:700;color:#064E3B;">₹0</div>
+            </div>
           </div>
         </div>
         <div class="fw-step" data-step="6" style="display:none;">
@@ -364,7 +420,22 @@
         spouseName: document.getElementById('fwSpouse')?.value.trim() || ''
       };
       const address = document.getElementById('fwAddress')?.value.trim() || '';
-      const enq = { enquiryId: appId, fullName: name, mobile: document.getElementById('fwMob').value.trim(), email: document.getElementById('fwEmail').value.trim(), address, city, pinCode: document.getElementById('fwPin').value.trim(), vehicleCategory: document.getElementById('fwCat').value, vehicleBrand: brand, vehicleModel: model, vehiclePrice: price, downPayment: down, loanAmount: loan, tenureMonths: Number(document.getElementById('fwTen').value || 36), employmentType: document.getElementById('fwEmp').value, familyDetails, status: 'Submitted', createdAt: new Date().toISOString().slice(0,10) };
+      const loanBasis = document.getElementById('fwLoanBasis')?.value || 'ex_showroom';
+      const basePrice = loanBasis === 'on_road' ? Math.round(price * 1.12) : price;
+      const requiredLoanAmount = Math.max(0, basePrice - down);
+      const interestRate = Number(document.getElementById('fwRate')?.value || 10.5);
+      const tenureMonths = Number(document.getElementById('fwTen')?.value || 36);
+      const r = interestRate / 12 / 100;
+      const estimatedEmi = requiredLoanAmount <= 0 ? 0 : (r === 0 ? Math.round(requiredLoanAmount / tenureMonths) : Math.round(requiredLoanAmount * r * Math.pow(1 + r, tenureMonths) / (Math.pow(1 + r, tenureMonths) - 1)));
+      const existingEmi = Number(document.getElementById('fwExistingLoanEmi')?.value || 0);
+      const coApp = document.getElementById('fwCo')?.value === 'Yes';
+      const coApplicantDetails = coApp ? {
+        fullName: document.getElementById('fwCoName')?.value.trim() || '',
+        relationship: document.getElementById('fwCoRel')?.value || 'Spouse',
+        mobile: document.getElementById('fwCoMob')?.value.trim() || '',
+        monthlyIncome: Number(document.getElementById('fwCoInc')?.value || 0)
+      } : null;
+      const enq = { enquiryId: appId, fullName: name, mobile: document.getElementById('fwMob').value.trim(), email: document.getElementById('fwEmail').value.trim(), address, city, pinCode: document.getElementById('fwPin').value.trim(), vehicleCategory: document.getElementById('fwCat').value, vehicleBrand: brand, vehicleModel: model, vehiclePrice: price, loanBasis, downPayment: down, loanAmount: requiredLoanAmount, requiredLoanAmount, interestRate, estimatedEmi, existingEmi, tenureMonths, employmentType: document.getElementById('fwEmp').value, familyDetails, coApplicantDetails, status: 'Submitted', createdAt: new Date().toISOString().slice(0,10) };
       try { const eList = JSON.parse(localStorage.getItem(ENQUIRIES_KEY)||'[]'); eList.unshift(enq); localStorage.setItem(ENQUIRIES_KEY, JSON.stringify(eList)); } catch(_){}
       try { const aList = JSON.parse(localStorage.getItem('evahan_finance_applications')||'[]'); aList.unshift({ appId, enquiryId: appId, customerName: name, mobile: enq.mobile, email: enq.email, address, city, pinCode: enq.pinCode, vehicleBrand: brand, vehicleModel: model, loanAmount: loan, tenureMonths: enq.tenureMonths, familyDetails, status: 'Submitted', history: [{ status: 'Submitted', at: new Date().toLocaleString('en-IN'), note: 'Submitted via 9-step Wizard' }] }); localStorage.setItem('evahan_finance_applications', JSON.stringify(aList)); } catch(_){}
       const revBox = document.getElementById('fwReviewBox'); if (revBox) revBox.style.display = 'none';
@@ -432,7 +503,7 @@
           ${card(2, 'Personal Details', [['Full Name', g('fwName')], ['DOB', g('fwDob')], ['Mobile', g('fwMob')], ['Email', g('fwEmail')], ['Address', g('fwAddress')], ['City / PIN', `${g('fwCity')} - ${g('fwPin')}`]])}
           ${card(3, 'Family Details', [['Marital Status', g('fwMarital')], ["Father's Name", g('fwFather')], ["Mother's Name", g('fwMother')]])}
           ${card(4, 'Income & Employment', [['Employment Type', g('fwEmp')], ['Monthly Income', `₹${Number(document.getElementById('fwInc')?.value||0).toLocaleString('en-IN')}`], ['Existing EMIs', `₹${Number(document.getElementById('fwExEmi')?.value||0).toLocaleString('en-IN')}`], ['Duration', `${g('fwDur')} Yrs`]])}
-          ${card(5, 'Finance Requirements', [['Down Payment', `₹${down.toLocaleString('en-IN')}`], ['Requested Loan', `₹${loan.toLocaleString('en-IN')}`], ['Tenure', `${g('fwTen')} Months`], ['Co-Applicant', g('fwCo')]])}
+          ${card(5, 'Finance Requirements', [['Loan Basis', g('fwLoanBasis') === 'on_road' ? 'On-Road Price' : 'Ex-Showroom Price'], ['Down Payment', `₹${down.toLocaleString('en-IN')}`], ['Requested Loan', g('fwReqLoan')], ['Tenure', `${g('fwTen')} Months`], ['Interest Rate', `${g('fwRate')}% p.a.`], ['Approx. EMI', document.getElementById('fwEmiPreview')?.textContent || '—'], ['Existing Loan EMI', `₹${Number(document.getElementById('fwExistingLoanEmi')?.value||0).toLocaleString('en-IN')}`], ['Co-Applicant', g('fwCo')]])}
           ${card(6, 'Finance Partner Selection', [['Selected Lender(s)', selParts]])}
           ${card(7, 'KYC & Documents', [['PAN Number', g('fwPanNo')], ['PAN File', panFile], ['Masked Aadhaar', maskedAad], ['Aadhaar File', aadFile]])}
           ${card(8, 'Customer Consent', [['Consent Status', 'Explicit Consent Granted ✓'], ['Timestamp', new Date().toLocaleString('en-IN')]])}
@@ -522,6 +593,29 @@
     if (info) info.innerHTML = `✓ ${file.name} (${Math.round(file.size / 1024)} KB) <button type="button" class="btn-outline-sm" style="padding:2px 8px;font-size:.72rem;margin-left:6px;" onclick="window.open('${objUrl}','_blank')">View</button>`;
   }
 
+  function updateStep5Calc() {
+    const price = Number(document.getElementById('fwPrice')?.value || 150000);
+    const basis = document.getElementById('fwLoanBasis')?.value || 'ex_showroom';
+    const basePrice = basis === 'on_road' ? Math.round(price * 1.12) : price;
+    const down = Math.max(0, Number(document.getElementById('fwDown')?.value || 0));
+    const reqLoan = Math.max(0, basePrice - down);
+    const reqEl = document.getElementById('fwReqLoan');
+    if (reqEl) reqEl.value = '₹' + reqLoan.toLocaleString('en-IN');
+    const ten = Math.max(1, Number(document.getElementById('fwTen')?.value || 36));
+    const rate = Math.max(0, Number(document.getElementById('fwRate')?.value || 10.5));
+    const r = rate / 12 / 100;
+    const emi = reqLoan <= 0 ? 0 : (r === 0 ? Math.round(reqLoan / ten) : Math.round(reqLoan * r * Math.pow(1 + r, ten) / (Math.pow(1 + r, ten) - 1)));
+    const emiEl = document.getElementById('fwEmiPreview');
+    const totEl = document.getElementById('fwTotalPayPreview');
+    if (emiEl) emiEl.textContent = '₹' + emi.toLocaleString('en-IN') + ' / mo';
+    if (totEl) totEl.textContent = '₹' + (emi * ten).toLocaleString('en-IN');
+  }
+
+  function toggleCoApplicant(val) {
+    const wrap = document.getElementById('fwCoWrap');
+    if (wrap) wrap.style.display = val === 'Yes' ? 'block' : 'none';
+  }
+
   global.EVahanFinance = {
     getPartners,
     renderFinancePartners,
@@ -540,6 +634,8 @@
     goToWizStep,
     onCityInput,
     handleKycFile,
+    updateStep5Calc,
+    toggleCoApplicant,
     submitQuickGrievance,
     checkQuickEligibility
   };
