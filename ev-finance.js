@@ -77,7 +77,7 @@
     if (note && partnerName) note.value = partnerName;
   }
 
-  function prefillFromEmi(price, down, loan, tenure) {
+  function prefillFromEmi(price, down, loan, tenure, rate) {
     const pEl = document.getElementById('finVehPrice');
     const dEl = document.getElementById('finDownPay');
     const lEl = document.getElementById('finLoanAmt');
@@ -86,6 +86,7 @@
     if (dEl) dEl.value = down;
     if (lEl) lEl.value = loan;
     if (tEl) tEl.value = tenure;
+    window._evFinSelectedVeh = { ...(window._evFinSelectedVeh || {}), price, downPayment: down, loanAmount: loan, tenureMonths: tenure, interestRate: rate || 10.5 };
     scrollToSection('finance-application-section');
   }
 
@@ -234,8 +235,10 @@
     document.body.style.overflow = 'hidden';
     const activePartners = getPartners().filter(p => p.isActive);
     const price = Number(veh.price || 150000);
-    const down = Math.round(price * 0.2);
+    const down = veh.downPayment !== undefined ? Number(veh.downPayment) : Math.round(price * 0.2);
     const loan = Math.max(0, price - down);
+    const initTenure = Number(veh.tenureMonths || veh.tenure || 36);
+    const initRate = Number(veh.interestRate || veh.rate || 10.5);
     const stepLabels = ['Vehicle Details','Personal Details','Family Details','Income & Employment','Finance Requirements','Finance Partner Selection','KYC & Documents','Customer Consent','Review & Submit'];
     const modal = document.createElement('div');
     modal.id = 'evFinWizardModal';
@@ -390,12 +393,17 @@
         </div>
 
         <div id="fwNavBtns" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px;padding-top:16px;border-top:1px solid #E2E8F0;">
-          <button type="button" class="btn-outline-sm" style="min-height:44px;flex:1;min-width:120px;justify-content:center;" onclick="EVahanFinance.wizStep(-1)">&larr; Back</button>
+          <button type="button" id="fwBackBtn" class="btn-outline-sm" style="display:none;min-height:44px;flex:1;min-width:120px;justify-content:center;" onclick="EVahanFinance.wizStep(-1)">&larr; Back</button>
           <button type="button" id="fwNextBtn" class="btn-primary-sm" style="background:#10B981;min-height:44px;flex:1;min-width:140px;justify-content:center;" onclick="EVahanFinance.wizStep(1)">Save &amp; Continue</button>
         </div>
       </div>`;
     document.body.appendChild(modal);
     modal._step = 1;
+    const tenEl = document.getElementById('fwTen');
+    if (tenEl && [12,24,36,48,60].includes(initTenure)) tenEl.value = String(initTenure);
+    const rateEl = document.getElementById('fwRate');
+    if (rateEl) rateEl.value = String(initRate);
+    updateStep5Calc();
     updateWizBrandOptions(veh.brand || '', veh.model || '');
   }
 
@@ -510,6 +518,8 @@
         </div>`;
       }
     }
+    const backBtn = document.getElementById('fwBackBtn');
+    if (backBtn) backBtn.style.display = modal._step === 1 ? 'none' : 'inline-flex';
     const nb = document.getElementById('fwNextBtn');
     if (nb) nb.textContent = cur === 9 ? 'Submit Application' : 'Save & Continue';
   }
