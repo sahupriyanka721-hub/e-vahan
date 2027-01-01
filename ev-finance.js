@@ -234,11 +234,15 @@
     close8StepWizard();
     document.body.style.overflow = 'hidden';
     const activePartners = getPartners().filter(p => p.isActive);
-    const price = Number(veh.price || 150000);
-    const down = veh.downPayment !== undefined ? Number(veh.downPayment) : Math.round(price * 0.2);
+    const liveEmiPrice = Number(document.getElementById('emiAdvPrice')?.value || 0);
+    const liveEmiDown = Number(document.getElementById('emiAdvDown')?.value || 0);
+    const liveEmiRate = Number(document.getElementById('emiAdvRate')?.value || 0);
+    const liveEmiTenure = Number(document.getElementById('emiAdvTenure')?.value || 0);
+    const price = liveEmiPrice > 0 ? liveEmiPrice : Number(veh.price || 150000);
+    const down = liveEmiDown > 0 ? liveEmiDown : (veh.downPayment !== undefined ? Number(veh.downPayment) : Math.round(price * 0.2));
     const loan = Math.max(0, price - down);
-    const initTenure = Number(veh.tenureMonths || veh.tenure || 36);
-    const initRate = Number(veh.interestRate || veh.rate || 10.5);
+    const initTenure = liveEmiTenure > 0 ? liveEmiTenure : Number(veh.tenureMonths || veh.tenure || 36);
+    const initRate = liveEmiRate > 0 ? liveEmiRate : Number(veh.interestRate || veh.rate || 10.5);
     const stepLabels = ['Vehicle Details','Personal Details','Family Details','Income & Employment','Finance Requirements','Finance Partner Selection','KYC & Documents','Customer Consent','Review & Submit'];
     const modal = document.createElement('div');
     modal.id = 'evFinWizardModal';
@@ -267,7 +271,7 @@
 
         <div style="background:#F1F5F9;border-radius:12px;padding:12px 16px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:.82rem;">
           <div><strong>${veh.brand||'EV'} ${veh.model||'Electric Vehicle'}</strong> <span style="color:var(--muted);">(${veh.category||'EV'})</span></div>
-          <div>Ex-Showroom: <strong>₹${price.toLocaleString('en-IN')}</strong> • Down: <strong>₹${down.toLocaleString('en-IN')}</strong> • Loan: <strong style="color:#064E3B;">₹${loan.toLocaleString('en-IN')}</strong></div>
+          <div id="fwSummaryBar">Ex-Showroom: <strong>₹${price.toLocaleString('en-IN')}</strong> • Down: <strong>₹${down.toLocaleString('en-IN')}</strong> • Loan: <strong style="color:#064E3B;">₹${loan.toLocaleString('en-IN')}</strong></div>
         </div>
 
         <div class="fw-step" data-step="1">
@@ -619,6 +623,10 @@
     const totEl = document.getElementById('fwTotalPayPreview');
     if (emiEl) emiEl.textContent = '₹' + emi.toLocaleString('en-IN') + ' / mo';
     if (totEl) totEl.textContent = '₹' + (emi * ten).toLocaleString('en-IN');
+    const sumBar = document.getElementById('fwSummaryBar');
+    if (sumBar) {
+      sumBar.innerHTML = `Ex-Showroom: <strong>₹${price.toLocaleString('en-IN')}</strong> • Down: <strong>₹${down.toLocaleString('en-IN')}</strong> • Loan: <strong style="color:#064E3B;">₹${reqLoan.toLocaleString('en-IN')}</strong>`;
+    }
   }
 
   function toggleCoApplicant(val) {
